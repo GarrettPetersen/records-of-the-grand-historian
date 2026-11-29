@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import { hasPersonLinks } from './lib/people-html-link-detection.mjs';
-import { loadPeopleSiteContext } from './lib/people-site.mjs';
+import { indexNestedNameLinks, loadPeopleSiteContext } from './lib/people-site.mjs';
 import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,50 @@ function parseArgs(argv) {
 
 function assert(condition, message, errors) {
   if (!condition) errors.push(message);
+}
+
+export function reviewedSourceBacklinkErrors(html, person) {
+  const errors = [];
+  const references = person.references.filter(reference => reference.reviewedCaseId && !reference.mentionRefs.length);
+  if (!references.length) return errors;
+  const document = loadHtml(html);
+  for (const reference of references) {
+    const route = `../${reference.book}/${reference.chapter}.html`;
+    for (const language of reference.languages) {
+      const href = `${route}#${language}-${reference.unitId}`;
+      const links = document(`a.person-reference-${language}`).toArray();
+      assert(links.some(link => document(link).attr('href') === href),
+        `${person.slug} omits reviewed ${language} source backlink to ${reference.book}/${reference.chapter} ${reference.unitId}`, errors);
+    }
+  }
+  return errors;
+}
+
+export function nestedChapterLinkErrors(document, chapter, namesByUnit) {
+  const errors = [];
+  const scope = `${chapter.book}/${chapter.chapter}`;
+  const expected = new Map();
+  for (const [unitId, targets] of namesByUnit ?? []) {
+    for (const { personId, slug, names } of targets.values()) {
+      for (const language of ['zh', 'en']) {
+        if (!names[language] || chapter.mentions.some(mention => mention.unit.id === unitId &&
+            mention.personId === personId && mention.spans[language]?.length)) continue;
+        expected.set(`${language}-${unitId}:${personId}`, { name: names[language], href: `../people/${slug}.html` });
+      }
+    }
+  }
+  document('a[data-nested-person-id]').each((_, node) => {
+    const link = document(node);
+    const anchor = link.closest('[id^="zh-"], [id^="en-"]').attr('id');
+    const key = `${anchor}:${link.attr('data-nested-person-id')}`;
+    const target = expected.get(key);
+    assert(target && link.attr('href') === target.href && link.text() === target.name &&
+      link.parent('sup.person-nested-link').length === 1 && !link.is('[data-person-id]'),
+    `${scope} has an invalid, duplicate, or unexpected nested name link ${key}`, errors);
+    expected.delete(key);
+  });
+  for (const key of expected.keys()) errors.push(`${scope} omits nested name link ${key}`);
+  return errors;
 }
 
 function loadSearchEntries(outputRoot, errors) {
@@ -155,6 +199,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
         `${slug} renders ${renderedAliasRows} alias rows for ${publicAliases.length} public aliases`, errors);
       assert((html.match(/class="person-reference"/gu) ?? []).length === person.references.length,
         `${slug} has the wrong number of reference snippets`, errors);
+      errors.push(...reviewedSourceBacklinkErrors(html, person));
       if (person.references.length >= 8) {
         assert(html.includes('data-person-reference-tools'), `${slug} omits reference filters`, errors);
         assert(html.includes('../people-record.js'), `${slug} omits the person record runtime`, errors);
@@ -264,6 +309,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
   for (const slug of featuredSlugs) assert(expectedSlugs.has(slug), `Search bootstrap contains unknown person ${slug}`, errors);
 
   if (!options.skipChapterLinks) {
+    const nestedNameLinks = indexNestedNameLinks(catalog.people);
     for (const chapter of Object.values(siteIndex.chapters)) {
       const chapterFile = path.join(options.outputRoot, chapter.book, `${chapter.chapter}.html`);
       if (!fs.existsSync(chapterFile)) {
@@ -284,6 +330,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
             `${chapter.book}/${chapter.chapter} omits ${language} link ${mention.mentionId}`, errors);
         }
       }
+      errors.push(...nestedChapterLinkErrors(document, chapter, nestedNameLinks.get(`${chapter.book}:${chapter.chapter}`)));
     }
   }
 
