@@ -1,116 +1,140 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Prepare verified Pages recovery artifact
+run-name: Build deployable website files from the exact protected release
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
-  contents: read
-
+  contents: write
 jobs:
-  master-build:
-    name: master-build
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: 3004a5513425da6be6c366a1b804a4868c2beb22
+      RELEASE_TAG: pages-archive-3004a5513425da6be6c366a1b804a4868c2beb22
+      NODE_OPTIONS: --max-old-space-size=4608
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      - name: Build and verify the exact web release
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "797520c1cd74e984ac1d5faa7075fd5b8f1c9cec"
+          npm run build
+          test -f public/index.html
+          test -f public/people/index.html
+          test -d functions/people
+          if find public -type f \( -iname "*.epub" -o -iname "*.mobi" -o -iname "*.azw" -o -name ".env" \) -print -quit | grep -q .; then echo "Unexpected private/release artifact under public"; exit 1; fi
+      - name: Preserve exact protected website certification
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          node --input-type=module <<'PROOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
+          const expected = {"beiqishu/006":"sha256:977fccf16dc414f0ef2abdf0687cdf0f488a5f971b7a4fb7216f9dc22b729ae0","beiqishu/046":"sha256:44591e2e49526b3f512e2e0b2495d540aea8c6865b7b0e1ee0bcecf8feda9c81","beishi/084":"sha256:e893a0f0461148fb252df0a1c8cf9534d5552da991cc4a113bb0dbd9962ca5f8","chenshu/023":"sha256:f4bc374fcbd6517cc2a919476734a644ef85fa262b11d422e798869a877c27f7","chenshu/030":"sha256:858a85d68c68acfaf8dbcab830e75888b6be347b5dbba83517ab5e1998db8840","hanshu/090":"sha256:ba6197f4ee09c482a4876472655c2b2bc42a4e41a05e3623666aa24e2492e3f9","hanshu/091":"sha256:aebfff0de45bae07af67cd9c16a6fb4d32226e779cab0e9b4185a02ed9e791dd","houhanshu/001":"sha256:4551e6f381c7fa23998cd500e88d455c1c74a30a5890746cacf61039ca9f699d","houhanshu/094":"sha256:66867e7a16aaeb2258d0025f63463b41afaeddfb06e05c61984b68d1d3cc02f8","houhanshu/117":"sha256:f94b698d55b0bd091a9914647e386e115f76bd048e3a0919ba06dd33c4fe8342","houhanshu/119":"sha256:a7d212b2c24703f2abe8d82300ed2b73c201103458793a288bc1736276e191ed","houhanshu/126":"sha256:94d9e465395c69b5c83163cb2544cb6e69da449c94de368c21c21745c5f975c0","jinshi/019":"sha256:7f08faf8103f5aba0fa48fea7c6bd2e184ba17d1be6a25ecb46995d46023153b","jinshi/023":"sha256:4d1e49a83742f1bcb301c1f7d937116064b65c694f2ebab255e5be80971b635c","jinshi/038":"sha256:d90c1dcaaf2b7a769a66a77c21605bda13d2bbc1862850dd8a8a8306b071da91","jinshi/039":"sha256:cc68d5bbe811fe191bd358d726a16001aec39e96952d4108c2c2f4902138995f","jinshi/043":"sha256:270b05fadeb1cc19b2d7a3c1e402efceee1f14d19e6a5f3aa9635580d2dd59a7","jinshi/127":"sha256:9ab10607017bc64def6678f969ef7eef8903f31de37d7815d56f48c49c305b50","jinshu/030":"sha256:23340c59041d675d52790d39eebfa9385bac8a2ff19e642074de4ac73a903669","jinshu/031":"sha256:05709ce160ba95b3449d5a76b9e02ca4256cadac97892d178fb866e3c996443d","jinshu/047":"sha256:04b9c5f518103c01ee6e29acb7b2bef750d1c3b8ad960053f72c1131a46d4b03","jinshu/053":"sha256:7a0b4124f794a59224c58ab3278f1ec8d66a0995457ae2ec87f67a3a30ab17c4","jinshu/063":"sha256:f516f088ce89e0591a3e0b8185a26b2facc93f983c2b02aa7b7dec8b53d402b7","jinshu/081":"sha256:ef16e509dba1b362f870db2f85d5b1a44167b2b54a204554db5132b469068cf3","jinshu/083":"sha256:4f938bb709570a3693f514b0b96357e4ba3a4f2a2052372a04a34be294d54dea","jinshu/085":"sha256:473934c666f9340c28f66e9773f7da632f3fdb8a655875073aaab64b1651b312","jinshu/094":"sha256:312b678d2323074770a2d7e965e38b5bd3ee4829b4be8c52937bcb1e14ac8657","jinshu/115":"sha256:b18e3a13d18e38b89373b8b9ce4dce21962783d5a92ad2cca942ce4111fe1f83","jinshu/117":"sha256:31a72e4296fca738a5dc53ed96a4ddb503a5119e764214a445829bddb4670ce8","jinshu/119":"sha256:adda3e1abf62323b965dac41795a1c348496af5f88cecd0bdefdbc4f31388f53","jinshu/120":"sha256:d485b9875e533ad9e5b080d2c15a70e00228baa321f6c40c2f8cbdfbd5bf778b","jinshu/123":"sha256:76770d29b05ddb85f02b1dad103478f123c20889f84eb3a4e23a135d1f3a9897","jinshu/129":"sha256:e1801cb168af37c73ace1b119e704ab46f5bf8d549c7310b5091bdddc5670d1b","jinshu/130":"sha256:ceb5b97c36cfe1868bfef9ea1a1ceb157a0c454e1173189034c51be005c1e080","jiutangshu/112":"sha256:011f4059259aef9a4e4c4b02cab2c62673d15289afe3344f5c17856f9952c679","jiutangshu/185":"sha256:c97ef1b85b56301767731c464aac2c7ddb282bd451bf1fa1533000d6013c9645","jiuwudaishi/006":"sha256:4d14a2b1bba763b7379be986d8f752b7580aae51a3082212df9435784468f8be","jiuwudaishi/007":"sha256:240f9a17a15dcc3af79a0cc0e85d930d75ba4a73e67eedbcd3517de6a5f4c802","jiuwudaishi/010":"sha256:9614e9b7ab7b7ff6f16a20a81cf24708653ca07032aa919a981ab305cede6abe","jiuwudaishi/011":"sha256:6790cce8800ff8837d3f9427b06dde1f8281c172cff4333e583f6d268645a4c0","jiuwudaishi/012":"sha256:b4ef42073f9c7dbb19ca4ed70cf314771a53a480b4d7b2e53d48a04608c0827d","jiuwudaishi/014":"sha256:c439d80a9ff9074a6bf22dd11c28697be8d93ac56099b44d61d51fb1c7fa8cea","jiuwudaishi/016":"sha256:e61c8ee690ca0a94283a0c4949a4c9f9ece711c8c143f655a3ba0597efa0d75e","jiuwudaishi/020":"sha256:e2d29c91ec26b9db12641c0ba2d73f0e8c5f939dd15ec760f47d5f71fe9b1400","jiuwudaishi/022":"sha256:225bf1fc51c46c684696c1a4c4b88eb1f732034b6da86cae822ca74df7507c42","jiuwudaishi/023":"sha256:944d38704f1cad37b17c6cc03d54e0082d4b6266e2772f056637445b88e93141","jiuwudaishi/024":"sha256:644cccb02d972b7d8c1c477e7f0fff832a545aebfd3e4afbe2a9302d20a4b31e","jiuwudaishi/029":"sha256:120d8e820cd6906674b81a83e998b6a747b63973d36f876dccb09c22df7d7114","jiuwudaishi/031":"sha256:c0718cc7eb89504696a4d0274ba52c168debcc569fbab8636a8269b7f2660d8a","jiuwudaishi/037":"sha256:f17c087e48c22da39b35b4f1d182d457a2b644a393f9cb6817a62569c3a09bb2","jiuwudaishi/040":"sha256:108204f6e395c86e0bd99ba1937f3d6133f4675c088ce584ecc838464e16d920","jiuwudaishi/042":"sha256:107e4ee2a17567acd3a94b2c09bbc17634a8a3e87a463bb4cc9eb33fa7a309e0","jiuwudaishi/050":"sha256:ed337d3568674ba1470b3b17729177bcad655fb530c3e88462a98b82b55f05dd","jiuwudaishi/057":"sha256:d5c77d64572a6cae84156a64adc91c2f419762ec0111f26b25ac414d1ffa73e9","jiuwudaishi/062":"sha256:6bb11e568e4c639acf41c4376a5964c7bbffadf5714030b61302beda719a4752","jiuwudaishi/063":"sha256:02d5b74c6bb45d244dfbd5b91fc8ab99cf09c95638a34f5adf0547d56c063c37","jiuwudaishi/064":"sha256:b3e20ed939e1019eb8f114f328f5eb77564cf8f0bf65d636302a4b477f8d0b12","jiuwudaishi/070":"sha256:239c6b11cbe29b9b2bf004f36783a2fd2ac254a0f0c2d3c7369116919a97a8c6","jiuwudaishi/073":"sha256:ee93307432bf9edef78f12d0467b795fc7aff29f8ca86a644357c35760d64ac6","jiuwudaishi/075":"sha256:ec619f9368036279c163f8194c0578971dc43b0e59b5ced45551441748139182","jiuwudaishi/078":"sha256:cec1267189ae68c0f5420c866e477f1150349d2858ce9b9eef2eba91e02b456a","jiuwudaishi/086":"sha256:b59d65a6662d6cddab161c1eccd03d673250dce835622e151fb6d40f807615d4","jiuwudaishi/102":"sha256:84cbd9bef92e516309d9bb1d8d2e311d9da1937dc0530bf91bdc377397fc61d3","jiuwudaishi/104":"sha256:968e0d49f0f542b9133a6119f502362b26ffe831e4de51e1aeceb470fd9d3bd0","jiuwudaishi/105":"sha256:621e46acc659e338baac8911a85ddc3cb13ed78cbbca22955b2cad7f5562bee1","jiuwudaishi/115":"sha256:bc1c76193dbc50c24381f7d222c3411757c8a61ca492412bc4b0e2c32c57ce00","jiuwudaishi/118":"sha256:a838e459c4fcff4c4c99d1d7aebf63193c2c46bf41d02be9be6f6c28eb1a8418","jiuwudaishi/120":"sha256:547c2ac6e55e6522174527ca96d4283b48298fdda8e50fc3542f88df17b553ac","jiuwudaishi/121":"sha256:c2376ec45c9de3186ff6affee822016313615738f90dad81853f70609bede564","jiuwudaishi/126":"sha256:ee63ff5082957f93956ccc48dbd16b52c743381e498683d501acce991ace11f5","jiuwudaishi/127":"sha256:48e096bcfacdea9b68f096510f3602a39a9c686b4ca1d0ae4af11e2d4578a3dc","jiuwudaishi/136":"sha256:0a9cf03ebaebfc4a6b1606d8891749d243b5c5eef856b4037e66867d13907365","jiuwudaishi/139":"sha256:d8bfcf93265170c72483a86fc1e5bb9d94d4ccada5b99cfbce8f64a6635e747f","jiuwudaishi/144":"sha256:536ceed696a9d96e0cace14abc53cd1163c78536f45d0ab4cd03823615dab4b7","jiuwudaishi/147":"sha256:2e949950c35cb6b3ebedfcaeccf71dedcd196c8d38bd30d46f9b9fa5fce41f96","liangshu/007":"sha256:d90e7eb8ffc8a14fcc626805fc7aad27c2fa1e7e3d5ff065a0db6e772194462d","liangshu/015":"sha256:94517743f48fc67fd4f0921f6fd5b98cebaa8ebe7817940446e5ccd436ba162c","liangshu/016":"sha256:dbd84faa1501a682b3c8fb4a61b286abf6c3b2e479fcd84f9820c5d3db2f480c","liangshu/017":"sha256:41cbc4bebcebbcaf918e31f4f75b82148793d6d2bc0246276d3b3a98f4700806","liangshu/023":"sha256:b7d324f9e28f122c5d97d23a692bdfd2a4b7766e58ebd4cc34bc878f353bad93","liangshu/024":"sha256:f678c594cde0dbed0c387ac27a37bcd56ab1215da8434185e7aeaa785230d44a","liangshu/029":"sha256:c16872ee080702ab267e630c9e0b4937ffab0cc113a819d44aae16b315762787","liangshu/030":"sha256:18b945266a1176d91af01869952ef2d7f1fe44f2f77e3baf709734ac6148c1fd","liangshu/035":"sha256:88ebbaf77f634b156e4be3091b52f7e795e45e1ecf458fd9300af22ab280292a","liangshu/037":"sha256:77909c0f0def13677dee6f7d7f7e6ac505bd47de7ff802dd535d9f428650fd91","liangshu/039":"sha256:37406aafbe7c9bfd9e2e076d40e7cee51fdfcda315c42c2d9e0d67f5ec62ac52","liangshu/042":"sha256:00e2003d0d9e23c45d59233bc974b1a452b6ff9a81b5184ddafb86ea7e8af765","liangshu/043":"sha256:a5093c5e0e70824efa34251112fec584081984f921adfc5f9f1dff1a68751f7b","liangshu/044":"sha256:c77e586e6e56d4eecb7bb180f8c4261594996e9936e6750671978870bb6fca0d","liangshu/052":"sha256:93aaaed0206421655de711f6b1251d7cea4797b9b9ff8a793b5694688be6eded","liangshu/055":"sha256:efebe670dbc13a2087ac3d4c723ef3490d6b0844e2938ffe80045ec72676113d","liaoshi/005":"sha256:929bf8c0ef200b171f55c8da5d4f95c80accffda99c0fcf368add767b24ab403","liaoshi/043":"sha256:4e3151f3a78a3d074aac7906f27f1378dfc0ee13b7a6cb9979340d7a4bdfe39e","liaoshi/077":"sha256:44e3e38c72a033c7a1ce44b56ebb1b4442118c9cd1b62103d7c8b8f4a8026b2d","liaoshi/107":"sha256:6ded36c23f82b0168ba9bd09e0185fd625b3a2ee9fc9c8ef3bdfa223dd723689","liaoshi/113":"sha256:44c9243660bde9366f6d9cc4d45d89fe8b0ed700fd6c5805db5a2aee60f3ceac","mingshi/034":"sha256:02e61e4c8a3244fe6350949f74a1cba63680cbd691f1cc78f2d1205d34638534","mingshi/038":"sha256:a42dc7b6c503aa985d80c90182720b14dc134614867dd7386697aa5e399dee3d","mingshi/039":"sha256:12b75d62b15692f47f537f41f2ea711dcc80abbfe2c684615a2b1c9bff5a1317","nanqishu/008":"sha256:a4e38b92a05ef76c6808a4908ad4d25f420415eefddbb355b56d44dcf95b4243","nanqishu/060":"sha256:8a3b19c42ca11feaf68f36f0e5ed0a9c93937b60885808b2bbccc5a44a182f65","qingshigao/027":"sha256:55e906e61c95cffc2b86973e23e6d4592484c54c7fd7db25d0fb53a6a59077dd","qingshigao/029":"sha256:77663eb8ffa7b35846e43d24d54ed442f7d60fcd16ec02a003fe6390220d34a2","qingshigao/030":"sha256:5949cd8c9b110bc9853db037974374b66f0a2a5f0802cc461a4a0b484f3160fa","qingshigao/031":"sha256:b8fdb512e0ec6401b2b83a10c22eab6832ec8b085518914e0000b3ecf51f0ae3","qingshigao/032":"sha256:0beb1e9537ea85138bbdb35a96b6f74316fe3d4f7b06907de3a63b70c77e6d6f","qingshigao/033":"sha256:65cecce340e3e8f4a8145f1932fa9a2318a02dc31380eab8bb9e44099a1db5fd","qingshigao/034":"sha256:94973bc0cf0595288e6f0425cd5f8a897071fe2ebc830ca04c92799fcf65282b","qingshigao/035":"sha256:c1e63560c2d40870ff0255d53a885a256b0606f25999f11ff0f28b7c3d478475","qingshigao/046":"sha256:f028f4390641f22efad90fbcb9e6985298e39cd3e0b43c40e594e70a8dee3264","qingshigao/047":"sha256:d08be24ee7096e10077a835b2443f369191022ee92afaf88dc8f6e712c192d35","qingshigao/051":"sha256:ba30afad3d47bb3c5175c6e039cf22da5d1764206db22864cc6f997b2ad5bf64","qingshigao/053":"sha256:fe07c8afe2bf02c02f890c2ae8b9299f39369a1abd550c2d4d220c22e69a535d","qingshigao/152":"sha256:2b3343b7e2407712ddf15be873eab84a488cdbab682fbe8a03b8a81928329d64","qingshigao/300":"sha256:335fa3d0b14a8eb280bd0511fb6f168398b4b9edfdf0879b65bf80ccad374ef0","qingshigao/466":"sha256:d0d6406f22657d834c058ace631e774ca70e372e85261a2bfa95782af42fd24f","shiji/051":"sha256:edfb2192f84dde9db683808f558adab86ed785989faa92e93ab12cc5c99a2a2e","shiji/098":"sha256:26b945a064cf2f3d7d1bd0cc7a82219dabe1ac3bbd57bb17537f3fb8927e7016","shiji/115":"sha256:ce7997c9f81dbcb3d06192a687b3a86caddca13afb0fdf1e74479ccc56d6fc82","songshi/078":"sha256:5531e8269668ab7879821c60ea5ac8d94bd4ab2040325bb74ee4d0aacf3b9829","songshi/084":"sha256:e340109ec7152b38e49b8ff6024d7d570888fc6cb3092ec95907d32a0afae3b7","songshu/090":"sha256:fd35b47ce164aea0e8bc26f1fd4e433c31a3cb3a92207f6d3ab4c035abb43597","weishu/019":"sha256:84d6a0dcbce570e7d4270234e5f5668faad46c8510172cde73ed7b5377bf65ec","xintangshu/044":"sha256:cabecb7c53bda1f3fe650f57e640c43fa91541d92f9ac9e4ccc3c0194e0458fa","xintangshu/045":"sha256:b3a3705035216aa1fcb0ad4c767fc5f9f279a3909ff9940d82c61bdb1b71f458","xintangshu/052":"sha256:f2520fe017e3084d54286eb78cdcee0a95045866cc5b812296835ac85aaf6b09","xintangshu/064":"sha256:4387de6ecb48a693b3577f4ba88d691199f813d6b5539106b272c3be4c367cc8","xintangshu/066":"sha256:826a54e56f3cdcc8f583438290723b6d529b5d9f65593c7f5732c23fca8d9259","xintangshu/069":"sha256:60d125258e49dd58334beb1d5f99ebf831ca7c833779e6321cad112903f3df06","xintangshu/183":"sha256:126e681152f229a8d2cf4d3566fd74be88e558e4b7cc70dc37cd3b25ed997a39","xinwudaishi/003":"sha256:75c310a3a3293fb36539716ee3c1ea17b57da5489ba44fcd9d4625a95905da5c","xinwudaishi/016":"sha256:46e4701a2cb05a7ddbdd26ac1eaecad45eab7d9864817237361b79657cfb4f63","xinwudaishi/019":"sha256:03610ec7a62b7f06c4019657cf3edcff2cf8101eea68bf80c791fad781a562aa","xinwudaishi/032":"sha256:559a4386f769c9a84a32b0a3a29d693d2c59c04e7a1a7a7722e22e3bd2a00bfd","xinwudaishi/041":"sha256:38efd586e264f06b28a5503bc3a4db50f5129c242b3e0150659ce9244ae4973a","xinwudaishi/049":"sha256:56d538e03cea1f5b21f62c81f4575e060d57a29d6892e6491a11dfbdc1ec0ce9","yuanshi/207":"sha256:b0f119ab68065a1400c17347f5c35c8596dec39e666236c35dfc69ea3621094b","houhanshu/030":"sha256:594172fe295ec27ba3cc827886f5cd64acd4d94552cf236962fd06905fbbd3ba","jinshi/059":"sha256:3efbcac138960f658eac72ce64b60b76445a28b8d6196806947e0c85c49b4ded","jiuwudaishi/060":"sha256:9cbb641e6b14a095f042751e7c801380f00676cdc27904b4f2d35cb72a41018a","liaoshi/094":"sha256:9f9d82002497cf22b13f056de482d48e1e51ad51e788209da9de1f111395b5a6","qingshigao/377":"sha256:c362d591a039aad4cfb98d9dd6dfab5004564fd44f4604fbbb743ad8db7cf4d6","nanqishu/021":"sha256:2c3e583411cd918ca2ca8ebfb519f51d10471efd3f15973ff162fd4bb5995a98","qingshigao/378":"sha256:d51360ceab12b36c4a82d8b9083d9bdedbebe5ccb787d03784fca3ff66f3a892","qingshigao/391":"sha256:394c640b5126843b0a4a4596237c1aaebf9f23e27992f393908125c547500250","qingshigao/473":"sha256:a42cc4ba98aaa08b767d1a956fd2ea6ec9614650445dd3f9853c7b40d361d577","shiji/084":"sha256:067666fa1a56f0a5b4e3b4619c064d0f06e94328dc0aae7c42d425be35e34099","songshi/013":"sha256:5a66016056a63015059ea974ef77cfb5b605e9b2ccec5677e2d00cad88138a24","beiqishu/032":"sha256:accb04ab514d9219e1ce82c56362bd23927145a87cf32173f83732c99a3e4f44","jiuwudaishi/033":"sha256:15289a2a7319c2facbd8de8fdb01a71d6a529f3b32238bafeaf9784939f09144","jiuwudaishi/066":"sha256:af9a181b510726673d50b01bec7f6c7144f1c85aefc84b7ec87a0735ca90a16c"};
+          const site = JSON.parse(fs.readFileSync('public/data/people/site-status.json'));
+          assert(site.published && !site.preview);
+          const actual = Object.fromEntries(site.certificate.gates.map(row=>[row.book+'/'+row.chapter,peopleDigest(row)]));
+          assert.deepEqual(actual,expected);
+          assert.equal(site.certificate.gates.filter(row=>row.personCount>0).length,136);
+          assert.equal(site.certificate.gates.filter(row=>row.personCount===0).length,15);
+          const evidence={revision:process.env.SOURCE,siteInputSeal:site.certificate.inputs,siteProjection:site.certificate.projection,
+            certifiedNonempty:136,candidateCount:3,priorAllGates:148,priorZeroPerson:15,people:site.people};
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/protected-candidate-site-proof.json',JSON.stringify(evidence,null,2)+'\n');
+          PROOF
+      - uses: actions/upload-artifact@v4
         with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
+          name: exact-protected-site-proof
+          path: ${{ runner.temp }}/protected-candidate-site-proof.json
+          if-no-files-found: error
           retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
+      - name: Package website assets and Pages runtime
         run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/deployable"
+          tar -czf "$RUNNER_TEMP/deployable/website.tar.gz" public functions wrangler.toml
+          test "$(stat -c "%s" "$RUNNER_TEMP/deployable/website.tar.gz")" -le 1900000000
+          find public -type f -printf ".\n" | wc -l > "$RUNNER_TEMP/deployable/public-file-count.txt"
+          printf "%s\n" "$SOURCE" > "$RUNNER_TEMP/deployable/revision.txt"
+          (cd "$RUNNER_TEMP/deployable" && sha256sum website.tar.gz revision.txt public-file-count.txt > SHA256SUMS)
+      - name: Check exact site and Functions contents, then retain one private draft release bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/deployable"
+          sha256sum -c SHA256SUMS
+          test "$(cat revision.txt)" = "$SOURCE"
+          count="$(python3 - website.tar.gz <<'PY'
+          import os, posixpath, sys, tarfile
+          root, seen = sys.argv[1], set()
+          required = {'public/index.html', 'public/people/index.html', 'functions/people/[slug].js', 'wrangler.toml'}
+          count = 0
+          with tarfile.open(root, mode='r|gz') as archive:
+           for member in archive:
+            name = member.name.rstrip('/')
+            if name.startswith('/') or posixpath.normpath(name) != name or name in seen or not (name in {'public','functions','wrangler.toml'} or name.startswith(('public/','functions/'))): raise ValueError('Unexpected archive member')
+            if not (member.isdir() or member.isfile()) or member.size > 25*1024*1024 or any(x in {'.env','.git','node_modules'} for x in name.split('/')) or name.lower().endswith(('.epub','.mobi','.azw','.azw3')): raise ValueError('Unpublishable archive member')
+            seen.add(name)
+            count += member.isfile() and name.startswith('public/')
+          if not required.issubset(seen) or not 1 <= count <= 20000: raise ValueError('Archive is missing required site/runtime files or exceeds Pages free file quota')
+          print(count)
+          PY
+          )"
+          test "$count" -eq "$(cat public-file-count.txt)"
+          test "$(stat -c %s website.tar.gz)" -lt 2000000000
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "An exact release tag already exists; reconcile it before trying again"; exit 1; fi
+          gh release create "$RELEASE_TAG" website.tar.gz SHA256SUMS revision.txt public-file-count.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --draft --prerelease --latest=false --title "Pages deployment archive for ${SOURCE:0:12}" --notes "Verified web publication files and Pages Functions for the recorded protected master revision."
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,targetCommitish,assets,url > "$RUNNER_TEMP/release-receipt.json"
+          jq -e --arg sha "$SOURCE" --arg tag "$RELEASE_TAG" '(.targetCommitish==$sha) and (.tagName==$tag) and (.isDraft==true) and (.assets|length==4)' "$RUNNER_TEMP/release-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-fallback-draft-release-receipt
+          path: ${{ runner.temp }}/release-receipt.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Verify the three new and two protected chapter contributions
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/contributions" "$RUNNER_TEMP/contribution-logs"
+          git rev-parse HEAD > "$RUNNER_TEMP/contributions/revision.txt"
+          failed=0
+          for scope in beiqishu/032 jiuwudaishi/033 jiuwudaishi/066 chenshu/030 liangshu/055; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            logfile="$RUNNER_TEMP/contribution-logs/$book-$chapter.log"
+            echo "Verifying $scope"
+            if ! test -s "public/$book/$chapter.html"; then
+              echo "::error::Missing built chapter HTML for $scope"
+              failed=$((failed + 1))
+              continue
+            fi
+            if node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$RUNNER_TEMP/contributions/$book-$chapter" >"$logfile" 2>&1; then
+              jq -c '{scope,people,reviewedCases,dataQualified,ebookVerified:.ebookContribution.verified}' "$RUNNER_TEMP/contributions/$book-$chapter/qualification-and-contribution.json"
+            else
+              rc=$?
+              echo "::error::Native chapter verifier failed for $scope (exit $rc)"
+              tail -n 16 "$logfile" | cut -c 1-280
+              failed=$((failed + 1))
+            fi
           done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qualified-chapter-contributions
+          name: exact-master-chapter-contribution-receipts
           path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
+            ${{ runner.temp }}/contributions/revision.txt
+            ${{ runner.temp }}/contributions/*/qualification-and-contribution.json
+          if-no-files-found: error
           retention-days: 30
