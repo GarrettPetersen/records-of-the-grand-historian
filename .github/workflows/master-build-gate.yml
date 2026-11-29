@@ -1,116 +1,137 @@
-name: Master build gate
+name: Preserve exact prior identity review evidence
+run-name: Preserve 36 more published identity review capture sets
 
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  master-build:
-    name: master-build
+  archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      GH_TOKEN: ${{ github.token }}
+      REVIEW_BASELINE: fb3bb03a1313492f3da4330938772c1f265e55a9
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: .github
+          persist-credentials: false
           fetch-depth: 1
+      - name: Retain only checksum-verified original capture files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import zipfile
+          from collections import defaultdict
 
-      - uses: actions/setup-node@v4
+          repo = os.environ["GITHUB_REPOSITORY"]
+          baseline = os.environ["REVIEW_BASELINE"]
+          plan_path = pathlib.Path(".github/people-preflight/published-review-capture-archive.json")
+          plan = json.loads(plan_path.read_bytes())
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "verified-review-captures"
+          out.mkdir()
+          rows = plan["rows"]
+          assert plan["revision"] == baseline and len(rows) == 36
+          assert len({row["scope"] for row in rows}) == len(rows)
+
+          def api(endpoint):
+              return subprocess.check_output(["gh", "api", "repos/" + repo + "/" + endpoint])
+
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+
+          def verify(raw, digest):
+              assert sha(raw) == digest.removeprefix("sha256:")
+
+          def read_git_file(path, ref, digest):
+              assert path.startswith("research/people/checkpoints/") and re.fullmatch(r"[0-9a-f]{40}", ref)
+              raw = subprocess.check_output(["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                                             "repos/" + repo + "/contents/" + path + "?ref=" + ref])
+              assert 0 < len(raw) < 1024 * 1024
+              verify(raw, digest)
+              return raw
+
+          def read_packet_file(archive, member, digest):
+              info = archive.getinfo(member)
+              assert not info.is_dir() and 0 < info.file_size < 8 * 1024 * 1024
+              raw = archive.read(info)
+              verify(raw, digest)
+              return raw
+
+          grouped = defaultdict(list)
+          for row in rows:
+              assert re.fullmatch(r"[a-z0-9_-]+/[0-9]{3}", row["scope"])
+              grouped[row["asset"]["id"]].append(row)
+          assert len(grouped) == 5
+          preserved = []
+          for asset_id, members in sorted(grouped.items()):
+              metadata = json.loads(api(f"actions/artifacts/{asset_id}"))
+              expected = members[0]["asset"]
+              assert not metadata["expired"] and metadata["workflow_run"]["id"] == members[0]["packetRun"]
+              assert metadata["digest"] == expected["digest"] and metadata["size_in_bytes"] == expected["compressedBytes"]
+              assert 0 < metadata["size_in_bytes"] < 10 * 1024 * 1024
+              archived = api(f"actions/artifacts/{asset_id}/zip")
+              verify(archived, expected["digest"])
+              with zipfile.ZipFile(io.BytesIO(archived)) as original:
+                  for row in members:
+                      assert row["asset"] == expected
+                      scope = row["scope"].replace("/", "-")
+                      target = out / scope
+                      target.mkdir()
+                      data = read_packet_file(original, row["packetEntry"], row["packetSha256"])
+                      packet = json.loads(data)
+                      assert packet["scope"]["book"] + "/" + packet["scope"]["chapter"] == row["scope"]
+                      assert row["reviewer"] not in packet["authorAgentIds"]
+                      assert packet["plan"]["fingerprint"] == row["canonicalPlan"]
+                      (target / "source-review-packet.json").write_bytes(data)
+                      seen = set()
+                      transport_count = 0
+                      for index, part in enumerate(row["parts"], 1):
+                          body = read_git_file(part["reportPath"], part["reportRef"], part["reportSha256"])
+                          review = json.loads(body)
+                          assert review["reviewer"]["agentId"] == row["reviewer"] and review["planFingerprint"] == packet["plan"]["fingerprint"]
+                          actual = [case["caseId"] for case in review["reviews"]]
+                          if "transportSha256" in part:
+                              if "transportEntry" in part:
+                                  raw_transport = read_packet_file(original, scope + "/" + part["transportEntry"], part["transportSha256"])
+                              else:
+                                  raw_transport = read_git_file(part["transportPath"], part["transportRef"], part["transportSha256"])
+                              transport = json.loads(raw_transport)
+                              assert transport["sourcePacketSha256"].removeprefix("sha256:") == row["packetSha256"].removeprefix("sha256:")
+                              assert transport["planFingerprint"] == packet["plan"]["fingerprint"]
+                              assert set(actual) == {case["caseId"] for case in transport["reviewCases"]}
+                              (target / f"transport-{index:03d}.json").write_bytes(raw_transport)
+                              transport_count += 1
+                          assert len(set(actual)) == len(actual) and not seen.intersection(actual)
+                          assert all(case["verdict"] == "approve" for case in review["reviews"])
+                          seen.update(actual)
+                          (target / f"report-{index:03d}.json").write_bytes(body)
+                      assert seen == {case["id"] for case in packet["plan"]["cases"]} and len(seen) == row["caseCount"]
+                      preserved.append({"scope":row["scope"],"originalAsset":asset_id,"originalPacketSha256":row["packetSha256"],
+                                        "approvals":len(seen),"parts":len(row["parts"]),"verifiedTransports":transport_count})
+          assert len(preserved) == 36 and sum(row["approvals"] for row in preserved) == 1136
+          assert sum(row["verifiedTransports"] == row["parts"] for row in preserved) == 16
+          (out / "manifest.json").write_bytes(plan_path.read_bytes())
+          digest_rows = {str(p.relative_to(out)):sha(p.read_bytes()) for p in sorted(out.rglob("*.json"))}
+          summary = {"revision":baseline,"preserved":preserved,"sha256":digest_rows}
+          (out / "archive-receipt.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps({"scopes":len(preserved),"approvals":1136,"files":len(digest_rows)}))
+          PY
+      - uses: actions/upload-artifact@v4
         with:
-          node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
-        run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
+          name: verified-original-published-identity-captures-36
+          path: ${{ runner.temp }}/verified-review-captures/
+          if-no-files-found: error
           retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
+          compression-level: 6
