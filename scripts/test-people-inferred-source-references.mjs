@@ -12,7 +12,7 @@ function fixture() {
     claim(id,'family-relationship',{relation:'sibling-of',personId:sibling.localId,kinshipTerm:{zh:'兄'},subjectRole:'elder-brother',objectRole:'younger-sibling',subjectRelativeAge:'elder'}),
     {...claim(id,'family-relationship',{relation:'parent-of',personId:child.localId,kinshipTerm:{zh:'父'},subjectRole:'father',objectRole:'son'}),id:id+':parent'}]};
   const source={id:'s0001',kind:'paragraph-sentence',blockIndex:0,collection:'sentences',itemIndex:0,zh:'楊盛遣兄子倦入寇長蛇。',en:'Yang Sheng sent his elder brother’s son Juan.'};
-  const corpus={localPeople:new Map([sibling,child,person].map(p=>[p.localId,p])),chapters:[{extraction:{book:'fixture',chapter:'001'},packet:{units:[source]}}]};
+  const corpus={localPeople:new Map([sibling,child,person].map(p=>[p.localId,p])),chapters:[{extraction:{book:'fixture',chapter:'001',claims:[]},packet:{units:[source]}}]};
   const certificate={scope:{book:'fixture',chapter:'001'},retained:[{caseId:'reviewed-case',canonicalPersonId:'canonical',localPeople:[id],sourceWitnesses:[{localId:id,book:'fixture',chapter:'001',unitId:'s0001',quote:'兄子倦'}]}]};
   const run=(certificates=[certificate])=>reviewedInferredSourceReferences([person],corpus,'canonical',certificates);
   return{person,corpus,certificate,source,run};
@@ -77,4 +77,198 @@ test('collective citations require current exact Chinese evidence, explicit attr
     const f=collectiveFixture();mutate(f);assert.deepEqual(f.run(),[]);
   }
   const f=collectiveFixture();f.source.zh='追前人之蹤。';assert.throws(()=>f.run(),/current primary source/);
+});
+
+function embeddedTitleFixture() {
+  const f = fixture(), unit = 'fixture:001:s0001', motherId = 'fixture:001:p001';
+  f.person.mentionException = 'Only named inside the reference to his mother.';
+  f.person.claims = [
+    {id:'title', subject:f.person.localId, predicate:'name', certainty:'explicit', evidence:[unit], value:{kind:'title', zh:'桓'}},
+  ];
+  const mother = f.corpus.localPeople.get(motherId);
+  mother.mentions = [{unit:{id:'s0001'}, spans:{zh:[{exact:'桓母'}]}}];
+  const relation = {subject:motherId, predicate:'family-relationship', certainty:'explicit', evidence:[unit],
+    value:{relation:'parent-of', subjectRole:'mother', objectRole:'son', personId:f.person.localId, kinshipTerm:{zh:'桓母'}}};
+  f.corpus.chapters[0].extraction.claims = [relation];
+  f.source.zh = '魯隱尊桓母。';
+  f.certificate.retained[0].sourceWitnesses[0].quote = '桓';
+  return {...f, mother, relation};
+}
+
+test('a reviewed title embedded in the attributed reference to its bearer’s mother has a citation', () => {
+  const {run} = embeddedTitleFixture();
+  const [ref] = run();
+  assert.equal(ref.sourceQuote, '桓母');
+  assert.deepEqual(ref.kinds, ['inferred-kinship']);
+  assert.deepEqual(ref.mentionRefs, []);
+  assert.match(ref.inference, /named within a reference to his mother/);
+});
+
+test('an embedded title requires the exact linked phrase, explicit parentage and the same evidence unit', () => {
+  for (const mutate of [
+    f => { f.mother.mentions = []; },
+    f => { f.relation.value.personId = f.mother.localId; },
+    f => { f.relation.certainty = 'strongly-inferred'; },
+    f => { f.relation.evidence = ['fixture:001:s0002']; },
+    f => { f.source.zh = '魯隱尊桓。'; },
+    f => { f.person.claims[0].value.kind = 'personal'; },
+  ]) {
+    const f = embeddedTitleFixture();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});
+
+function embeddedRelativeFixture({ name, phrase, edge, inverse }) {
+  const f = embeddedTitleFixture();
+  const relativeId = f.mother.localId;
+  const subject = f.person.localId;
+  f.person.claims[0].value = { kind: 'personal', zh: name };
+  f.source.zh = `故稱${phrase}於此。`;
+  f.mother.mentions[0].spans.zh[0].exact = phrase;
+  f.relation.value = { ...edge, personId: subject };
+  f.certificate.retained[0].sourceWitnesses[0].quote = name;
+  if (inverse) f.corpus.chapters[0].extraction.claims.push({
+    ...f.relation, subject, value: { ...inverse, personId: relativeId },
+  });
+  return f;
+}
+const embeddedBrother = {
+  name: '李虔徽', phrase: '李虔徽弟',
+  edge: { relation: 'sibling-of', subjectRelativeAge: 'younger', kinshipTerm: { zh: '弟' } },
+};
+const embeddedFather = {
+  name: '竇寧固', phrase: '竇寧固之女',
+  edge: { relation: 'child-of', parentage: 'biological', kinshipTerm: { zh: '女' } },
+  inverse: { relation: 'parent-of', parentage: 'biological', subjectRole: 'father', objectRole: 'daughter', kinshipTerm: { zh: '女' } },
+};
+test('exact reviewed names inside the linked younger brother and daughter phrases get source citations', () => {
+  for (const [fixture, relation] of [[embeddedBrother, 'younger brother'], [embeddedFather, 'daughter']]) {
+    const f = embeddedRelativeFixture(fixture);
+    const [ref] = f.run();
+    assert.equal(ref.sourceQuote, fixture.phrase);
+    assert(ref.inference.includes(`reference to his ${relation}`));
+    assert.deepEqual(ref.mentionRefs, []);
+    assert.deepEqual(ref.kinds, ['inferred-kinship']);
+  }
+});
+test('embedded personal names need exact scoped proof, phrase ownership and correctly directed explicit relations', () => {
+  for (const change of [
+    f => { f.relation.certainty = 'strongly-inferred'; },
+    f => { f.relation.value.subjectRelativeAge = 'elder'; },
+    f => { f.relation.subject = 'fixture:002:p001'; },
+    f => { f.mother.mentions[0].spans.zh[0].exact = '弟'; },
+    f => { f.certificate.retained[0].sourceWitnesses[0].quote = '李'; },
+    f => { f.person.claims[0].evidence = ['fixture:001:s0002']; },
+  ]) {
+    const f = embeddedRelativeFixture(embeddedBrother);
+    change(f);
+    assert.deepEqual(f.run(), []);
+  }
+  const father = embeddedRelativeFixture(embeddedFather);
+  father.corpus.chapters[0].extraction.claims.pop();
+  assert.deepEqual(father.run(), []);
+});
+
+function edictFixture() {
+  const f = embeddedTitleFixture(), body = 'fixture:001:s0001', intro = 'fixture:001:s0000', subject = f.person.localId;
+  f.source.zh = '朕夙荷丕基。';
+  f.corpus.chapters[0].packet.units.unshift({ ...f.source, id: 's0000', zh: '命大舉伐蜀，詔曰：' });
+  f.certificate.retained[0].sourceWitnesses[0].quote = '朕';
+  const title = { id: 'title', subject, predicate: 'name', certainty: 'explicit', evidence: [body], value: { kind: 'title', zh: '朕' } };
+  const attribution = { id: 'edict', subject, predicate: 'attribution', certainty: 'explicit', evidence: [intro, body],
+    value: { kind: 'edict', role: 'author', action: 'issued' } };
+  const issuer = { id: 'issuer', subject, predicate: 'event-participation', certainty: 'explicit', evidence: [intro], value: { role: 'issuer' } };
+  f.person.claims = [title, attribution, issuer];
+  f.corpus.chapters[0].extraction.claims = f.person.claims;
+  return { ...f, attribution, issuer };
+}
+test('a reviewed imperial pronoun can cite only its uniquely attributed, immediately introduced edict', () => {
+  const good = edictFixture();
+  const [ref] = good.run();
+  assert.equal(ref.sourceQuote, '朕');
+  assert.deepEqual(ref.claimRefs, ['edict', 'title']);
+  assert.deepEqual(ref.mentionRefs, []);
+  assert.match(ref.inference, /preceding passage/);
+  for (const mutate of [
+    f => { f.corpus.chapters[0].packet.units.shift(); },
+    f => { f.corpus.chapters[0].packet.units[0].zh = '使者曰：'; },
+    f => { f.attribution.evidence.shift(); },
+    f => { f.attribution.subject = f.mother.localId; },
+    f => { f.issuer.certainty = 'strongly-inferred'; },
+    f => { f.person.claims.push({ ...f.attribution, subject: f.mother.localId }); },
+    f => { f.source.zh = '使者引謂朕曰。'; },
+  ]) {
+    const f = edictFixture();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});
+
+function captivePairFixture() {
+  const f = embeddedTitleFixture(), sourceId = 'fixture:001:s0001';
+  f.source.zh = '後破宋都獲二帝。';
+  f.certificate.retained[0].sourceWitnesses[0].quote = '二帝';
+  f.certificate.retained[0].unresolvedIdentity = true;
+  const claims = subject => [
+    { id: 'name', subject, predicate: 'name', certainty: 'strongly-inferred', evidence: [sourceId],
+      value: { kind: 'descriptive-kinship', zh: '二帝' } },
+    { id: 'ruler', subject, predicate: 'name', certainty: 'strongly-inferred', evidence: [sourceId],
+      value: { kind: 'temple', zh: '欽宗' } },
+    { id: 'capture', subject, predicate: 'event-participation', certainty: 'strongly-inferred',
+      evidence: [sourceId], value: { role: 'captive' } },
+  ];
+  f.person.claims = claims(f.person.localId);
+  const other = f.mother;
+  other.book = 'fixture';
+  other.chapter = '001';
+  other.claims = claims(other.localId);
+  other.claims[1].value.zh = '徽宗';
+  other.mentions[0].spans.zh[0].exact = '二帝';
+  f.relation.certainty = 'strongly-inferred';
+  f.relation.value = { relation: 'kin-of', personId: f.person.localId, kinshipTerm: { zh: '二帝' },
+    subjectRole: 'co-captive', objectRole: 'co-captive' };
+  return { ...f, other };
+}
+test('a captured pair retains the exact collective citation and unresolved identity', () => {
+  const [ref] = captivePairFixture().run();
+  assert.equal(ref.sourceQuote, '二帝');
+  assert.deepEqual(ref.mentionRefs, []);
+  assert.match(ref.inference, /uncertainty/);
+  for (const mutate of [
+    f => { f.source.zh = '記二帝。'; },
+    f => { f.certificate.retained[0].unresolvedIdentity = false; },
+    f => { f.other.mentions = []; },
+    f => { f.other.claims.pop(); },
+    f => { f.relation.value.objectRole = 'ruler'; },
+  ]) {
+    const f = captivePairFixture();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});
+
+test('a reviewed two-person surname collective cites an unresolved member without naming either person', () => {
+  const f = collectiveFixture(), unit = 'fixture:001:s0001';
+  f.person.claims = [{id:'surname', subject:f.person.localId, predicate:'name', certainty:'strongly-inferred',
+    value:{kind:'surname', zh:'楊'}, evidence:[unit]}];
+  f.source.zh = '二楊繼寵，福極災生。';
+  const review = f.certificate.retained[0];
+  review.unresolvedIdentity = true;
+  review.sourceWitnesses[0].quote = '二楊';
+  const [ref] = f.run();
+  assert.equal(ref.sourceQuote, '二楊');
+  assert.deepEqual(ref.kinds, ['reviewed-allusion']);
+  assert.deepEqual(ref.mentionRefs, []);
+  review.unresolvedIdentity = false;
+  assert.deepEqual(f.run(), []);
+  review.unresolvedIdentity = true;
+  review.sourceWitnesses[0].quote = '楊';
+  assert.deepEqual(f.run(), []);
+  review.sourceWitnesses[0].quote = '二楊';
+  const [surname] = f.person.claims;
+  f.person.claims = [];
+  assert.deepEqual(f.run(), []);
+  f.person.claims = [surname, {...surname,id:'unrelated-personal-name',value:{kind:'personal',zh:'芷'}}];
+  assert.deepEqual(f.run(), []);
 });
