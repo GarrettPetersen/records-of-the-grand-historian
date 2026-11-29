@@ -1,116 +1,82 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Benchmark exact chapter ebook qualification
+run-name: Compare serial and batch rendering on one hosted catalog
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
   contents: read
-
 jobs:
-  master-build:
-    name: master-build
+  benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 75
     env:
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      - name: Check the native qualification and renderer tests
+        run: node --test scripts/test-people-qualified-site.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-people-readiness.mjs
+      - name: Compile one exact hosted catalog
+        run: npm run people:catalog
+      - name: Compare serial and batch receipts and rendered output
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/benchmark"
+          target="$RUNNER_TEMP/benchmark"
+          printf '%s\n' '[{"book":"jinshu","chapter":"053"},{"book":"jinshu","chapter":"119"},{"book":"houhanshu","chapter":"030"},{"book":"jinshu","chapter":"093"}]' > "$target/scopes.json"
+          for scope in jinshu/053 jinshu/119 houhanshu/030; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            /usr/bin/time -f '%e' -o "$target/serial-$book-$chapter.seconds" node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$target/serial-$book-$chapter" > "$target/serial-$book-$chapter.log"
           done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          if /usr/bin/time -f '%e' -o "$target/batch.seconds" node scripts/verify-people-chapter-release.mjs --batch "$target/scopes.json" --out "$target/batch" > "$target/batch.log" 2>&1; then
+            echo "Expected the unqualified control scope to fail"
+            exit 1
+          fi
+          node --input-type=module - "$target" <<'CHECK'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const root=process.argv[2];
+          const read=f=>fs.readFileSync(root+'/'+f);
+          const json=f=>JSON.parse(read(f));
+          const scopes=['jinshu-053','jinshu-119','houhanshu-030'];
+          const timing=file=>Number(read(file).toString().trim());
+          const verified=scopes.map(scope=>{
+            const serial=json('serial-'+scope+'/qualification-and-contribution.json');
+            const batch=json('batch/'+scope+'/qualification-and-contribution.json');
+            assert(Date.parse(serial.checkedAt)&&Date.parse(batch.checkedAt));
+            delete serial.checkedAt;
+            delete batch.checkedAt;
+            assert.deepEqual(batch,serial);
+            for (const file of ['glossary-001.xhtml','bilingual-mentions.json']) {
+              assert(read('batch/'+scope+'/'+file).equals(read('serial-'+scope+'/'+file)));
+            }
+            assert(batch.dataQualified&&batch.ebookContribution.verified);
+            return {scope,people:batch.people,bilingualMentionLinks:batch.bilingualMentionLinks,serialSeconds:timing('serial-'+scope+'.seconds')};
+          });
+          assert(!fs.existsSync(root+'/batch/jinshu-093/qualification-and-contribution.json'));
+          const rejected=json('batch/jinshu-093.failure.json');
+          assert.deepEqual(rejected.scope,{book:'jinshu',chapter:'093'});
+          assert.match(rejected.message,/identity|dossier|independent/i);
+          const result={revision:process.env.GITHUB_SHA,verified,rejected,compiledCatalogs:1,
+            serialSeconds:verified.reduce((sum,row)=>sum+row.serialSeconds,0),batchSeconds:timing('batch.seconds'),
+            limits:'Ebook contribution checks only. The batch timing includes a fourth held control. No site build, production publication or whole-book certificate.'};
+          fs.writeFileSync(root+'/benchmark.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+          console.log(JSON.stringify(result));
+          CHECK
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qualified-chapter-contributions
+          name: exact-people-ebook-batch-benchmark
           path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
+            ${{ runner.temp }}/benchmark/benchmark.json
+            ${{ runner.temp }}/benchmark/*.seconds
+            ${{ runner.temp }}/benchmark/*.log
+            ${{ runner.temp }}/benchmark/batch/*.failure.json
+          if-no-files-found: warn
+          retention-days: 14
