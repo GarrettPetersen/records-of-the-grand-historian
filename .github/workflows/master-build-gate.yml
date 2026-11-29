@@ -57,12 +57,22 @@ jobs:
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/recovery/expired-review-transport-pins.json?ref=$GITHUB_SHA" > "$out/input-pins.json"
           jq -e --arg s "$SOURCE" --argjson r "$REGISTRY_RUN" '.source==$s and .registryRun==$r and (.targets|length)==14 and ([.targets[].scope]|unique|length)==14 and ([.targets[].scope|test("^[a-z0-9_-]+/[0-9]{3}$")]|all)' "$out/input-pins.json" >/dev/null
-          git ls-remote origin refs/heads/codex/people-work-queue | cut -f1 > "$out/ledger-head.txt"
-          test "$(cat "$out/ledger-head.txt")" = "$(jq -r '.ledger' "$out/input-pins.json")"
+          ledger="$(git ls-remote origin refs/heads/codex/people-work-queue | cut -f1)"
+          [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
+          printf '%s\n' "$ledger" > "$out/ledger-head.txt"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/people-work-queue.json?ref=$ledger" > "$RUNNER_TEMP/owner-ledger.json"
+          jq -c --slurpfile ledger "$RUNNER_TEMP/owner-ledger.json" '
+            .targets[] | . as $target | $ledger[0].chapterOwners[$target.scope] as $owner |
+            . + {reservationMatches: ($owner.jobId == $target.jobId and $owner.status == "active")}
+          ' "$out/input-pins.json" > "$RUNNER_TEMP/owner-checked-inputs.jsonl"
           node .github/scripts/restore-people-registry.mjs "$RUNNER_TEMP/shared-registry" "$SOURCE" > "$out/registry-receipt.json"
           registry="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$SOURCE"
           while IFS= read -r pinned; do
             scope="$(jq -er .scope <<< "$pinned")"
+            if ! jq -e '.reservationMatches' <<< "$pinned" >/dev/null; then
+              jq -nc --argjson input "$pinned" '{scope:$input.scope,jobId:$input.jobId,prepared:false,reason:"existing owner reservation changed"}' >> "$out/results.jsonl"
+              continue
+            fi
             book="${scope%/*}"
             chapter="${scope#*/}"
             pending="$RUNNER_TEMP/preparation-pending/$book-$chapter"
@@ -84,7 +94,7 @@ jobs:
               tail -n 12 "$log" | cut -c1-400
               jq -nc --argjson input "$pinned" '{scope:$input.scope,jobId:$input.jobId,prepared:false}' >> "$out/results.jsonl"
             fi
-          done < <(jq -c '.targets[]' "$out/input-pins.json")
+          done < "$RUNNER_TEMP/owner-checked-inputs.jsonl"
           jq -s '.' "$out/results.jsonl" > "$out/results.json"
           jq -ce 'length == 14 and all(.prepared == true)' "$out/results.json"
       - uses: actions/upload-artifact@v4
