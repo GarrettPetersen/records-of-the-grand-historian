@@ -1,5 +1,5 @@
-name: Prepare two oversized exact identity review packets
-run-name: Retry two full-evidence identity transports at 384 KiB
+name: Reseal three archived review packets against the shared registry
+run-name: Prepare Beishi and Liangshu retained review evidence
 on:
   workflow_dispatch:
 
@@ -56,7 +56,7 @@ jobs:
           out="$RUNNER_TEMP/review-outputs"
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/recovery/expired-review-transport-pins.json?ref=$GITHUB_SHA" > "$out/input-pins.json"
-          jq -e --arg s "$SOURCE" --argjson r "$REGISTRY_RUN" '.source==$s and .registryRun==$r and (.targets|length)==2 and ([.targets[].scope]|unique|length)==2 and ([.targets[].scope|test("^[a-z0-9_-]+/[0-9]{3}$")]|all)' "$out/input-pins.json" >/dev/null
+          jq -e --arg s "$SOURCE" --argjson r "$REGISTRY_RUN" '.source==$s and .registryRun==$r and (.targets|length)==3 and ([.targets[].scope]|unique|length)==3 and ([.targets[].scope|test("^[a-z0-9_-]+/[0-9]{3}$")]|all)' "$out/input-pins.json" >/dev/null
           ledger="$(git ls-remote origin refs/heads/codex/people-work-queue | cut -f1)"
           [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
           printf '%s\n' "$ledger" > "$out/ledger-head.txt"
@@ -101,11 +101,28 @@ jobs:
             fi
           done < "$RUNNER_TEMP/owner-checked-inputs.jsonl"
           jq -s '.' "$out/results.jsonl" > "$out/results.json"
-          jq -ce 'length == 2 and all(.prepared == true)' "$out/results.json"
+          if test -s "$out/packets/beishi-087/preparation-receipt.json"; then
+            for helper in supervisor-prepare-shared-review-reads.mjs supervisor-shared-review-transport.mjs; do
+              gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/$helper?ref=$GITHUB_SHA" > ".github/scripts/$helper"
+            done
+            capsule="$out/packets/beishi-087"
+            mapfile -t parts < <(jq -er '.reviewParts[].file' "$capsule/preparation-receipt.json")
+            (("${#parts[@]}" >= 2))
+            flags=()
+            for part in "${parts[@]}"; do
+              [[ "$part" =~ ^transport-part-[0-9]{3}\.json$ ]]
+              flags+=(--part "$capsule/$part")
+            done
+            node .github/scripts/supervisor-prepare-shared-review-reads.mjs \
+              --plan "$capsule/plan.json" "${flags[@]}" --out "$capsule/shared-review-reads.json" \
+              > "$capsule/shared-review-reads-receipt.json"
+          fi
+
+          jq -ce 'length == 3 and all(.prepared == true)' "$out/results.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: retained-two-expanded-review-packets-${{ env.SOURCE }}
+          name: retained-three-archive-backed-review-packets-${{ env.SOURCE }}
           path: ${{ runner.temp }}/review-outputs/
           if-no-files-found: error
           retention-days: 30
