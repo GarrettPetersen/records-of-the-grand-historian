@@ -31,10 +31,10 @@ export function gitIdentitySnapshot(root, revision) {
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 16 * 1024 * 1024 });
   need(git('rev-parse', `${revision}^{commit}`).toString().trim() === revision, 'Pinned identity revision is not a commit');
   const files = new Map();
-  for (const entry of git('ls-tree', '-r', '-l', '-z', revision).toString().split('\0').filter(Boolean)) {
-    const match = /^(\d+) (\w+) ([a-f0-9]{40})\s+(\d+|-)\t([\s\S]+)$/u.exec(entry);
+  for (const entry of git('ls-tree', '-r', '-z', revision).toString().split('\0').filter(Boolean)) {
+    const match = /^(\d+) (\w+) ([a-f0-9]{40})\t([\s\S]+)$/u.exec(entry);
     need(match, 'Invalid Git tree inventory');
-    files.set(match[5], { mode: match[1], type: match[2], oid: match[3], bytes: Number(match[4]) });
+    files.set(match[4], { mode: match[1], type: match[2], oid: match[3] });
   }
   const regular = file => { const row = files.get(file); need(row?.type === 'blob' && ['100644','100755'].includes(row.mode), `Missing/nonregular pinned identity input ${file}`); return row; };
   const read = file => { need(!file.split('/').includes('..') && !path.isAbsolute(file), 'Invalid pinned identity path'); return git('cat-file', 'blob', regular(file).oid); };
@@ -42,18 +42,34 @@ export function gitIdentitySnapshot(root, revision) {
   // Match the original filesystem-based registry seal, including every original
   // script. Bound batch bytes; no corpus-sized string or checkout is created.
   const legacySeal = () => {
-    const selected = [...files.keys()].filter(legacyInput).sort(), rows = [];
+    const selected = [...files.keys()].filter(legacyInput).sort().map(file => ({ file, oid: regular(file).oid }));
+    const rows = [];
+    const metadata = selected.length ? execFileSync('git', ['-C', root, 'cat-file', '--batch-check'], {
+      input: selected.map(row => row.oid).join('\n') + '\n',
+      encoding: 'utf8',
+      maxBuffer: selected.length * 128 + 1024,
+    }).trimEnd().split('\n') : [];
+    need(metadata.length === selected.length, 'Unexpected pinned Git object inventory length');
+    const sizes = metadata.map((line, index) => {
+      const match = /^([a-f0-9]{40}) blob (\d+)$/u.exec(line);
+      need(match && match[1] === selected[index].oid, 'Pinned Git object metadata mismatch');
+      const size = Number(match[2]);
+      need(Number.isSafeInteger(size) && size < 64 * 1024 * 1024, `Oversized pinned input ${selected[index].file}`);
+      return size;
+    });
     for (let start = 0; start < selected.length;) {
       const batch = []; let bytes = 0;
-      while (start < selected.length && (batch.length === 0 || bytes + regular(selected[start]).bytes < 16 * 1024 * 1024)) {
-        const file = selected[start++], row = regular(file); need(row.bytes < 64 * 1024 * 1024, `Oversized pinned input ${file}`); batch.push(file); bytes += row.bytes;
+      while (start < selected.length && (batch.length === 0 || bytes + sizes[start] < 16 * 1024 * 1024)) {
+        const size = sizes[start];
+        batch.push({ ...selected[start++], size });
+        bytes += size;
       }
-      const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], { input: batch.map(f => regular(f).oid).join('\n') + '\n', maxBuffer: bytes + batch.length * 128 + 1024 });
+      const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], { input: batch.map(row => row.oid).join('\n') + '\n', maxBuffer: bytes + batch.length * 128 + 1024 });
       let offset = 0;
-      for (const file of batch) {
-        const row = regular(file), end = output.indexOf(10, offset); need(end >= offset, 'Missing Git object header');
-        need(output.subarray(offset, end).toString() === `${row.oid} blob ${row.bytes}`, 'Pinned Git object mismatch'); offset = end + 1;
-        rows.push([file, hash(output.subarray(offset, offset + row.bytes))]); offset += row.bytes;
+      for (const { file, oid, size } of batch) {
+        const end = output.indexOf(10, offset); need(end >= offset, 'Missing Git object header');
+        need(output.subarray(offset, end).toString() === `${oid} blob ${size}`, 'Pinned Git object mismatch'); offset = end + 1;
+        rows.push([file, hash(output.subarray(offset, offset + size))]); offset += size;
         need(output[offset++] === 10, 'Truncated pinned Git object');
       }
       need(offset === output.length, 'Unexpected pinned Git object bytes');
@@ -129,9 +145,17 @@ export function proveDisplayCurationDelta(before, after) {
         /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(entry.preferredSlug), 'Invalid display slug');
     }
   }
-  need(peopleDigest(keys(before.people)) === peopleDigest(keys(after.people)), 'Display curation person inventory changed');
+  const previousIds = keys(before.people);
+  const removedIds = previousIds.filter(id => !Object.hasOwn(after.people, id));
+  // A description-only entry has no authority over the canonical mapping,
+  // name or stable URL. The normal product checks still certify its output.
+  need(keys(after.people).every(id => Object.hasOwn(before.people, id)) &&
+    removedIds.every(id => keys(before.people[id]).join(',') === 'preferredDescription,reason'),
+    'Display curation person inventory changed outside description-only removals');
   return {file: 'data/people/curation/overrides.json', before: peopleDigest(before), after: peopleDigest(after),
-    changedPeople: keys(before.people).filter(id => peopleDigest(before.people[id]) !== peopleDigest(after.people[id])),
+    changedPeople: previousIds.filter(id => !Object.hasOwn(after.people, id) ||
+      peopleDigest(before.people[id]) !== peopleDigest(after.people[id])),
+    ...(removedIds.length ? { removedDescriptionOnlyOverrides: removedIds } : {}),
     membershipChanges: 0, dossierFactsChanged: false, contentApproval: false};
 }
 

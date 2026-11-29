@@ -120,13 +120,34 @@ test('curation inventory, hidden identity keys and malformed display fields fail
     d=>{d.people[displayId].preferredDescription='';}, d=>{d.schemaVersion=2;},d=>{d.hidden='unreviewed';}
   ]){const before=displayDocument(),after=structuredClone(before);change(after);assert.throws(()=>proveDisplayCurationDelta(before,after));}
 });
+test('only description-only override removals can reuse the pinned registry', () => {
+  const before = displayDocument();
+  const removed = 'per_00000000000000000002';
+  before.people[removed] = { preferredDescription: 'Official', reason: 'Legacy descriptor' };
+  const after = structuredClone(before);
+  delete after.people[removed];
+  const proof = proveDisplayCurationDelta(before, after);
+  assert.deepEqual(proof.changedPeople, [removed]);
+  assert.deepEqual(proof.removedDescriptionOnlyOverrides, [removed]);
+  assert.equal(proof.membershipChanges, 0);
+  assert.equal(proof.contentApproval, false);
+  before.people[removed].preferredName = { kind: 'personal', en: 'Jia' };
+  assert.throws(() => proveDisplayCurationDelta(before, after), /outside description-only removals/);
+  delete before.people[removed].preferredName;
+  before.people[removed].preferredSlug = 'stable-slug';
+  assert.throws(() => proveDisplayCurationDelta(before, after), /outside description-only removals/);
+});
 test('pinned reuse exposes exact display delta while retaining original registry bytes and seal', t => {
-  const f=fixture(t);f.json('data/people/curation/overrides.json',displayDocument());
+  const f=fixture(t);
+  const before=displayDocument(), removed='per_00000000000000000002';
+  before.people[removed]={preferredDescription:'Official',reason:'Legacy descriptor'};
+  f.json('data/people/curation/overrides.json',before);
   const base=f.commit(),snapshot=gitIdentitySnapshot(f.root,base),provenance={revision:base,identityInputs:snapshot.legacySeal()};
   const after=displayDocument();after.people[displayId].preferredDescription='Ruler';
   f.json('data/people/curation/overrides.json',after);const current=gitIdentitySnapshot(f.root,f.commit());
   const proof=provePinnedDossierReuse(provenance,current,{runtimeRoot:f.root,codeRoot:f.root});
-  assert.equal(proof.displayCurationChanges.length,1);assert.deepEqual(proof.displayCurationChanges[0].changedPeople,[displayId]);
+  assert.equal(proof.displayCurationChanges.length,1);assert.deepEqual(proof.displayCurationChanges[0].changedPeople,[displayId,removed]);
+  assert.deepEqual(proof.displayCurationChanges[0].removedDescriptionOnlyOverrides,[removed]);
   assert.equal(proof.retainedOriginalSeal,provenance.identityInputs);assert.equal(proof.registryBytesChanged,false);
   assert.equal(proof.chapterApproval,false);assert.deepEqual(proof.unchangedChapters,[]);
 });
