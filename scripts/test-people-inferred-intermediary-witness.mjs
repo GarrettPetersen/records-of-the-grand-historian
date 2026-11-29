@@ -52,6 +52,41 @@ test('p094: inverse mother edge (parent-of from the mother, daughter role) also 
   }), true);
 });
 
+test('son-in-law evidence requires both named endpoints and the sealed marriage and parent links', () => {
+  const scope = 'beiqishu:032:';
+  const sourceId = scope + 's0195';
+  const passage = '陳合州刺史裴景暉，琳兄珉之婿也，請以私屬導引齊師。';
+  const witness = (quote, mutate = () => {}) => {
+    const [husband, father, woman] = ['p071', 'p072', 'p073'].map(id => ({ localId: scope + id, claims: [], mentions: [] }));
+    const claim = (person, predicate, value, certainty) => ({ subject: person.localId, predicate, value, certainty, evidence: [sourceId] });
+    const kin = claim(husband, 'family-relationship', { relation: 'kin-of', personId: father.localId,
+      kinshipTerm: { zh: '婿' }, subjectRole: 'son-in-law', objectRole: 'father-in-law', intermediaryPersonIds: [woman.localId] }, 'explicit');
+    const marriage = claim(husband, 'family-relationship', { relation: 'spouse-of', personId: woman.localId,
+      unionCategory: 'marriage', subjectRole: 'husband', objectRole: 'wife' }, 'strongly-inferred');
+    const parent = claim(father, 'family-relationship', { relation: 'parent-of', personId: woman.localId,
+      parentage: 'biological', subjectRole: 'father', objectRole: 'daughter' }, 'strongly-inferred');
+    woman.mentionException = 'An unnamed intermediary identified by the in-law relationship.';
+    woman.claims.push(claim(woman, 'name', { kind: 'descriptive-kinship', zh: '珉之女' }, 'strongly-inferred'));
+    husband.claims.push(kin, marriage);
+    father.claims.push(parent);
+    const people = new Map([husband, father, woman].map(person => [person.localId, person]));
+    const names = new Map([[husband, ['裴景暉']], [father, ['珉']]]);
+    mutate({ kin, marriage, parent, woman, names, husband });
+    return inferredIntermediaryWitness(woman, sourceId, quote, passage, people, p => names.get(p) ?? [], normalize);
+  };
+  const exact = '裴景暉，琳兄珉之婿';
+  assert.equal(witness(exact), true);
+  assert.equal(witness('珉之婿'), false);
+  assert.equal(witness('裴景暉，琳兄珉'), false);
+  assert.equal(witness(exact, ({ kin }) => { kin.certainty = 'strongly-inferred'; }), false);
+  assert.equal(witness(exact, ({ kin }) => { kin.value.intermediaryPersonIds = []; }), false);
+  assert.equal(witness(exact, ({ marriage }) => { marriage.value.unionCategory = 'concubinage'; }), false);
+  assert.equal(witness(exact, ({ parent }) => { parent.value.parentage = 'adoptive'; }), false);
+  assert.equal(witness(exact, ({ parent }) => { parent.evidence = [scope + 's0194']; }), false);
+  assert.equal(witness(exact, ({ names, husband }) => names.delete(husband)), false);
+  assert.equal(witness(exact, ({ woman }) => { woman.mentionException = ''; }), false);
+});
+
 test('held: p157 (Tushan mate, English-only Yu) and p049 never bind through this helper', () => {
   assert.equal(bind('p157', 's0272', '是以塗山作儷'), false);
   assert.equal(bind('p157', 's0272'), false);
