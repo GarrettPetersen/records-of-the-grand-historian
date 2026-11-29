@@ -1,5 +1,5 @@
-name: Benchmark native registry reuse on GitHub
-run-name: Restore one existing sealed people registry without rebuilding it
+name: Measure catalog chapter cache access patterns
+run-name: Replay catalog read order from an existing registry
 
 on:
   workflow_dispatch:
@@ -68,39 +68,44 @@ jobs:
           mkdir -p "$(dirname "$helper")"
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$helper?ref=$GITHUB_SHA" > "$helper"
           node "$helper" "$RUNNER_TEMP/shared-people-registry" "$SOURCE"
-      - name: Open the restored exact generation with the production reader
+      - name: Measure bounded chapter read schedules
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           SELECTED_ARTIFACT: ${{ steps.shared-registry.outputs.id }}
         run: |
           set -euo pipefail
           test "$SELECTED_ARTIFACT" = "$EXPECTED_ARTIFACT"
           test ! -e public
+          helper=.github/scripts/people-catalog-read-schedule.mjs
+          mkdir -p "$(dirname "$helper")"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$helper?ref=$GITHUB_SHA" > "$helper"
           node --input-type=module <<'NODEJS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
-          import { readIdentityDossierStore } from './scripts/lib/people-identity-dossier-store.mjs';
-          const input = 'data/people/generated/identity-dossiers/'+process.env.SOURCE;
-          const view = await readIdentityDossierStore(input, new Map());
-          const chapter = view.chapters.get('jinshu:030');
-          assert(chapter?.size > 0);
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {acceptedChapterGroups,measureReadOrder} from './.github/scripts/people-catalog-read-schedule.mjs';
+          const view=await readIdentityDossierStore('data/people/generated/identity-dossiers/'+process.env.SOURCE,new Map());
           try {
-            assert.equal(view.provenance.revision, process.env.SOURCE);
-            assert.equal(view.provenance.identityInputs, process.env.EXPECTED_SEAL);
-            const samples = [...chapter.keys()].slice(0,3);
-            assert.equal(samples.length,3);
-            for (const canonical of samples) assert.equal(view.dossiers.get(canonical)?.id, canonical);
-            const receipt = { source: view.provenance.revision, seal: view.provenance.identityInputs,
-              restoredArtifact: Number(process.env.SELECTED_ARTIFACT), reviewedChapter: 'jinshu/030',
-              nativeDossiersInChapter: chapter.size, sampledDossiersVerified: samples.length,
-              overallDossiers: view.dossiers.size, rebuiltDuringTrial: false, passed: true };
-            fs.writeFileSync(process.env.RUNNER_TEMP+'/native-registry-reuse.json', JSON.stringify(receipt)+'\n', {flag:'wx'});
-            console.log(JSON.stringify(receipt));
-          } finally { view.close(); }
+            assert.equal(view.provenance.identityInputs,process.env.EXPECTED_SEAL);
+            assert.equal(view.localPersonMap.size,258209);
+            const grouped=acceptedChapterGroups(view.localPersonMap);
+            assert.equal(grouped.clusters.length,view.dossiers.size);
+            const matrix=[];
+            for(const batchLimit of [512,1024,2048,4096,8192]) for(const cacheLimit of [4,8,16,32,64])
+              matrix.push(measureReadOrder(grouped,batchLimit,cacheLimit));
+            assert(matrix.every(row=>row.accesses===view.localPersonMap.size));
+            const result={source:process.env.SOURCE,inputSeal:view.provenance.identityInputs,artifact:Number(process.env.SELECTED_ARTIFACT),
+              people:view.localPersonMap.size,chapterGroups:grouped.peoplePerChapter.size,clusters:grouped.clusters.length,
+              baseline:matrix.find(row=>row.batchLimit===1024&&row.cacheLimit===4),matrix,
+              limitation:'Simulates canonical-record lookups only. Resident people are a cache size proxy. No catalog was generated and no runtime or memory savings are assumed.'};
+            fs.writeFileSync(process.env.RUNNER_TEMP+'/catalog-read-order.json',JSON.stringify(result)+'\n',{flag:'wx'});
+            console.log(JSON.stringify({baseline:result.baseline,rows:matrix.length,chapters:result.chapterGroups}));
+          } finally {view.close();}
           NODEJS
       - uses: actions/upload-artifact@v4
         with:
-          name: native-registry-reuse-benchmark
-          path: ${{ runner.temp }}/native-registry-reuse.json
+          name: catalog-read-order-benchmark
+          path: ${{ runner.temp }}/catalog-read-order.json
           retention-days: 3
           if-no-files-found: error
