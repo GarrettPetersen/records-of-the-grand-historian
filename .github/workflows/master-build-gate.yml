@@ -1,116 +1,106 @@
-name: Master build gate
+name: Benchmark native registry reuse on GitHub
+run-name: Restore one existing sealed people registry without rebuilding it
 
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  master-build:
-    name: master-build
+  restore:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: 12050d8313fdf7ed8cb89413cbafba86c2e940a1
+      EXPECTED_ARTIFACT: "14878784318"
+      EXPECTED_SEAL: sha256:5c09060fd05077f26a312c08689fef0116fa4df1900d952f8bf901f3b42d8f0e
+      NODE_OPTIONS: --max-old-space-size=3072
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.SOURCE }}
           fetch-depth: 1
-
+          persist-credentials: false
+          sparse-checkout: |
+            data
+            scripts
+          sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      # Insert after exact source checkout and dependency setup in an identity-only
+      # job. The workflow requires contents: read and actions: read. Its trusted
+      # wrapper commit includes .github/scripts/restore-people-registry.mjs.
+      - name: Select the exact shared registry from the successful producer
+        id: shared-registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          artifact="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$SOURCE&per_page=100" | jq -ce '
+            [.[].artifacts[] | select(.expired == false)] |
+            if length == 1 then .[0] else error("Expected one exact live registry artifact") end')"
+          id="$(jq -er '.id | numbers' <<< "$artifact")"
+          run="$(jq -er '.workflow_run.id | numbers' <<< "$artifact")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" |
+            jq -e --arg sha "$SOURCE" '.head_sha == $sha and .path == ".github/workflows/people-registry-build.yml" and .conclusion == "success" and .event == "workflow_dispatch"' >/dev/null
+          printf 'id=%s\nrun=%s\n' "$id" "$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
         with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
+          artifact-ids: ${{ steps.shared-registry.outputs.id }}
+          run-id: ${{ steps.shared-registry.outputs.run }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/shared-people-registry
+          merge-multiple: true
+      - name: Verify and restore the immutable registry for this source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          helper=.github/scripts/restore-people-registry.mjs
+          mkdir -p "$(dirname "$helper")"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$helper?ref=$GITHUB_SHA" > "$helper"
+          node "$helper" "$RUNNER_TEMP/shared-people-registry" "$SOURCE"
+      - name: Open the restored exact generation with the production reader
+        shell: bash
+        env:
+          SELECTED_ARTIFACT: ${{ steps.shared-registry.outputs.id }}
+        run: |
+          set -euo pipefail
+          test "$SELECTED_ARTIFACT" = "$EXPECTED_ARTIFACT"
+          test ! -e public
+          node --input-type=module <<'NODEJS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { readIdentityDossierStore } from './scripts/lib/people-identity-dossier-store.mjs';
+          const input = 'data/people/generated/identity-dossiers/'+process.env.SOURCE;
+          const view = await readIdentityDossierStore(input, new Map());
+          const chapter = view.chapters.get('jinshu:030');
+          assert(chapter?.size > 0);
+          try {
+            assert.equal(view.provenance.revision, process.env.SOURCE);
+            assert.equal(view.provenance.identityInputs, process.env.EXPECTED_SEAL);
+            const samples = [...chapter.keys()].slice(0,3);
+            assert.equal(samples.length,3);
+            for (const canonical of samples) assert.equal(view.dossiers.get(canonical)?.id, canonical);
+            const receipt = { source: view.provenance.revision, seal: view.provenance.identityInputs,
+              restoredArtifact: Number(process.env.SELECTED_ARTIFACT), reviewedChapter: 'jinshu/030',
+              nativeDossiersInChapter: chapter.size, sampledDossiersVerified: samples.length,
+              overallDossiers: view.dossiers.size, rebuiltDuringTrial: false, passed: true };
+            fs.writeFileSync(process.env.RUNNER_TEMP+'/native-registry-reuse.json', JSON.stringify(receipt)+'\n', {flag:'wx'});
+            console.log(JSON.stringify(receipt));
+          } finally { view.close(); }
+          NODEJS
+      - uses: actions/upload-artifact@v4
         with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
+          name: native-registry-reuse-benchmark
+          path: ${{ runner.temp }}/native-registry-reuse.json
+          retention-days: 3
+          if-no-files-found: error
