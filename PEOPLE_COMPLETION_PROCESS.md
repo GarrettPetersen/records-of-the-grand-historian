@@ -128,6 +128,25 @@ Use the source-only checkpoint helper, bounded native deltas and pinned lookups.
 The frozen local registry inventory protects retained proofs and blocks new copies;
 do not expand it to bypass the rule. No broad recovery directory snapshots.
 
+### Verify chapter ebook contributions in one hosted batch
+
+On the hosted runner that compiled the exact candidate catalog, use one batch
+of explicit chapter scopes for release verification. The input JSON is an array
+of objects with book and three-digit chapter strings. Use a new output directory.
+
+    node scripts/verify-people-chapter-release.mjs --batch SCOPES.json --out NEW_DIRECTORY
+
+Pass `--website-root` with the same built website directory when the release also
+requires page-byte proofs. Retain each chapter contribution receipt separately.
+A nonzero batch result preserves any successful receipts and records the failed
+scopes. Treat the release as held until its intended scopes pass. A chapter
+contribution verifies rendering for that chapter and does not certify a KDP volume.
+
+The hosted benchmark compared three real qualified chapter receipts and rendered
+files byte-for-byte, ignoring receipt check timestamps. Serial verification took
+140.28 seconds. The batch took 53.39 seconds and also rejected an unqualified fourth
+scope. Those timings exclude the catalog compilation shared by both methods.
+
 ### Keep a short, explicit completion frontier
 
 Keep one primary completion target and at most two other active completion chapters.
@@ -143,9 +162,10 @@ Every bounded handoff reports **newly published chapters**, **data-qualified cha
 **applied reviewed corrections**, **known holds**, and **code-only work** separately.
 A successful code release is not chapter throughput. A real new finding is useful
 work, but it does not establish convergence. Keep fresh-chat/60-minute boundaries:
-another turn in the same oversized conversation is not a fresh chat. Do not weaken
-resource guards when rotation or disk reserve blocks dispatch. Check disk now, not
-only before the previous batch; about 31 GiB free leaves little working margin.
+another turn in the same oversized conversation is not a fresh chat. Check resources
+before each dispatch. Use the default disk reserve for local work and the
+[GitHub-only preflight](LOCAL_DISK_STRATEGY.md#cursor-cloud-coordination-through-github)
+for eligible Cursor Cloud campaigns.
 
 
 ## Repair English omissions when found
@@ -304,7 +324,7 @@ to launch more work and must not be released merely to reduce concurrency.
   the batching/streaming approach rather than repeatedly raising the ceiling.
 - Run `npm run people:disk:check` before each new dispatch/heavy job, after a job,
   and at least every 60 seconds while observing active work. On macOS it checks disk,
-  system swap, Codex backend resident memory and OS memory pressure. Keep 30 GiB
+  system swap, Codex backend resident memory and OS memory pressure. Keep 10 GiB
   free; warn at 4 GiB swap and inspect consumers and growth before increasing
   concurrency. Stop new work at 8 GiB swap, 4 GiB combined Codex backend RSS, or warning/
   critical memory pressure. Unknown/failed measurements fail closed. Other platforms

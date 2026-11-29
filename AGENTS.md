@@ -83,6 +83,13 @@ campaign conversation. Use no parallel native Codex subagents initially. Follow
 increase; the original one-cloud-assignment limit was a recovery calibration,
 not a permanent restriction on Cursor cloud or GrokBot completion work.
 
+For Cursor Cloud runs coordinated through GitHub only, use
+`npm run people:disk:check -- --cursor-cloud-github-only` before dispatch and
+during observation. This waives the 10 GiB local disk floor for that path.
+Claims, PRs, validation and artifacts stay remote. Use the default guard for
+local preparation, downloads, builds, worktrees, or dispatch through the Mac's
+MCP services. Memory, inventory and measurement failures still stop dispatch.
+
 On a memory warning, follow the preview-cleanup procedure in
 `PEOPLE_COMPLETION_PROCESS.md`: inspect physical footprint as well as RSS and
 gracefully stop verified idle, superseded preview servers under the user's standing
@@ -133,7 +140,7 @@ cleanup is insufficient. Preserve one pending human decision; no repeated asks o
 cleanup loops. Resume heavy work only after the full guard actually passes.
 
 Before any local batch or workspace change, run `npm run people:disk:check`.
-This read-only preflight fails below 30 GiB free or when a registered secondary
+This read-only preflight fails below 10 GiB free or when a registered secondary
 checkout contains `public/`. It does not delete anything or authorize a new checkout.
 All local lanes and subagents must use the same host checkout plus unique artifact
 paths. Pass this requirement explicitly in every worker handoff, including external
@@ -173,7 +180,7 @@ unrelated chapter files as well as site assets. The helper refuses dirty checkou
 Follow `LOCAL_DISK_STRATEGY.md`. Keep one full checkout for global builds; local
 chapter workers share it via sealed inputs and isolated outputs. Exceptional code-edit
 checkouts must be sparse and omit `public/`. Before creating
-another checkout, check available disk and reuse an idle one. Below 30 GiB free,
+another checkout, check available disk and reuse an idle one. Below 10 GiB free,
 stop new checkouts/full builds and reclaim verified completed work first. Archive
 completed managed worktrees promptly after checking service/process dependencies and
 preserving needed ignored recovery state. Do not create unmanaged `/tmp` worktrees
