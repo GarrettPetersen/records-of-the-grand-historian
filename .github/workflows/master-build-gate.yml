@@ -1,5 +1,5 @@
-name: Verify consumption of an exact full-size Pages output
-run-name: Verify the full-sized master Pages archive consumer
+name: Benchmark the full Pages archive across GitHub runners
+run-name: Verify a full-size hosted Pages archive round trip
 
 on:
   workflow_dispatch:
@@ -76,46 +76,78 @@ jobs:
           (root/'master-pages-packaging-benchmark.json').write_text(json.dumps(result)+'\n')
           PY
 
-      - name: Verify the full-sized hosted archive with the consumer candidate
+      - name: Upload the full Pages archive through GitHub Actions
+        id: fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-archive-transport-fixture-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/master-pages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+    outputs:
+      artifact: ${{ steps.fixture.outputs.artifact-id }}
+      digest: ${{ steps.fixture.outputs.artifact-digest }}
+
+  consume:
+    needs: repackage
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE: "fb3bb03a1313492f3da4330938772c1f265e55a9"
+      GITHUB_ARTIFACT_ID: ${{ needs.repackage.outputs.artifact }}
+      GITHUB_ARTIFACT_DIGEST: ${{ needs.repackage.outputs.digest }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download through the same API as the production consumer
         shell: bash
         run: |
           set -euo pipefail
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/consume-verified-pages-output.py?ref=$GITHUB_SHA" > "$RUNNER_TEMP/consume-pages.py"
-          python3 - <<'PYCODE'
-          import hashlib, importlib.util, json, os, time, zipfile
+          python3 - <<'PY'
+          import importlib.util
+          import json
+          import os
+          import subprocess
+          import time
           from pathlib import Path
+
           root = Path(os.environ["RUNNER_TEMP"])
-          source = os.environ["SOURCE"]
-          repo = os.environ["GITHUB_REPOSITORY"]
           spec = importlib.util.spec_from_file_location("consume_pages", root / "consume-pages.py")
           module = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(module)
-          module.require_protected_master(repo, source)
+          repo = os.environ["GITHUB_REPOSITORY"]
+          source = os.environ["SOURCE"]
+          artifact_id = int(os.environ["GITHUB_ARTIFACT_ID"])
+          artifact_path = f"actions/artifacts/{artifact_id}"
+          asset = module.read_github(repo, artifact_path)
+          assert asset["workflow_run"]["id"] == int(os.environ["GITHUB_RUN_ID"])
+          assert asset["workflow_run"]["head_sha"] == os.environ["GITHUB_SHA"]
+          assert asset["name"] == "pages-archive-transport-fixture-" + os.environ["GITHUB_RUN_ATTEMPT"]
+          assert not asset["expired"]
+          assert 1_400_000_000 < asset["size_in_bytes"] < module.ARTIFACT_LIMIT
+          assert asset["digest"] == "sha256:" + os.environ["GITHUB_ARTIFACT_DIGEST"]
           module.verify_workflow_run(module.read_github(repo, "actions/runs/46283696211"), repo, source)
-          fixture = root / "full-size-master-pages-fixture.zip"
-          packaged = root / "master-pages"
-          with zipfile.ZipFile(fixture, "w", zipfile.ZIP_STORED) as target:
-              for name in sorted(module.FILES):
-                  target.write(packaged / name, name)
-          start = time.perf_counter()
-          zip_sha = module.digest_file(fixture)
-          proof = module.verify_zip(fixture, root/"verified-output", source)
-          assert proof["publicFiles"] == int(os.environ["EXPECTED_FILES"])
+          started = time.perf_counter()
+          download = root / "artifact.zip"
+          with download.open("xb") as output:
+              subprocess.run(["gh", "api", f"repos/{repo}/{artifact_path}/zip"], check=True, stdout=output)
+          downloaded = time.perf_counter()
+          assert download.stat().st_size == asset["size_in_bytes"]
+          assert module.digest_file(download) == asset["digest"][7:]
+          proof = module.verify_zip(download, root / "verified-pages", source)
+          assert proof["publicFiles"] == 18650
           assert proof["projection"] == "sha256:ac590e4a72cc8a88151222d91449964f04251a5895f55ea6f0d416f4e74be467"
-          elapsed = time.perf_counter() - start
-          assert module.digest_file(root/"verified-output"/module.ARCHIVE) == module.digest_file(packaged/module.ARCHIVE)
-          result = {"source":source,"protectedMasterWorkflowVerified":46283696211,"publicFiles":proof["publicFiles"],
-                    "archiveBytes":proof["archiveBytes"],"zipBytes":fixture.stat().st_size,"sha256":zip_sha,
-                    "verificationSeconds":elapsed,"verifiedProjection":proof["projection"],
-                    "createdTestZipOnHostedRunner":True,"fullActionsArtifactRoundTrip":False,"usedDeploymentCredentials":False}
-          (root/"master-pages-consumer-benchmark.json").write_text(json.dumps(result)+"\n")
+          result = {"artifactId": artifact_id, "digest": asset["digest"], "zipBytes": download.stat().st_size,
+                    "downloadSeconds": downloaded - started, "verificationSeconds": time.perf_counter() - downloaded,
+                    "producer": os.environ["GITHUB_SHA"], "source": source, "certified": proof["projection"],
+                    "publicFiles": proof["publicFiles"], "fullActionsArtifactRoundTrip": True, "deploymentAttempted": False}
           print(json.dumps(result))
-          PYCODE
+          (root / "pages-archive-transfer-receipt.json").write_text(json.dumps(result) + "\n")
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: master-pages-consumer-benchmark
-          path: |
-            ${{ runner.temp }}/master-pages-packaging-benchmark.json
-            ${{ runner.temp }}/master-pages-consumer-benchmark.json
+          name: pages-archive-transfer-receipt
+          path: ${{ runner.temp }}/pages-archive-transfer-receipt.json
           if-no-files-found: error
           retention-days: 3
