@@ -400,16 +400,35 @@ adoption, data qualification and live publication separately.
 ### Oversized identity evidence and aggregate extraction authors
 
 Keep the complete source packet and the full plan. Oversized transports split by
-case ownership within the existing byte ceiling. Each part includes the complete
-target chapter and every cited claim and mention unit for its people and anchors.
-Preserve each actual report, producer and sealed part hash. Assign new unreviewed
-parts to independent conversations rather than accumulating every part in one
-context; keep the one-active-cloud-assignment resource profile. Recover an existing
-part's producer and saved result before replacing work. All owned cases must assemble
-exactly once, and every actual part producer must be independent of every extractor.
-The aggregate names a real contributing reviewer and retains the producer of each
-case. Then run the normal full-plan identity validator and publication gates. No
-part itself certifies a chapter. Single cases that exceed the bound stay held.
+case ownership within the sealed byte ceiling. Each part retains the complete
+target chapter and the cited claim and mention units for its people and anchors.
+Use one persistent independent reviewer for each chapter. The reviewer reads the
+complete target source and both English fields once, then pages the owned cases and
+their evidence for each part. Follow `PEOPLE_REMOTE_CONCURRENCY.md` for admission
+across chapters. Resume the existing reviewer conversation and recover captured
+parts by their actual run IDs. Preserve every producer attached to inherited
+parts. All owned cases must assemble exactly once, and every producer must be
+independent of every extractor. The aggregate names a real contributing reviewer
+and retains the producer of each case. Run the normal full-plan identity validator
+and publication gates. Hold a case when its full evidence exceeds the selected policy.
+
+For a prepared retained review, the coordinator can run the scoped read service
+from the synchronized host checkout:
+
+```sh
+node scripts/serve-people-retained-review-evidence.mjs \
+  "$PACKET_DIR" "$PRIVATE_TOKEN_FILE" "$NEW_ADDRESS_FILE" "$BOOK/$CHAPTER" \
+  "$PACKET_SOURCE_SHA" "$SOURCE_PACKET_SHA256" "$NEW_AUDIT_FILE"
+```
+
+Use the exact preparation revision and unprefixed SHA-256 from the native receipt.
+The service validates the full source and transport bytes and binds a short-lived
+listener on loopback. Attach it to the existing authenticated review lane and
+keep its token private. The reviewer reads `review_manifest`, then `chapter_units`
+once and the part's cases and source witnesses through the scoped tools. The
+coordinator captures the actual provider report for each part and measures
+provider input, cached, and output tokens by run ID. The service logs response
+byte counts for transport analysis.
 
 Fresh preparation defaults to 256 KiB parts. Its receipt pins `transportPolicy`
 (`schemaVersion: 1`, `maxBytes`) within the 768 KiB absolute ceiling. Run the read-only
