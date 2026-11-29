@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import { loadCertifiedPeopleSite } from './people-certified-site.mjs';
 import path from 'node:path';
 import { exactSpanAt, PEOPLE_DIR } from './people-content.mjs';
@@ -19,6 +20,28 @@ function previewEnabled() {
   return process.env.PEOPLE_SITE_PREVIEW === '1';
 }
 
+export function indexNestedNameLinks(people) {
+  const links = new Map();
+  for (const person of people) {
+    for (const reference of person.references) {
+      if (!reference.nestedName) continue;
+      const { zh, en } = reference.nestedName;
+      if (!reference.reviewedCaseId || !reference.kinds.includes('inferred-kinship') || reference.mentionRefs.length ||
+          typeof zh !== 'string' || !zh.trim() || (en != null && (typeof en !== 'string' || !en.trim()))) {
+        throw new Error(`Invalid reviewed nested name reference for ${person.id}`);
+      }
+      const chapterId = `${reference.book}:${reference.chapter}`;
+      if (!links.has(chapterId)) links.set(chapterId, new Map());
+      const units = links.get(chapterId);
+      if (!units.has(reference.unitId)) units.set(reference.unitId, new Map());
+      const targets = units.get(reference.unitId);
+      if (targets.has(person.id)) throw new Error(`Duplicate nested name reference for ${person.id} in ${chapterId}:${reference.unitId}`);
+      targets.set(person.id, { personId: person.id, slug: person.slug, names: reference.nestedName });
+    }
+  }
+  return links;
+}
+
 export function loadPeopleSiteContext({ allowMissing = true, allowPreview = previewEnabled() } = {}) {
   const missing = [CATALOG_PATH, SITE_INDEX_PATH].filter((file) => !fs.existsSync(file));
   if (missing.length > 0) {
@@ -29,6 +52,7 @@ export function loadPeopleSiteContext({ allowMissing = true, allowPreview = prev
   // A stored global complete flag is never current publication authority.
   // Both normal and diagnostic contexts qualify the current sealed source scope.
   const context = loadCertifiedPeopleSite();
+  context.nestedNameLinks = indexNestedNameLinks(context.catalog.people);
   if (!allowPreview) return context;
   return {
     ...context,
@@ -48,7 +72,7 @@ export function chapterPeopleContext(siteContext, book, chapter) {
     if (!mentionsByUnit.has(mention.unit.id)) mentionsByUnit.set(mention.unit.id, []);
     mentionsByUnit.get(mention.unit.id).push(mention);
   }
-  return { chapterId, record, mentionsByUnit };
+  return { chapterId, record, mentionsByUnit, nestedNamesByUnit: siteContext.nestedNameLinks?.get(chapterId) };
 }
 
 function linkedRanges(text, mentions, language) {
@@ -126,7 +150,22 @@ export function renderUnitWithPeople({
   chineseWordSpans = language === 'zh',
 }) {
   const mentions = chapterContext?.mentionsByUnit.get(unitId) ?? [];
-  return renderPersonLinkedText({ text, mentions, language, hrefPrefix, hrefForPerson, chineseWordSpans });
+  const linked = renderPersonLinkedText({ text, mentions, language, hrefPrefix, hrefForPerson, chineseWordSpans });
+  const nestedNames = chapterContext?.nestedNamesByUnit?.get(unitId);
+  if (!nestedNames) return linked;
+  const adjacentLinks = [];
+  for (const target of nestedNames.values()) {
+    const name = target.names[language];
+    if (!name || mentions.some(mention => mention.personId === target.personId && mention.spans[language]?.length)) continue;
+    if (!String(text).includes(name)) {
+      throw new Error(`Reviewed nested name ${target.personId} is absent from ${language}-${unitId}`);
+    }
+    const href = hrefForPerson ? hrefForPerson(target) : `${hrefPrefix}${target.slug}.html`;
+    if (!href) throw new Error(`No person-link target for ${target.personId}`);
+    adjacentLinks.push(`<sup class="person-nested-link"><a class="person-link" href="${escapeHtml(href)}" ` +
+      `data-nested-person-id="${escapeHtml(target.personId)}">${escapeHtml(name)}</a></sup>`);
+  }
+  return adjacentLinks.length ? `${linked} ${adjacentLinks.join(' ')}` : linked;
 }
 
 export function peopleSentenceAnchor(language, unitId) {
@@ -170,5 +209,33 @@ export function peopleSiteSelfTest() {
   } catch (error) {
     if (!String(error.message).includes('Overlapping rendered person spans')) throw error;
   }
+  const relative = 'per_1123456789ABCDEFGHJK';
+  const chapter = { book: 'fixture', chapter: '001', mentions };
+  mentions[0].unit = { id: 's0001' };
+  const related = {
+    id: relative,
+    slug: 'fan-relative-11234567',
+    references: [{
+      book: chapter.book, chapter: chapter.chapter, unitId: 's0001', kinds: ['inferred-kinship'],
+      reviewedCaseId: 'reviewed-case', mentionRefs: [], nestedName: { en: 'Li Qing', zh: '李清' },
+    }],
+  };
+  const fixture = {
+    active: true,
+    siteIndex: { chapters: { 'fixture:001': chapter, 'fixture:002': { mentions: [] } } },
+    nestedNameLinks: indexNestedNameLinks([related]),
+  };
+  const chapterContext = chapterPeopleContext(fixture, 'fixture', 1);
+  const rendered = renderUnitWithPeople({ unitId: 's0001', text: 'Fan Ye met Fan Ye and Li Qing.', language: 'en', chapterContext });
+  assert.match(rendered, /data-person-id="per_0123456789ABCDEFGHJK">Fan Ye<\/a> and Li Qing\. <sup class="person-nested-link">/u);
+  assert.match(rendered, /data-nested-person-id="per_1123456789ABCDEFGHJK">Li Qing<\/a><\/sup>/u);
+  const renderedChinese = renderUnitWithPeople({ unitId: 's0001', text: '范曄見李清。', language: 'zh', chapterContext });
+  assert.match(renderedChinese, /data-nested-person-id="per_1123456789ABCDEFGHJK">李清<\/a><\/sup>/u);
+  const otherChapter = chapterPeopleContext(fixture, 'fixture', 2);
+  assert.equal(renderUnitWithPeople({ unitId: 's0001', text: 'Fan Ye', language: 'en', chapterContext: otherChapter }), 'Fan Ye');
+  assert.throws(() => renderUnitWithPeople({ unitId: 's0001', text: '范曄至。', language: 'zh', chapterContext }), /Reviewed nested name .* is absent/u);
+  const unreviewed = structuredClone(related);
+  delete unreviewed.references[0].reviewedCaseId;
+  assert.throws(() => indexNestedNameLinks([unreviewed]), /Invalid reviewed nested name reference/u);
   console.log('people-site self-test: ok');
 }
