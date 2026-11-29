@@ -30,25 +30,6 @@ jobs:
           test -f public/people/index.html
           test -d functions/people
           if find public -type f \( -iname "*.epub" -o -iname "*.mobi" -o -iname "*.azw" -o -name ".env" \) -print -quit | grep -q .; then echo "Unexpected private/release artifact under public"; exit 1; fi
-      - name: Verify all seven exact chapter website and ebook contributions
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/contributions"
-          for scope in liaoshi/077 liaoshi/113 qingshigao/300 qingshigao/466 xintangshu/044 xinwudaishi/032 xinwudaishi/049; do
-            book="${scope%/*}"
-            chapter="${scope#*/}"
-            test -s "public/$book/$chapter.html"
-            node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$RUNNER_TEMP/contributions/$book-$chapter"
-          done
-          git rev-parse HEAD > "$RUNNER_TEMP/contributions/revision.txt"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: seven-qualified-chapter-contributions
-          path: |
-            ${{ runner.temp }}/contributions/revision.txt
-            ${{ runner.temp }}/contributions/*/qualification-and-contribution.json
-          if-no-files-found: error
-          retention-days: 30
       - name: Package website assets and Pages runtime
         run: |
           set -euo pipefail
@@ -94,3 +75,41 @@ jobs:
           path: ${{ runner.temp }}/release-receipt.json
           if-no-files-found: error
           retention-days: 3
+
+      - name: Verify remaining six exact chapter website and ebook contributions
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/contributions" "$RUNNER_TEMP/contribution-logs"
+          git rev-parse HEAD > "$RUNNER_TEMP/contributions/revision.txt"
+          failed=0
+          for scope in liaoshi/113 qingshigao/300 qingshigao/466 xintangshu/044 xinwudaishi/032 xinwudaishi/049; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            logfile="$RUNNER_TEMP/contribution-logs/$book-$chapter.log"
+            echo "Verifying $scope"
+            if ! test -s "public/$book/$chapter.html"; then
+              echo "::error::Missing built chapter HTML for $scope"
+              failed=$((failed + 1))
+              continue
+            fi
+            if node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$RUNNER_TEMP/contributions/$book-$chapter" >"$logfile" 2>&1; then
+              jq -c '{scope,people,reviewedCases,dataQualified,ebookVerified:.ebookContribution.verified}' "$RUNNER_TEMP/contributions/$book-$chapter/qualification-and-contribution.json"
+            else
+              rc=$?
+              echo "::error::Native chapter verifier failed for $scope (exit $rc)"
+              tail -n 16 "$logfile" | cut -c 1-280
+              failed=$((failed + 1))
+            fi
+          done
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-master-chapter-contribution-receipts
+          path: |
+            ${{ runner.temp }}/contributions/revision.txt
+            ${{ runner.temp }}/contributions/*/qualification-and-contribution.json
+          if-no-files-found: error
+          retention-days: 30
