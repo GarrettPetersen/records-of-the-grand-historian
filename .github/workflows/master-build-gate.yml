@@ -117,7 +117,7 @@ jobs:
                           assert all(case["verdict"] == "approve" for case in review["reviews"])
                           seen.update(actual)
                           (target / f"report-{index:03d}.json").write_bytes(body)
-                      assert seen == {case["id"] for case in packet["plan"]["cases"]} and len(seen) == row["caseCount"]
+                      assert seen == {case["id"] for case in packet["plan"]["cases"]} and len(seen) == row["cases"]
                       preserved.append({"scope":row["scope"],"originalAsset":asset_id,"originalPacketSha256":row["packetSha256"],
                                         "approvals":len(seen),"parts":len(row["parts"]),"verifiedTransports":transport_count})
           assert len(preserved) == 36 and sum(row["approvals"] for row in preserved) == 1136
