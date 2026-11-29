@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadDotenv } from './load-dotenv.mjs';
+
+const metricNames = ['totalTokens', 'cacheReadTokens', 'rawCostCents', 'chargedCents'];
+const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+const agentPattern = new RegExp(`^bc-${uuid}$`, 'u');
+const runPattern = new RegExp(`^run-${uuid}$`, 'u');
+
+function bindingsFrom(input) {
+  if (input?.schemaVersion !== 1 || !Array.isArray(input.runs) || !input.runs.length) {
+    throw new Error('Expected schemaVersion 1 and a nonempty runs array');
+  }
+  const bindings = new Map();
+  for (const { agentId, runId, scopes, role } of input.runs) {
+    if (!agentPattern.test(agentId) || !runPattern.test(runId) || !['owner', 'reviewer'].includes(role)
+      || !Array.isArray(scopes) || !scopes.length || scopes.some(scope => !/^[a-z0-9_]+\/\d{3}$/u.test(scope))) {
+      throw new Error('Every run needs a Cursor agent ID, run ID, role, and chapter scopes');
+    }
+    const binding = { agentId, runId, scopes: [...new Set(scopes)].sort(), role };
+    const existing = bindings.get(runId);
+    if (existing && JSON.stringify(existing) !== JSON.stringify(binding)) {
+      throw new Error(`Conflicting scope, role, or agent for ${runId}`);
+    }
+    bindings.set(runId, binding);
+  }
+  return [...bindings.values()];
+}
+
+function aggregate(runs) {
+  return Object.fromEntries(metricNames.map(name => {
+    const reported = runs.map(run => run.metrics?.[name]).filter(Number.isFinite);
+    return [name, {
+      observed: reported.length ? reported.reduce((sum, value) => sum + value, 0) : null,
+      reportedRuns: reported.length,
+      expectedRuns: runs.length,
+    }];
+  }));
+}
+
+export async function reconcilePeopleCursorUsage(input, getUsage) {
+  const bindings = bindingsFrom(input);
+  const byAgent = Map.groupBy(bindings, binding => binding.agentId);
+  const reports = [];
+  for (const [agentId, assigned] of byAgent) {
+    const provider = await getUsage(agentId);
+    if (!Array.isArray(provider?.runs)) throw new Error(`Missing provider usage list for ${agentId}`);
+    const usageByRun = new Map();
+    for (const row of provider.runs) {
+      if (!runPattern.test(row.runId) || usageByRun.has(row.runId)) {
+        throw new Error(`Invalid or duplicate provider run ID for ${agentId}`);
+      }
+      usageByRun.set(row.runId, row);
+    }
+    function runMetrics(runId) {
+      const row = usageByRun.get(runId);
+      if (!row) return null;
+      return Object.fromEntries(metricNames.map(name => {
+        const value = (name.endsWith('Tokens') ? row.usage : row.cost)?.[name];
+        if (value != null && (!Number.isFinite(value) || value < 0)) {
+          throw new Error(`Invalid ${name} for ${runId}`);
+        }
+        return [name, value ?? null];
+      }));
+    }
+    const runs = assigned.map(binding => ({ ...binding, metrics: runMetrics(binding.runId) }));
+    const assignedIds = new Set(assigned.map(binding => binding.runId));
+    const unattributed = [...usageByRun.keys()].filter(id => !assignedIds.has(id));
+    reports.push({ runs, unattributed: unattributed.map(runId => ({ agentId, runId, metrics: runMetrics(runId) })) });
+  }
+  const runs = reports.flatMap(report => report.runs);
+  const unattributed = reports.flatMap(report => report.unattributed);
+  const assignedRuns = new Map(runs.map(run => [run.runId, run]));
+  const unattributedIds = new Set();
+  for (const run of unattributed) {
+    if (assignedRuns.has(run.runId) || unattributedIds.has(run.runId)) {
+      throw new Error(`Provider run appeared under multiple agents: ${run.runId}`);
+    }
+    unattributedIds.add(run.runId);
+  }
+  const groups = Map.groupBy(runs, run => run.scopes.join(','));
+  return {
+    schemaVersion: 1,
+    observedAt: new Date().toISOString(),
+    totals: aggregate(runs),
+    scopeTotals: [...groups.values()].map(group => ({ scopes: group[0].scopes, totals: aggregate(group) })),
+    runs,
+    unattributed,
+    unattributedTotals: aggregate(unattributed),
+    includedAllowanceUsed: null,
+  };
+}
+
+async function main(args) {
+  const usage = `Usage: node scripts/reconcile-people-cursor-usage.mjs BINDINGS.json
+Run from the repository root using the coordinator's CURSOR_API_KEY. Outputs JSON to stdout.
+Input: {"schemaVersion":1,"runs":[{"agentId":"bc-<UUID>","runId":"run-<UUID>","scopes":["jinshu/053"],"role":"reviewer"}]}
+Record exact run IDs and all chapter scopes at dispatch. Include failed, superseded, and repair runs.
+Each scope total groups runs with that exact scope set. Multi-chapter runs stay shared.
+Unattributed and missing run usage stays explicit. Charges do not measure included allowance consumption.`;
+  if (args.length === 1 && args[0] === '--help') return console.log(usage);
+  if (args.length !== 1) throw new Error(usage);
+  const input = JSON.parse(await readFile(args[0], 'utf8'));
+  loadDotenv(process.cwd());
+  const apiKey = process.env.CURSOR_API_KEY;
+  if (!apiKey) throw new Error('CURSOR_API_KEY is required');
+  const { Agent } = await import('@cursor/sdk');
+  const receipt = await reconcilePeopleCursorUsage(input, async agentId => {
+    try {
+      return await Agent.getUsage(agentId, { runtime: 'cloud', apiKey });
+    } catch {
+      throw new Error(`Cursor usage read failed for ${agentId}`);
+    }
+  });
+  console.log(JSON.stringify(receipt, null, 2));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

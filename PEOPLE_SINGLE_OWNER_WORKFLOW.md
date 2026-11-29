@@ -130,6 +130,15 @@ separate. Compare total cost per published chapter, including rework, rather tha
 model price or extraction throughput. A fresh conversation does not universally
 imply a cold cache; keep stable prompt/tool prefixes, but measure provider caching.
 
+For Cursor, keep exact agent IDs, run IDs, roles, and chapter scope sets at
+dispatch, including failed, superseded, and repair runs. After draining, run
+`node scripts/reconcile-people-cursor-usage.mjs BINDINGS.json` from the repository
+root to join those bindings to the provider's run usage. Retain the bindings
+and reconciliation output. A shared run stays under its full scope set. Missing
+fields and unbound provider runs are visible in the receipt. Bind those runs
+only when an authoritative record establishes their scopes. Provider charges
+and usage value do not establish how much included allowance was consumed.
+
 The host validates exact candidate/report bytes, publishes with the normal gates,
 checks backlinks/person search and ebook eligibility, pushes completed chapters to
 staging and releases master at the established milestone. A draft, API deployment,
