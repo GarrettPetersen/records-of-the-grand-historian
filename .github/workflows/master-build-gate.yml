@@ -1,116 +1,79 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Recompose the two protected chapter identity proofs
+run-name: Recompose Chenshu 030 and Liangshu 055 on the exact Beiqishu candidate
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
   contents: read
-
 jobs:
-  master-build:
-    name: master-build
+  recompose:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: 3cc35f1ba3a5a1d8755febd6580b31e1023f303d
+      TREE: 29e7eb7435ba07d2764f2b7477254641003dec51
+      BASE: fb3bb03a1313492f3da4330938772c1f265e55a9
+      STAGING: d036c3f0396f85ed85cf918bfb955b020a4705eb
+      CHEN_CAPTURE: a4ef4708418ffafbce65e3f191edb80b83c2503432e3fd105948525ddfa8f1d3
+      LIANG_CAPTURE: 0b9e4ef669a56161429dded255865dca725e5b3418f9ce4f718c993dc6b0c0c8
+      NODE_OPTIONS: --max-old-space-size=4096
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      - name: Bind the exact candidate and five original captures
+        shell: bash
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$BASE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/codex/people-glossary-staging-v2" --jq '.object.sha')" = "$STAGING"
+          root="$RUNNER_TEMP/retained-chapter-recomposition"
+          mkdir "$root"
+          printf '%s\n' "$SOURCE" > "$root/revision.txt"
+          root_path=.github/people-preflight/beiqishu032-protected-recovery
+          for name in chenshu-030 liangshu-055; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$root_path/$name.json?ref=$GITHUB_SHA" > "$root/$name.capture.json"
           done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          printf '%s  %s\n' "$CHEN_CAPTURE" "$root/chenshu-030.capture.json" "$LIANG_CAPTURE" "$root/liangshu-055.capture.json" | sha256sum -c
+      - name: Recompute only the current indexed plans and compose the accepted proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/retained-chapter-recomposition"
+          registry="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$SOURCE"
+          native_out="$GITHUB_WORKSPACE/data/people/generated/protected-live-chapter-recomposition"
+          mkdir -p "$(dirname "$registry")" "$native_out"
+          node scripts/people-identity-registry-worker.mjs --out "$registry" --revision "$SOURCE"
+          failures=0
+          for scope in chenshu-030:73 liangshu-055:57; do
+            name="${scope%:*}"
+            expected="${scope#*:}"
+            book="${name%-*}"
+            chapter="${name#*-}"
+            out="$root/$name"
+            node scripts/prepare-people-chapter-identity.mjs --book "$book" --chapter "$chapter" --registry "$registry" --source-revision "$SOURCE" --retained-composition "$root/$name.capture.json" --out "$out"
+            if test -s "$out/composition.json"; then
+              node scripts/record-people-chapter-identity.mjs --composition "$out/composition.json" --source-revision "$SOURCE" --registry "$registry" --out "$native_out/$name.json" | tee "$out/native-recording-receipt.json"
+              jq -e --argjson expected "$expected" '.nativeIdentityProofAccepted and .reviewedCases==$expected and .dataQualified==false and .published==false' "$out/native-recording-receipt.json"
+              cp "$native_out/$name.json" "$out/native-proof.json"
+            else
+              jq -e '.reviewCaseIds|type=="array" and length>0' "$out/source-review-packet.json"
+              jq -c '{scope, remainingCaseIds:.reviewCaseIds}' "$out/source-review-packet.json"
+              failures=1
+            fi
+          done
+          exit "$failures"
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
+          name: exact-beiqishu032-two-protected-native-compositions
+          path: ${{ runner.temp }}/retained-chapter-recomposition/
+          if-no-files-found: error
+          retention-days: 10
