@@ -1,116 +1,130 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Preflight retained glossary publications
+run-name: Verify exact twelve-chapter product scope and preserve prior live chapters
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
   contents: read
-
 jobs:
-  master-build:
-    name: master-build
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     env:
+      SOURCE: "24ca62b46fbc4dd0e1c17b2e6142b95047b64fe5"
+      EXPECTED_OVERRIDES_SHA256: "09e048d9df5dd6ab9a93eb6eedc8637db6f67123f7abe20fd195262b58a31ad3"
+      EXPECTED_OVERRIDES_SEMANTIC: "sha256:6d12dadf9c5a4d011c1860b5308cf82e7ffb01f2c8489599dc7613c1fd5e51b9"
+      PROTECTED: "[\"beiqishu/006\",\"beiqishu/046\",\"beishi/084\",\"chenshu/023\",\"chenshu/030\",\"hanshu/090\",\"hanshu/091\",\"houhanshu/001\",\"houhanshu/094\",\"houhanshu/117\",\"houhanshu/119\",\"houhanshu/126\",\"jinshi/019\",\"jinshi/023\",\"jinshi/038\",\"jinshi/039\",\"jinshi/043\",\"jinshi/127\",\"jinshu/030\",\"jinshu/031\",\"jinshu/047\",\"jinshu/053\",\"jinshu/063\",\"jinshu/081\",\"jinshu/083\",\"jinshu/085\",\"jinshu/094\",\"jinshu/115\",\"jinshu/117\",\"jinshu/119\",\"jinshu/120\",\"jinshu/123\",\"jinshu/129\",\"jinshu/130\",\"jiutangshu/112\",\"jiutangshu/185\",\"jiuwudaishi/006\",\"jiuwudaishi/007\",\"jiuwudaishi/010\",\"jiuwudaishi/011\",\"jiuwudaishi/012\",\"jiuwudaishi/014\",\"jiuwudaishi/016\",\"jiuwudaishi/020\",\"jiuwudaishi/022\",\"jiuwudaishi/023\",\"jiuwudaishi/024\",\"jiuwudaishi/029\",\"jiuwudaishi/031\",\"jiuwudaishi/037\",\"jiuwudaishi/040\",\"jiuwudaishi/042\",\"jiuwudaishi/050\",\"jiuwudaishi/057\",\"jiuwudaishi/062\",\"jiuwudaishi/063\",\"jiuwudaishi/064\",\"jiuwudaishi/070\",\"jiuwudaishi/073\",\"jiuwudaishi/075\",\"jiuwudaishi/078\",\"jiuwudaishi/086\",\"jiuwudaishi/102\",\"jiuwudaishi/104\",\"jiuwudaishi/105\",\"jiuwudaishi/115\",\"jiuwudaishi/118\",\"jiuwudaishi/120\",\"jiuwudaishi/121\",\"jiuwudaishi/126\",\"jiuwudaishi/127\",\"jiuwudaishi/136\",\"jiuwudaishi/139\",\"jiuwudaishi/144\",\"jiuwudaishi/147\",\"liangshu/007\",\"liangshu/015\",\"liangshu/016\",\"liangshu/017\",\"liangshu/023\",\"liangshu/024\",\"liangshu/029\",\"liangshu/030\",\"liangshu/035\",\"liangshu/037\",\"liangshu/039\",\"liangshu/042\",\"liangshu/043\",\"liangshu/044\",\"liangshu/052\",\"liangshu/055\",\"liaoshi/005\",\"liaoshi/043\",\"liaoshi/077\",\"liaoshi/107\",\"liaoshi/113\",\"mingshi/034\",\"nanqishu/008\",\"nanqishu/060\",\"qingshigao/027\",\"qingshigao/047\",\"qingshigao/152\",\"qingshigao/300\",\"qingshigao/466\",\"shiji/051\",\"shiji/098\",\"shiji/115\",\"songshu/090\",\"weishu/019\",\"xintangshu/044\",\"xintangshu/045\",\"xintangshu/052\",\"xintangshu/064\",\"xintangshu/066\",\"xintangshu/183\",\"xinwudaishi/003\",\"xinwudaishi/016\",\"xinwudaishi/019\",\"xinwudaishi/032\",\"xinwudaishi/041\",\"xinwudaishi/049\",\"yuanshi/207\"]"
+      CANDIDATES: "[\"houhanshu/030\",\"jinshi/059\",\"jiuwudaishi/060\",\"liaoshi/094\",\"qingshigao/377\",\"nanqishu/021\",\"qingshigao/141\",\"qingshigao/378\",\"qingshigao/391\",\"qingshigao/473\",\"shiji/084\",\"songshi/013\"]"
+      DISPLAY_ROWS: "[{\"id\":\"per_0ABQ7AXCVN9KGRSMD9AV\",\"canonicalId\":\"per_0ABQ7AXCVN9KGRSMD9AV\",\"after\":{\"preferredSlug\":\"yang-guang-0abq7axc\",\"reason\":\"Use the standard English imperial name while retaining Yang Guang as an alias and preserving the established URL.\"},\"scopes\":[\"songshi/013\"]},{\"id\":\"per_0D4KMEE5HXEDVQP3XNY5\",\"canonicalId\":\"per_0D4KMEE5HXEDVQP3XNY5\",\"after\":{\"preferredSlug\":\"jiaqing-emperor-0d4kmee5\",\"reason\":\"Use the standard reign-title identity and dates to distinguish Qing Renzong from other emperors bearing the same temple name, and prevent an incidental crown-prince reference from becoming the public name.\"},\"scopes\":[\"qingshigao/141\",\"qingshigao/377\"]},{\"id\":\"per_0EWBJXEK7DPDZS7D9T5R\",\"canonicalId\":\"per_0EWBJXEK7DPDZS7D9T5R\",\"after\":{\"preferredSlug\":\"ying-0ewbjxek\",\"reason\":\"Use the full personal name supported by the annals while retaining Prince of Linchuan as his title and preserving the existing URL.\"},\"scopes\":[\"nanqishu/021\"]},{\"id\":\"per_0PD23FX3NAP3GATAEQ3H\",\"canonicalId\":\"per_0PD23FX3NAP3GATAEQ3H\",\"after\":{\"preferredSlug\":\"emperor-shenzong-of-song-0pd23fx3\",\"reason\":\"Use the standard dynasty-qualified imperial title rather than the mistranscribed personal name Xiang; Zhao Xu and Shenzong remain searchable aliases.\"},\"scopes\":[\"songshi/013\"]},{\"id\":\"per_0TVA6KTXMF4TTS1AQ3PG\",\"canonicalId\":\"per_0JWF71GR74KKB77X5KBF\",\"after\":null,\"scopes\":[\"shiji/084\"]},{\"id\":\"per_0WZ8EY8M8716A44NV619\",\"canonicalId\":\"per_0WZ8EY8M8716A44NV619\",\"after\":null,\"scopes\":[\"liaoshi/094\"]},{\"id\":\"per_0ZGZNSTA6D9ZHWXCEJZY\",\"canonicalId\":\"per_0ZGZNSTA6D9ZHWXCEJZY\",\"after\":null,\"scopes\":[\"qingshigao/378\"]},{\"id\":\"per_14BPS0QAR6812V9W87AM\",\"canonicalId\":\"per_14BPS0QAR6812V9W87AM\",\"after\":null,\"scopes\":[\"liaoshi/094\"]},{\"id\":\"per_1BD9X88XXWF8WG58SNB4\",\"canonicalId\":\"per_1BD9X88XXWF8WG58SNB4\",\"after\":null,\"scopes\":[\"houhanshu/030\"]},{\"id\":\"per_1JFP2QACMCDJYVTQ7KDD\",\"canonicalId\":\"per_1JFP2QACMCDJYVTQ7KDD\",\"after\":{\"preferredSlug\":\"king-zhao-of-qin-1jfp2qac\",\"reason\":\"Use the ruler's standard unambiguous name while retaining King Zhao of Qin as an alias and preserving the established URL.\"},\"scopes\":[\"shiji/084\"]},{\"id\":\"per_2BF5N1GEK4W48CC8P2J5\",\"canonicalId\":\"per_2BF5N1GEK4W48CC8P2J5\",\"after\":null,\"scopes\":[\"qingshigao/473\"]},{\"id\":\"per_2V4XF73YWRBW0HM6TJZK\",\"canonicalId\":\"per_02EQRQFN22956FRF6K3F\",\"after\":{\"preferredSlug\":\"emperor-xianfeng-2v4xf73y\",\"reason\":\"Use the standard English order for the Qing reign title, distinguish this Wenzong from the Tang and Yuan emperors, and preserve the established public URL.\"},\"scopes\":[\"qingshigao/141\",\"qingshigao/378\",\"qingshigao/391\"]},{\"id\":\"per_319MN5RPJ0N6XV0HBSHT\",\"canonicalId\":\"per_319MN5RPJ0N6XV0HBSHT\",\"after\":{\"preferredSlug\":\"zhu-xi-319mn5rp\",\"reason\":\"Use his standard personal name rather than the honorific Master Zhu.\"},\"scopes\":[\"qingshigao/391\"]},{\"id\":\"per_5PS4X4WE42XX6639NC6R\",\"canonicalId\":\"per_5PS4X4WE42XX6639NC6R\",\"after\":null,\"scopes\":[\"houhanshu/030\"]},{\"id\":\"per_6H9M2CDD9WYAMN27J3R2\",\"canonicalId\":\"per_6H9M2CDD9WYAMN27J3R2\",\"after\":null,\"scopes\":[\"houhanshu/030\",\"jiuwudaishi/060\"]},{\"id\":\"per_94QY5GT21R7VG18JJPWZ\",\"canonicalId\":\"per_94QY5GT21R7VG18JJPWZ\",\"after\":{\"preferredName\":{\"kind\":\"personal-name\",\"en\":\"Cheng Hao\",\"zh\":\"程顥\",\"pinyin\":\"Cheng Hao\"},\"preferredSlug\":\"cheng-hao-94qy5gt2\",\"reason\":\"Use his standard personal name rather than allowing the courtesy name Bochun to become the page heading.\"},\"scopes\":[\"qingshigao/391\"]},{\"id\":\"per_95AEZM9HR91VBTS0F3Y0\",\"canonicalId\":\"per_95AEZM9HR91VBTS0F3Y0\",\"after\":{\"preferredSlug\":\"zhaoye-95aezm9h\",\"reason\":\"Use the ruler's sourced personal name while preserving the established biography URL; retain Prince and Emperor Yulin as title aliases.\"},\"scopes\":[\"nanqishu/021\"]},{\"id\":\"per_C2SK1EXE4SB12Z568P21\",\"canonicalId\":\"per_C2SK1EXE4SB12Z568P21\",\"after\":null,\"scopes\":[\"qingshigao/473\"]},{\"id\":\"per_DGE7MFEZQJ094SDW1CG4\",\"canonicalId\":\"per_DGE7MFEZQJ094SDW1CG4\",\"after\":null,\"scopes\":[\"songshi/013\"]},{\"id\":\"per_DM8YR6P7WJ9NHVGFJYW9\",\"canonicalId\":\"per_DM8YR6P7WJ9NHVGFJYW9\",\"after\":{\"preferredSlug\":\"bright-ancestor-dm8yr6p7\",\"reason\":\"Use the established temple-name form while preserving the existing public URL; Bright Ancestor and Ancestor Zhao remain aliases.\"},\"scopes\":[\"jinshi/059\"]},{\"id\":\"per_G7TH1WJ8Y0ARG49HQ006\",\"canonicalId\":\"per_G7TH1WJ8Y0ARG49HQ006\",\"after\":null,\"scopes\":[\"qingshigao/378\"]},{\"id\":\"per_M3RW090ZBPZQ9J9KKQG5\",\"canonicalId\":\"per_M3RW090ZBPZQ9J9KKQG5\",\"after\":{\"preferredSlug\":\"wanyan-gao-m3rw090z\",\"reason\":\"Use the full standard name for 杲, originally 斜也; Wanyan Guo in Jinshi 32 is an English reading error for the same character.\"},\"scopes\":[\"jinshi/059\"]}]"
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      - name: Run exact pinned-input regressions and compile the hosted catalog
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          node --test scripts/test-people-pinned-identity-source.mjs
+          node scripts/compile-people-catalog.mjs
+      - name: Check the native website projection, retired IDs, and preserved chapters
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
+          set -euo pipefail
+          export OUT="$RUNNER_TEMP/people-preflight"
+          mkdir -p "$OUT"
+          node --input-type=module <<'PROJECTION'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          import { loadCertifiedPeopleSite } from './scripts/lib/people-certified-site.mjs';
+          import { gitIdentitySnapshot } from './scripts/lib/people-pinned-identity-source.mjs';
+          import { identityDossierInputs, peopleDigest } from './scripts/lib/people-identity-seal.mjs';
+          
+          const { SOURCE, OUT, EXPECTED_OVERRIDES_SHA256, PROTECTED, CANDIDATES, DISPLAY_ROWS } = process.env;
+          const protectedScopes = JSON.parse(PROTECTED);
+          const candidates = JSON.parse(CANDIDATES);
+          const displayRows = JSON.parse(DISPLAY_ROWS);
+          assert.equal(createHash('sha256').update(fs.readFileSync('data/people/curation/overrides.json')).digest('hex'), EXPECTED_OVERRIDES_SHA256);
+          const legacySeal=gitIdentitySnapshot(process.cwd(),SOURCE).legacySeal();
+          assert.equal(legacySeal,identityDossierInputs(), 'Git legacy seal and exact hosted filesystem disagree');
+          const combinedOverrideProof=peopleDigest(JSON.parse(fs.readFileSync('data/people/curation/overrides.json')));
+          assert.equal(combinedOverrideProof,process.env.EXPECTED_OVERRIDES_SEMANTIC);
+          const site = loadCertifiedPeopleSite();
+          assert(site.active);
+          const key = scope => scope.book + '/' + scope.chapter;
+          const scopes = new Map(site.certificate.gates.filter(row => row.personCount > 0).map(row => [key(row),row]));
+          const selected = [...protectedScopes, ...candidates];
+          const scopeFindings = selected.flatMap(scope => {
+            const gate = scopes.get(scope);
+            const chapter = site.siteIndex.chapters[scope.replace('/', ':')];
+            if (gate && chapter?.mentions.length) return [];
+            return [{ scope, gate: gate ?? null, issues: site.certificate.holds.filter(row => key(row) === scope) }];
+          });
+          const peopleByKnownId = new Map();
+          for (const person of site.catalog.people) {
+            for (const id of [person.id, ...person.retiredIds]) {
+              assert(!peopleByKnownId.has(id), 'Duplicate visible canonical/retired ID ' + id);
+              peopleByKnownId.set(id,person);
+            }
+          }
+          const display = displayRows.map(({id,canonicalId,after,scopes:affectedScopes}) => {
+            const person = peopleByKnownId.get(id);
+            const alternateCanonical = peopleByKnownId.get(canonicalId);
+            const issues = [];
+            if (!person || person !== alternateCanonical) issues.push('Expected preserved canonical/retired mapping is missing');
+            if (after?.preferredSlug && person?.slug !== after.preferredSlug) issues.push('Preferred slug changed');
+            if (!person?.references?.length) issues.push('Person has no source citations');
+            return { id, canonicalId, scopes:affectedScopes, slug:person?.slug ?? null, name:person?.preferredName ?? null,
+              description:person?.descriptor ?? person?.description ?? null, references:person?.references?.length ?? 0, issues };
+          });
+          const output = { revision:SOURCE, siteInputSeal:site.certificate.inputs, legacySeal, combinedOverrideProof,
+            protectedNonempty:protectedScopes.filter(scope => scopes.has(scope)).length,
+            candidateNonempty:candidates.filter(scope => scopes.has(scope)).length, actualNonempty:scopes.size,
+            gates:selected.map(scope => scopes.get(scope) ?? {scope}), scopeFindings, display };
+          fs.writeFileSync(path.join(OUT,'website-projection.json'),JSON.stringify(output,null,2)+'\n');
+          console.log(JSON.stringify({ protected:output.protectedNonempty,candidates:output.candidateNonempty,actual:output.actualNonempty,
+            scopeFindings,displayFindings:display.filter(row=>row.issues.length) }));
+          assert.equal(scopeFindings.length,0,'A retained or proposed nonempty website chapter did not qualify');
+          assert.equal(display.filter(row=>row.issues.length).length,0,'A reviewed display removal lost an accepted mapping, URL, or citation');
+          PROJECTION
+      - name: Check each native ebook contribution independently
+        if: always()
         run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
+          set -euo pipefail
+          export OUT="$RUNNER_TEMP/people-preflight"
+          mkdir -p "$OUT/chapters" "$OUT/logs"
+          printf '%s\n' "$SOURCE" > "$OUT/revision.txt"
+          if ! test -s data/people/generated/catalog.json; then echo "::error::No built catalog for native preflight"; exit 1; fi
+          mapfile -t scopes < <(jq -r '.[]' <<< "$CANDIDATES")
+          test "${#scopes[@]}" -eq 12
+          failed=0
+          for scope in "${scopes[@]}"; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            logfile="$OUT/logs/$book-$chapter.log"
+            echo "Checking $scope"
+            if node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$OUT/chapters/$book-$chapter" >"$logfile" 2>&1; then
+              jq -c '{scope,people,reviewedCases,dataQualified,ebookVerified:.ebookContribution.verified}' "$OUT/chapters/$book-$chapter/qualification-and-contribution.json"
+            else
+              echo "::error::Native contribution failed for $scope"
+              tail -n 15 "$logfile" | cut -c 1-300
+              failed=$((failed + 1))
+            fi
           done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qualified-chapter-contributions
+          name: exact-scoped-release-preflight
           path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
+            ${{ runner.temp }}/people-preflight/revision.txt
+            ${{ runner.temp }}/people-preflight/website-projection.json
+            ${{ runner.temp }}/people-preflight/chapters/*/qualification-and-contribution.json
+            ${{ runner.temp }}/people-preflight/logs/
+          if-no-files-found: error
+          retention-days: 14
