@@ -1,5 +1,5 @@
-name: Recreate scoped review packets from preserved chapter evidence
-run-name: Prepare retained reviewer packets with one exact registry
+name: Prepare two oversized exact identity review packets
+run-name: Retry two full-evidence identity transports at 384 KiB
 on:
   workflow_dispatch:
 
@@ -56,7 +56,7 @@ jobs:
           out="$RUNNER_TEMP/review-outputs"
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/recovery/expired-review-transport-pins.json?ref=$GITHUB_SHA" > "$out/input-pins.json"
-          jq -e --arg s "$SOURCE" --argjson r "$REGISTRY_RUN" '.source==$s and .registryRun==$r and (.targets|length)==14 and ([.targets[].scope]|unique|length)==14 and ([.targets[].scope|test("^[a-z0-9_-]+/[0-9]{3}$")]|all)' "$out/input-pins.json" >/dev/null
+          jq -e --arg s "$SOURCE" --argjson r "$REGISTRY_RUN" '.source==$s and .registryRun==$r and (.targets|length)==2 and ([.targets[].scope]|unique|length)==2 and ([.targets[].scope|test("^[a-z0-9_-]+/[0-9]{3}$")]|all)' "$out/input-pins.json" >/dev/null
           ledger="$(git ls-remote origin refs/heads/codex/people-work-queue | cut -f1)"
           [[ "$ledger" =~ ^[0-9a-f]{40}$ ]]
           printf '%s\n' "$ledger" > "$out/ledger-head.txt"
@@ -77,11 +77,16 @@ jobs:
             chapter="${scope#*/}"
             pending="$RUNNER_TEMP/preparation-pending/$book-$chapter"
             log="$RUNNER_TEMP/preparation-pending/$book-$chapter.log"
-            if node scripts/prepare-people-chapter-identity.mjs --book "$book" --chapter "$chapter" --registry "$registry" --source-revision "$SOURCE" --out "$pending" > "$log" 2>&1 &&
+            if BOOK="$book" CHAPTER="$chapter" REGISTRY="$registry" OUTPUT="$pending" node --input-type=module > "$log" 2>&1 <<'REVIEW' &&
+          import {prepareChapterIdentityReview} from './scripts/prepare-people-chapter-identity.mjs';
+          const options={book:process.env.BOOK,chapter:process.env.CHAPTER,registry:process.env.REGISTRY,
+            sourceRevision:process.env.SOURCE,out:process.env.OUTPUT,transportMaxBytes:384*1024};
+          console.log(JSON.stringify(await prepareChapterIdentityReview(options)));
+          REVIEW
                jq -e --argjson input "$pinned" --arg source "$SOURCE" '
                  .inputs == $input.pins and .sourceRevision == $source and
                  (.scope.book + "/" + .scope.chapter) == $input.scope and
-                 .metrics.cases > 0 and .generatedPairs == 0 and .dataQualified == false and
+                 .transportPolicy.maxBytes == 393216 and .metrics.cases > 0 and .generatedPairs == 0 and .dataQualified == false and
                  .independentReviewCompleted == false and .published == false
                ' "$pending/preparation-receipt.json" >/dev/null; then
               mv "$pending" "$out/packets/$book-$chapter"
@@ -91,16 +96,16 @@ jobs:
                   planFingerprint:$receipt[0].planFingerprint}
               ' >> "$out/results.jsonl"
             else
-              tail -n 12 "$log" | cut -c1-400
+              head -n 16 "$log" | cut -c1-400
               jq -nc --argjson input "$pinned" '{scope:$input.scope,jobId:$input.jobId,prepared:false}' >> "$out/results.jsonl"
             fi
           done < "$RUNNER_TEMP/owner-checked-inputs.jsonl"
           jq -s '.' "$out/results.jsonl" > "$out/results.json"
-          jq -ce 'length == 14 and all(.prepared == true)' "$out/results.json"
+          jq -ce 'length == 2 and all(.prepared == true)' "$out/results.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: retained-chapter-review-packets-${{ env.SOURCE }}
+          name: retained-two-expanded-review-packets-${{ env.SOURCE }}
           path: ${{ runner.temp }}/review-outputs/
           if-no-files-found: error
           retention-days: 30
