@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewedInferredSourceReferences} from './lib/people-inferred-source-references.mjs';
+import {projectPeopleProduct} from './compile-people-catalog.mjs';
 
 function fixture() {
   const prefix='fixture:001:',unit=prefix+'s0001',id=prefix+'p003';
@@ -271,4 +272,56 @@ test('a reviewed two-person surname collective cites an unresolved member withou
   assert.deepEqual(f.run(), []);
   f.person.claims = [surname, {...surname,id:'unrelated-personal-name',value:{kind:'personal',zh:'芷'}}];
   assert.deepEqual(f.run(), []);
+});
+
+
+test('a reviewed nested name supplies its own passage even when the canonical profile has a direct passage elsewhere', () => {
+  const f = embeddedRelativeFixture(embeddedBrother);
+  const targetId = 'per_349RREXBD53HSC5DWM3F', brotherId = 'per_0123456789ABCDEFGHJK';
+  const name = {en:'Li Qianhui',zh:'李虔徽'};
+  const nameClaim = (id, source) => ({
+    id:id+':c0001',subject:id,predicate:'name',value:{kind:'personal',...name},certainty:'explicit',evidence:[source],
+  });
+  const fill = (person, chapter) => {
+    const role = {id:person.localId+':r0001',subject:person.localId,predicate:'role',
+      value:{roleId:'named-individual'},certainty:'explicit',evidence:[`fixture:${chapter}:s0001`]};
+    return Object.assign(person, {book:'fixture',chapter,promptVersion:7,historicity:'historical',
+      descriptorSuggestion:'Named Individual',claims:[...person.claims,role]});
+  };
+  const sourceUnit = (unitId) => ({id:unitId,kind:'paragraph-sentence',blockIndex:0,collection:'sentences',itemIndex:0});
+  const directMention = (localId, unitId, zh, en) => ({
+    id:localId+':m0001',person:localId,kind:'personal-name',unit:sourceUnit(unitId),
+    spans:{zh:[{exact:zh,occurrence:0}],en:[{exact:en,occurrence:0}]},
+  });
+  f.person.preferredNameSuggestion=name;
+  f.person.claims=[nameClaim(f.person.localId,'fixture:001:s0001')];
+  fill(f.person,'001');
+  f.source.en="Here he is called Li Qianhui’s younger brother.";
+  fill(f.mother,'001');
+  f.mother.mentions=[directMention(f.mother.localId,'s0001','李虔徽弟','Li Qianhui’s younger brother')];
+  const directId='fixture:002:p001';
+  const direct=fill({localId:directId,preferredNameSuggestion:name,
+    claims:[nameClaim(directId,'fixture:002:s0001')],mentions:[directMention(directId,'s0001',name.zh,name.en)]},'002');
+  f.corpus.localPeople=new Map([f.person,f.mother,direct].map(row=>[row.localId,row]));
+  const [nestedChapter]=f.corpus.chapters;
+  Object.assign(nestedChapter.extraction,{run:{promptVersion:7},mentions:f.mother.mentions});
+  f.corpus.chapters.push({extraction:{book:'fixture',chapter:'002',run:{promptVersion:7},mentions:direct.mentions}});
+  f.certificate.retained[0].canonicalPersonId=targetId;
+  const catalog={generatedAt:'2026-11-29T00:00:00Z',currentPromptVersion:7,
+    people:[{id:targetId,slug:'li-qianhui-349rrexb',localPeople:[f.person.localId,directId],retiredIds:[]},
+      {id:brotherId,slug:'li-younger-brother-01234567',localPeople:[f.mother.localId],retiredIds:[]}],
+    localPersonMap:{[f.person.localId]:targetId,[directId]:targetId,[f.mother.localId]:brotherId}};
+  const project=certificates=>projectPeopleProduct(f.corpus,catalog,new Map(),{},()=>({status:'audited',auditVersion:1}),certificates);
+  const profile=output=>output.catalog.people.find(person=>person.id===targetId);
+  const baseline=project([]);
+  assert.deepEqual(profile(baseline).references.map(row=>row.chapter),['002']);
+  const result=project([f.certificate]);
+  const [nested, directRef]=profile(result).references;
+  assert.equal(nested.chapter,'001');
+  assert.deepEqual(nested.nestedName,{zh:'李虔徽',en:'Li Qianhui'});
+  assert.equal(nested.sourceQuote,'李虔徽弟');
+  assert.deepEqual(nested.languages,['zh','en']);
+  assert.deepEqual(nested.mentionRefs,[]);
+  assert.deepEqual(directRef,profile(baseline).references[0]);
+  assert.deepEqual(result.siteIndex.chapters['fixture:001'].mentions.map(row=>row.personId),[brotherId]);
 });

@@ -74,8 +74,9 @@ function reviewedCaptivePair(person, chapter, localPeople, proof, witness, unit,
 export function reviewedInferredSourceReferences(members, corpus, canonicalId, certificates) {
   const references = new Map();
   for (const person of members) {
+    if (person.mentions.length || !person.mentionException?.trim()) continue;
     const names = person.claims.filter(claim => claim.predicate === 'name');
-    if (person.mentions.length || !person.mentionException?.trim() || !names.length) continue;
+    if (!names.length) continue;
     const inferredKinship = names.every(claim => claim.certainty === 'strongly-inferred' && claim.value.kind === 'descriptive-kinship');
     const certificate = certificates.find(item => item.scope.book === person.book && item.scope.chapter === person.chapter);
     if (!certificate) continue;
@@ -139,7 +140,12 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
         kinds:[kinship ? 'inferred-kinship' : 'reviewed-allusion'],languages:['zh','en'].filter(language => unit[language]?.trim()),
-        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship ?? namedRelative?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference});
+        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship ?? namedRelative?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
+        ...(namedRelative ? {nestedName: {
+          zh: embeddedPersonalName.value.zh,
+          ...(embeddedPersonalName.value.en?.trim() && unit.en?.includes(embeddedPersonalName.value.en)
+            ? {en: embeddedPersonalName.value.en} : {}),
+        }} : {})});
     }
   }
   return [...references.values()].sort((a,b) => a.book.localeCompare(b.book) ||
