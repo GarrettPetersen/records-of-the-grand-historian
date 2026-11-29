@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewedInferredSourceReferences} from './lib/people-inferred-source-references.mjs';
 import {projectPeopleProduct} from './compile-people-catalog.mjs';
+import {loadValidatedPeopleChapter} from './lib/people-validated-chapter.mjs';
 
 function fixture() {
   const prefix='fixture:001:',unit=prefix+'s0001',id=prefix+'p003';
@@ -324,4 +325,33 @@ test('a reviewed nested name supplies its own passage even when the canonical pr
   assert.deepEqual(nested.mentionRefs,[]);
   assert.deepEqual(directRef,profile(baseline).references[0]);
   assert.deepEqual(result.siteIndex.chapters['fixture:001'].mentions.map(row=>row.personId),[brotherId]);
+});
+
+
+test('Feng Dao’s reviewed first-person witness cites the autobiography without creating an inline mention', () => {
+  const chapter = loadValidatedPeopleChapter('jiuwudaishi','126');
+  const person = chapter.localPeople.get('jiuwudaishi:126:p052');
+  const canonicalPersonId = 'per_0MD8KS4WKNHEHBQ4H25X';
+  const certificate = {scope:{book:'jiuwudaishi',chapter:'126'},retained:[{
+    caseId:'sha256:07c0ec1b59958cc45b89b0e3e3489e45e9bd9e21255d37baf25a8ea05cedb540',
+    canonicalPersonId,localPeople:[person.localId],
+    sourceWitnesses:[{localId:person.localId,book:'jiuwudaishi',chapter:'126',unitId:'s0159',quote:'余'}],
+  }]};
+  const corpus = {chapters:[chapter],localPeople:chapter.localPeople};
+  const run = () => reviewedInferredSourceReferences([person],corpus,canonicalPersonId,[certificate]);
+  const [reference] = run();
+  assert.deepEqual(reference.kinds,['reviewed-allusion']);
+  assert.match(reference.inference,/autobiography/u);
+  assert.equal(reference.sourceQuote,'余');
+  assert.equal(reference.nestedName,undefined);
+  assert.deepEqual(reference.mentionRefs,[]);
+  assert.deepEqual(reference.languages,['zh','en']);
+  const author = chapter.extraction.claims.find(claim => claim.id==='jiuwudaishi:126:c1056');
+  assert(reference.claimRefs.includes(author.id));
+  const introduction = chapter.packet.units.find(unit => unit.id==='s0158');
+  introduction.zh = '一日，有人云：';
+  assert.deepEqual(run(),[]);
+  introduction.zh = '一日，著《長樂老自敘》云：';
+  author.value.provenance.sourcePersonId = 'jiuwudaishi:126:p001';
+  assert.deepEqual(run(),[]);
 });

@@ -52,6 +52,21 @@ function reviewedEdictSpeaker(person, chapter, witness, unit, sourceId, names) {
       claim.value.role === 'issuer' && claim.evidence.includes(introId));
 }
 
+function reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) {
+  if (!unit?.zh.startsWith(witness.quote)) return null;
+  const introduction = chapter.packet.units[chapter.packet.units.indexOf(unit) - 1];
+  if (!introduction?.zh.trimEnd().match(/著《[^》]+自[敘序]》(?:云|曰)[：:]$/u)) return null;
+  const attributions = chapter.extraction.claims.filter(claim =>
+    claim.predicate === 'attribution' && claim.certainty === 'explicit' &&
+    claim.value.kind === 'autobiography' && claim.value.role === 'author' &&
+    claim.value.quoted === true && claim.value.units?.includes(unit.id) && claim.evidence.includes(sourceId));
+  if (attributions.length !== 1) return null;
+  const [attribution] = attributions;
+  const provenance = attribution.value.provenance;
+  return attribution.subject === person.localId && provenance?.mode === 'self-report' &&
+    provenance.sourcePersonId === person.localId ? attribution : null;
+}
+
 function reviewedCaptivePair(person, chapter, localPeople, proof, witness, unit, sourceId) {
   if (!proof.unresolvedIdentity || witness.quote !== '二帝' || !unit?.zh.includes('獲二帝')) return false;
   const inUnit = claim => claim.evidence.includes(sourceId);
@@ -116,11 +131,16 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
           witness.quote === `二${claim.value.zh}` && claim.evidence.includes(sourceId));
       const edict = reviewedEdictSpeaker(person, chapter, witness, unit, sourceId, names);
       const captives = reviewedCaptivePair(person, chapter, corpus.localPeople, proof, witness, unit, sourceId);
+      const firstPerson = /^[余予]$/u.test(witness.quote) &&
+        citedNames.some(claim => claim.value.kind === 'descriptive-kinship' &&
+          claim.value.zh === witness.quote && claim.value.en === 'I');
+      const autobiography = firstPerson ? reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) : null;
+      if (firstPerson && !autobiography) continue;
       if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !collectiveSurname && !edict && !captives) continue;
       // Reuse the same narrow source-bound kinship graph checks as canonical
       // certification. Arbitrary claimed evidence or mentionException is insufficient.
       assertDossierPrimaryWitness(witness, person, sourceText, localNameKeys, new Map(), corpus.localPeople);
-      const citedPredicates = edict ? ['name', 'attribution'] : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
+      const citedPredicates = (edict || autobiography) ? ['name', 'attribution'] : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
       const claimRefs = person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
         claim.evidence.includes(sourceId)).map(claim => claim.id).sort();
       const key = sourceId;
@@ -129,13 +149,14 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
         previous.claimRefs = [...new Set([...previous.claimRefs, ...claimRefs])].sort();
         continue;
       }
-      const kinship = inferredKinship || embeddedKinship || namedRelative ||
-        (citedNames.length > 0 && citedNames.every(claim => claim.value.kind === 'descriptive-kinship'));
+      const kinship = !autobiography && (inferredKinship || embeddedKinship || namedRelative ||
+        (citedNames.length > 0 && citedNames.every(claim => claim.value.kind === 'descriptive-kinship')));
       let inference = 'This person is identified through an independently reviewed collective or kinship reference in this passage.';
       if (embeddedKinship) inference = 'This person is named within a reference to his mother in this passage.';
       else if (namedRelative) inference = `This person is named within a reference to his ${namedRelative.relationship} in this passage.`;
       else if (inferredKinship) inference = 'This unnamed relative is inferred from the kinship described in this passage.';
       else if (edict) inference = 'The source introduces an imperial edict in the preceding passage. The speaker is identified by independently reviewed attribution.';
+      else if (autobiography) inference = 'The preceding passage introduces an autobiography. The author refers to himself in the first person here.';
       else if (captives) inference = 'The passage describes two captive emperors together. The citation preserves the independently reviewed uncertainty about the individual identity.';
       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
