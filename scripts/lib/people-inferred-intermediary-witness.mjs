@@ -1,5 +1,5 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y). The person is
+// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
@@ -140,6 +140,27 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     return false;
   };
 
+  const sonInLaw = (husband, edge, term) => {
+    const { value } = edge;
+    const father = get(value.personId);
+    if (!father || value.relation !== 'kin-of' || value.subjectRole !== 'son-in-law' ||
+        value.objectRole !== 'father-in-law' || value.intermediaryPersonIds.length !== 1 ||
+        new Set([husband.localId, father.localId, person.localId]).size !== 3) return false;
+    const sex = sexLedger();
+    const parent = parentLink(father, person, true, sex);
+    if (!parent || !edges(husband).some(c => c.value.relation === 'spouse-of' &&
+        c.value.personId === person.localId && c.value.unionCategory === 'marriage' &&
+        c.value.subjectRole === 'husband' && c.value.objectRole === 'wife' && c.evidence.includes(sourceId))) return false;
+    [husband, father, person].forEach(sex.claims);
+    sex.add(husband, 'male');
+    sex.add(person, 'female');
+    sex.add(father, 'male');
+    if (!linesAgree([[father, parent]], sex) || sex.of(husband) !== 'male' ||
+        sex.of(father) !== 'male' || sex.of(person) !== 'female') return false;
+    return named(husband).some(n => nq.includes(n)) &&
+      named(father).some(n => nq.includes(n + normalize('之') + term));
+  };
+
   const people = new Map([[person.localId, person]]);
   for (const p of sourcePeople.values()) if (p?.localId !== person.localId && get(p?.localId) === p) people.set(p.localId, p);
   for (const subject of people.values()) for (const e of edges(subject)) {
@@ -147,8 +168,9 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' || !quote.includes(zh) ||
         !Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
-    if (DESCENT.has(zh) ? descent(subject, e, DESCENT.get(zh), normalize(zh)) :
-      zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
+    if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
+    if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
+    if (zh === '婿' && sonInLaw(subject, e, normalize(zh))) return true;
   }
   return false;
 }
