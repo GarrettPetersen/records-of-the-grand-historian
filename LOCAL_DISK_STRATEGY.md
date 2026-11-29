@@ -97,7 +97,7 @@ because an old path was archived. Do not publish private recovery archives.
 
 Run `npm run people:storage:self-test` and the disk guard tests before changing these
 rules. CI runs the storage regressions. Actual free-space measurements, rather than
-directory totals, determine whether cleanup cleared the 30 GiB admission reserve.
+directory totals, determine whether cleanup cleared the 10 GiB admission reserve.
 
 Identical retained registry payloads can be shared without changing any evidence
 path, manifest, hash, offset or content. Preview with
@@ -133,8 +133,8 @@ ticks; they are not falsely described as exhausted cleanup. A completed deletion
 or failed/interrupted attempt is not repeated in that incident. If space remains
 low or inspection fails, the incident requires host action. Delivered alerts and
 permission requests are not repeated; failed notification delivery is retried.
-The incident is rearmed only after **40 GiB** free is observed. The existing
-**30 GiB admission reserve remains unchanged**; clearing a notification or freeing
+The incident is rearmed only after **40 GiB** free is observed. The local
+**10 GiB admission reserve still applies**; clearing a notification or freeing
 a small cache never approves dispatch/publication. Run `npm run people:disk:check`
 after any cleanup/external change and resume only on a full actual pass. Inspect
 the receipt's latest measurement even when a prior incident remains latched.
@@ -187,6 +187,16 @@ Git worktrees share history but duplicate checked-out files. A full task checkou
 contain 4.9 GiB of `public/` and 3.5 GiB of `data/`. Keep one shared source checkout;
 global validation and website builds run remotely. Reuse a sparse secondary checkout
 only for a genuine concurrent-code/different-revision exception.
+
+### Cursor Cloud coordination through GitHub
+
+Use `npm run people:disk:check -- --cursor-cloud-github-only` before dispatching
+and while observing a GitHub-only Cursor Cloud campaign. Its claims, PRs, builds,
+validation and artifacts must stay remote. The mode reports free space and whether
+the local reserve is met. It waives only the 10 GiB admission floor. Low-disk
+maintenance, memory limits, duplicate storage checks and measurement errors
+still apply. For every local workspace change, artifact download, build, or
+Mac-hosted MCP execution, run the default guard.
 
 ## Default worker topology
 
@@ -282,7 +292,7 @@ Keep incomplete extraction chunks, retained conversations, staged repair/review 
 and paid pilot artifacts until their owning work is finished or they are preserved
 elsewhere. A clean status or merged PR alone does not prove a checkout is unused.
 
-Check `df -h /System/Volumes/Data` before each local batch. Maintain 30 GiB free for
+Check `df -h /System/Volumes/Data` before each local batch. Maintain 10 GiB free for
 macOS swap and other apps. Below this reserve, start no new local checkouts or full
 builds; continue only work that fits existing sparse workspaces, and reclaim verified
 completed work first. Confirm actual free space after cleanup: directory totals can
@@ -292,4 +302,4 @@ The September 29 recovery reduced clean idle managed checkouts to `data scripts 
 Changed checkouts were retained for their owners to review. The main checkout, persistent
 MCP runtime, and ignored recovery state were preserved.
 
-Before any local batch or workspace change, run `npm run people:disk:check`. It fails below 30 GiB free or when a registered secondary checkout contains `public/`. Workers share the host checkout and isolated artifact directories; preserve all incomplete recovery work.
+Before any local batch or workspace change, run `npm run people:disk:check`. It fails below 10 GiB free or when a registered secondary checkout contains `public/`. Workers share the host checkout and isolated artifact directories; preserve all incomplete recovery work.
