@@ -1,0 +1,69 @@
+name: Rehearse chronology admission on a hosted runner
+on:
+  push:
+    branches: [codex/people-date-approval-ci-rehearsal]
+permissions:
+  contents: read
+jobs:
+  witness-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /.node-version
+            /package*.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Rehearse protected push base with the production check
+        env:
+          APPROVAL_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$APPROVAL_BASE" = 1d07190550efed590e17b326e14f6e885a7e6afd
+          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
+          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE" | grep -x 'Validated 0 changed chronology approvals.'
+      - name: Rehearse real defective and detailed report submissions
+        run: |
+          set -euo pipefail
+          export PEOPLE_REPO_ROOT="$RUNNER_TEMP/date-reports-fixture"
+          mkdir "$PEOPLE_REPO_ROOT"
+          git -C "$PEOPLE_REPO_ROOT" init -q
+          git -C "$PEOPLE_REPO_ROOT" config user.name 'CI fixture'
+          git -C "$PEOPLE_REPO_ROOT" config user.email 'fixture@example.invalid'
+          g() { git -C "$PEOPLE_REPO_ROOT" "$@"; }
+          snapshot() {
+            for prefix in data data/people/extractions data/people/date-audits; do
+              file="$prefix/$1.json"
+              mkdir -p "$PEOPLE_REPO_ROOT/${file%/*}"
+              git show "HEAD:$file" > "$PEOPLE_REPO_ROOT/$file"
+            done
+            g add data
+            g commit -qm "$1"
+          }
+          snapshot jiuwudaishi/066
+          original="$(g rev-parse HEAD)"
+          node scripts/check-new-people-date-approvals.mjs --base "$original" | grep -x 'Validated 0 changed chronology approvals.'
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const file=process.env.PEOPLE_REPO_ROOT+'/data/people/date-audits/jiuwudaishi/066.json';
+          const report=JSON.parse(fs.readFileSync(file));
+          report.reviewedAt='2026-11-30T01:15:00.000Z';
+          fs.writeFileSync(file,JSON.stringify(report)+'\n');
+          JS
+          g add data
+          g commit -qm 'Submit repeated-witness approval'
+          if node scripts/check-new-people-date-approvals.mjs --base "$original" >"$RUNNER_TEMP/defective-date.log" 2>&1; then
+            echo "Unexpected approval of repeated unrelated evidence" >&2
+            exit 1
+          fi
+          grep -F 'jiuwudaishi/066: Date approval repeats one justification' "$RUNNER_TEMP/defective-date.log"
+          rejected="$(g rev-parse HEAD)"
+          snapshot beiqishu/032
+          node scripts/check-new-people-date-approvals.mjs --base "$rejected" | grep -x 'Validated 1 changed chronology approvals.'
