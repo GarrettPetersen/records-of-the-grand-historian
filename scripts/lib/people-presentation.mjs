@@ -424,6 +424,27 @@ function normalizeChineseName(value) {
   return String(value ?? '').replace(/[\s\p{P}\p{S}]+/gu, '');
 }
 
+// A display-only reading can come from a source name even when the scoped
+// canonical name omits pinyin. Require agreement in both written forms and
+// display only an unambiguous spelling of the same romanized name.
+export function personDisplayPinyin(person) {
+  const preferred = person.preferredName;
+  if (preferred.pinyin) return preferred.pinyin;
+  const en = normalizeLatinName(preferred.en);
+  const zh = normalizeChineseName(preferred.zh);
+  if (!en || !zh) return null;
+  const options = new Set();
+  for (const name of person.names ?? []) {
+    const pinyin = name.pinyin?.trim().normalize('NFC');
+    if (pinyin && /\p{Mark}/u.test(pinyin.normalize('NFD')) &&
+        name.claimRefs?.length && normalizeChineseName(name.zh) === zh &&
+        normalizeLatinName(name.en) === en && normalizeLatinName(pinyin) === en) {
+      options.add(pinyin);
+    }
+  }
+  return options.size === 1 ? options.values().next().value : null;
+}
+
 export function personNameKindFamily(kindValue) {
   const kind = String(kindValue ?? 'alternate').toLocaleLowerCase('en');
   const family = NAME_KIND_FAMILIES.get(kind);

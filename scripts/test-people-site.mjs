@@ -14,6 +14,7 @@ import {
   personLifeSummary,
   personPublicDescription,
   personPublicAliases,
+  personDisplayPinyin,
 } from './lib/people-presentation.mjs';
 import { peopleSiteSelfTest } from './lib/people-site.mjs';
 import { personSearchText } from './generate-people-pages.mjs';
@@ -43,6 +44,18 @@ const aliasFixture = {
     { kind: 'alternate-name', en: 'High Ancestor', zh: '高祖', pinyin: '', claimRefs: ['c16'] },
   ],
 };
+const fengName = { kind:'personal', en:'Feng Dao', zh:'馮道', pinyin:null };
+const fengRomanization = { ...fengName, pinyin:'Féng Dào', claimRefs:['c01'] };
+const feng = { preferredName:fengName, names:[fengName, fengRomanization] };
+assert.equal(personDisplayPinyin(feng), 'Féng Dào');
+assert.equal(personDisplayPinyin(aliasFixture), 'Gaozu');
+assert.equal(personDisplayPinyin({ ...feng, names:[{ ...fengRomanization, claimRefs:[] }] }), null);
+assert.equal(personDisplayPinyin({ ...feng, names:[{ ...fengRomanization, zh:'馮導' }] }), null);
+assert.equal(personDisplayPinyin({ ...feng, names:[{ ...fengRomanization, pinyin:'Féng Zào' }] }), null);
+assert.equal(personDisplayPinyin({ ...feng, names:[{ ...fengRomanization, pinyin:'Feng Dao' }] }), null);
+assert.equal(personDisplayPinyin({ ...feng, names:[fengRomanization, { ...fengRomanization, pinyin:'Fěng Dào' }] }), null);
+assert.equal(feng.preferredName.pinyin,null);
+
 const aliases = personPublicAliases(aliasFixture);
 assert.equal(aliases.length, 7);
 assert.deepEqual(aliases.map((name) => [name.kind, name.en, name.zh]), [
