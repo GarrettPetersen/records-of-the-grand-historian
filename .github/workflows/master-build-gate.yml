@@ -114,3 +114,22 @@ jobs:
             data/people/generated/jinshu129-release-acceptance/
             data/people/generated/jinshu130-release-acceptance/
           retention-days: 30
+
+      - name: Package the exact native-validated master output
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 ".github/scripts/package-pages-output.py" --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/verified-master-pages-output"
+          (cd "$RUNNER_TEMP/verified-master-pages-output" && sha256sum -c SHA256SUMS)
+
+      - name: Retain a short-lived Pages bundle for the coordinator
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-master-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-master-pages-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
