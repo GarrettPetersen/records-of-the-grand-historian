@@ -91,6 +91,12 @@ jobs:
       - name: Build and validate the full site
         run: npm run build
 
+      - name: Validate chronology for changed certified chapter gates
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE" --site-status public/data/people/site-status.json
+
       - name: Verify real Jinshu 053 qualification and ebook contribution
         run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
 
