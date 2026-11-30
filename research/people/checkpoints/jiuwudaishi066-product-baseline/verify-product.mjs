@@ -82,6 +82,15 @@ for(const row of configured){
   actual.push({canonicalId:row.canonicalId,previous:incoming,current:target,oldRouteStatus:response.status,heading:row.intendedHeading});
 }
 const chapterHtml=load(fs.readFileSync('public/jiuwudaishi/066.html','utf8'));
+for(const row of configured){
+  const sourceSurface = row.canonicalId==='per_C59NWXNVJQXBFNZP9AFD' ? '君之女' : '吾兒';
+  const exact=chapterHtml('#zh-s0098 a[data-person-id="'+row.canonicalId+'"]');
+  assert.equal(exact.length,1);
+  assert.equal(exact.text(),sourceSurface);
+  const page=load(await (await call(prefix+'/people/'+canonical.get(row.canonicalId).slug+'.html')).text());
+  assert.equal(page('a.person-reference-zh[href="../jiuwudaishi/066.html#zh-s0098"]').length,1);
+}
+assert.equal(chapterHtml('#zh-s0098 a').filter((_,element)=>chapterHtml(element).text()==='吾兒婦').length,0);
 const realLi='li-congzhang-1hrw260e.html';
 for(const lang of ['en','zh']){
   assert.equal(chapterHtml('#'+lang+'-s0061 a[href$="'+realLi+'"]').length,1,'Missing corrected Li mention: '+lang);
@@ -90,4 +99,4 @@ for(const lang of ['en','zh']){
 }
 console.log(JSON.stringify({revision:process.env.SOURCE,tree:process.env.TREE,protectedGateRows:147,scopeUpdates:differences,
  nonempty:136,zeroPerson:15,personPages:8458,retiredFalseRoute:{url:falseUrl,status:retired.status},preservedLi:liUrl,
- kinshipRoutes:actual,exactPriorRouteDigest:process.env.BASE_ROUTE_DIGEST,projection:runtime.certificate.projection},null,2));
+ kinshipRoutes:actual,exactPriorRouteDigest:process.env.BASE_ROUTE_DIGEST,identityInputs:runtime.certificate.inputs,projection:runtime.certificate.projection},null,2));
