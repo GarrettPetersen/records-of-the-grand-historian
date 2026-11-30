@@ -1,54 +1,61 @@
-name: Prepare verified Pages deployment draft
-run-name: Prepare Pages deployment from a protected master build
+name: Audit exact Beiqishu and Songshu release archive
 on:
   workflow_dispatch:
     inputs:
-      master_build_run:
-        description: Successful master-build workflow run ID
+      revision:
         required: true
         type: string
-
-concurrency:
-  group: pages-deployment-draft-${{ github.sha }}
-  cancel-in-progress: false
-
+      master_build_run:
+        required: true
+        type: string
 permissions:
   actions: read
   contents: write
-
 jobs:
-  draft:
-    if: ${{ github.ref == 'refs/heads/master' }}
+  exact-archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 24
     env:
-      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
       GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ inputs.revision }}
+      RUN: ${{ inputs.master_build_run }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision }}
           persist-credentials: false
-          sparse-checkout: .github/scripts
-
-      - name: Verify the hosted artifact from the protected master push
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/
+            /data/people/identity-reviews/beiqishu/031.json
+            /data/people/identity-reviews/songshu/004.json
+      - name: Verify exact protected output and paired release scope
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 .github/scripts/consume-verified-pages-output.py \
-            --revision "$GITHUB_SHA" --workflow-run "$MASTER_BUILD_RUN" \
-            --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
-      - name: Retain assets in one exact draft release for the coordinator
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" = "$TARGET"
+          test "$(git rev-parse HEAD^{tree})" = 00ced7d879884d584b4beae7139cd74c57ec382c
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$TARGET" --workflow-run "$RUN" --out "$RUNNER_TEMP/verified" > "$RUNNER_TEMP/transfer.json"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jiuwudaishi066-product-baseline/live-site-status.json?ref=b9e2c815b4502c66f052ad387ff9ff9904b5622b" > "$RUNNER_TEMP/baseline-status.json"
+          curl --fail --silent --show-error --proto '=https' https://24histories.com/sitemap.xml > "$RUNNER_TEMP/baseline-sitemap.xml"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/beiqishu031-songshu004-release/audit.py?ref=$GITHUB_SHA" > "$RUNNER_TEMP/audit.py"
+          printf '%s  %s\n' 296ae507ea61e5ff811b8e47613f1770596b3dd527fed25640a24c8becc9a782 "$RUNNER_TEMP/audit.py" | sha256sum -c -
+          python3 "$RUNNER_TEMP/audit.py" --bundle "$RUNNER_TEMP/verified" --baseline "$RUNNER_TEMP/baseline-status.json" \
+            --beiqishu data/people/identity-reviews/beiqishu/031.json --songshu data/people/identity-reviews/songshu/004.json --out "$RUNNER_TEMP/paired-release-audit.json"
+          jq 'del(.profiles)' "$RUNNER_TEMP/paired-release-audit.json"
+      - name: Create exact hosted draft for the audited release
         run: |
-          set -euo pipefail
-          python3 .github/scripts/draft-verified-pages-archive.py \
-            --bundle "$RUNNER_TEMP/verified-pages" --transfer "$RUNNER_TEMP/transfer-receipt.json" \
-            > "$RUNNER_TEMP/pages-draft-receipt.json"
-          cat "$RUNNER_TEMP/pages-draft-receipt.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" = "$TARGET"
+          GITHUB_SHA="$TARGET" python3 .github/scripts/draft-verified-pages-archive.py \
+            --bundle "$RUNNER_TEMP/verified" --transfer "$RUNNER_TEMP/transfer.json" > "$RUNNER_TEMP/pages-draft.json"
+          cat "$RUNNER_TEMP/pages-draft.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: exact-pages-draft-receipt
+          name: paired-exact-pages-release-proof
           path: |
-            ${{ runner.temp }}/pages-draft-receipt.json
-            ${{ runner.temp }}/transfer-receipt.json
+            ${{ runner.temp }}/paired-release-audit.json
+            ${{ runner.temp }}/transfer.json
+            ${{ runner.temp }}/pages-draft.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
