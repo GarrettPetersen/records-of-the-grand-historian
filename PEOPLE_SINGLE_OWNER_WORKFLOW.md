@@ -21,6 +21,14 @@ them in bounded portions and records complete unit coverage. Do not preload the
 whole person registry, unrelated campaign logs or repository instructions/history.
 Oversized tool results require bounded retrieval, never silently dropped evidence.
 
+For an inherited extraction, the host runs
+`node scripts/prepare-people-within-chapter-review.mjs --book BOOK --chapter NNN --revision FULL_COMMIT_SHA`
+and includes the resulting compact shortlist in the owner’s work order. Resolve
+recurrences across chunk boundaries against the full chapter before sealing
+independent review. Use the shortlist as a retrieval aid. A shared name requires
+source evidence for a merge, and all approved changes still use native membership
+composition and redirect verification.
+
 Assign one capable reasoning model in a persistent Cursor cloud conversation to
 own the draft through source review, extraction, chronology, identity proposals,
 validation and corrections. Select an actually available model explicitly; do not

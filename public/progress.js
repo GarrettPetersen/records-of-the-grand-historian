@@ -82,12 +82,58 @@ function metric(label, value, note) {
     valueElement.className = 'corpus-metric-value';
     valueElement.textContent = formatInteger(value);
 
-    const noteElement = document.createElement('div');
-    noteElement.className = 'corpus-metric-note';
-    noteElement.textContent = note;
-
-    item.append(labelElement, valueElement, noteElement);
+    item.append(labelElement, valueElement);
+    if (note) {
+        const noteElement = document.createElement('div');
+        noteElement.className = 'corpus-metric-note';
+        noteElement.textContent = note;
+        item.append(noteElement);
+    }
     return item;
+}
+
+function renderPublishedGlossary(status) {
+    const publication = status?.publication;
+    const certificate = status?.certificate;
+    requireCondition(status?.published === true && status.preview === false &&
+        publication?.mode === 'certified-scope' && certificate?.kind === 'certified-website-people' &&
+        certificate.schemaVersion === 1 && Array.isArray(certificate.gates), 'missing certified glossary publication');
+
+    for (const field of ['sourceChapters', 'publishedChapters', 'publishedNonemptyChapters', 'zeroPersonReviews', 'publishedPeople']) {
+        requireCondition(Number.isInteger(publication[field]) && publication[field] >= 0, `invalid publication ${field}`);
+    }
+    const scopes = new Set();
+    let nonempty = 0;
+    for (const gate of certificate.gates) {
+        requireCondition(/^[a-z0-9_-]+$/.test(gate?.book ?? '') && /^\d{3}$/.test(gate.chapter ?? '') &&
+            Number.isInteger(gate.personCount) && gate.personCount >= 0, 'invalid published chapter gate');
+        const scope = `${gate.book}/${gate.chapter}`;
+        requireCondition(!scopes.has(scope), `duplicate published chapter gate ${scope}`);
+        scopes.add(scope);
+        if (gate.personCount > 0) nonempty += 1;
+    }
+    requireCondition(nonempty > 0 && publication.sourceChapters >= scopes.size && publication.publishedChapters === scopes.size &&
+        publication.publishedNonemptyChapters === nonempty && publication.zeroPersonReviews === scopes.size - nonempty &&
+        publication.publishedPeople > 0 && publication.publishedPeople === status.people,
+    'published totals do not match the website certificate');
+
+    const metrics = document.getElementById('published-glossary-metrics');
+    metrics.className = 'corpus-metrics';
+    metrics.replaceChildren(
+        metric('Chapters with people', nonempty, `Of ${formatInteger(publication.sourceChapters)} chapters.`),
+        metric('Zero-person reviews', publication.zeroPersonReviews, 'Reviewed chapters with no named people.'),
+        metric('Person pages', publication.publishedPeople)
+    );
+    document.getElementById('published-glossary-status').textContent = '';
+}
+
+async function loadPublishedGlossary() {
+    try {
+        renderPublishedGlossary(await loadJson('data/people/site-status.json'));
+    } catch (error) {
+        console.error(error);
+        document.getElementById('published-glossary-status').textContent = 'Published glossary counts could not be verified.';
+    }
 }
 
 function validateSummary(summary) {
@@ -300,6 +346,7 @@ async function init() {
     const loading = document.getElementById('loading');
     const progressContent = document.getElementById('progress-content');
     const loadingStatus = document.getElementById('books-loading-status');
+    loadPublishedGlossary();
     try {
         const index = await loadJson('data/progress.json');
         requireCondition(index.chunked === true && index.bookChunks, 'progress index is not chunked');

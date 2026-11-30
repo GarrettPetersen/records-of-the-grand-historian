@@ -1,0 +1,54 @@
+name: Prepare verified Pages deployment draft
+run-name: Prepare Pages deployment from a protected master build
+on:
+  workflow_dispatch:
+    inputs:
+      master_build_run:
+        description: Successful master-build workflow run ID
+        required: true
+        type: string
+
+concurrency:
+  group: pages-deployment-draft-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  draft:
+    if: ${{ github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Verify the hosted artifact from the protected master push
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .github/scripts/consume-verified-pages-output.py \
+            --revision "$GITHUB_SHA" --workflow-run "$MASTER_BUILD_RUN" \
+            --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
+      - name: Retain assets in one exact draft release for the coordinator
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/draft-verified-pages-archive.py \
+            --bundle "$RUNNER_TEMP/verified-pages" --transfer "$RUNNER_TEMP/transfer-receipt.json" \
+            > "$RUNNER_TEMP/pages-draft-receipt.json"
+          cat "$RUNNER_TEMP/pages-draft-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-pages-draft-receipt
+          path: |
+            ${{ runner.temp }}/pages-draft-receipt.json
+            ${{ runner.temp }}/transfer-receipt.json
+          if-no-files-found: error
+          retention-days: 14
