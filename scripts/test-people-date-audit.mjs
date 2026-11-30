@@ -226,3 +226,28 @@ test('person summaries never turn one-sided bounds into exact life dates', () =>
   person.life.birth = [{ value: { westernBounds: { before: year(472) } } }];
   assert.equal(personLifeSummary(person), 'Born before AD 472; died on or after AD 479');
 });
+
+test('new date recording rejects an unrelated witness shared across the chapter', t => {
+  const f = fixture(t);
+  for (const i of Array.from({ length: 9 }, (_, index) => index + 2)) {
+    const id = 'p' + String(i).padStart(3, '0');
+    f.extraction.people.push([id, ['Fixture ' + i], 'historical', 'Official', { a: [] }]);
+  }
+  writeJsonAtomic(f.extractionFile, f.extraction);
+  let packet = buildDateAuditPacket('fixture', '001', f.options);
+  const report = structuredClone(f.report);
+  const shared = report.personChecks[0];
+  report.extractionHash = packet.extractionHash;
+  report.personChecks = packet.people.map(person => ({ ...shared, id: person.id }));
+  report.itemChecks = packet.items.map(item => ({ ...shared, id: item.id }));
+  assert.doesNotThrow(() => validateDateAuditReport(report, packet));
+  assert.throws(() => recordDateAudit(report, f.options), /repeats one justification.*10 people absent/);
+  assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
+
+  // The same sentence can legitimately support everybody in a list or group.
+  f.extraction.surfaces = packet.people.map(person => [person.id, 'personal-name', 'zh', '甲', [['s0001', [0]]]]);
+  writeJsonAtomic(f.extractionFile, f.extraction);
+  packet = buildDateAuditPacket('fixture', '001', f.options);
+  report.extractionHash = packet.extractionHash;
+  assert.equal(recordDateAudit(report, f.options).status, 'audited');
+});

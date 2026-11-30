@@ -8,7 +8,7 @@ import { buildPeopleExtractionPacket } from '../build-people-extraction-packet.m
 import { validateCompactPeopleExtraction } from '../validate-people-extraction.mjs';
 import { loadProperNounMatcher } from './people-candidates.mjs';
 import { editorialReviews, validateAppliedEditorialDecisions } from './people-editorial-decisions.mjs';
-import { buildDateAuditPacket, validateDateAuditReport, dateAuditReferencesCurrent } from './people-date-audit.mjs';
+import { buildDateAuditPacket, validateDateAuditReport, validateNewDateAuditReport, dateAuditReferencesCurrent } from './people-date-audit.mjs';
 import { replayReviewedFootnoteAdditions } from './people-combined-footnote-review.mjs';
 import { deriveDateRepairEditorialAmendment, applyDateRepairEditorialAmendment, historicalDateProjection } from './people-date-workflow.mjs';
 
@@ -295,7 +295,7 @@ export function validateCombinedReviews({ book, chapter, source, candidate, edit
   requireEqual([identity.book, identity.chapter, identity.status, identity.approved], [book, chapter, 'approved', true], 'identity approval');
   if (!Number.isFinite(Date.parse(identity.reviewedAt)) || typeof identity.summary !== 'string' || identity.summary.length < 20) throw new Error('Missing identity review provenance');
   requireEqual(identity.findings, [], 'unresolved identity findings');
-  validateDateAuditReport(dateReport, dates);
+  validateNewDateAuditReport(dateReport, dates);
   requireEqual(dateReport.status, 'audited', 'date approval');
   // Identity references share the production date reference contract.
   validateDateAuditReport({ ...dateReport, references: identity.references }, dates);
