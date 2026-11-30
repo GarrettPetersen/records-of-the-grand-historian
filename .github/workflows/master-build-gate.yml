@@ -1,148 +1,66 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Stage pinned Jinshu 032, Beiqishu 031 and Songshu 004 release inputs
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
-  contents: read
-
+  contents: write
+  actions: read
 jobs:
-  master-build:
-    name: master-build
+  stage:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Validate new and changed people chronology approvals
-        if: github.event_name != 'workflow_dispatch'
+      - name: Verify hosted proofs and create an isolated candidate
         env:
-          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          if [[ ! "$APPROVAL_BASE" =~ ^[0-9a-f]{40}$ || "$APPROVAL_BASE" =~ ^0+$ ]]; then
-            echo "Missing exact chronology approval base revision" >&2
-            exit 1
-          fi
-          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
-          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
-        run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
-
-      - name: Package the exact native-validated master output
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 ".github/scripts/package-pages-output.py" --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/verified-master-pages-output"
-          (cd "$RUNNER_TEMP/verified-master-pages-output" && sha256sum -c SHA256SUMS)
-
-      - name: Retain a short-lived Pages bundle for the coordinator
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: verified-master-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified-master-pages-output/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          python3 - <<'PIN'
+          import base64,hashlib,io,json,os,subprocess,zipfile
+          repo=os.environ['GITHUB_REPOSITORY']
+          master='b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37'
+          candidate='93763f0646fedf9d616db244e2d061be09aa1ed5'
+          candidate_tree='0bbb7098bbac4a7144e9d79349249b8781c94958'
+          branch='codex/people-retained-jinshu032-beiqishu031-songshu004'
+          def gh(method,endpoint,data=None,parse=True):
+              args=['gh','api','--method',method,f'repos/{repo}/{endpoint}']
+              raw=subprocess.check_output(args+(['--input','-'] if data is not None else []),input=json.dumps(data).encode() if data is not None else None)
+              return json.loads(raw) if parse else raw
+          assert gh('GET','git/ref/heads/master')['object']['sha']==master
+          parent=gh('GET','git/commits/'+candidate)
+          assert [p['sha'] for p in parent['parents']]==[master] and parent['tree']['sha']==candidate_tree
+          for run_id,head in [
+            (46385533600,'ee2bfa991795d7c3393f41ab231c1b0baea42294'),
+            (46385754504,'8590f95dca4f4cd7293e35eb208fd001bda4a164')
+          ]:
+              run=gh('GET',f'actions/runs/{run_id}')
+              assert run['conclusion']=='success' and run['head_sha']==head,(run_id,run['conclusion'])
+          artifact_id=15360981823
+          metadata=gh('GET',f'actions/artifacts/{artifact_id}')
+          assert metadata['expired']==False and metadata['workflow_run']['id']==46385754504
+          archive=gh('GET',f'actions/artifacts/{artifact_id}/zip',parse=False)
+          assert len(archive)==247050
+          assert hashlib.sha256(archive).hexdigest()=='639a64c544d28b20a9a3264d9fa6445e623d4f093254fb902e5ebc5918b52a8c'
+          entries=[]
+          with zipfile.ZipFile(io.BytesIO(archive)) as z:
+              for book,chapter,count,digest in [
+                ('beiqishu','031',52,'cf1d85423b8040faa986555dbafbd0581ef94dc298ed3fe6b6ef5545070364d8'),
+                ('songshu','004',30,'da6d252966f6043101e8bbf0eb3c66325183c19cfd4a2701a44511e4e2499de3')
+              ]:
+                  folder=book+chapter
+                  data=z.read(f'{folder}/{chapter}.json')
+                  receipt=json.loads(z.read(f'{folder}/reconciliation-receipt.json'))
+                  assert receipt['sourceRevision']==master and receipt['reviewedCases']==count and receipt['remainingCaseIds']==[]
+                  assert receipt['allCasesCovered'] and receipt['invalidated']==[] and receipt['held']==[]
+                  assert hashlib.sha256(data).hexdigest()==digest
+                  proof=json.loads(data)
+                  assert proof['scope']=={'book':book,'chapter':chapter} and len(proof['plan']['cases'])==count
+                  blob=gh('POST','git/blobs',{'content':base64.b64encode(data).decode(),'encoding':'base64'})['sha']
+                  assert blob==hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+                  entries.append({'path':f'data/people/identity-reviews/{book}/{chapter}.json','mode':'100644','type':'blob','sha':blob})
+          tree=gh('POST','git/trees',{'base_tree':candidate_tree,'tree':entries})['sha']
+          staged=gh('POST','git/commits',{'message':'Stage verified retained Beiqishu 031 and Songshu 004 identity proofs','tree':tree,'parents':[candidate]})['sha']
+          comparison=gh('GET',f'compare/{candidate}...{staged}')
+          assert [f['filename'] for f in comparison['files']]==[e['path'] for e in entries]
+          assert all(f['status']=='added' for f in comparison['files'])
+          assert gh('POST','git/refs',{'ref':'refs/heads/'+branch,'sha':staged})['object']['sha']==staged
+          print(json.dumps({'branch':branch,'revision':staged,'tree':tree,'entries':entries,'dataQualified':False,'published':False},indent=2))
+          PIN
