@@ -26,6 +26,11 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE"
           api="repos/$GITHUB_REPOSITORY/actions"
+          mkdir -p "$RUNNER_TEMP/beiqishu031-native/recovered-original-evidence"
+          retained="$RUNNER_TEMP/beiqishu031-native/recovered-original-evidence/next-audited-glossary-evidence.zip"
+          gh api "$api/artifacts/14895099977/zip" > "$retained"
+          test "$(stat -c '%s' "$retained")" -eq 5219748
+          printf '%s  %s\n' 67fe0f99f14d30ab483b6c5d7a894bba3d8962bf7334998bb75b7e10209180e3 "$retained" | sha256sum -c -
           source_run=$(gh api "$api/runs/46383463124")
           jq -e --arg pinned "$SOURCE" '.conclusion=="success" and .head_sha==$pinned and .event=="workflow_dispatch"' <<<"$source_run"
           registry=$(gh api "$api/runs/46383463124/artifacts" --jq '.artifacts | map(select(.name=="people-registry-b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" and .expired==false)) | if length==1 then .[0] else error("Expected exact master registry") end')
