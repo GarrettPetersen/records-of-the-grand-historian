@@ -14,6 +14,7 @@ const prepRevision='c135b3e39633b55c3a0031e9c27aac6359d39a64';
 const reviewRevision='fb0a03f57b902871984fbfae6d03dbd20aeaf899';
 const reviewer='bc-8c9fa00c-26be-4522-99d4-ff42a958e0e4';
 const author='bc-24b2891e-ee5c-4f17-9bb7-609db39747b8';
+const owner='bc-bb21451a-7280-4821-83b7-a61b1bae197a';
 const originalRun='run-b8e85c9d-c419-418b-b225-120ec4133101';
 const repairRun='run-5979cc86-22d2-4188-ad78-edb3d3862caa';
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
@@ -60,14 +61,14 @@ const records=priorPreparation.reviewParts.map((part,i)=>{
  fs.writeFileSync(report,reportBytes,{flag:'wx'});
  const job={schemaVersion:1,kind:'captured-independent-identity-review-part',phase:'report-recorded',scope,
   agentId:reviewer,runId:i===0?originalRun:repairRun,sourcePacketSha256:originalPacketSha,
-  reportSha256:expected[i],transportSha256:part.sha256,authorAgentIds:[author]};
+  reportSha256:expected[i],transportSha256:part.sha256,authorAgentIds:[author,owner]};
  const jobPath=path.join(evidence,'capture-part-'+suffix+'.json');
  dump(jobPath,job);
  return {packet,transport,report,job:jobPath,jobData:job};
 });
 const aggregate=path.join(evidence,'capture-aggregate.json');
 dump(aggregate,{schemaVersion:1,kind:'captured-independent-identity-review-parts',phase:'report-recorded',scope,
-  agentId:reviewer,runId:originalRun,sourcePacketSha256:originalPacketSha,authorAgentIds:[author],parts:records.map(row=>row.jobData)});
+  agentId:reviewer,runId:originalRun,sourcePacketSha256:originalPacketSha,authorAgentIds:[author,owner],parts:records.map(row=>row.jobData)});
 const history=path.join(evidence,'capture-history.json');
 dump(history,records.map(({jobData,...row})=>({...row,aggregateJob:aggregate,transportPolicy:priorPreparation.transportPolicy})));
 for (const [file,oid] of [

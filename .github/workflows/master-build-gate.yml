@@ -38,7 +38,7 @@ jobs:
           printf '%s  %s\n' 4a347a929a9fc3ed01d618ddb9a9b939f13180e785478971596c0aa7b5b1aac4 "$RUNNER_TEMP/beiqishu031-archived-preparation.zip" | sha256sum -c -
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/beiqishu031-retained-recovery/recover.mjs?ref=$GITHUB_SHA" > recover-beiqishu031.mjs
-          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs a9e89d157fcf6761be8660cf2f0231b7a518bf1b1be9a4a2bc411b7e03d910af recover-beiqishu031.mjs | sha256sum -c -
+          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs 2f738494895a206c725339165d91be52941fbe356ddc149cee95115863e832f8 recover-beiqishu031.mjs | sha256sum -c -
           node .github/scripts/restore-people-registry.mjs "$RUNNER_TEMP/exact-registry" "$SOURCE"
       - name: Reconcile actual review parts and record complete current proof
         env:
