@@ -31,6 +31,7 @@ import {
   personAlternateNames,
   personCoherentActivityClaims,
   personDisplayName,
+  personDisplayPinyin,
   personFullDisplayName,
   personLifeSummary,
   personPublicDescription,
@@ -1024,6 +1025,7 @@ function renderPersonLocalNav(items) {
 export function generatePersonHtml(person, context) {
   const title = `${personFullDisplayName(person)} | 24 Histories`;
   const chronology = lifeSummaryForPerson(person);
+  const pinyin = personDisplayPinyin(person);
   const stats = personReferenceStats(person);
   const publicDescription = personPublicDescription(person);
   const description = `${personFullDisplayName(person)} — ${publicDescription}. ${personIdentityNote(person)} ${chronology}; ${stats.passages} cited passages across the Chinese histories.`;
@@ -1075,7 +1077,7 @@ export function generatePersonHtml(person, context) {
       <div class="person-title-copy">
         <p class="people-eyebrow">${escapeHtml(period.label)} · ${escapeHtml(publicDescription)}</p>
         <h1>${escapeHtml(personDisplayName(person))}${person.preferredName.zh ? ` <span lang="zh-Hant">${escapeHtml(person.preferredName.zh)}</span>` : ''}</h1>
-        ${person.preferredName.pinyin && person.preferredName.pinyin !== person.preferredName.en ? `<p class="person-pinyin">${escapeHtml(person.preferredName.pinyin)}</p>` : ''}
+        ${pinyin && pinyin !== person.preferredName.en ? `<p class="person-pinyin">${escapeHtml(pinyin)}</p>` : ''}
         <p class="person-chronology">${escapeHtml(chronology)}</p>
       </div>
       <dl class="person-record-counts">
