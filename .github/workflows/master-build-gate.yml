@@ -38,7 +38,24 @@ jobs:
           printf '%s  %s\n' 4a347a929a9fc3ed01d618ddb9a9b939f13180e785478971596c0aa7b5b1aac4 "$RUNNER_TEMP/beiqishu031-archived-preparation.zip" | sha256sum -c -
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/beiqishu031-retained-recovery/recover.mjs?ref=$GITHUB_SHA" > recover-beiqishu031.mjs
-          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs 2f738494895a206c725339165d91be52941fbe356ddc149cee95115863e832f8 recover-beiqishu031.mjs | sha256sum -c -
+          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs 52d7cf03747e6575644492cb41def3f486ec4a50f0f0c20f9eca68dbeb718d57 recover-beiqishu031.mjs | sha256sum -c -
+          python3 - <<'PACKET'
+          import hashlib, os, pathlib, zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          dest=root/'beiqishu031-native'/'original-preparation'
+          dest.mkdir(parents=True)
+          with zipfile.ZipFile(root/'beiqishu031-archived-preparation.zip') as archive:
+              files=['source-review-packet.json','plan.json','preparation-receipt.json','transport-packet.json',
+                     *[f'transport-part-{i:03d}.json' for i in range(1,4)]]
+              for name in files:
+                  matches=[member for member in archive.namelist() if member.endswith('beiqishu-031/'+name)]
+                  assert len(matches)==1, (name,matches)
+                  payload=archive.read(matches[0])
+                  if name=='source-review-packet.json':
+                      assert len(payload)==1954339
+                      assert hashlib.sha256(payload).hexdigest()=='92793d2d202cb0b78d2c9f56a09746a0e541a1752cfefeb033551d37ffb1f69f'
+                  (dest/name).write_bytes(payload)
+          PACKET
           node .github/scripts/restore-people-registry.mjs "$RUNNER_TEMP/exact-registry" "$SOURCE"
       - name: Reconcile actual review parts and record complete current proof
         env:

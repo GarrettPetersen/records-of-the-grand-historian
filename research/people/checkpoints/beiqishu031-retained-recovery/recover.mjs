@@ -85,7 +85,7 @@ native('scripts/reconcile-people-identity-reviews-worker.mjs','--current-plan',p
  '--history',history,'--registry',registry,'--out',reconciled);
 const receipt=JSON.parse(fs.readFileSync(path.join(reconciled,'reconciliation-receipt.json')));
 const output=path.join(process.env.RUNNER_TEMP,'beiqishu031-native');
-fs.mkdirSync(output);
+fs.mkdirSync(output,{recursive:true});
 fs.copyFileSync(path.join(reconciled,'reconciliation-receipt.json'),path.join(output,'reconciliation-receipt.json'));
 fs.copyFileSync(path.join(reconciled,'composition.json'),path.join(output,'composition.json'));
 if(receipt.allCasesCovered){
