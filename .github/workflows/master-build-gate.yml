@@ -1,4 +1,4 @@
-name: Reconcile retained Beiqishu 031 identity reviews
+name: Reconcile retained Beiqishu 031 and Songshu 004 reviews
 on:
   workflow_dispatch:
 permissions:
@@ -20,56 +20,58 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-      - name: Recover the verified hosted registry and exact original reviewer inputs
+      - name: Restore the verified exact master registry and archived packets
+        id: restore
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE"
-          api="repos/$GITHUB_REPOSITORY/actions"
-          mkdir -p "$RUNNER_TEMP/beiqishu031-native/recovered-original-evidence"
-          retained="$RUNNER_TEMP/beiqishu031-native/recovered-original-evidence/next-audited-glossary-evidence.zip"
-          gh api "$api/artifacts/14895099977/zip" > "$retained"
-          test "$(stat -c '%s' "$retained")" -eq 5219748
-          printf '%s  %s\n' 67fe0f99f14d30ab483b6c5d7a894bba3d8962bf7334998bb75b7e10209180e3 "$retained" | sha256sum -c -
-          source_run=$(gh api "$api/runs/46383463124")
-          jq -e --arg pinned "$SOURCE" '.conclusion=="success" and .head_sha==$pinned and .event=="workflow_dispatch"' <<<"$source_run"
-          registry=$(gh api "$api/runs/46383463124/artifacts" --jq '.artifacts | map(select(.name=="people-registry-b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" and .expired==false)) | if length==1 then .[0] else error("Expected exact master registry") end')
-          registry_id=$(jq -er '.id' <<<"$registry")
-          registry_digest=$(jq -er '.digest|capture("^sha256:(?<hex>[a-f0-9]{64})$").hex' <<<"$registry")
-          gh api "$api/artifacts/$registry_id/zip" > "$RUNNER_TEMP/exact-registry.zip"
-          printf '%s  %s\n' "$registry_digest" "$RUNNER_TEMP/exact-registry.zip" | sha256sum -c -
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          gh api "$api/15360107087/zip" > "$RUNNER_TEMP/exact-registry.zip"
+          printf '%s  %s\n' 22b0293a7f01ddd3510f33c3de10eb02e61fed9c6c5be5fbcf01e025679674a4 "$RUNNER_TEMP/exact-registry.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/exact-registry.zip" -d "$RUNNER_TEMP/exact-registry"
-          gh api "$api/artifacts/14906501603/zip" > "$RUNNER_TEMP/beiqishu031-archived-preparation.zip"
-          printf '%s  %s\n' 4a347a929a9fc3ed01d618ddb9a9b939f13180e785478971596c0aa7b5b1aac4 "$RUNNER_TEMP/beiqishu031-archived-preparation.zip" | sha256sum -c -
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/beiqishu031-retained-recovery/recover.mjs?ref=$GITHUB_SHA" > recover-beiqishu031.mjs
-          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs 52d7cf03747e6575644492cb41def3f486ec4a50f0f0c20f9eca68dbeb718d57 recover-beiqishu031.mjs | sha256sum -c -
-          python3 - <<'PACKET'
-          import hashlib, os, pathlib, zipfile
+          gh api "$api/15360272997/zip" > "$RUNNER_TEMP/retained-inputs.zip"
+          printf '%s  %s\n' 23ca1f7eb851de1a1d4727e945b4836306e9c4c6f585da13cfcee7f38818ddda "$RUNNER_TEMP/retained-inputs.zip" | sha256sum -c -
+          python3 - <<'PACKETS'
+          import hashlib,io,os,pathlib,zipfile
           root=pathlib.Path(os.environ['RUNNER_TEMP'])
-          dest=root/'beiqishu031-native'/'original-preparation'
-          dest.mkdir(parents=True)
-          with zipfile.ZipFile(root/'beiqishu031-archived-preparation.zip') as archive:
-              files=['source-review-packet.json','plan.json','preparation-receipt.json','transport-packet.json',
-                     *[f'transport-part-{i:03d}.json' for i in range(1,4)]]
-              for name in files:
-                  matches=[member for member in archive.namelist() if member.endswith('beiqishu-031/'+name)]
-                  assert len(matches)==1, (name,matches)
-                  payload=archive.read(matches[0])
-                  if name=='source-review-packet.json':
-                      assert len(payload)==1954339
-                      assert hashlib.sha256(payload).hexdigest()=='92793d2d202cb0b78d2c9f56a09746a0e541a1752cfefeb033551d37ffb1f69f'
-                  (dest/name).write_bytes(payload)
-          PACKET
+          def member(archive,suffix):
+              names=[name for name in archive.namelist() if name.endswith(suffix)]
+              assert len(names)==1, (suffix,names)
+              return archive.read(names[0])
+          with zipfile.ZipFile(root/'retained-inputs.zip') as outer:
+              bei=member(outer,'original-preparation/source-review-packet.json')
+              assert hashlib.sha256(bei).hexdigest()=='92793d2d202cb0b78d2c9f56a09746a0e541a1752cfefeb033551d37ffb1f69f'
+              (root/'beiqishu031-original-packet.json').write_bytes(bei)
+              inner=member(outer,'recovered-original-evidence/next-audited-glossary-evidence.zip')
+              assert hashlib.sha256(inner).hexdigest()=='67fe0f99f14d30ab483b6c5d7a894bba3d8962bf7334998bb75b7e10209180e3'
+              with zipfile.ZipFile(io.BytesIO(inner)) as archived:
+                  song=member(archived,'songshu-004/source-review-packet.json')
+                  assert hashlib.sha256(song).hexdigest()=='1e409f8707eec9854b5f579fb38d859b7d5083ffc57933e222cb496d5574c1ae'
+                  (root/'songshu004-original-packet.json').write_bytes(song)
+          PACKETS
+          mkdir -p .github/scripts
+          for spec in '.github/scripts/restore-people-registry.mjs restore-people-registry.mjs' 'research/people/checkpoints/beiqishu031-retained-recovery/recover.mjs recover-beiqishu031.mjs' 'research/people/checkpoints/beiqishu031-retained-recovery/recover-songshu004.mjs recover-songshu004.mjs' 'research/people/checkpoints/beiqishu031-retained-recovery/reconcile.mjs retained-reconcile.mjs'; do
+            path="${spec%% *}"
+            dest="${spec#* }"
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" > ".github/scripts/$dest"
+          done
+          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs f0d5e937883bc5d15b1672e28d9b7c82b16dc8fb9108da6a60542f3d0873dee3 .github/scripts/recover-beiqishu031.mjs 636e880573f9c48955c75d2c70ee0a8848064c268e340eddf108ef764cc9a28b .github/scripts/recover-songshu004.mjs 6cb8390a8498d0051dbcdf5b69f7064273a9d41fb87e824bdeb0c38d7b25e00e .github/scripts/retained-reconcile.mjs | sha256sum -c -
           node .github/scripts/restore-people-registry.mjs "$RUNNER_TEMP/exact-registry" "$SOURCE"
-      - name: Reconcile actual review parts and record complete current proof
+      - name: Reconcile Beiqishu 031 retained proof
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node recover-beiqishu031.mjs
+        run: node .github/scripts/recover-beiqishu031.mjs
+      - name: Reconcile Songshu 004 retained proof
+        if: ${{ always() && steps.restore.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/recover-songshu004.mjs
       - uses: actions/upload-artifact@v4
-        if: ${{ always() }}
+        if: ${{ always() && steps.restore.outcome == 'success' }}
         with:
-          name: beiqishu031-retained-native-proof
-          path: ${{ runner.temp }}/beiqishu031-native/
+          name: retained-beiqishu031-songshu004-native-proofs
+          path: ${{ runner.temp }}/retained-native/
           if-no-files-found: error
           retention-days: 30

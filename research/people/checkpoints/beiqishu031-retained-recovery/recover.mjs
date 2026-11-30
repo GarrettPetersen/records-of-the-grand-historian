@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { buildDateAuditPacket,validateNewDateAuditReport } from './scripts/lib/people-date-audit.mjs';
+import { buildDateAuditPacket,validateNewDateAuditReport } from '../../scripts/lib/people-date-audit.mjs';
 
-const scope={book:'beiqishu',chapter:'031'}, base=process.env.SOURCE;
+import { reconcile } from './retained-reconcile.mjs';
+
+const scope={book:'beiqishu',chapter:'031'};
 const generated=path.resolve('data/people/generated'), evidence=path.join(generated,'beiqishu031-retained-recovery');
 fs.mkdirSync(evidence);
 const repo=process.env.GITHUB_REPOSITORY;
@@ -20,23 +22,14 @@ const repairRun='run-5979cc86-22d2-4188-ad78-edb3d3862caa';
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
 const dump=(file,data)=>fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n',{flag:'wx'});
 const originalPacketSha='92793d2d202cb0b78d2c9f56a09746a0e541a1752cfefeb033551d37ffb1f69f';
-const oldArchive=path.join(process.env.RUNNER_TEMP,'beiqishu031-archived-preparation.zip');
 const gh=(...args)=>execFileSync('gh',['api',...args],{maxBuffer:20*1024*1024});
 const object=(file,rev)=>gh('-H','Accept: application/vnd.github.raw+json','repos/'+repo+'/contents/'+src+file+'?ref='+rev);
 const priorPreparation=JSON.parse(object('preparation-receipt.json',prepRevision));
 assert.equal(priorPreparation.sourcePacketSha256,originalPacketSha);
 assert.equal(priorPreparation.planFingerprint,'sha256:7b39a44472188d8a4438cb76df973af70c8b79dbbe4881b114b1a96df5c8fe46');
 assert.equal(priorPreparation.reviewParts.length,3);
-const available=execFileSync('unzip',['-Z1',oldArchive],{encoding:'utf8'}).trim().split('\n')
-  .filter(file=>file.endsWith('/source-review-packet.json'));
-let originalPacket;
-for(const entry of available){
-  const bytes=execFileSync('unzip',['-p',oldArchive,entry],{maxBuffer:20*1024*1024});
-  if(hash(bytes)!==originalPacketSha)continue;
-  assert(!originalPacket,'Multiple identical pinned chapter packets in archive');
-  originalPacket=bytes;
-}
-assert(originalPacket,'Original packet not recovered from the verified archive');
+const originalPacket=fs.readFileSync(path.join(process.env.RUNNER_TEMP,'beiqishu031-original-packet.json'));
+assert.equal(hash(originalPacket),originalPacketSha);
 const packet=path.join(evidence,'original-source-review-packet.json');
 assert.deepEqual(JSON.parse(originalPacket).authorAgentIds,[author]);
 fs.writeFileSync(packet,originalPacket,{flag:'wx'});
@@ -78,20 +71,4 @@ for (const [file,oid] of [
  ['data/people/editorial-decisions/beiqishu/031.json','27cf63af4e3291c36ca3820baa53ddfea8af0b6d']
 ])assert.equal(execFileSync('git',['rev-parse','HEAD:'+file],{encoding:'utf8'}).trim(),oid);
 validateNewDateAuditReport(JSON.parse(fs.readFileSync('data/people/date-audits/beiqishu/031.json')),buildDateAuditPacket(scope.book,scope.chapter));
-const registry=path.join(generated,'identity-dossiers',base),current=path.join(evidence,'current'),reconciled=path.join(evidence,'reconciled');
-function native(file,...args){execFileSync(process.execPath,[file,...args],{stdio:'inherit'});}
-native('scripts/prepare-people-chapter-identity.mjs','--book',scope.book,'--chapter',scope.chapter,'--source-revision',base,'--registry',registry,'--out',current);
-native('scripts/reconcile-people-identity-reviews-worker.mjs','--current-plan',path.join(current,'plan.json'),'--source-revision',base,
- '--history',history,'--registry',registry,'--out',reconciled);
-const receipt=JSON.parse(fs.readFileSync(path.join(reconciled,'reconciliation-receipt.json')));
-const output=path.join(process.env.RUNNER_TEMP,'beiqishu031-native');
-fs.mkdirSync(output,{recursive:true});
-fs.copyFileSync(path.join(reconciled,'reconciliation-receipt.json'),path.join(output,'reconciliation-receipt.json'));
-fs.copyFileSync(path.join(reconciled,'composition.json'),path.join(output,'composition.json'));
-if(receipt.allCasesCovered){
- assert.equal(receipt.reviewedCases,52);
- const accepted=path.join(evidence,'031.json');
- native('scripts/record-people-chapter-identity-worker.mjs','--composition',path.join(reconciled,'composition.json'),
-   '--source-revision',base,'--registry',registry,'--out',accepted);
- fs.copyFileSync(accepted,path.join(output,'031.json'));
-}
+reconcile(scope,evidence,history,52);
