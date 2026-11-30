@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "kind": "retained-chapter-owner-return",
+  "approved": false,
+  "campaign": "nov24-four-part-audited-jiuwudaishi-062",
+  "ownerAgentId": "bc-977db51c-ec93-4d60-9d14-c6f7f3527c76",
+  "basisRevision": "a7785b5b5106ccde39b4f529531ba10a2b62dbf5",
+  "branchRef": "codex/people-retained-owner-return-jiuwudaishi-062-a7785b5",
+  "idempotencyPins": {
+    "062-proposal-spec": "0eb1046aee5a1e72c35c2984207751259d351c28:research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/062.json",
+    "062-claim-deletion-replay": "a4be27849fb5af1b50b8d0cf1f02daf53972194f:research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/062-claim-deletion-replay.json"
+  },
+  "sealedInputs": {
+    "data/jiuwudaishi/062.json": "45c90c04e3276c9bb5ab9b260f9753cbdfa2f4cc",
+    "data/people/extractions/jiuwudaishi/062.json": "92e1fd40bd4c0f708a4a3cd0b9344ae1c245b51b",
+    "data/people/date-audits/jiuwudaishi/062.json": "04f39cfb472ce5738a2ed4728e14ce14fcd04d6a",
+    "data/people/editorial-decisions/jiuwudaishi/062.json": "312a01f0674c57227104a0bf12b71ae675f77214",
+    "data/people/identity-reviews/jiuwudaishi/062.json": "c3091e4242786e7facc690a4fe02ed441ed8534e"
+  },
+  "reviewedBeforeValues": {
+    "claim-5": {
+      "index": 4,
+      "row": [
+        "p001",
+        "attestation",
+        {
+          "sourceDate": { "text": "大順元年" },
+          "westernYear": { "era": "AD", "year": 890, "precision": "year" }
+        },
+        "explicit-event-contextual-date",
+        ["s0020"]
+      ],
+      "error": "AD 890 大順元年 on s0020 names Meng Qian’s surrender act (遷執王虔裕等乞降); Fangli 方立 died at s0015. Misattributed to p001 Fangli."
+    },
+    "claim-18": {
+      "index": 17,
+      "row": [
+        "p002",
+        "attestation",
+        {
+          "sourceDate": { "text": "歐陽史" },
+          "westernYear": { "era": "AD", "year": 1072, "precision": "year" }
+        },
+        "explicit",
+        ["s0003"]
+      ],
+      "error": "Chapter note cites 歐陽史 retrospectively; citation does not establish Ouyang Xiu personal activity in AD 1072."
+    },
+    "hints-p002": {
+      "personId": "p002",
+      "activeDateHints": ["AD 1072"],
+      "noteField": "Cited only as author of 歐陽史 in chapter notes; activity date is the Song historiographical composition of that work."
+    },
+    "p092-relocate-tail": {
+      "index": 419,
+      "row": [
+        "p092",
+        "different-person",
+        { "personId": "p024" },
+        "explicit",
+        ["s0032", "s0170"]
+      ]
+    },
+    "claim-55-preserved": {
+      "index": 54,
+      "row": [
+        "p012",
+        "attestation",
+        {
+          "sourceDate": { "text": "大順元年" },
+          "westernYear": { "era": "AD", "year": 890, "precision": "year" }
+        },
+        "explicit-event-contextual-date",
+        ["s0020", "s0053"]
+      ]
+    },
+    "surface-p012-s0054-zh-ordinal-0": {
+      "unitId": "s0054",
+      "unitZh": "遂遷太原，表安金俊為邢、洺、磁團練使，以遷為汾州刺史。",
+      "surface": "遷",
+      "ordinal": 0,
+      "role": "verb in 遂遷太原, not the personal name at 以遷為"
+    }
+  },
+  "proposedCompleteReplacements": {
+    "data/people/extractions/jiuwudaishi/062.json": {
+      "priorGitBlob": "92e1fd40bd4c0f708a4a3cd0b9344ae1c245b51b",
+      "priorSha256": "sha256:3b1d2836b0dcc2c2c0af3b3216772b96957f4da37a2d75e2e80be56868d001c7",
+      "candidateSha256": "sha256:1fb27d01aca6882040dcb6c71b04508a88503d630365f63b09cf39f2d30f3bce",
+      "operations": [
+        {
+          "id": "claim-5-remove-slot-relocate-p092",
+          "kind": "slot-preserving-claim-deletion",
+          "removeIndex": 4,
+          "relocateFromIndex": 419,
+          "relocateToIndex": 4,
+          "unchangedRelocatedRow": [
+            "p092",
+            "different-person",
+            { "personId": "p024" },
+            "explicit",
+            ["s0032", "s0170"]
+          ]
+        },
+        {
+          "id": "claim-18",
+          "kind": "replace",
+          "index": 17,
+          "after": [
+            "p002",
+            "attestation",
+            {
+              "undatedSourceAttestation": true,
+              "event": "The surviving text cites Ouyang Xiu’s history as a source for Meng Fangli’s place of origin."
+            },
+            "explicit",
+            ["s0003"]
+          ]
+        },
+        {
+          "id": "hints-p002",
+          "kind": "person-active-dates",
+          "personId": "p002",
+          "afterActiveDateHints": [],
+          "afterNote": "Cited only as author of 歐陽史 in chapter notes."
+        },
+        {
+          "id": "surface-p012-s0054-zh",
+          "kind": "unit-language-link-narrowing",
+          "personId": "p012",
+          "unitId": "s0054",
+          "language": "zh",
+          "surface": "遷",
+          "beforeOrdinals": [0, 1],
+          "afterOrdinals": [1]
+        }
+      ]
+    }
+  },
+  "exactAnchors": [
+    {
+      "unitId": "s0015",
+      "zh": "方立知其不可用，乃飲鴆而卒。",
+      "englishLiteral": "Fangli knew he could not be employed and drank poison to die.",
+      "anchorFor": "p001 Fangli death"
+    },
+    {
+      "unitId": "s0016",
+      "zh": "其從弟洺州刺史遷，素得士心，眾乃推為留後，求援於汴。",
+      "anchorFor": "p012 Meng Qian named 遷"
+    },
+    {
+      "unitId": "s0020",
+      "zh": "大順元年，遷執王虔裕等乞降，武皇令安金俊代之。",
+      "anchorFor": "p012 Qian AD 890; not p001 Fangli"
+    },
+    {
+      "unitId": "s0025",
+      "zh": "中和元年，昭義節度使高鄩擊黃巢，戰石橋，不勝，保華州，為裨將成鄰所殺。",
+      "anchorFor": "claim-2 witness only (Gao Yun / Huang Chao)"
+    },
+    {
+      "unitId": "s0026",
+      "zh": "還據潞州，眾怒，方立率兵攻鄰，斬之。",
+      "anchorFor": "Fangli military act; no era year in unit"
+    },
+    {
+      "unitId": "s0003",
+      "zh": "〈（《歐陽史》雲邢州人，《通鑒》雲汧州人。）〉",
+      "anchorFor": "p002 retrospective citation only"
+    },
+    {
+      "unitId": "s0054",
+      "zh": "遂遷太原，表安金俊為邢、洺、磁團練使，以遷為汾州刺史。",
+      "anchorFor": "keep zh 遷 ordinal 1 and both English Qian links"
+    }
+  ],
+  "chronologyChanges": {
+    "removedDatedItems": ["claim-5"],
+    "reclassifiedItems": [
+      {
+        "id": "claim-18",
+        "from": "explicit AD 1072 personal activity",
+        "to": "undatedSourceAttestation"
+      },
+      {
+        "id": "hints-p002",
+        "from": ["AD 1072"],
+        "to": []
+      }
+    ],
+    "unchangedPreserved": ["claim-55"],
+    "dateAuditOnBranch": "unchanged sealed blob 04f39cfb…; people:dates:verify reports stale vs candidate extraction (expected until independent date re-audit)"
+  },
+  "remainingResearchAndMembershipQuestions": [
+    {
+      "id": "claim-2",
+      "items": ["claim-2"],
+      "units": ["s0025", "s0026"],
+      "question": "claim-2 (index 1) attests p001 中和元年 AD 881 on s0025 only (Gao Yun / Huang Chao / Cheng Lin). s0026 records Fangli’s attack at Luzhou with no era year. Owner made no year assignment on s0026 and did not extend AD 881 to Fangli without independent review.",
+      "ownerAction": "inspect-only; no extraction change"
+    },
+    {
+      "id": "identity-blast-radius",
+      "question": "Replay receipt lists semantic touch on p001, p002, p012; three identity transport proofs retain accepted membership semantics if combined hash 1fb27d01… is approved.",
+      "ownerAction": "no identity-review file edits on this branch"
+    }
+  ],
+  "englishRepairs": [],
+  "nativeScopedValidation": {
+    "reviewedAt": "2026-11-30T07:15:00.000Z",
+    "basisUnchanged": [
+      "data/jiuwudaishi/062.json",
+      "data/people/editorial-decisions/jiuwudaishi/062.json",
+      "data/people/identity-reviews/jiuwudaishi/062.json"
+    ],
+    "peopleValidate": "Scoped person data validation passed for jiuwudaishi/062: 92 local people, 708 claims, 0 proposed repair(s); 1 legacy person without active-date hint (p002 after hints clear).",
+    "compactPeopleExtraction": "PASS",
+    "dateAuditGeometryOnCandidateExtraction": { "diagnostics": 0, "status": "PASS" },
+    "peopleDatesVerifyInstalledAudit": { "status": "stale", "expected": true },
+    "replayHashMatch": {
+      "expectedCombinedSha256": "sha256:1fb27d01aca6882040dcb6c71b04508a88503d630365f63b09cf39f2d30f3bce",
+      "candidateExtractionSha256": "sha256:1fb27d01aca6882040dcb6c71b04508a88503d630365f63b09cf39f2d30f3bce",
+      "match": true
+    },
+    "reproduce": [
+      "npm run people:validate -- --book jiuwudaishi --chapter 062",
+      "node -e \"validateCompactPeopleExtraction + dateAuditDiagnostics on data/people/extractions/jiuwudaishi/062.json\""
+    ]
+  },
+  "selfApproval": false,
+  "notes": "Owner return only. Editorial, date audit install, identity eligibility and release remain for independent review."
+}
