@@ -21,7 +21,7 @@ const document = {
 const script = fs.readFileSync(new URL('../public/progress.js', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../public/progress.html', import.meta.url), 'utf8');
 const context = vm.createContext({ document, console, setTimeout });
-vm.runInContext(`${script}\nthis.testApi = { renderOverview, createBookSection };`, context);
+vm.runInContext(`${script}\nthis.testApi = { renderOverview, renderPublishedGlossary, createBookSection };`, context);
 const summary = {
   currentPromptVersion: 7, sourceChapters: 2, extractedChapters: 1, currentChapters: 1,
   preliminaryChapters: 1, dateReviewChapters: 0, dateAuditedChapters: 1,
@@ -41,6 +41,26 @@ assert.equal(elements.get('coverage-percent').textContent, '50.0%');
 assert.match(elements.get('publication-note').textContent, /1 reviewed source identifications retain cross-chapter uncertainty/);
 const incomplete = { ...summary }; delete incomplete.identityPendingCases;
 assert.throws(() => context.testApi.renderOverview(incomplete), /invalid identityPendingCases/);
+const site = {
+  published: true, preview: false, people: 4,
+  publication: { mode: 'certified-scope', sourceChapters: 5, publishedChapters: 2,
+    publishedNonemptyChapters: 1, zeroPersonReviews: 1, publishedPeople: 4 },
+  certificate: { kind: 'certified-website-people', schemaVersion: 1, gates: [
+    { book: 'shiji', chapter: '001', personCount: 4 },
+    { book: 'shiji', chapter: '002', personCount: 0 },
+  ] },
+};
+context.testApi.renderPublishedGlossary(site);
+const publishedMetrics = elements.get('published-glossary-metrics').children;
+assert.deepEqual(publishedMetrics.map(metric => metric.children.slice(0, 2).map(child => child.textContent)), [
+  ['Chapters with people', '1'], ['Zero-person reviews', '1'], ['Person pages', '4'],
+]);
+assert.equal(elements.get('published-glossary-status').textContent, '');
+assert.throws(() => context.testApi.renderPublishedGlossary({ ...site, preview: true }), /missing certified glossary publication/);
+assert.throws(() => context.testApi.renderPublishedGlossary({ ...site,
+  publication: { ...site.publication, publishedNonemptyChapters: 2, zeroPersonReviews: 0 } }), /do not match/);
+assert.throws(() => context.testApi.renderPublishedGlossary({ ...site,
+  certificate: { ...site.certificate, gates: [site.certificate.gates[0], site.certificate.gates[0]] } }), /duplicate published chapter gate/);
 const book = context.testApi.createBookSection('fixture', {
   name: 'Fixture', chapters: [{ chapter: '001', title: 'Test', peopleGlossary: {
     glossaryState: 'current', state: 'current', dateAudit: { status: 'audited' },
@@ -56,6 +76,7 @@ assert.equal(metrics[4].children[0].textContent, 'No accepted extraction');
 assert.match(metrics[6].children[2].textContent, /attestations recorded/);
 assert.doesNotMatch(metrics[6].children[2].textContent, /dated attestations/);
 assert.match(html, /Chapters passing preliminary checks/);
+assert.match(html, /id="published-glossary-heading">Published glossary/);
 assert.match(html, /Preliminary checks passed; completion unverified/);
 assert.doesNotMatch(html, /Glossary complete/);
 assert.match(html, /Proposed repairs pending/);
