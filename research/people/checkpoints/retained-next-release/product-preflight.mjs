@@ -49,6 +49,11 @@ for(const [book,chapter,expected] of [['beiqishu','031',52],['songshu','004',30]
   applyReviewedIdentityUncertainty(projected.catalog,[cert]);
   const {catalog,siteIndex}=projected;
   const peopleById=new Map(catalog.people.map(person=>[person.id,person]));
+  if (book==='beiqishu') {
+    const gao=peopleById.get('per_45MNPWQKAZA4NZ6MCWX4');
+    assert(gao && gao.preferredName.en==='Gao Yin' && gao.preferredName.zh==='高殷');
+    assert(peopleById.has('per_3RDMFRCDRXFWK0VGHJQY') && peopleById.has('per_TBQV8ZD2WR32JC8SP61M'));
+  }
   const familyEdgesById=new Map(catalog.familyEdges.map(edge=>[edge.id,edge]));
   const context={active:true,preview:false,catalog,siteIndex,peopleById,familyEdgesById,nestedNameLinks:indexNestedNameLinks(catalog.people)};
   const chapterContext=chapterPeopleContext(context,book,chapter);

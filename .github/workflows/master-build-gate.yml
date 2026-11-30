@@ -1,4 +1,4 @@
-name: Check bounded products for retained Beiqishu 031 and Songshu 004 proofs
+name: Check the exact proposed Beiqishu 031 display inputs
 on:
   workflow_dispatch:
 permissions:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TARGET: c53c0a0d21a62f52896651123f64569fb08b1b61
+      TARGET: 3bc4c0c9ddacc7adfee3bfd83b6f09c2eb0873d3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$TARGET"
           mkdir -p .github/scripts
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/retained-next-release/product-preflight.mjs?ref=$GITHUB_SHA" > .github/scripts/retained-product-preflight.mjs
-          printf '%s  %s\n' 7fbf1b586ce29ae1b79282d615875c9ebdafca9772ac39a24c2b48d4224025ba .github/scripts/retained-product-preflight.mjs | sha256sum -c -
+          printf '%s  %s\n' ddc5b02fbd0af2c6ea8c615054052556cacc8810eb9d2146161301ca49f39ffa .github/scripts/retained-product-preflight.mjs | sha256sum -c -
           node .github/scripts/retained-product-preflight.mjs
       - uses: actions/upload-artifact@v4
         with:
