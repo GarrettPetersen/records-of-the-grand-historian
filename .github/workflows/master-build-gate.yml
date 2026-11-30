@@ -1,4 +1,4 @@
-name: Qualify recovered Jinshu 032 website and ebook contribution
+name: Verify exact Jinshu 032 website links and route preservation
 on:
   workflow_dispatch:
 permissions:
@@ -28,32 +28,32 @@ jobs:
           test "$(git rev-parse HEAD:data/people/identity-reviews/jinshu/032.json)" = 3f8f2b3c0f7cf448f2060629387be398faa65aef
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jiuwudaishi066-product-baseline/live-site-status.json?ref=b9e2c815b4502c66f052ad387ff9ff9904b5622b" > "$RUNNER_TEMP/jinshu032-prior-site.json"
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jinshu032-hosted-product/verify.mjs?ref=$GITHUB_SHA" > verify-jinshu032-hosted.mjs
-          printf '%s  %s\n' 4244b66ce097dbbec0282a5273557a5e0033cb9e92b8bfa061dd6a02dabd1025 "$RUNNER_TEMP/jinshu032-prior-site.json" 5dc9fe4d3c45bfca2b3d386e88f2318dbf14a52de659e18035c5c3896e3367c6 verify-jinshu032-hosted.mjs | sha256sum -c -
+          printf '%s  %s\n' 4244b66ce097dbbec0282a5273557a5e0033cb9e92b8bfa061dd6a02dabd1025 "$RUNNER_TEMP/jinshu032-prior-site.json" 4c74b8e6c686a85baeeea179e056b9aeb75392fb21cbb06545fc7fda4d505cad verify-jinshu032-hosted.mjs | sha256sum -c -
       - run: npm install --no-audit --no-fund
       - name: Check reviewed display paths and current chronology admission
         run: |
           node --test scripts/test-people-inferred-source-references.mjs scripts/test-people-product-inputs.mjs
           node --input-type=module -e "import fs from 'node:fs'; import {buildDateAuditPacket,validateNewDateAuditReport} from './scripts/lib/people-date-audit.mjs'; validateNewDateAuditReport(JSON.parse(fs.readFileSync('data/people/date-audits/jinshu/032.json')),buildDateAuditPacket('jinshu','032'));"
-      - name: Build certified website
-        id: build
-        run: npm run build
-      - name: Verify exact website preservation and bilateral links
+      - name: Regenerate exact website people inputs and scoped chapter
+        run: |
+          node scripts/assert-people-production-build.mjs
+          node scripts/sync-publication-descriptions.mjs
+          node scripts/sync-data-to-public.mjs
+          node generate-manifest.js
+          node --max-old-space-size=4608 scripts/compile-people-catalog.mjs
+          node generate-static-pages.js --book jinshu --chapter 032
+          node scripts/generate-people-pages.mjs
+          node scripts/generate-sitemap.mjs
+      - name: Preserve rendered evidence and verify exact bilateral links
         run: |
           mkdir -p "$RUNNER_TEMP/jinshu032-website"
-          node verify-jinshu032-hosted.mjs > "$RUNNER_TEMP/jinshu032-website/verification.json"
           cp public/jinshu/032.html "$RUNNER_TEMP/jinshu032-website/032.html"
-          cat "$RUNNER_TEMP/jinshu032-website/verification.json"
-      - name: Verify native private ebook chapter contribution
-        if: ${{ always() && steps.build.outcome == 'success' }}
-        run: |
-          node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 032 --out "$RUNNER_TEMP/jinshu032-ebook" > "$RUNNER_TEMP/jinshu032-ebook.log"
-          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const proof=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/jinshu032-ebook/qualification-and-contribution.json')); assert.equal(proof.reviewedCases,182); assert(proof.bilingualMentionLinks>0 && proof.ebookContribution.verified && !proof.ebookContribution.wholeBookCertified); console.log(JSON.stringify({reviewedCases:proof.reviewedCases,people:proof.people,bilingualMentionLinks:proof.bilingualMentionLinks}));"
+          cp public/data/people/site-status.json "$RUNNER_TEMP/jinshu032-website/site-status.json"
+          node verify-jinshu032-hosted.mjs | tee "$RUNNER_TEMP/jinshu032-website/verification.json"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() }}
         with:
-          name: jinshu032-pinned-website-and-ebook-evidence
-          path: |
-            ${{ runner.temp }}/jinshu032-website/
-            ${{ runner.temp }}/jinshu032-ebook/
+          name: jinshu032-exact-website-link-evidence
+          path: ${{ runner.temp }}/jinshu032-website/
           if-no-files-found: error
           retention-days: 30

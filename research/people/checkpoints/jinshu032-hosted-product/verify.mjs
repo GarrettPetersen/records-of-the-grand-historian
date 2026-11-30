@@ -40,6 +40,7 @@ const assets={async fetch(request){
   try {return new Response(fs.readFileSync(path.join(publicRoot,new URL(request.url).pathname)),{status:200,headers:{'content-type':'application/json'}});}
   catch(error){if(error.code!=='ENOENT')throw error;return new Response('',{status:404});}
 }};
+const proofDirectory=path.join(process.env.RUNNER_TEMP,'jinshu032-website');
 const expected=[
   ['per_8RSM11NSMQZ3Z2HP2QCR','Duke Huan of Lu','data-nested-person-id',{zh:'桓',en:'Huan'}],
   ['per_H0QGMDPGS57M4QCNATQH','Zhongzi','data-person-id',{zh:'桓母',en:"Huan's mother"}],
@@ -51,8 +52,14 @@ for(const [id,heading,attr,surfaces] of expected){
   const url=personUrl(person);
   const response=await onRequestGet({request:new Request(url),params:{slug:url.split('/').at(-1)},env:{ASSETS:assets}});
   assert.equal(response.status,200);
-  const page=load(await response.text());
-  assert.equal(page('h1').text().trim(),heading);
+  const profile=await response.text();
+  fs.writeFileSync(path.join(proofDirectory,id+'.html'),profile,{flag:'wx'});
+  const page=load(profile);
+  assert.equal(page('h1').length,1);
+  const headingNode=page('h1').clone();
+  assert.equal(headingNode.find('span[lang="zh-Hant"]').text().trim(),person.preferredName.zh);
+  headingNode.find('span[lang="zh-Hant"]').remove();
+  assert.equal(headingNode.text().trim(),heading);
   for(const [lang,surface] of Object.entries(surfaces)){
     const key=lang+'-s0218';
     const live=chapter('#'+key+' a['+attr+'="'+id+'"]').filter((_,element)=>chapter(element).text()===surface);
@@ -66,7 +73,17 @@ for(const [id,heading,attr,surfaces] of expected){
 const inferred=certified.catalog.people.filter(person=>person.localPeople.every(id=>id.startsWith('jinshu:032:')) &&
   person.references.some(ref=>ref.book==='jinshu' && ref.chapter==='032' && ref.reviewedCaseId && ref.mentionRefs.length===0))
   .map(person=>({id:person.id,slug:person.slug,references:person.references.filter(ref=>ref.book==='jinshu' && ref.chapter==='032' && ref.reviewedCaseId)}));
-assert(inferred.some(person=>person.id===expected[0][0]));
+const requiredInferred = new Map([
+  ['per_5BATCEMQHW1709NEJHZB','s0191'],
+  ['per_8RSM11NSMQZ3Z2HP2QCR','s0218'],
+  ['per_4PHNX1WK42X58M0D6DCW','s0063'],
+  ['per_Q8NFCP42Z870CPFETCYQ','s0320'],
+  ['per_QH1NH94MW6MNZEBKXCBK','s0044'],
+]);
+for(const [id,unitId] of requiredInferred){
+  assert(inferred.some(person=>person.id===id && person.references.some(ref=>ref.unitId===unitId &&
+    ref.languages.includes('en') && ref.languages.includes('zh'))),'Missing bilingual inferred source reference '+id);
+}
 console.log(JSON.stringify({revision:process.env.SOURCE,tree:process.env.TREE,scope:'jinshu/032',
   gate,projection:status.certificate.projection,preservedGates:151,preservedProfiles:preserved.length,
   newProfiles:newProfiles.length,publishedPeople:urls.length,nonemptyChapters:137,zeroPersonReviews:15,exactLinks,inferred},null,2));
