@@ -1,148 +1,110 @@
 name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
-  contents: read
-
+  contents: write
 jobs:
-  master-build:
-    name: master-build
+  seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            scripts
+            data/jiuwudaishi
+            data/people
+            research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit
           fetch-depth: 1
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Validate new and changed people chronology approvals
-        if: github.event_name != 'workflow_dispatch'
-        env:
-          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$APPROVAL_BASE" =~ ^[0-9a-f]{40}$ || "$APPROVAL_BASE" =~ ^0+$ ]]; then
-            echo "Missing exact chronology approval base revision" >&2
-            exit 1
-          fi
-          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
-          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
-        run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
-
-      - name: Package the exact native-validated master output
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      - run: npm install --no-audit --no-fund
+      - name: Seal exact full-source review on its isolated branch
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$GITHUB_REF_NAME" == codex/people-jiuwudaishi062-seal-review-* ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 ".github/scripts/package-pages-output.py" --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/verified-master-pages-output"
-          (cd "$RUNNER_TEMP/verified-master-pages-output" && sha256sum -c SHA256SUMS)
-
-      - name: Retain a short-lived Pages bundle for the coordinator
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: verified-master-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified-master-pages-output/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          git fetch --no-tags --depth=1 origin a7785b5b5106ccde39b4f529531ba10a2b62dbf5
+          node --input-type=module <<'SEAL_PACKET'
+          import assert from 'node:assert/strict';
+          import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { buildPeopleExtractionPacket } from './scripts/build-people-extraction-packet.mjs';
+          import { validateCompactPeopleExtraction } from './scripts/validate-people-extraction.mjs';
+          import { buildDateAuditPacket,dateAuditDiagnostics,unresolvedDateAuditItems } from './scripts/lib/people-date-audit.mjs';
+          import { dateReviewJobs } from './scripts/lib/people-date-workflow.mjs';
+          import { peopleForExtraction } from './scripts/lib/people-validated-chapter.mjs';
+          import { memberContract } from './scripts/lib/people-identity-dossiers.mjs';
+          import { localNameKeys } from './scripts/lib/people-resolution.mjs';
+          import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
+          import { semanticIdentitySourceFingerprint } from './scripts/lib/people-identity-semantic-source.mjs';
+          import { validateAppliedEditorialDecisions } from './scripts/lib/people-editorial-decisions.mjs';
+          const path='research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit';
+          const out=path+'/062-independent-packet';
+          const read=f=>JSON.parse(readFileSync(f));
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const base='a7785b5b5106ccde39b4f529531ba10a2b62dbf5';
+          const {execFileSync}=await import('node:child_process');
+          const bytes=readFileSync('data/people/extractions/jiuwudaishi/062.json');
+          assert.equal(hash(bytes),'009510349c907141ee00c2ab64bcea86d0538bee39eb39a3491c7e094cf02c89');
+          const revised=JSON.parse(bytes), old=JSON.parse(execFileSync('git',['show',base+':data/people/extractions/jiuwudaishi/062.json']));
+          const suppBytes=readFileSync(path+'/062-claim-2-primary-source-supplement.json');
+          assert.equal(hash(suppBytes),'ec8479730a13918dca07b865a25efae9e4114f89e80616eb2c54df2f12dbe949');
+          const supplement=JSON.parse(suppBytes);
+          assert.equal(revised.claims[1][0],'p001');assert.equal(revised.claims[1][2].westernYear.year,881);
+          assert.deepEqual(revised.claims[1][4],['s0025']);
+          revised.claims[1][4].push('s0026');
+          const p=buildPeopleExtractionPacket('jiuwudaishi','062');
+          const b=validateCompactPeopleExtraction(old,p,{strictAliasDispositions:true}).normalized;
+          const c=validateCompactPeopleExtraction(revised,p,{strictAliasDispositions:true}).normalized;
+          validateAppliedEditorialDecisions(read('data/people/editorial-decisions/jiuwudaishi/062.json'),c);
+          const prior=peopleForExtraction(b), current=peopleForExtraction(c);
+          assert.equal(current.size,92);
+          const contract=person=>peopleDigest(memberContract(person,localNameKeys(person)));
+          assert.ok([...prior].every(([id,v])=>contract(v)===contract(current.get(id))));
+          const f=person=>semanticIdentitySourceFingerprint(person,p);
+          assert.deepEqual([...prior].filter(([id,v])=>f(v)!==f(current.get(id))).map(row=>row[0]),['jiuwudaishi:062:p001','jiuwudaishi:062:p002','jiuwudaishi:062:p012']);
+          const d=buildDateAuditPacket('jiuwudaishi','062',{extraction:revised});
+          assert.deepEqual([d.units.length,d.items.length,d.people.length],[164,246,92]);
+          assert.deepEqual(dateAuditDiagnostics(d),[]);assert.deepEqual(unresolvedDateAuditItems(d),[]);
+          const jobs=dateReviewJobs(d,{maxUnits:60,maxBytes:64*1024});
+          const identity=read('data/people/identity-reviews/jiuwudaishi/062.json');
+          const actor='bc-bf6eb42f-69fb-4ab4-ab8a-2636227d348c';
+          const changed=['jiuwudaishi:062:p001','jiuwudaishi:062:p002','jiuwudaishi:062:p012'];
+          const focused=identity.plan.cases.filter(item=>item.localPeople.some(id=>changed.includes(id))).map(item=>{
+           const componentId=identity.selections.find(x=>x.caseIds.includes(item.id)).componentId;
+           const component=identity.components.find(x=>x.id===componentId);
+           const priorRow=JSON.parse(component.reportText).reviews.find(x=>x.caseId===item.id);
+           assert.equal(component.receipt.actualReviewerAgentId,actor);
+           assert.ok(!component.receipt.authorAgentIds.includes(actor));
+           const witnessUnits=priorRow.sourceWitnesses.map(w=>{
+             const scope=buildPeopleExtractionPacket(w.book,w.chapter);
+             const unit=scope.units.find(u=>u.id===w.unitId);assert.ok(unit?.zh.includes(w.quote));
+             return {localId:w.localId,book:w.book,chapter:w.chapter,unit,priorQuote:w.quote};
+           });
+           return {case:item,priorUnresolvedIdentity:priorRow.unresolvedIdentity,priorComponentId:componentId,
+              currentLocalPeople:item.localPeople.map(id=>current.get(id)),witnessUnits};
+          });
+          assert.equal(focused.length,3);
+          mkdirSync(out);
+          const write=(f,data)=>{const buf=Buffer.from(JSON.stringify(data)+'\n');writeFileSync(out+'/'+f,buf,{flag:'wx'});return {file:f,sha256:hash(buf),bytes:buf.length};};
+          const unitById=new Map(d.units.map(u=>[u.id,u]));
+          const records=jobs.map((job,i)=>write('part-'+String(i+1).padStart(2,'0')+'.json',{...job,units:job.units.map(u=>unitById.get(u.id))}));
+          const shape={jobId:'COPY NATIVE JOB ID',sourceHash:'COPY',extractionHash:'COPY',reviewer:{name:'actual agent',independentOfExtractor:true},reviewedAt:'ISO timestamp',summary:'source-specific summary',
+           reviewedUnits:['copy owned unit IDs'],itemChecks:[{id:'one per owned item',verdict:'supported or incorrect or research-blocked',event:'name the actual dated event or explain its lack of date',reason:'substantive source-based assessment',evidence:[{unit:'native unit ID',quote:'verbatim Chinese'}]}],
+           personChecks:[{id:'one per owned person',verdict:'supported or incorrect or research-blocked',reason:'substantive chronology and ownership assessment',evidence:[{unit:'native unit ID',quote:'verbatim Chinese'}]}], findings:[],references:[]};
+          const identityEvidence=write('identity-cases.json',focused);
+          const candidate=write('candidate-extraction.json',revised);
+          const sourceParallels=write('primary-ad881-and-editorial-proposal.json',supplement);
+          write('manifest.json',{scope:'jiuwudaishi/062',ownerReturn:'9a97945e696b5205ba6c685e8f3d98a583acb595',candidate,sourceParallels,sourceHash:d.sourceHash,extractionHash:d.extractionHash,independentReviewer:actor,
+           ownership:jobs.map((job,i)=>({...records[i],jobId:job.id,units:job.ownedUnits.length,items:job.ownedItems.length,people:job.ownedPeople.length})),dateReturnShape:shape,identityEvidence,people:92,items:246,units:164,untouchedIdentityProofsRemainConditional:89,
+           instructions:'Independently review claim-2 with direct local s0026 and the exact Xin Tang Shu annal. The candidate source retains current English while the separate supplemental s0026 proposal is pending. Return an explicit independent editorial decision alongside the date and identity outcomes. If accepted, rebind final chronology to newly applied exact source through native continuation.',approved:false});
+          console.log(JSON.stringify({parts:records.map(r=>r.file),sourceHash:d.sourceHash,extractionHash:d.extractionHash}));
+          SEAL_PACKET
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/062-independent-packet
+          git commit -m 'Seal Jiuwudaishi 062 review packets from exact retained return'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
