@@ -8,8 +8,11 @@ jobs:
   stage:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    outputs:
+      target: ${{ steps.pin.outputs.target }}
     steps:
       - name: Verify hosted proofs and create an isolated candidate
+        id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,7 +31,6 @@ jobs:
           parent=gh('GET','git/commits/'+candidate)
           assert [p['sha'] for p in parent['parents']]==[master] and parent['tree']['sha']==candidate_tree
           for run_id,head in [
-            (46385533600,'ee2bfa991795d7c3393f41ab231c1b0baea42294'),
             (46385754504,'8590f95dca4f4cd7293e35eb208fd001bda4a164')
           ]:
               run=gh('GET',f'actions/runs/{run_id}')
@@ -62,5 +64,46 @@ jobs:
           assert [f['filename'] for f in comparison['files']]==[e['path'] for e in entries]
           assert all(f['status']=='added' for f in comparison['files'])
           assert gh('POST','git/refs',{'ref':'refs/heads/'+branch,'sha':staged})['object']['sha']==staged
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('target='+staged,file=f)
           print(json.dumps({'branch':branch,'revision':staged,'tree':tree,'entries':entries,'dataQualified':False,'published':False},indent=2))
           PIN
+  bounded-products:
+    needs: stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ needs.stage.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /.node-version
+            /scripts/
+            /data/
+            /ebooks/
+            /public/*.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Replay exact scoped rendering with the native recorded proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          mkdir -p .github/scripts
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/retained-next-release/product-preflight.mjs?ref=$GITHUB_SHA" > .github/scripts/retained-product-preflight.mjs
+          printf '%s  %s\n' 7fbf1b586ce29ae1b79282d615875c9ebdafca9772ac39a24c2b48d4224025ba .github/scripts/retained-product-preflight.mjs | sha256sum -c -
+          node .github/scripts/retained-product-preflight.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retained-two-scope-bounded-product-preflight
+          path: ${{ runner.temp }}/two-scope-product-preflight.json
+          if-no-files-found: error
+          retention-days: 30
