@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "kind": "retained-chapter-owner-return-handoff",
+  "ownerAgentId": "bc-8068a1ee-9041-4d7f-9ca7-302616febf7d",
+  "job": "nov24-master-owner-jiuwudaishi-070",
+  "scope": {
+    "book": "jiuwudaishi",
+    "chapter": "070"
+  },
+  "basisCommit": "a7785b5b5106ccde39b4f529531ba10a2b62dbf5",
+  "auditEvidenceCommit": "0eb1046aee5a1e72c35c2984207751259d351c28",
+  "auditEvidencePath": "research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/070.json",
+  "pins": {
+    "data/jiuwudaishi/070.json": "687b613f3558ed41f2de314d6dbb0085ea878813",
+    "data/people/extractions/jiuwudaishi/070.json": "47c42a656c0705d351d6121ec6a66745ea83c533",
+    "data/people/date-audits/jiuwudaishi/070.json": "3b240815da41ffcc6358d787e2cb26cd74da1dd1",
+    "data/people/editorial-decisions/jiuwudaishi/070.json": "b7f58c418e13b4684bfd7b90b0ef579ee8ad9a53",
+    "data/people/identity-reviews/jiuwudaishi/070.json": "784a814f736fcee3e5720a0618b812579727654e"
+  },
+  "approvalStatus": "not-self-approved",
+  "defect": {
+    "items": [
+      "claim-213",
+      "hints-p003"
+    ],
+    "localPersonId": "jiuwudaishi:070:p003",
+    "units": [
+      "s0002",
+      "s0003"
+    ],
+    "summary": "Father-of-Shouguang (p003) was given AD 912 from 天祐九年 at s0003 even though s0003 names only Shouguang and Zhou Dewei’s siege; the father’s seizure at s0002 is an earlier, undated episode."
+  },
+  "sourceAnchors": [
+    {
+      "unitId": "s0002",
+      "zh": "守光之奪父位也，令行欽攻大恩山，又令殺諸兄弟。",
+      "enIdiomatic": "When Shouguang seized his father's throne, he sent Xingqin against Da'en Mountain and ordered him to kill his brothers as well.",
+      "chronology": "Undated narrative of 奪父位; retain source-attested event only."
+    },
+    {
+      "unitId": "s0003",
+      "zh": "天祐九年，周德威攻圍山州，守光困蹙，令行欽於山北募兵，以應契丹。",
+      "enIdiomatic": "In the ninth year of Tianyou, Zhou Dewei besieged Shanzhou. Shouguang, cornered, ordered Xingqin to raise troops north of the mountains to link up with the Khitan.",
+      "chronology": "天祐九年 → AD 912 applies to Zhou Dewei’s siege and Shouguang’s orders here, not to the father’s earlier seizure."
+    }
+  ],
+  "reviewedBeforeValues": {
+    "extractionPeople_p003_identityHints": {
+      "n": [],
+      "r": [
+        "p002"
+      ],
+      "a": [
+        "AD 912"
+      ],
+      "p": [
+        "Yan"
+      ],
+      "x": null
+    },
+    "extractionClaim_p003_attestation": [
+      "p003",
+      "attestation",
+      {
+        "sourceDate": {
+          "text": "天祐九年"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 912,
+          "precision": "year"
+        }
+      },
+      "explicit-event-contextual-date",
+      [
+        "s0002",
+        "s0003"
+      ]
+    ],
+    "dateAudit_claim-213_verdict": "supported",
+    "dateAudit_hints-p003_verdict": "supported"
+  },
+  "proposedCompleteReplacements": {
+    "extractionPeople_p003_identityHints": {
+      "n": [],
+      "r": [
+        "p002"
+      ],
+      "a": [],
+      "p": [
+        "Yan"
+      ],
+      "x": null,
+      "rationale": "No unit quotes a year for the father; s0001–s0002 name only kinship 父."
+    },
+    "extractionClaim_p003_attestation": [
+      "p003",
+      "attestation",
+      {
+        "undatedSourceAttestation": true,
+        "event": "守光之奪父位; unit has no year or reign heading."
+      },
+      "explicit-event-contextual-date",
+      [
+        "s0002"
+      ]
+    ],
+    "preservedUnchanged": {
+      "p002_attestation_s0003_AD912": "Liu Shouguang remains explicitly contextually dated at s0003.",
+      "p004_attestation_s0003_AD912": "Zhou Dewei siege dated at s0003.",
+      "identityReviewBundle": "784a814f736fcee3e5720a0618b812579727654e — all 59 retained identity cases unchanged."
+    }
+  },
+  "chronologyChanges": [
+    {
+      "target": "jiuwudaishi:070:p003",
+      "removeWesternYearFromUnits": [
+        "s0002",
+        "s0003"
+      ],
+      "retainUndatedOnUnit": "s0002",
+      "datedContextRemainsOn": [
+        {
+          "unit": "s0003",
+          "localPeople": [
+            "p001",
+            "p002",
+            "p004"
+          ],
+          "year": "AD 912",
+          "sourceQuote": "天祐九年"
+        }
+      ]
+    }
+  ],
+  "englishRepairs": [],
+  "claimAmendments": [
+    {
+      "action": "replace",
+      "path": "data/people/extractions/jiuwudaishi/070.json",
+      "personLocalId": "p003",
+      "field": "identityHints.activeDateHints",
+      "before": [
+        "AD 912"
+      ],
+      "after": []
+    },
+    {
+      "action": "replace",
+      "path": "data/people/extractions/jiuwudaishi/070.json",
+      "claimSelector": {
+        "person": "p003",
+        "predicate": "attestation"
+      },
+      "before": [
+        "p003",
+        "attestation",
+        {
+          "sourceDate": {
+            "text": "天祐九年"
+          },
+          "westernYear": {
+            "era": "AD",
+            "year": 912,
+            "precision": "year"
+          }
+        },
+        "explicit-event-contextual-date",
+        [
+          "s0002",
+          "s0003"
+        ]
+      ],
+      "after": [
+        "p003",
+        "attestation",
+        {
+          "undatedSourceAttestation": true,
+          "event": "守光之奪父位; unit has no year or reign heading."
+        },
+        "explicit-event-contextual-date",
+        [
+          "s0002"
+        ]
+      ]
+    }
+  ],
+  "proposedExtractionArtifact": "research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/proposed-extraction-jiuwudaishi-070.json",
+  "proposedExtractionSha256": "sha256:ad24c7e4d86d769fe2228f0c2bbed1ac233ec1b7bc4a67216783f873e1e1143d",
+  "pinnedExtractionSha256": "sha256:cdd419ddb49b68d231c88c43ce8548a3ef791843ca878d52d38ea49e990a189a",
+  "nativeScopedValidation": {
+    "command": "npm run people:validate -- --book jiuwudaishi --chapter 070",
+    "against": "proposed-extraction-jiuwudaishi-070.json applied in place of pinned extraction",
+    "exitCode": 0,
+    "status": "PASS",
+    "summary": "Scoped person data validation passed for jiuwudaishi/070: 1 extraction(s), 59 local people, 577 mentions, 459 claims, 0 proposed repair(s), 4 applied repair(s), 4 editorial decision(s), 0 claim retraction(s), 0 claim revision(s), 0 claim addition(s). Legacy temporal debt: 0 person record(s) without an attestation, 1 without an active-date hint. Legacy alias-disposition debt: 0 candidate(s) in 0 chapter(s). Corpus coverage: 2050/4099 chapter(s), 2049 remaining.",
+    "note": "Expected post-repair: p003 has no active-date hint while retaining s0002 undated attestation."
+  },
+  "remainingQuestions": {
+    "dateAuditReseal": "After extraction apply, independent date audit must revisit claim-213 and hints-p003; prior supported verdicts are stale.",
+    "membership": "No identity membership change proposed; father p003 remains linked to Liu Shouguang p002 only.",
+    "historicalResearch": "Optional: Liu Shouguang’s father’s personal name may be attestable outside this chapter; do not invent or merge without separate source review."
+  },
+  "reproduce": {
+    "verifyPins": "git cat-file -p a7785b5:data/people/extractions/jiuwudaishi/070.json | shasum -a 256",
+    "verifyProposed": "shasum -a 256 research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/proposed-extraction-jiuwudaishi-070.json"
+  }
+}
