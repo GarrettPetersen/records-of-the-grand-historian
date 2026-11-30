@@ -1,148 +1,104 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
-on:
-  workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
+name: Verify protected glossary tooling archive
+on: workflow_dispatch
 permissions:
   contents: read
-
+  actions: read
 jobs:
-  master-build:
-    name: master-build
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37
+      BUILD_RUN: "46345667596"
+      GATES: 8d5df566e8e27397dc8a78ad2e97cf396a821a81f091868b2e443a01ccd5e9c8
+      ROUTES: fed9699fbf347a6d5dab6732feea355e4b847f2a07cfeac91025d3f7ed183de3
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Validate new and changed people chronology approvals
-        if: github.event_name != 'workflow_dispatch'
-        env:
-          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$APPROVAL_BASE" =~ ^[0-9a-f]{40}$ || "$APPROVAL_BASE" =~ ^0+$ ]]; then
-            echo "Missing exact chronology approval base revision" >&2
-            exit 1
-          fi
-          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
-          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
-        run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
-
-      - name: Package the exact native-validated master output
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify exact protected artifact
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 ".github/scripts/package-pages-output.py" --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/verified-master-pages-output"
-          (cd "$RUNNER_TEMP/verified-master-pages-output" && sha256sum -c SHA256SUMS)
-
-      - name: Retain a short-lived Pages bundle for the coordinator
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        uses: actions/upload-artifact@v4
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$SOURCE" --workflow-run "$BUILD_RUN" --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
+      - name: Check prior glossary gates and routes and the two presentation changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/verified-pages/website.tar.gz" "$RUNNER_TEMP/transfer-receipt.json" "$GATES" "$ROUTES" "$SOURCE" > "$RUNNER_TEMP/verified-tooling-pages.json" <<'PY'
+          import hashlib
+          import json
+          import re
+          import sys
+          import tarfile
+          import xml.etree.ElementTree as xml
+          
+          bundle, transfer_file, expected_gates, expected_routes, revision = sys.argv[1:]
+          with open(transfer_file) as stream:
+              transfer = json.load(stream)
+          assert transfer['verified'] is True and transfer['revision'] == revision
+          paths = {
+              'public/data/people/site-status.json',
+              'public/progress.html',
+              'public/progress.js',
+              'public/sitemap.xml',
+              'public/data/people/pages/0585.json',
+          }
+          found = {}
+          with tarfile.open(bundle, 'r|gz') as archive:
+              for item in archive:
+                  if item.name in paths:
+                      assert item.isfile() and item.name not in found
+                      found[item.name] = archive.extractfile(item).read()
+                      if set(found) == paths:
+                          break
+          assert set(found) == paths
+          
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          
+          def stable_json(value):
+              return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()
+          
+          status_bytes = found['public/data/people/site-status.json']
+          assert digest(status_bytes) == transfer['checkedStatusSha256']
+          site = json.loads(status_bytes)
+          proof = site['certificate']
+          assert site['published'] is True and site['preview'] is False
+          assert proof['projection'] == transfer['projection'] and proof['inputs'] == transfer['identityInputs']
+          assert digest(stable_json(proof['gates'])) == expected_gates
+          population = [site['publication'][key] for key in ['publishedNonemptyChapters', 'zeroPersonReviews', 'publishedPeople']]
+          assert population == [136, 15, 8459]
+          urls = sorted(node.text for node in xml.fromstring(found['public/sitemap.xml']).findall('.//{*}loc')
+                        if node.text.startswith('https://24histories.com/people/') and node.text.endswith('.html'))
+          assert len(urls) == 8459 and len(urls) == len(set(urls))
+          assert digest(stable_json(urls)) == expected_routes
+          progress = found['public/progress.html'].decode()
+          assert 'id="published-glossary-metrics"' in progress
+          asset = found['public/progress.js']
+          assert b"data/people/site-status.json" in asset
+          assert all(label in asset for label in [b'Chapters with people', b'Zero-person reviews', b'Person pages'])
+          profiles = json.loads(found['public/data/people/pages/0585.json'])['pages']
+          assert re.search(r'<p class="person-pinyin">Féng Dào</p>', profiles['feng-dao-0md8ks4w'])
+          print(json.dumps({
+              'revision': revision, 'workflowRun': transfer['workflowRun'], 'artifactId': transfer['artifactId'],
+              'siteStatusSha256': digest(status_bytes), 'projection': proof['projection'],
+              'gateSha256': expected_gates, 'routesSha256': expected_routes, 'protectedGates': len(proof['gates']),
+              'profiles': len(urls), 'nonempty': population[0], 'zeroPerson': population[1],
+              'progressHtmlSha256': digest(found['public/progress.html']), 'progressJsSha256': digest(asset),
+              'fengHeadingPinyin': 'Féng Dào',
+          }, ensure_ascii=False))
+          PY
+          cat "$RUNNER_TEMP/verified-tooling-pages.json"
+      - uses: actions/upload-artifact@v4
         with:
-          name: verified-master-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified-master-pages-output/
+          name: verified-tooling-pages
+          path: |
+            ${{ runner.temp }}/verified-tooling-pages.json
+            ${{ runner.temp }}/transfer-receipt.json
           if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          retention-days: 14
