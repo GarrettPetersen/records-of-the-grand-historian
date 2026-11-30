@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "jiuwudaishi-062-retained-independent-transport-correction",
+  "branch": "codex/people-retained-independent-correction-jiuwudaishi-062-9f09216",
+  "priorVerifiedReturnCommit": "9f0921633ea98a293de51d4722ca690be978dff0",
+  "reviewer": {
+    "name": "Cursor Cloud Agent (Composer)",
+    "agentId": "bc-bf6eb42f-69fb-4ab4-ab8a-2636227d348c",
+    "independentOfExtractor": true
+  },
+  "reviewedAt": "2026-11-30T07:32:00.000Z",
+  "supplementBasis": {
+    "commit": "25fbd149ff550da092c1cc68b94ae0d60bd54d74",
+    "file": "research/people/checkpoints/jiuwudaishi-042-062-070-retained-audit/062-s0026-both-english-supplement.json"
+  },
+  "originalArtifactSha256": {
+    "062-independent-return-handoff.json": "cf81ff200585efdc684049e695fb0b0d3550ad5ac02ba5d14f8d0d36eb19886b",
+    "independent-editorial-decision.json": "e4c7eda0cfdfbd39012a42f0074c78b0c6f9a0cda8d3262ed42a2a848badbcc2",
+    "independent-identity-decisions.json": "fec344410662ceb6df04737755598624c3101bec80ebc945be3b70d9b041d6dd",
+    "independent-date-review-part-01.json": "66652548b0a8f7127aa2a48732052916be7c1013d96cdd0a8354e988e9ffdd87",
+    "independent-date-review-part-02.json": "5f11566d83f3d60cfef00c74ccc21b717236a7ecbeff83655cf2bb46a9693cfb",
+    "independent-date-review-part-03.json": "be0c8d2f05a2d4d3158660eefd9fab6d09e55139f172d740ee38fe6500f18d7d",
+    "independent-date-review-part-04.json": "9da51ccb97946419865f06a7ef0683e3af9ec089ddbb18b8527c05d8d9aa03b8"
+  },
+  "s0026LiteralDecision": {
+    "unit": "s0026",
+    "field": "literal",
+    "verdict": "accept",
+    "verbatimChinese": "還據潞州，眾怒，方立率兵攻鄰，斬之。",
+    "acceptedValue": "Cheng Lin returned and occupied Luzhou. The troops were enraged, and Fangli led soldiers to attack Lin and beheaded him.",
+    "rejectedBefore": "Returning he seized Luzhou; the troops were enraged, and Fangli led soldiers to attack Lin and beheaded him.",
+    "reason": "After s0025 identifies 成鄰 as Gao Yun’s killer within the 中和元年 block, s0026 continues with 還據潞州 as Cheng Lin’s return to Luzhou, not an unnamed actor. Naming Cheng Lin in the literal English removes the misleading pronoun while preserving the same clausal sequence as the Chinese; it does not add facts beyond what the prior sentence already established about 鄰."
+  },
+  "s0026IdiomaticDecision": {
+    "unit": "s0026",
+    "field": "idiomatic",
+    "verdict": "accept",
+    "unchangedFromPriorReturn": true,
+    "acceptedValue": "Cheng Lin returned to take control of Luzhou. The troops were furious, and Fangli led soldiers to attack and behead him."
+  },
+  "transportCorrections": [
+    {
+      "file": "independent-date-review-part-01.json",
+      "itemCheck": "claim-2",
+      "field": "evidence",
+      "action": "Removed nonlocal xintangshu:009:s0379 from chapter-local evidence; retained only s0025 and s0026."
+    },
+    {
+      "file": "independent-date-review-part-01.json",
+      "field": "references[0]",
+      "action": "Replaced legacy reference with native object kind chapter, book xintangshu, chapter 009, unit s0379, sourceHash sha256:28c6d43ef49f3ea0da31b099c5409a62ead3eaea0cb95ffb363a2db358ec7da2, reason unchanged."
+    },
+    {
+      "file": "independent-date-review-part-01.json",
+      "itemCheck": "hints-p002",
+      "field": "evidence",
+      "action": "Added unit s0003 quote from existing personCheck p002."
+    },
+    {
+      "file": "independent-date-review-part-02.json",
+      "itemCheck": "hints-p040",
+      "field": "evidence",
+      "action": "Added unit s0064 quote from existing personCheck p040."
+    },
+    {
+      "file": "independent-date-review-part-02.json",
+      "itemCheck": "hints-p041",
+      "field": "evidence",
+      "action": "Added unit s0064 quote from existing personCheck p041."
+    },
+    {
+      "file": "independent-date-review-part-02.json",
+      "itemCheck": "hints-p042",
+      "field": "evidence",
+      "action": "Added unit s0064 quote from existing personCheck p042."
+    },
+    {
+      "file": "independent-date-review-part-02.json",
+      "itemCheck": "hints-p043",
+      "field": "evidence",
+      "action": "Added unit s0064 quote from existing personCheck p043."
+    }
+  ],
+  "correctedArtifactSha256": {
+    "independent-date-review-part-01.json": "445ce91fdd56e1f2014b1d32fea9914a568179b3975c382f02607ee92c2b4b02",
+    "independent-date-review-part-02.json": "d1bb7e02f4d6e94cfc778129fdda26743cc5c75566794d3a812ebfbd57e43e55"
+  },
+  "findings": [],
+  "identityFilesUnchanged": true,
+  "approved": false,
+  "published": false
+}
