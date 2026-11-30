@@ -1,0 +1,212 @@
+{
+  "kind": "read-only-062-claim-removal-native-replay",
+  "revision": "a7785b5b5106ccde39b4f529531ba10a2b62dbf5",
+  "book": "jiuwudaishi",
+  "chapter": "062",
+  "pins": {
+    "data/jiuwudaishi/062.json": "45c90c04e3276c9bb5ab9b260f9753cbdfa2f4cc",
+    "data/people/extractions/jiuwudaishi/062.json": "92e1fd40bd4c0f708a4a3cd0b9344ae1c245b51b",
+    "data/people/identity-reviews/jiuwudaishi/062.json": "c3091e4242786e7facc690a4fe02ed441ed8534e"
+  },
+  "patch": {
+    "remove": {
+      "id": "claim-5",
+      "before": [
+        "p001",
+        "attestation",
+        {
+          "sourceDate": {
+            "text": "大順元年"
+          },
+          "westernYear": {
+            "era": "AD",
+            "year": 890,
+            "precision": "year"
+          }
+        },
+        "explicit-event-contextual-date",
+        [
+          "s0020"
+        ]
+      ]
+    },
+    "relocate": {
+      "fromOrdinal": 420,
+      "toOrdinal": 5,
+      "unchangedRow": [
+        "p092",
+        "different-person",
+        {
+          "personId": "p024"
+        },
+        "explicit",
+        [
+          "s0032",
+          "s0170"
+        ]
+      ]
+    },
+    "ouyangClaim": {
+      "id": "claim-18",
+      "before": [
+        "p002",
+        "attestation",
+        {
+          "sourceDate": {
+            "text": "歐陽史"
+          },
+          "westernYear": {
+            "era": "AD",
+            "year": 1072,
+            "precision": "year"
+          }
+        },
+        "explicit",
+        [
+          "s0003"
+        ]
+      ],
+      "after": [
+        "p002",
+        "attestation",
+        {
+          "undatedSourceAttestation": true,
+          "event": "The surviving text cites Ouyang Xiu’s history as a source for Meng Fangli’s place of origin."
+        },
+        "explicit",
+        [
+          "s0003"
+        ]
+      ]
+    },
+    "ouyangHints": {
+      "person": "p002",
+      "before": {
+        "n": [],
+        "r": [],
+        "a": [
+          "AD 1072"
+        ],
+        "p": [
+          "Song"
+        ],
+        "x": "Cited only as author of 歐陽史 in chapter notes; activity date is the Song historiographical composition of that work."
+      },
+      "after": {
+        "n": [],
+        "r": [],
+        "a": [],
+        "p": [
+          "Song"
+        ],
+        "x": "Cited only as author of 歐陽史 in chapter notes."
+      }
+    },
+    "qianClaim55": {
+      "preserved": [
+        "p012",
+        "attestation",
+        {
+          "sourceDate": {
+            "text": "大順元年"
+          },
+          "westernYear": {
+            "era": "AD",
+            "year": 890,
+            "precision": "year"
+          }
+        },
+        "explicit-event-contextual-date",
+        [
+          "s0020",
+          "s0053"
+        ]
+      ]
+    },
+    "spanRemoval": [
+      {
+        "person": "p012",
+        "kind": "personal-name",
+        "language": "zh",
+        "surface": "遷",
+        "unitId": "s0054",
+        "ordinal": 0,
+        "span": {
+          "exact": "遷",
+          "occurrence": 0,
+          "startCodePoint": 1,
+          "endCodePoint": 2,
+          "unitTextHash": "sha256:22c10a00718914cb7fbbbee6c7dacbc7b4459e0a3460e25dc625d5eb0b4edbdf"
+        },
+        "reason": "Verb in 遂遷太原. Keep Chinese ordinal 1 and both existing English Qian links."
+      }
+    ]
+  },
+  "counts": {
+    "people": 92,
+    "claimsBefore": 420,
+    "claimsAfter": 419,
+    "plainDeletionMemberVersionChanges": 92,
+    "plainDeletionMemberVersionChangesWithUnchangedSemantics": 90,
+    "slotPreservingMemberVersionChanges": 0,
+    "retainedMemberVersionsMatchedToCurrentPlan": 92,
+    "datedItemsBefore": 247,
+    "datedItemsAfter": 246
+  },
+  "semanticChanges": [
+    "jiuwudaishi:062:p001",
+    "jiuwudaishi:062:p002"
+  ],
+  "combinedSemanticChanges": [
+    "jiuwudaishi:062:p001",
+    "jiuwudaishi:062:p002",
+    "jiuwudaishi:062:p012"
+  ],
+  "impactedDates": [
+    "claim-5",
+    "claim-18",
+    "hints-p002"
+  ],
+  "affectedSelectedProofs": [
+    {
+      "caseId": "sha256:2b3c45ff4bd1ff70954431d042c265fdddd82eb6420b91c003325d88f7c11e66",
+      "componentId": "sha256:6c978733c67259eed616fd6751abcb4d0f1d3fd38b096b93ce84c6772a481184",
+      "localPeople": [
+        "jiuwudaishi:062:p002"
+      ],
+      "changed": [
+        "jiuwudaishi:062:p002"
+      ]
+    },
+    {
+      "caseId": "sha256:c2a275c2c5ac76665cdf352f0f189ee50e2893ee43157b48e6c493b1a1836e7c",
+      "componentId": "sha256:b81273d74289f58b0a4b9786630a1eb551ead154eaad8f519319b9f7f7b29e0b",
+      "localPeople": [
+        "jiuwudaishi:062:p001"
+      ],
+      "changed": [
+        "jiuwudaishi:062:p001"
+      ]
+    },
+    {
+      "caseId": "sha256:9367defcb4bdc5e0445f74fce2cb267951cc7bb0895004475e311a93f4ad082c",
+      "componentId": "sha256:b81273d74289f58b0a4b9786630a1eb551ead154eaad8f519319b9f7f7b29e0b",
+      "localPeople": [
+        "jiuwudaishi:062:p012"
+      ],
+      "changed": [
+        "jiuwudaishi:062:p012"
+      ]
+    }
+  ],
+  "hashes": {
+    "prior": "3b1d2836b0dcc2c2c0af3b3216772b96957f4da37a2d75e2e80be56868d001c7",
+    "ordinary": "d0d94f13e7e0eec6fce642b96476ef81532c63a93624bf48c66086803e6e2b04",
+    "slotPreserving": "168e60be8e198e19004ee940a63a0834cdbddcb43d9be87db8b06a6f7bdb5a41",
+    "combined": "1fb27d01aca6882040dcb6c71b04508a88503d630365f63b09cf39f2d30f3bce"
+  },
+  "constraintsUnchanged": true,
+  "strictAliasDispositions": true,
+  "retainsAcceptedMembershipSemantics": true,
+  "approved": false
+}
