@@ -25,13 +25,13 @@ export function loadCertifiedEbookPeople(product) {
   const sourceChapters = fs.readdirSync(path.join(DATA_DIR, product.book))
     .filter(name => /^\d{3}\.json$/u.test(name)).sort().map(name => name.slice(0, -5));
   assertProductScope(product, manifest, sourceChapters);
-  const qualified = loadQualifiedPeopleScope(product.chapters.map(chapter => ({ book: product.book, chapter })));
+  const qualified = loadQualifiedPeopleScope(product.chapters.map(chapter => ({ book: product.book, chapter })), { ebookBook: product.book });
   const { catalog, siteIndex, identity } = qualified;
   const gateEvidence = qualified.gateEvidence.map(({ book, ...evidence }) => evidence);
   const projected = { catalog, siteIndex };
   const certificate = { schemaVersion: 1, kind: 'certified-ebook-people',
     scope: { slug: product.slug, book: product.book, chapters: product.chapters },
-    manifest: peopleDigest(manifest), identity, gates: gateEvidence,
+    manifest: peopleDigest(manifest), identity, gates: gateEvidence, displayPolicy: qualified.productInputs.ebookPreferredNames,
     projection: peopleDigest(projected) };
   return { active: true, preview: false, reason: null, ...projected, certificate,
     peopleById: new Map(catalog.people.map(person => [person.id, person])),

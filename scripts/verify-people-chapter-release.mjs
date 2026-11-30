@@ -22,7 +22,7 @@ for (let i = 2; i < process.argv.length; i += 2) {
 const { book, chapter, out } = options;
 assert(/^[a-z0-9_-]+$/u.test(book ?? '') && /^\d{3}$/u.test(chapter ?? '') && out && !fs.existsSync(out), 'Explicit chapter and new output directory required');
 const inputs = chapterIdentityInputs(book, chapter);
-const qualified = loadQualifiedPeopleScope([{ book, chapter }]);
+const qualified = loadQualifiedPeopleScope([{ book, chapter }], { ebookBook: book });
 const { catalog, siteIndex, gateEvidence, identityCertificates } = qualified;
 assert(catalog.people.length > 0 && gateEvidence.length === 1 && identityCertificates.length === 1, 'Real nonempty qualified chapter required');
 const context = { ...qualified, active: true, preview: false, peopleById: new Map(catalog.people.map(person => [person.id, person])) };

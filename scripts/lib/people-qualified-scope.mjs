@@ -41,7 +41,7 @@ export const assertScopedIdentity = assertReviewedIdentityCoverage;
 // Shared qualification reconstructs facts only from current, strictly validated members.
 // Ebook callers assert the authoritative product contract before entering here.
 export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
-  expectedInputs = null } = {}) {
+  expectedInputs = null, ebookBook = null } = {}) {
   const catalogPath = path.join(PEOPLE_DIR, 'generated', 'catalog.json');
   const catalog = readPeopleCatalog(catalogPath);
   const siteIndex = readPeopleSiteIndex(path.join(PEOPLE_DIR, 'generated', 'site-index.json'));
@@ -124,7 +124,7 @@ export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
     }
   }
   assertScopedIdentity(corpus, identityView, identityCertificates);
-  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates);
+  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates, { ebookBook });
   applyReviewedIdentityUncertainty(projected.catalog, identityCertificates);
   if (!skipUnqualified && projected.catalog.people.length === 0) throw new Error('Certified product contains no people');
   if (identityInputSeal() !== inputs) throw new Error('Identity inputs changed while qualifying product');

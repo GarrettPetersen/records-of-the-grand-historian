@@ -4,6 +4,41 @@ import {peopleDigest} from './people-identity-seal.mjs';
 import {projectPeopleProduct} from '../compile-people-catalog.mjs';
 import {dateAuditStatus} from './people-date-audit.mjs';
 
+export function applyEbookPreferredNames(corpus, catalog, overrides, book, policy) {
+  if (policy?.schemaVersion !== 1 || !Array.isArray(policy.names) ||
+      !/^[a-z0-9_-]+$/u.test(book) ||
+      [...corpus.localPeople.values()].some(person => person.book !== book)) {
+    throw new Error('Invalid ebook preferred-name policy or product scope');
+  }
+  const result = { ...overrides };
+  const seen = new Set();
+  for (const entry of policy.names) {
+    if (!entry || typeof entry !== 'object') throw new Error('Invalid ebook preferred-name entry');
+    const { book: entryBook, personId, localId, unit, name } = entry;
+    const key = entryBook + ':' + personId;
+    if (!/^[a-z0-9_-]+$/u.test(entryBook) || !/^per_[A-Z0-9]+$/u.test(personId) ||
+        typeof localId !== 'string' || !localId.startsWith(entryBook + ':') ||
+        !/^\d{3}:p\d{3,}$/u.test(localId.slice(entryBook.length + 1)) ||
+        !/^s\d+$/u.test(unit) || seen.has(key) ||
+        !name || ['kind', 'en', 'zh'].some(field => !name[field]) ||
+        Object.entries(name).some(([field, value]) =>
+          !['kind', 'en', 'zh', 'pinyin'].includes(field) || typeof value !== 'string' || !value.trim())) {
+      throw new Error(`Invalid or duplicate ebook preferred name: ${key}`);
+    }
+    seen.add(key);
+    if (entryBook !== book || !corpus.localPeople.has(localId)) continue;
+    const person = corpus.localPeople.get(localId);
+    const source = localId.slice(0, localId.lastIndexOf(':')) + ':' + unit;
+    if (catalog.localPersonMap[localId] !== personId || !overrides[personId]?.preferredName ||
+        !person.claims.some(claim => claim.predicate === 'name' && claim.subject === localId &&
+          claim.evidence.includes(source) && peopleDigest(claim.value) === peopleDigest(name))) {
+      throw new Error(`Ebook preferred name lacks its exact current source claim: ${key}`);
+    }
+    result[personId] = { ...overrides[personId], preferredName: name };
+  }
+  return result;
+}
+
 // Website, ebook qualification and bounded host preflights must use the same
 // required curation. Missing inputs are errors, never an uncurated projection.
 export function loadPeopleProductInputs(peopleDirectory = PEOPLE_DIR) {
@@ -22,8 +57,14 @@ export function loadPeopleProductInputs(peopleDirectory = PEOPLE_DIR) {
     evidence: {rolesFile, overridesFile, roles: peopleDigest(roles), overrides: peopleDigest(overrides)}};
 }
 
-export function projectQualifiedPeopleProduct(corpus, catalog, certificates, {peopleDirectory = PEOPLE_DIR, getDateStatus = dateAuditStatus} = {}) {
+export function projectQualifiedPeopleProduct(corpus, catalog, certificates, {peopleDirectory = PEOPLE_DIR, getDateStatus = dateAuditStatus, ebookBook = null} = {}) {
   const inputs = loadPeopleProductInputs(peopleDirectory);
-  const projected = projectPeopleProduct(corpus, catalog, inputs.roleLabels, inputs.overrides, getDateStatus, certificates);
-  return {...projected, productInputs: inputs.evidence};
+  const policy = ebookBook === null ? null : readJson(path.resolve(peopleDirectory, '..', '..', 'ebooks', 'people-preferred-names.json'));
+  const overrides = ebookBook === null ? inputs.overrides :
+    applyEbookPreferredNames(corpus, catalog, inputs.overrides, ebookBook, policy);
+  const projected = projectPeopleProduct(corpus, catalog, inputs.roleLabels, overrides, getDateStatus, certificates);
+  return {...projected, productInputs: {
+    ...inputs.evidence,
+    ...(ebookBook === null ? {} : { ebookPreferredNames: peopleDigest(policy) })
+  }};
 }
