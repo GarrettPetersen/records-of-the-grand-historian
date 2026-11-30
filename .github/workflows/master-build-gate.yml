@@ -1,91 +1,108 @@
-name: Exact corrected Jiuwudaishi 066 website and private ebook qualification
+name: Verify corrected Jiuwudaishi artifacts without rebuilding
 on:
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
 jobs:
-  qualify:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 7
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
-      SOURCE: a7785b5b5106ccde39b4f529531ba10a2b62dbf5
-      TREE: c117ac29eeab45329be12d33aebf9d4ba42e708b
-      BASE_STATUS_SHA: 4244b66ce097dbbec0282a5273557a5e0033cb9e92b8bfa061dd6a02dabd1025
-      BASE_ROUTE_DIGEST: fed9699fbf347a6d5dab6732feea355e4b847f2a07cfeac91025d3f7ed183de3
-      PROFILE_BASE_SHA: 7150d3fc908da49c774faeb2569b25d456088b55fd4156ac4a5057dd9438e635
-      VERIFIER_SHA: e18c453a8d757197c7c35cda3d96fc41cdac1ac17d78bfd73d6440f21f9d1fd8
-      OUTGOING_BASE_SHA: 14bab41b4b329d0d13090aa0b1b597b15200fd1f4f7f0be0ee32270ee345a80e
       GH_TOKEN: ${{ github.token }}
+      PRODUCT_SOURCE: "a7785b5b5106ccde39b4f529531ba10a2b62dbf5"
+      PRODUCT_TREE: "c117ac29eeab45329be12d33aebf9d4ba42e708b"
+      QUALIFIER_HEAD: "b9e2c815b4502c66f052ad387ff9ff9904b5622b"
+      QUALIFIER_RUN: "46362098141"
+      PRODUCT_ARTIFACT: "15352563492"
+      ZIP_BYTES: "449093"
+      ZIP_SHA: "0eac8d0169eba868904a064c248d17d76b6950bd33807d3834c8c5afb6671a37"
+      LINK_CONTRACT_SHA: "14bab41b4b329d0d13090aa0b1b597b15200fd1f4f7f0be0ee32270ee345a80e"
+      PRIOR_STATUS_SHA: "4244b66ce097dbbec0282a5273557a5e0033cb9e92b8bfa061dd6a02dabd1025"
+
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: a7785b5b5106ccde39b4f529531ba10a2b62dbf5
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-      - name: Compile and render the exact full qualification website
+      - name: Verify exact website and ebook receipts
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE"
-          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
-          mkdir -p "$RUNNER_TEMP/product"
-          for file in live-site-status.json live-profile-baseline.json verify-product.mjs live-066-outgoing-links.json; do
-            gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jiuwudaishi066-product-baseline/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/$file"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFIER_RUN" |
+            jq -e --arg sha "$QUALIFIER_HEAD" '.head_sha==$sha and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PRODUCT_ARTIFACT" |
+            jq -e --arg id "$QUALIFIER_RUN" --arg sha "sha256:$ZIP_SHA" '(.workflow_run.id|tostring)==$id and .digest==$sha and (.expired|not)' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PRODUCT_ARTIFACT/zip" > "$RUNNER_TEMP/qualification.zip"
+          for file in live-site-status.json live-066-outgoing-links.json; do
+            gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jiuwudaishi066-product-baseline/$file?ref=$QUALIFIER_HEAD" > "$RUNNER_TEMP/$file"
           done
-          printf '%s  %s\n' "$BASE_STATUS_SHA" "$RUNNER_TEMP/live-site-status.json" "$PROFILE_BASE_SHA" "$RUNNER_TEMP/live-profile-baseline.json" "$VERIFIER_SHA" "$RUNNER_TEMP/verify-product.mjs" "$OUTGOING_BASE_SHA" "$RUNNER_TEMP/live-066-outgoing-links.json" | sha256sum -c -
-          node --test scripts/test-people-product-inputs.mjs
-          npm run build
-      - name: Protect previous public gates and exact changed routes
-        if: success()
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --input-type=module < "$RUNNER_TEMP/verify-product.mjs" > "$RUNNER_TEMP/product/website-product-proof.json"
-      - name: Verify all four real private ebook contributions
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/product"
-          failed=0
-          for chapter in 042 062 066 070; do
-            scope="$RUNNER_TEMP/product/$chapter"
-            if ! node scripts/verify-people-chapter-release.mjs --book jiuwudaishi --chapter "$chapter" --out "$scope" > "$RUNNER_TEMP/product/$chapter.log" 2>&1; then
-              tail -n 18 "$RUNNER_TEMP/product/$chapter.log"
-              failed=1
-            elif ! jq -e '.dataQualified and .ebookContribution.verified and .people>0 and .bilingualMentionLinks>0' "$scope/qualification-and-contribution.json" >/dev/null; then
-              failed=1
-            fi
-          done
-          exit "$failed"
-      - name: Retain site output and chapter link evidence for verification
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/product"
-          if [[ -f public/data/people/site-status.json ]]; then
-            cp public/data/people/site-status.json "$RUNNER_TEMP/product/site-status.json"
-          fi
-          if [[ -f public/jiuwudaishi/066.html ]]; then
-            cp public/jiuwudaishi/066.html "$RUNNER_TEMP/product/chapter-066.html"
-          fi
-          if [[ -f public/sitemap.xml ]]; then
-            cp public/sitemap.xml "$RUNNER_TEMP/product/sitemap.xml"
-          fi
+          python3 - <<'PY'
+
+          import hashlib, html.parser, io, json, os, re, zipfile
+          from pathlib import Path
+          def digest(data):return hashlib.sha256(data).hexdigest()
+          temp=Path(os.environ['RUNNER_TEMP'])
+          archive=(temp/'qualification.zip').read_bytes()
+          assert len(archive)==int(os.environ['ZIP_BYTES']) and digest(archive)==os.environ['ZIP_SHA']
+          prior=(temp/'live-site-status.json').read_bytes()
+          contract=(temp/'live-066-outgoing-links.json').read_bytes()
+          assert digest(prior)==os.environ['PRIOR_STATUS_SHA'] and digest(contract)==os.environ['LINK_CONTRACT_SHA']
+          baseline=json.loads(prior); expected=json.loads(contract)
+          assert [len(expected[k]) for k in ('previous','removed','added','expected')]==[449,2,13,460]
+          assert ((set(expected['previous'])-set(expected['removed']))|set(expected['added']))==set(expected['expected'])
+          class LinkParser(html.parser.HTMLParser):
+              void=set('area base br col embed hr img input link meta param source track wbr'.split())
+              def __init__(self):
+                  super().__init__();self.stack=[];self.targets=set()
+              def handle_starttag(self,tag,attrs):
+                  info=dict(attrs)
+                  if tag=='a':
+                      person=info.get('data-person-id') or info.get('data-nested-person-id')
+                      address=next((id for _,id in reversed(self.stack) if id),None)
+                      if person and address and re.fullmatch(r'(?:en|zh)-s[0-9]+[a-z]*',address):
+                          self.targets.add(f'{address}:{person}')
+                  if tag not in self.void:self.stack.append((tag,info.get('id')))
+              def handle_endtag(self,tag):
+                  for i in range(len(self.stack)-1,-1,-1):
+                      if self.stack[i][0]==tag:
+                          del self.stack[i:];break
+          with zipfile.ZipFile(io.BytesIO(archive)) as z:
+              read=lambda name:json.loads(z.read(name))
+              site=read('site-status.json'); proof=read('website-product-proof.json')
+              assert site['published'] and not site['preview']
+              assert [proof['revision'],proof['tree']]==[os.environ['PRODUCT_SOURCE'],os.environ['PRODUCT_TREE']]
+              assert proof['s0019BilingualVerified'] and proof['outgoingLinks']==460
+              assert proof['projection']==site['certificate']['projection'] and proof['identityInputs']==site['certificate']['inputs']
+              assert [proof[k] for k in ('protectedGateRows','nonempty','zeroPerson','personPages')]==[147,136,15,8458]
+              assert proof['retiredFalseRoute']['status']==404 and len(proof['kinshipRoutes'])==2
+              assert all(row['oldRouteStatus']==301 for row in proof['kinshipRoutes'])
+              key=lambda row:row['book']+'/'+row['chapter']
+              gates={key(row):row for row in site['certificate']['gates']}
+              previous={key(row):row for row in baseline['certificate']['gates']}
+              chapters=['042','062','066','070']; scopes=['jiuwudaishi/'+chapter for chapter in chapters]
+              assert set(gates)==set(previous) and len(gates)==151
+              assert sorted(k for k in gates if gates[k]!=previous[k])==scopes
+              parser=LinkParser();parser.feed(z.read('chapter-066.html').decode())
+              assert parser.targets==set(expected['expected'])
+              ebooks=[]
+              for ch,n in zip(chapters,[115,92,52,59],strict=True):
+                  rec=read(ch+'/qualification-and-contribution.json')
+                  scope='jiuwudaishi/'+ch
+                  assert key(rec['scope'])==scope and rec['reviewedCases']==n
+                  assert rec['qualifiedGateEvidence']==[gates[scope]] and rec['identityInputs']==proof['identityInputs']
+                  assert rec['dataQualified'] and not rec['livePublished'] and rec['ebookContribution']['verified']
+                  if ch=='062':
+                      sun=[row['name'] for row in rec['personTargets'] if row['id']=='per_0D52HBGWJP45GKJKSGGT']
+                      assert len(sun)==1 and [sun[0]['en'],sun[0]['zh']]==['Sun Wu','孫']
+                  ebooks.append(dict(scope=scope,cases=n,bilingualLinks=rec['bilingualMentionLinks']))
+              result=dict(source=proof['revision'],tree=proof['tree'],gatesPreserved=147,outgoingLinks=460,
+                  priorTargetsPreserved=447,ebooks=ebooks,releasePublished=False,sameInputSeal=proof['identityInputs'],
+                  websiteStatusSha256=digest(z.read('site-status.json')),qualificationArtifact=int(os.environ['PRODUCT_ARTIFACT']),
+                  qualificationArtifactSha256=os.environ['ZIP_SHA'])
+              report=json.dumps(result,sort_keys=True)
+              print(report)
+              (temp/'corrected-066-remote-independent-verification.json').write_text(report+'\n')
+          PY
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: jiuwudaishi-066-corrected-website-ebooks
-          path: |
-            ${{ runner.temp }}/product/*.json
-            ${{ runner.temp }}/product/sitemap.xml
-            ${{ runner.temp }}/product/chapter-066.html
-            ${{ runner.temp }}/product/*.log
-            ${{ runner.temp }}/product/*/qualification-and-contribution.json
-          if-no-files-found: error
+          name: corrected-066-remote-independent-verification
+          path: ${{ runner.temp }}/corrected-066-remote-independent-verification.json
           retention-days: 14
+          if-no-files-found: error
