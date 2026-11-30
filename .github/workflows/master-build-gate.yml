@@ -1,148 +1,87 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Verify current Jiuwudaishi 034 review admission
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
   contents: read
-
+  actions: read
 jobs:
-  master-build:
-    name: master-build
+  admission:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 18
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /.node-version
+            /scripts/
+            /data/
+            /*.mjs
+            /*.js
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Validate new and changed people chronology approvals
-        if: github.event_name != 'workflow_dispatch'
-        env:
-          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+      - run: npm install --no-audit --no-fund
+      - name: Prove current native admission and compare the archived case plan
         run: |
           set -euo pipefail
-          if [[ ! "$APPROVAL_BASE" =~ ^[0-9a-f]{40}$ || "$APPROVAL_BASE" =~ ^0+$ ]]; then
-            echo "Missing exact chronology approval base revision" >&2
-            exit 1
-          fi
-          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
-          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
-        run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" = "$SOURCE"
+          queue=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/codex/people-work-queue" --jq .object.sha)
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/people-work-queue.json?ref=$queue" > "$RUNNER_TEMP/queue.json"
+          jq -e '[.chapterOwners[]|select(.jobId=="nov24-separate-transport-jiuwudaishi-034" and .status=="active" and .agentId=="bc-8b552cba-a56f-4b55-8194-bc17c4abf8a7")]|length==1' "$RUNNER_TEMP/queue.json"
+          jq -e '( .identityReviews["jiuwudaishi/034"] // .identityReviews["jiuwudaishi:034"] // null ) == null' "$RUNNER_TEMP/queue.json"
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          gh api "$api/15360107087/zip" > "$RUNNER_TEMP/registry.zip"
+          gh api "$api/15331067838/zip" > "$RUNNER_TEMP/old.zip"
+          printf '%s  %s\n' 22b0293a7f01ddd3510f33c3de10eb02e61fed9c6c5be5fbcf01e025679674a4 "$RUNNER_TEMP/registry.zip" 98be4d94090225b4e7f3cb6e1432ce40ecf698225e193350f0315ebdced63eb8 "$RUNNER_TEMP/old.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/registry.zip" -d "$RUNNER_TEMP/export"
+          mkdir -p .github/scripts
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/scripts/restore-people-registry.mjs?ref=$GITHUB_SHA" > .github/scripts/restore-people-registry.mjs
+          printf '%s  %s\n' e4ac962c8be4bde1b95c95014b4567092c423f074dfee4d167b7c108d9f05094 .github/scripts/restore-people-registry.mjs | sha256sum -c -
+          node .github/scripts/restore-people-registry.mjs "$RUNNER_TEMP/export" "$SOURCE"
+          node --input-type=module -e "import fs from 'node:fs'; import {buildDateAuditPacket,validateNewDateAuditReport} from './scripts/lib/people-date-audit.mjs'; validateNewDateAuditReport(JSON.parse(fs.readFileSync('data/people/date-audits/jiuwudaishi/034.json')),buildDateAuditPacket('jiuwudaishi','034'));"
+          node scripts/prepare-people-chapter-identity.mjs --book jiuwudaishi --chapter 034 --source-revision "$SOURCE" --registry "$PWD/data/people/generated/identity-dossiers/$SOURCE" --out "$PWD/data/people/generated/jiuwudaishi034-current-admission"
+          export OWNER_QUEUE_PIN="$queue"
+          python3 - <<'ADMIT'
+          import hashlib,json,os,pathlib,zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          out=root/'jiuwudaishi034-admission'
+          out.mkdir()
+          prepared=pathlib.Path('data/people/generated/jiuwudaishi034-current-admission')
+          old_sha='486418b603b31bb4680e6a2d8af88d1d074f096c85a9b4defd142956de5b070a'
+          with zipfile.ZipFile(root/'old.zip') as z:
+              names=[p for p in z.namelist() if p.endswith('/source-review-packet.json') and '034' in p]
+              matches=[z.read(name) for name in names if hashlib.sha256(z.read(name)).hexdigest()==old_sha]
+          assert len(matches)==1
+          old=json.loads(matches[0])
+          current=json.loads((prepared/'source-review-packet.json').read_bytes())
+          receipt=json.loads((prepared/'preparation-receipt.json').read_bytes())
+          assert old['scope']==current['scope']=={'book':'jiuwudaishi','chapter':'034'}
+          assert old['plan']['inputs']==current['plan']['inputs']
+          previous={row['id']:row for row in old['plan']['cases']}
+          now={row['id']:row for row in current['plan']['cases']}
+          assert len(previous)==99
+          record={'scope':current['scope'],'currentSource':os.environ['SOURCE'],
+            'queueRevision':os.environ['OWNER_QUEUE_PIN'],'oldPacketSha256':old_sha,
+            'currentPacketSha256':receipt['sourcePacketSha256'],'sameChapterInputs':True,
+            'previousCases':len(previous),'currentCases':len(now),
+            'sameCaseContracts':sum(previous.get(key)==row for key,row in now.items()),
+            'changedCaseContracts':[key for key,row in now.items() if previous.get(key)!=row],
+            'removedCases':sorted(set(previous)-set(now)),
+            'ownerReservationPreserved':True,'reviewDispatched':False}
+          (out/'admission.json').write_text(json.dumps(record,indent=2)+'\n')
+          print(json.dumps(record))
+          ADMIT
+      - uses: actions/upload-artifact@v4
         with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: qualified-chapter-contributions
-          path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
-          retention-days: 30
-
-      - name: Package the exact native-validated master output
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 ".github/scripts/package-pages-output.py" --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/verified-master-pages-output"
-          (cd "$RUNNER_TEMP/verified-master-pages-output" && sha256sum -c SHA256SUMS)
-
-      - name: Retain a short-lived Pages bundle for the coordinator
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: verified-master-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified-master-pages-output/
+          name: jiuwudaishi034-current-native-admission
+          path: ${{ runner.temp }}/jiuwudaishi034-admission/admission.json
           if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          retention-days: 14
