@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { load } from 'cheerio';
-import { loadCertifiedPeopleSite } from './scripts/lib/people-certified-site.mjs';
-import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
-import { onRequestGet } from './functions/people/[slug].js';
+import { loadCertifiedPeopleSite } from '../../scripts/lib/people-certified-site.mjs';
+import { peopleDigest } from '../../scripts/lib/people-identity-seal.mjs';
+import { onRequestGet } from '../../functions/people/[slug].js';
 
 const publicRoot=path.resolve('public'), origin='https://24histories.com';
 const read=name=>JSON.parse(fs.readFileSync(name,'utf8'));
