@@ -537,11 +537,16 @@ function validateCanonicalFamilyGraph(people, familyEdges) {
   }
 }
 
+const referenceKey = ({ book, chapter, unitId }) => `${book}:${chapter}:${unitId}`;
+const compareReferences = (left, right) =>
+  left.book.localeCompare(right.book) || left.chapter.localeCompare(right.chapter) ||
+  left.blockIndex - right.blockIndex || left.unitId.localeCompare(right.unitId);
+
 function canonicalReferences(members) {
   const byUnit = new Map();
   for (const member of members) {
     for (const mention of member.mentions) {
-      const key = `${member.book}:${member.chapter}:${mention.unit.id}`;
+      const key = referenceKey({ book: member.book, chapter: member.chapter, unitId: mention.unit.id });
       const current = byUnit.get(key) ?? {
         book: member.book,
         chapter: member.chapter,
@@ -567,10 +572,7 @@ function canonicalReferences(members) {
     kinds: [...reference.kinds].sort(),
     languages: [...reference.languages].sort(),
     mentionRefs: [...new Set(reference.mentionRefs)].sort(),
-  })).sort((left, right) =>
-    left.book.localeCompare(right.book) || left.chapter.localeCompare(right.chapter) ||
-    left.blockIndex - right.blockIndex || left.unitId.localeCompare(right.unitId)
-  );
+  })).sort(compareReferences);
 }
 
 function buildPeopleSiteIndex(corpus, catalog, getDateStatus = dateAuditStatus) {
@@ -1043,8 +1045,11 @@ export function projectPeopleProduct(corpus, globalCatalog, roleLabels, override
     }
     const person = canonicalRecord(cluster, members, localMap, roleLabels, new Set(),
       globalCatalog.currentPromptVersion, override);
-    if (person.references.length === 0) {
-      person.references = reviewedInferredSourceReferences(members, corpus, id, identityCertificates);
+    const inferred = reviewedInferredSourceReferences(members, corpus, id, identityCertificates);
+    if (inferred.length) {
+      const directKeys = new Set(person.references.map(referenceKey));
+      person.references = [...person.references, ...inferred.filter(reference => !directKeys.has(referenceKey(reference)))]
+        .sort(compareReferences);
     }
     if (person.references.length === 0) {
       throw new Error(`Scoped canonical person ${id} has no source mention references; repair chapter attribution before publication`);
