@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {load} from 'cheerio';
+import {loadCertifiedPeopleSite} from './scripts/lib/people-certified-site.mjs';
+import {peopleDigest} from './scripts/lib/people-identity-seal.mjs';
+import {onRequestGet} from './functions/people/[slug].js';
+
+const temp=process.env.RUNNER_TEMP, prefix='https://24histories.com';
+const read=name=>JSON.parse(fs.readFileSync(path.join(temp,name)));
+const baseline=read('live-site-status.json'), profiles=read('live-profile-baseline.json');
+const runtime=JSON.parse(fs.readFileSync('public/data/people/site-status.json'));
+const certified=loadCertifiedPeopleSite();
+assert(certified.active&&runtime.published&&!runtime.preview);
+assert.equal(certified.certificate.projection,runtime.certificate.projection);
+const scope=row=>row.book+'/'+row.chapter;
+const allowed=new Set(['jiuwudaishi/042','jiuwudaishi/062','jiuwudaishi/066','jiuwudaishi/070']);
+const oldRows=new Map(baseline.certificate.gates.map(row=>[scope(row),row]));
+const nowRows=new Map(runtime.certificate.gates.map(row=>[scope(row),row]));
+assert.deepEqual(new Set(nowRows.keys()),new Set(oldRows.keys()));
+const differences=[];
+for(const [key,old] of oldRows){
+  const current=nowRows.get(key);
+  if(!allowed.has(key))assert.deepEqual(current,old,'Unrelated live gate changed: '+key);
+  else {
+    assert.notDeepEqual(current,old);
+    assert.equal(current.personCount,old.personCount-(key==='jiuwudaishi/066'?1:0));
+    differences.push({scope:key,before:peopleDigest(old),after:peopleDigest(current),people:current.personCount});
+  }
+}
+assert.equal(differences.length,4);
+assert.deepEqual([runtime.publication.publishedNonemptyChapters,runtime.publication.zeroPersonReviews,runtime.publication.publishedPeople],
+  [136,15,8458]);
+const falseUrl=profiles.publicBefore.falsePerson.url;
+const liUrl=profiles.publicBefore.realLi.url;
+const configured=profiles.targetedProfileRequirements.kinshipProfiles;
+const site=load(fs.readFileSync('public/sitemap.xml','utf8'),{xml:true});
+const urls=site('loc').map((_,node)=>site(node).text()).get().filter(url=>url.startsWith(prefix+'/people/')&&url.endsWith('.html'));
+assert.equal(urls.length,8458);
+assert.equal(new Set(urls).size,urls.length);
+assert(!urls.includes(falseUrl));
+assert(urls.includes(liUrl));
+const canonical=new Map(certified.catalog.people.map(person=>[person.id,person]));
+assert.equal(canonical.size,8458);
+assert(![...canonical.values()].some(record=>record.id==='per_JT7FQ9V8PCSFBZ6MF8CC'||record.retiredIds.includes('per_JT7FQ9V8PCSFBZ6MF8CC')));
+for(const row of configured){
+  const person=canonical.get(row.canonicalId);
+  assert(person&&person.preferredName.en===row.intendedHeading);
+  assert([row.oldSlug,row.newSlug].includes(person.slug));
+  assert(urls.includes(prefix+'/people/'+person.slug+'.html'));
+}
+const restoreBefore=urls.map(url=>{
+  const row=configured.find(r=>url===prefix+'/people/'+r.newSlug+'.html');
+  return row?prefix+'/people/'+row.oldSlug+'.html':url;
+});
+restoreBefore.push(falseUrl);
+assert.equal(peopleDigest(restoreBefore.sort()).slice(7),process.env.BASE_ROUTE_DIGEST,'Other public canonical routes changed');
+const assets={async fetch(request){
+  const local=path.join(process.cwd(),'public',new URL(request.url).pathname);
+  try {return new Response(fs.readFileSync(local),{status:200,headers:{'content-type':'application/json'}});}
+  catch(error){if(error.code!=='ENOENT')throw error;return new Response('',{status:404});}
+}};
+const call=async url=>onRequestGet({request:new Request(url),params:{slug:url.split('/').at(-1)},env:{ASSETS:assets}});
+const retired=await call(falseUrl);
+assert.equal(retired.status,404);
+assert.equal(retired.headers.get('location'),null);
+const li=await call(liUrl);
+assert.equal(li.status,200);
+const liPage=load(await li.text());
+assert.match(liPage('h1').text(),/Li Congzhang/);
+const actual=[];
+for(const row of configured){
+  const incoming=prefix+'/people/'+row.oldSlug+'.html';
+  const target=prefix+'/people/'+canonical.get(row.canonicalId).slug+'.html';
+  const response=await call(incoming);
+  assert.equal(response.status,incoming===target?200:301);
+  if(incoming!==target)assert.equal(response.headers.get('location'),target);
+  const hit=await call(target);
+  assert.equal(hit.status,200);
+  const html=load(await hit.text());
+  assert.equal(html('h1').text().trim(),row.intendedHeading);
+  actual.push({canonicalId:row.canonicalId,previous:incoming,current:target,oldRouteStatus:response.status,heading:row.intendedHeading});
+}
+const chapterHtml=load(fs.readFileSync('public/jiuwudaishi/066.html','utf8'));
+const realLi='li-congzhang-1hrw260e.html';
+for(const lang of ['en','zh']){
+  assert.equal(chapterHtml('#'+lang+'-s0061 a[href$="'+realLi+'"]').length,1,'Missing corrected Li mention: '+lang);
+  assert.equal(liPage('a.person-reference-'+lang+'[href="../jiuwudaishi/066.html#'+lang+'-s0061"]').length,1);
+  assert.equal(chapterHtml('#'+lang+'-s0061 a[href*="bai-congzhang"]').length,0);
+}
+console.log(JSON.stringify({revision:process.env.SOURCE,tree:process.env.TREE,protectedGateRows:147,scopeUpdates:differences,
+ nonempty:136,zeroPerson:15,personPages:8458,retiredFalseRoute:{url:falseUrl,status:retired.status},preservedLi:liUrl,
+ kinshipRoutes:actual,exactPriorRouteDigest:process.env.BASE_ROUTE_DIGEST,projection:runtime.certificate.projection},null,2));
