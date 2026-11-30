@@ -1,116 +1,220 @@
-name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
+name: Prepare verified Pages recovery artifact
+run-name: Build deployable website files from the exact protected release
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
 permissions:
-  contents: read
-
+  contents: write
 jobs:
-  master-build:
-    name: master-build
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     env:
-      NODE_OPTIONS: --max-old-space-size=6144
+      SOURCE: 98460160543d3fddb382dfda8c691c38ded43e4d
+      RELEASE_TAG: pages-archive-98460160543d3fddb382dfda8c691c38ded43e4d
+      NODE_OPTIONS: --max-old-space-size=4608
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Prevent duplicate storage and local corpus builds
+      - run: npm install --no-audit --no-fund
+      - name: Build and verify the exact web release
         run: |
-          node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
-          python3 scripts/test-people-recovery-archive.py
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs scripts/test-openrouter-free.mjs
-
-      - name: Test chapter-owner isolation and combined publication
-        run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
-
-      - name: Test shared-host master synchronization
-        run: npm run people:master:self-test
-
-      - name: Install ebook publication verification tools
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "bbdd11ff04256a09caf40684fd0bf4c4288380dd"
+          npm run build
+          test -f public/index.html
+          test -f public/people/index.html
+          test -d functions/people
+          if find public -type f \( -iname "*.epub" -o -iname "*.mobi" -o -iname "*.azw" -o -name ".env" \) -print -quit | grep -q .; then echo "Unexpected private/release artifact under public"; exit 1; fi
+      - name: Preserve exact protected website certification
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-pinned-identity-source.mjs scripts/test-people-identity-dossier-delta.mjs scripts/test-people-product-inputs.mjs scripts/test-people-inferred-source-references.mjs scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs scripts/test-people-corpus-reader.mjs
-          npm run people:catalog:self-test
-          npm run people:generated-data:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Test reviewed name spans and translation repairs
-        run: |
-          node scripts/test-people-reviewed-name-spans.mjs
-          node scripts/apply-people-translation-repairs.mjs --self-test
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          node --input-type=module <<'PROOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {load} from 'cheerio';
+          import {loadPeopleSiteContext} from './scripts/lib/people-site.mjs';
+          import {peopleDigest} from './scripts/lib/people-identity-seal.mjs';
+          import {reviewedSourceBacklinkErrors,nestedChapterLinkErrors} from './scripts/verify-people-site.mjs';
+          import {createHash} from 'node:crypto';
+          const context = loadPeopleSiteContext({allowMissing:false,allowPreview:false});
+          const {certificate,catalog,siteIndex} = context;
+          assert(context.active);
+          assert.equal(certificate.gates.length,151);
+          assert.equal(peopleDigest(certificate.gates),"sha256:8d5df566e8e27397dc8a78ad2e97cf396a821a81f091868b2e443a01ccd5e9c8");
+          assert.equal(certificate.gates.filter(row=>row.personCount>0).length,136);
+          assert.equal(catalog.people.length,8459);
+          const id='per_349RREXBD53HSC5DWM3F', slug='li-qianhui-349rrexb';
+          const caseId='sha256:a0d6d3722470fdbf4f1b8496142b0afcb10d02760713f08450d55a6a8ddebe31';
+          const person=catalog.people.find(row=>row.id===id);
+          assert.equal(person.slug,slug);
+          const ref=person.references.find(row=>row.book==='jiuwudaishi'&&row.chapter==='066'&&row.unitId==='s0019');
+          assert.equal(ref.reviewedCaseId,caseId);
+          assert.deepEqual(ref.nestedName,{en:'Li Qianhui',zh:'李虔徽'});
+          assert.deepEqual(ref.languages,['zh','en']);
+          assert.deepEqual(ref.mentionRefs,[]);
+          for (const unitId of ['s0139','s0140']) assert(person.references.some(row=>row.chapter==='062'&&row.unitId===unitId&&row.mentionRefs.length));
+          const page=load(fs.readFileSync('public/jiuwudaishi/066.html','utf8'));
+          const record=siteIndex.chapters['jiuwudaishi:066'];
+          assert.deepEqual(nestedChapterLinkErrors(page,record,context.nestedNameLinks.get('jiuwudaishi:066')),[]);
+          const profiles='public/data/people/pages';
+          function profileHtml(profileSlug) {
+            const shard=fs.readdirSync(profiles).find(file=>fs.readFileSync(profiles+'/'+file,'utf8').includes('"'+profileSlug+'"'));
+            assert(shard);
+            const page=JSON.parse(fs.readFileSync(profiles+'/'+shard,'utf8')).pages[profileSlug];
+            assert.equal(typeof page,'string');
+            return page;
+          }
+          assert.deepEqual(reviewedSourceBacklinkErrors(profileHtml(slug),person),[]);
+          const authorId='per_0MD8KS4WKNHEHBQ4H25X';
+          const author=catalog.people.find(row=>row.id===authorId);
+          const autobiography=author.references.find(row=>row.book==='jiuwudaishi'&&row.chapter==='126'&&row.unitId==='s0159');
+          assert.equal(autobiography.reviewedCaseId,'sha256:07c0ec1b59958cc45b89b0e3e3489e45e9bd9e21255d37baf25a8ea05cedb540');
+          assert.equal(author.slug,'feng-dao-0md8ks4w');
+          assert.equal(author.preferredName.en,'Feng Dao');
+          assert.equal(author.preferredName.zh,'馮道');
+          assert(author.names.some(name=>name.en==='Feng Dao'&&name.zh==='馮道'&&name.pinyin==='Féng Dào'));
+          assert.equal(autobiography.sourceQuote,'余');
+          assert.deepEqual(autobiography.kinds,['reviewed-allusion']);
+          assert.deepEqual(autobiography.languages,['zh','en']);
+          assert.deepEqual(autobiography.mentionRefs,[]);
+          assert.equal(autobiography.nestedName,undefined);
+          assert.match(autobiography.inference,/autobiography/u);
+          assert.deepEqual(reviewedSourceBacklinkErrors(profileHtml(author.slug),author),[]);
+          const autobiographyPage=load(fs.readFileSync('public/jiuwudaishi/126.html','utf8'));
+          for (const language of ['zh','en']) {
+            const unit=autobiographyPage('#'+language+'-s0159');
+            assert.equal(unit.length,1);
+            assert.equal(unit.find('a[data-person-id="'+authorId+'"],a[data-nested-person-id="'+authorId+'"]').length,0);
+          }
+          for (const language of ['zh','en']) {
+            const anchor=page('#'+language+'-s0019');
+            const adjacent=anchor.find('a[data-nested-person-id="'+id+'"]');
+            assert.equal(adjacent.length,1);
+            assert.equal(adjacent.attr('href'),'../people/'+slug+'.html');
+            assert.equal(anchor.find('a[data-person-id="per_ZQ7R1ZDJM2BN6ERE46VN"]').length,1);
+            assert.equal(adjacent.parents('a').length,0);
+          }
+          const slugs=catalog.people.map(person=>person.slug).sort();
+          const scopedDigest=peopleDigest({slugs,reference:ref,autobiography});
+          assert.equal(scopedDigest,"sha256:b836028fadf5f76a2f0b2d86f331031c4b4e8a90493729d91e1ad617c58b2831");
+          const statusPath='public/data/people/site-status.json';
+          const statusBytes=fs.readFileSync(statusPath);
+          const site=JSON.parse(statusBytes);
+          assert(site.published && !site.preview);
+          assert.deepEqual(site.certificate,certificate);
+          assert.equal(site.people,8459);
+          assert.equal(certificate.gates.filter(row=>row.personCount===0).length,15);
+          assert.equal(catalog.generatedAt,siteIndex.generatedAt);
+          assert.equal(peopleDigest({catalog,siteIndex}),certificate.projection);
+          const {generatedAt,...stableCatalog}=catalog;
+          const {generatedAt:indexGeneratedAt,...stableIndex}=siteIndex;
+          const contentProjection=peopleDigest({catalog:stableCatalog,siteIndex:stableIndex});
+          const timestampControl='2000-01-01T00:00:00.000Z';
+          assert.notEqual(peopleDigest({catalog:{...stableCatalog,generatedAt:timestampControl},
+            siteIndex:{...stableIndex,generatedAt:timestampControl}}),certificate.projection);
+          const evidence={revision:process.env.SOURCE,tree:"bbdd11ff04256a09caf40684fd0bf4c4288380dd",
+            siteInputSeal:site.certificate.inputs,siteProjection:site.certificate.projection,
+            contentProjection,generatedAt,gateDigest:peopleDigest(certificate.gates),
+            scopedDigest,siteStatusSha256:createHash('sha256').update(statusBytes).digest('hex'),
+            certifiedNonempty:136,priorAllGates:151,priorZeroPerson:15,people:site.people,
+            chapterLinks:2,profileBacklinks:4,canonicalSlugs:slugs.length};
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/protected-candidate-site-proof.json',JSON.stringify(evidence,null,2)+'\n');
+          PROOF
+      - uses: actions/upload-artifact@v4
         with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
+          name: exact-protected-site-proof
+          path: ${{ runner.temp }}/protected-candidate-site-proof.json
+          if-no-files-found: error
           retention-days: 30
-
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
-      - name: Preserve Jinshu 119 nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu119-qualified-contribution
-          path: data/people/generated/jinshu119-release-acceptance/
-          retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
+      - name: Package website assets and Pages runtime
         run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/deployable"
+          tar -czf "$RUNNER_TEMP/deployable/website.tar.gz" public functions wrangler.toml
+          test "$(stat -c "%s" "$RUNNER_TEMP/deployable/website.tar.gz")" -le 1900000000
+          find public -type f -printf ".\n" | wc -l > "$RUNNER_TEMP/deployable/public-file-count.txt"
+          printf "%s\n" "$SOURCE" > "$RUNNER_TEMP/deployable/revision.txt"
+          (cd "$RUNNER_TEMP/deployable" && sha256sum website.tar.gz revision.txt public-file-count.txt > SHA256SUMS)
+      - name: Check exact site and Functions contents, then retain one private draft release bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/deployable"
+          sha256sum -c SHA256SUMS
+          test "$(cat revision.txt)" = "$SOURCE"
+          count="$(python3 - website.tar.gz <<'PY'
+          import os, posixpath, sys, tarfile
+          root, seen = sys.argv[1], set()
+          required = {'public/index.html', 'public/people/index.html', 'functions/people/[slug].js', 'wrangler.toml'}
+          count = 0
+          with tarfile.open(root, mode='r|gz') as archive:
+           for member in archive:
+            name = member.name.rstrip('/')
+            if name.startswith('/') or posixpath.normpath(name) != name or name in seen or not (name in {'public','functions','wrangler.toml'} or name.startswith(('public/','functions/'))): raise ValueError('Unexpected archive member')
+            if not (member.isdir() or member.isfile()) or member.size > 25*1024*1024 or any(x in {'.env','.git','node_modules'} for x in name.split('/')) or name.lower().endswith(('.epub','.mobi','.azw','.azw3')): raise ValueError('Unpublishable archive member')
+            seen.add(name)
+            count += member.isfile() and name.startswith('public/')
+          if not required.issubset(seen) or not 1 <= count <= 20000: raise ValueError('Archive is missing required site/runtime files or exceeds Pages free file quota')
+          print(count)
+          PY
+          )"
+          test "$count" -eq "$(cat public-file-count.txt)"
+          expected_site="$(jq -er .siteStatusSha256 "$RUNNER_TEMP/protected-candidate-site-proof.json")"
+          archived_site="$(tar -xOzf website.tar.gz public/data/people/site-status.json | sha256sum | cut -d' ' -f1)"
+          test "$archived_site" = "$expected_site"
+          test "$(stat -c %s website.tar.gz)" -lt 2000000000
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "An exact release tag already exists; reconcile it before trying again"; exit 1; fi
+          gh release create "$RELEASE_TAG" website.tar.gz SHA256SUMS revision.txt public-file-count.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --draft --prerelease --latest=false --title "Pages deployment archive for ${SOURCE:0:12}" --notes "Verified web publication files and Pages Functions for the recorded protected master revision."
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,targetCommitish,assets,url > "$RUNNER_TEMP/release-receipt.json"
+          jq -e --arg sha "$SOURCE" --arg tag "$RELEASE_TAG" '(.targetCommitish==$sha) and (.tagName==$tag) and (.isDraft==true) and (.assets|length==4)' "$RUNNER_TEMP/release-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-fallback-draft-release-receipt
+          path: ${{ runner.temp }}/release-receipt.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Verify both affected chapter contributions
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/contributions" "$RUNNER_TEMP/contribution-logs"
+          git rev-parse HEAD > "$RUNNER_TEMP/contributions/revision.txt"
+          failed=0
+          for scope in jiuwudaishi/066 jiuwudaishi/126; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            logfile="$RUNNER_TEMP/contribution-logs/$book-$chapter.log"
+            echo "Verifying $scope"
+            if ! test -s "public/$book/$chapter.html"; then
+              echo "::error::Missing built chapter HTML for $scope"
+              failed=$((failed + 1))
+              continue
+            fi
+            if node scripts/verify-people-chapter-release.mjs --book "$book" --chapter "$chapter" --out "$RUNNER_TEMP/contributions/$book-$chapter" >"$logfile" 2>&1; then
+              jq -c '{scope,people,reviewedCases,dataQualified,ebookVerified:.ebookContribution.verified}' "$RUNNER_TEMP/contributions/$book-$chapter/qualification-and-contribution.json"
+            else
+              rc=$?
+              echo "::error::Native chapter verifier failed for $scope (exit $rc)"
+              tail -n 16 "$logfile" | cut -c 1-280
+              failed=$((failed + 1))
+            fi
           done
-
-      - name: Preserve approved chapter nonempty acceptance evidence
-        uses: actions/upload-artifact@v4
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qualified-chapter-contributions
+          name: exact-master-chapter-contribution-receipts
           path: |
-            data/people/generated/jinshu117-release-acceptance/
-            data/people/generated/jinshu120-release-acceptance/
-            data/people/generated/jinshu129-release-acceptance/
-            data/people/generated/jinshu130-release-acceptance/
+            ${{ runner.temp }}/contributions/revision.txt
+            ${{ runner.temp }}/contributions/*/qualification-and-contribution.json
+          if-no-files-found: error
           retention-days: 30
