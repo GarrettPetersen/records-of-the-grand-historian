@@ -313,6 +313,17 @@ evidence. Item checks also identify the `event` and owner. Findings identify
 affected item/person IDs, the problem and a concrete action. Approval requires
 complete coverage and no findings. Committed reports provide examples.
 
+New approvals also pass a source-reuse regression check. For chapters with at
+least ten people, repeated reasons across at least 80% of either check list
+trigger a check for one or two shared source units. An approval fails if those
+units account for more than half the chapter's person checks and those checks
+cite no indexed mention of the person. Supplemental references do not disable
+the check. A shared heading alongside a person-specific source citation remains
+valid. This check detects review boilerplate. The independent reviewer still
+verifies event ownership, date conversions and interval endpoints. Run the
+chronology regression suite with `node --test scripts/test-people-date-audit.mjs`.
+The master build gate runs it automatically.
+
 Local references use `{book, chapter, unit, quote, sourceHash, reason}`, with a
 SHA-256 hash of the entire Chinese unit. Edits invalidate approval. External
 references use `{kind: "external", url, title, quote, sourceHash, accessedAt,

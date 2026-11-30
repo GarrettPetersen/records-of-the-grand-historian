@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { actionableDateAuditItems, buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport } from './lib/people-date-audit.mjs';
+import { actionableDateAuditItems, buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
 import { sha256, writeJsonAtomic } from './lib/people-content.mjs';
 import { westernBoundsErrors, boundedDateLabel } from './lib/people-date-values.mjs';
 import { personLifeSummary, formatPersonWesternYear, inferredPersonBirthYear } from './lib/people-presentation.mjs';
@@ -250,4 +250,72 @@ test('new date recording rejects an unrelated witness shared across the chapter'
   packet = buildDateAuditPacket('fixture', '001', f.options);
   report.extractionHash = packet.extractionHash;
   assert.equal(recordDateAudit(report, f.options).status, 'audited');
+});
+
+function recurringWitnessFixture(t) {
+  const f = fixture(t);
+  const names = [...'甲乙丙丁戊己庚辛壬癸'];
+  const units = names.map((name, index) => ({
+    id: 's' + String(index + 1).padStart(4, '0'),
+    zh: name + '卒。',
+    translation: name + ' died.',
+  }));
+  f.source.content[0].sentences = units;
+  f.extraction.people = names.map((name, index) =>
+    ['p' + String(index + 1).padStart(3, '0'), [name], 'historical', 'Official', {}]);
+  f.extraction.surfaces = f.extraction.people.map(([id, [name]], index) =>
+    [id, 'personal-name', 'zh', name, [[units[index].id, [0]]]]);
+  writeJsonAtomic(f.sourceFile, f.source);
+  writeJsonAtomic(f.extractionFile, f.extraction);
+
+  const packet = buildDateAuditPacket('fixture', '001', f.options);
+  const cite = index => ({ unit: units[index].id, quote: units[index].zh });
+  const template = f.report.itemChecks[0];
+  const report = {
+    ...f.report, sourceHash: packet.sourceHash, extractionHash: packet.extractionHash,
+    reviewedUnits: units.map(unit => unit.id),
+    itemChecks: packet.items.map(item => ({ ...template, id: item.id })),
+    personChecks: packet.people.map((person, index) => ({
+      ...template, id: person.id, evidence: [cite(index < 5 ? 0 : 5)],
+    })),
+  };
+  return { ...f, packet, report, cite };
+}
+
+test('shared chronology boilerplate fails with split witnesses, a reference and minor wording changes', t => {
+  const { packet, report, options } = recurringWitnessFixture(t);
+  report.references.push({
+    kind: 'external', url: 'https://example.org/chronology',
+    title: 'Fixture reference', quote: 'An accurately copied but irrelevant reference.',
+    reason: 'This test reference adds no person-specific evidence.',
+    accessedAt: report.reviewedAt, sourceHash: sha256('An accurately copied but irrelevant reference.'),
+  });
+  report.itemChecks[0].reason = 'One edited rationale cannot hide the remaining boilerplate.';
+  report.personChecks[1].reason = report.personChecks[1].reason.toUpperCase().replaceAll(' ', '  ');
+
+  assert.doesNotThrow(() => validateDateAuditReport(report, packet));
+  assert.throws(() => recordDateAudit(report, options), /s0001 and s0006 for 8 people absent/);
+  assert.equal(dateAuditStatus('fixture', '001', options).status, 'un-audited');
+});
+
+test('a shared heading plus a cited mention for each person passes recording', t => {
+  const { report, options, cite } = recurringWitnessFixture(t);
+  report.personChecks.forEach((check, index) => {
+    if (index !== 0 && index !== 5) check.evidence.push(cite(index));
+  });
+  assert.equal(recordDateAudit(report, options).status, 'audited');
+});
+
+test('widely distributed citations are not rejected on boilerplate alone', t => {
+  const { packet, report, cite } = recurringWitnessFixture(t);
+  report.personChecks.forEach((check, index) => { check.evidence = [cite((index + 1) % report.personChecks.length)]; });
+  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+});
+
+test('shared contextual citations with distinct reasons do not trigger boilerplate detection', t => {
+  const { packet, report } = recurringWitnessFixture(t);
+  for (const check of [...report.personChecks, ...report.itemChecks]) {
+    check.reason = 'The inference here has an independently supplied rationale for ' + check.id;
+  }
+  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
 });

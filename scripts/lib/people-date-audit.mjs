@@ -175,22 +175,38 @@ export function validateDateAuditReport(report, packet) {
   return report;
 }
 
-// A complete report can have structurally valid quotations and still recycle
-// one unrelated witness throughout. Check this pattern at new approval ingress;
-// existing certificates remain available for targeted, source-based recovery.
+function repeatsChronologyReason(checks) {
+  const counts = new Map();
+  for (const check of checks) {
+    const reason = check.reason.toLowerCase().replace(/\s+/gu, ' ').trim();
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
+}
+
+// Detect concentrated reuse of weak source citations in otherwise complete
+// reports. An indexed mention is a screen, not a claim of historical identity.
+// Existing certificates can still be opened for targeted source-based recovery.
 export function validateNewDateAuditReport(report, packet) {
   validateDateAuditReport(report, packet);
-  if (report.status !== 'audited' || report.personChecks.length < 10 || report.references.length) return report;
-  const witness = report.personChecks[0].evidence[0].unit;
-  const oneSharedWitness = report.personChecks.every(check =>
-    check.evidence.length === 1 && check.evidence[0].unit === witness);
-  const oneItemReason = report.itemChecks.every(check =>
-    check.reason.trim() === report.itemChecks[0].reason.trim());
-  if (!oneSharedWitness || !oneItemReason) return report;
-  const citedPeople = new Set(packet.unitPeople[witness] ?? []);
-  const unmentioned = report.personChecks.filter(check => !citedPeople.has(check.id)).length;
-  if (unmentioned > report.personChecks.length / 2) {
-    throw new Error(`Date approval repeats one justification and cites ${witness} for ${unmentioned} people absent from that witness; retain the independent review and supply source-specific chronology evidence`);
+  const { personChecks, itemChecks } = report;
+  if (report.status !== 'audited' || personChecks.length < 10 ||
+      (!repeatsChronologyReason(personChecks) && !repeatsChronologyReason(itemChecks))) return report;
+
+  const weakCitationsByUnit = new Map();
+  for (const { id, evidence } of personChecks) {
+    if (evidence.some(({ unit }) => packet.unitPeople[unit]?.includes(id))) continue;
+    for (const unit of new Set(evidence.map(citation => citation.unit))) {
+      if (!weakCitationsByUnit.has(unit)) weakCitationsByUnit.set(unit, []);
+      weakCitationsByUnit.get(unit).push(id);
+    }
+  }
+  const rankedUnits = [...weakCitationsByUnit].sort((left, right) => right[1].length - left[1].length);
+  const likelyShared = rankedUnits[0]?.[1].length > personChecks.length / 2 ? rankedUnits.slice(0, 1) : rankedUnits.slice(0, 2);
+  const unmentioned = new Set(likelyShared.flatMap(([, people]) => people)).size;
+  if (unmentioned > personChecks.length / 2) {
+    const witnesses = likelyShared.map(([unit]) => unit).join(' and ');
+    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${unmentioned} people absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
   }
   return report;
 }
