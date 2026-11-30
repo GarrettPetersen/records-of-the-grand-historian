@@ -33,6 +33,19 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Validate new and changed people chronology approvals
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$APPROVAL_BASE" =~ ^[0-9a-f]{40}$ || "$APPROVAL_BASE" =~ ^0+$ ]]; then
+            echo "Missing exact chronology approval base revision" >&2
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
+          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
+
       - name: Test people date-hint normalization
         run: npm run people:hints:self-test
 
