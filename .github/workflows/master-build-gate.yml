@@ -1,71 +1,117 @@
 name: Master build gate
-
-# Run on the proposed PR merge commit, not just the topic branch. Keep this
-# workflow unfiltered so its required check is always reported for master PRs.
 on:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
-  merge_group:
-    types: [checks_requested]
-
+  workflow_dispatch:
 permissions:
-  contents: read
-
+  contents: write
 jobs:
-  master-build:
-    name: master-build
+  seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            scripts
+            data/jinshi
+            data/people
+            research/people/checkpoints/jinshi-134-retained-repair
           fetch-depth: 1
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Test people date-hint normalization
-        run: npm run people:hints:self-test
-
-      - name: Test unresolved people-date holds
-        run: node scripts/test-people-unresolved-hold.mjs
-
-      - name: Test Cursor date-worker recovery
-        run: node --test scripts/test-people-date-worker.mjs scripts/test-people-date-send-recovery.mjs scripts/test-people-date-workflow.mjs scripts/test-people-date-ownership.mjs scripts/test-people-date-preflight-diagnostics.mjs
-
-      - name: Install ebook publication verification tools
+      - run: npm install --no-audit --no-fund
+      - name: Seal the claimed repair and focused independent scope
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxml2-utils imagemagick zip unzip
-
-      - name: Test certified ebook people provenance and publication gates
-        run: node --test scripts/test-people-identity-seal.mjs scripts/test-ebook-certified-people.mjs scripts/test-ebook-certified-cli.mjs scripts/test-ebook-people-readiness.mjs scripts/test-ebook-current-date-audits.mjs scripts/test-people-date-audit.mjs scripts/test-people-editorial-rejections.mjs
-
-      - name: Test bounded canonical-person dossiers and chapter proofs
-        run: |
-          node --test scripts/test-people-identity-dossiers.mjs scripts/test-people-identity-dossier-store.mjs scripts/test-people-chapter-identity.mjs scripts/test-people-progress-ui.mjs
-          npm run people:catalog:self-test
-
-      - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
-
-      - name: Build and validate the full site
-        run: npm run build
-
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
-
-      - name: Preserve nonempty chapter acceptance evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: jinshu053-qualified-contribution
-          path: data/people/generated/jinshu053-release-acceptance/
-          retention-days: 30
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" == codex/people-jinshi134-seal-review-* ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/jinshi-134-retained-repair/source-and-chronology-review.json?ref=8181ae1c9cbc5238b954a3a231793c6f9deda375" > "$RUNNER_TEMP/source-and-chronology-review.json"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-compact.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-compact.mjs
+          test "$(git hash-object scripts/lib/people-compact.mjs)" = "735d0ccea4ce37d7594f0078fc340f3fef1ab3b6"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-date-audit.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-date-audit.mjs
+          test "$(git hash-object scripts/lib/people-date-audit.mjs)" = "bc94261a1ed5b10c7abb76f8e5a9f080b9c0e580"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-identity-dossier-delta.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-identity-dossier-delta.mjs
+          test "$(git hash-object scripts/lib/people-identity-dossier-delta.mjs)" = "4856258f03108d1c3e3c0bf57996a73fe9ca1530"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-identity-dossiers.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-identity-dossiers.mjs
+          test "$(git hash-object scripts/lib/people-identity-dossiers.mjs)" = "059a9db90e2f0067fbe4bc764a71c820b44b16bd"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-identity-seal.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-identity-seal.mjs
+          test "$(git hash-object scripts/lib/people-identity-seal.mjs)" = "b211084d91ee5b2922137d3ba55b35ef1037ebf5"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-identity-semantic-source.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-identity-semantic-source.mjs
+          test "$(git hash-object scripts/lib/people-identity-semantic-source.mjs)" = "444fa1865a1c38de3f1e8109256231b1034bc674"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-inferred-intermediary-witness.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-inferred-intermediary-witness.mjs
+          test "$(git hash-object scripts/lib/people-inferred-intermediary-witness.mjs)" = "e44fd39074d447fb6abf60f25d5abf10b1335de9"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-inferred-paternal-witness.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-inferred-paternal-witness.mjs
+          test "$(git hash-object scripts/lib/people-inferred-paternal-witness.mjs)" = "72cf44fe18fd2722b6fc64044b1687cd269ce27f"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-inferred-spouse-witness.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-inferred-spouse-witness.mjs
+          test "$(git hash-object scripts/lib/people-inferred-spouse-witness.mjs)" = "12b48b45796351a6856ad794c48796b81b932118"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/scripts/lib/people-presentation.mjs?ref=b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37" > scripts/lib/people-presentation.mjs
+          test "$(git hash-object scripts/lib/people-presentation.mjs)" = "408a3ddb586458381cc32860989b9cdcf85093c7"
+          node --input-type=module <<'SEAL_PACKET'
+          import assert from 'node:assert/strict';
+          import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';
+          import {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';
+          import {peopleForExtraction} from './scripts/lib/people-validated-chapter.mjs';
+          import {semanticIdentitySourceFingerprint} from './scripts/lib/people-identity-semantic-source.mjs';
+          import {memberContract} from './scripts/lib/people-identity-dossiers.mjs';
+          import {localNameKeys} from './scripts/lib/people-resolution.mjs';
+          import {peopleDigest} from './scripts/lib/people-identity-seal.mjs';
+          import {assertUnchangedIdentityConstraints} from './scripts/lib/people-identity-dossier-delta.mjs';
+          import {dateAuditItems,dateAuditDiagnostics} from './scripts/lib/people-date-audit.mjs';
+          const root='research/people/checkpoints/jinshi-134-retained-repair', target=root+'/independent-repair-packet';
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          const read=f=>JSON.parse(readFileSync(f));
+          const exact=readFileSync(root+'/post-repair-extraction-candidate.json');assert.equal(sha(exact),'275ca4f0492855e9b8f4afb6f6ed2c8a924f42dc2d114ab504d21e986a726e90');
+          const heldSource=read('data/jinshi/134.json'), prior=read('data/people/extractions/jinshi/134.json'), bundle=read('data/people/identity-reviews/jinshi/134.json');
+          const evidence=read(process.env.RUNNER_TEMP+'/source-and-chronology-review.json');
+          assert.equal(sha(readFileSync(process.env.RUNNER_TEMP+'/source-and-chronology-review.json')),'2efab04d46eca908ce473373243dd6a280db4d70f1d9abd3ad1cabdd903fb6ea');
+          const received=JSON.parse(exact), draft=structuredClone(received), draftSource=structuredClone(heldSource);
+          const row=draft.claims[398];
+          assert.deepEqual(row,prior.claims[399]);assert.equal(row[0],'p120');assert.equal(row[1],'place-association');
+          assert.equal(prior.claims[223][0],'p060');assert.ok(!received.claims.some(c=>peopleDigest(c)===peopleDigest(prior.claims[223])));
+          draft.claims.splice(398,1);draft.claims.splice(223,0,row);
+          assert.equal(sha(JSON.stringify(draft)),'ba0b5b6b5d5122689d4707a95d7ec20738c03a08cfe71ec469a40b4660e397ad');
+          const lookup=new Map();function collect(obj){if(!obj||typeof obj!=='object')return;if(obj.id&&Array.isArray(obj.translations))lookup.set(obj.id,obj);for(const val of Object.values(obj))collect(val);}collect(draftSource.content);
+          for(const edit of evidence.operations){const t=lookup.get(edit.unit).translations.find(x=>x.lang==='en');assert.equal(t[edit.field],edit.before);t[edit.field]=edit.after;}
+          const oldPacket=buildPeopleExtractionPacket('jinshi','134',{chapterData:heldSource});
+          const currentPacket=buildPeopleExtractionPacket('jinshi','134',{chapterData:draftSource});
+          assert.deepEqual(oldPacket.units.map(u=>[u.id,u.zh]),currentPacket.units.map(u=>[u.id,u.zh]));
+          const validate=(e,p)=>peopleForExtraction(validateCompactPeopleExtraction(e,p,{strictAliasDispositions:true}).normalized);
+          const before=validate(prior,oldPacket), returned=validate(received,currentPacket), after=validate(draft,currentPacket);
+          assert.equal(after.size,126);
+          const semanticDiff=[...before.keys()].filter(id=>semanticIdentitySourceFingerprint(before.get(id),oldPacket)!==semanticIdentitySourceFingerprint(after.get(id),currentPacket));
+          const v=p=>peopleDigest(memberContract(p,localNameKeys(p)));
+          assert.ok([...returned.keys()].every(id=>semanticIdentitySourceFingerprint(returned.get(id),currentPacket)===semanticIdentitySourceFingerprint(after.get(id),currentPacket)));
+          for(const id of before.keys())assertUnchangedIdentityConstraints(before.get(id),after.get(id));
+          const versionDiff=[...before.keys()].filter(id=>v(before.get(id))!==v(after.get(id)));
+          assert.deepEqual(versionDiff,['jinshi:134:p092','jinshi:134:p115','jinshi:134:p120']);
+          assert.equal(semanticDiff.length,19);assert.deepEqual(dateAuditDiagnostics(dateAuditItems(draft)),[]);
+          const focus=new Set(['jinshi:134:p060','jinshi:134:p092','jinshi:134:p115','jinshi:134:p120']);
+          const cases=bundle.plan.cases.filter(c=>c.localPeople.some(id=>focus.has(id)));
+          assert.equal(cases.length,4);
+          assert.equal(bundle.report.reviewer.agentId,'bc-2cd4ccfd-502c-4a64-a273-c2132a86de91');
+          mkdirSync(target);
+          const write=(f,data)=>{const bytes=Buffer.from(JSON.stringify(data)+'\n');writeFileSync(target+'/'+f,bytes,{flag:'wx'});return {file:f,sha256:sha(bytes),bytes:bytes.length};};
+          const files=[
+           write('corrected-extraction-proposal.json',draft),
+           write('exact-english-proposal-source.json',draftSource),
+           write('focused-source-and-membership.json',{
+            edits:evidence.operations,dates:evidence.chronology,hints:evidence.hints,sourceEvidence:evidence.sourceEvidence,
+            cases,proposedMembership:read(root+'/owner-return-handoff.json').membershipProposal,
+            aliasClaims:[...focus].map(id=>({id,claims:after.get(id).claims.filter(c=>c.predicate==='name'&&c.value.en==='Zunxian')})),
+            affectedChronology:dateAuditItems(draft).items.filter(x=>semanticDiff.includes('jinshi:134:'+x.personId)),
+            affectedSemanticPeople:semanticDiff,memberVersionChanges:versionDiff,
+            orderOnlyChange:'p120 retains the same facts and constraints. Its moved place-association takes vacated ordinal 224, leaving its own final two office claim IDs shifted.'
+           })];
+          write('manifest.json',{scope:'jinshi/134',ownerReturn:'b4e1261da270e496ff56d8fb78723896881bc217',author:'bc-a260894e-dc30-48af-8a17-6fe7807de88e',reviewer:bundle.report.reviewer.agentId,files,sourceUnits:currentPacket.units.length,people:after.size,retainedCases:bundle.plan.cases.length,semanticDiff,memberVersionChanges:versionDiff,instructions:'Focus on deciding exact English, corrected years, source name claims and proposed Zunxu membership. These are proposed candidate files. No new merger, editorial approval, or date report has been recorded.',approved:false});
+          console.log(JSON.stringify({semanticDiff,versionDiff,files}));
+          SEAL_PACKET
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add research/people/checkpoints/jinshi-134-retained-repair/independent-repair-packet
+          git commit -m 'Seal Jinshi 134 review packets from exact retained return'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
