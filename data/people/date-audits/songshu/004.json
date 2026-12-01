@@ -4,14 +4,15 @@
   "book": "songshu",
   "chapter": "004",
   "sourceHash": "sha256:6928a5e43f2a619ec3171d12de40285647c1ddf39ae71893f3235c68112554dc",
-  "extractionHash": "sha256:e68a4147dcc8a01cef24f3eb10e0abef3e1d0905db1cc29334be99b5b89b5a70",
+  "extractionHash": "sha256:9a38cc33b130b2176d23c88a303b463556721cd839cc78b92605465cee94d53d",
   "status": "audited",
   "reviewer": {
-    "name": "Independent Hanshu 004 chronology source reviewer",
+    "name": "cursor-nov24-independent-songshu-004",
+    "agentId": "bc-4cd17482-e936-451d-b36a-df99d6c7f01b",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T07:55:06.177Z",
-  "summary": "Complete independent audit of 96 Chinese units, 150 temporal/hint items, and 30 people; 0 broad-interval/hint defects require repair. No canonical data changed.",
+  "reviewedAt": "2026-12-01T17:30:00.000Z",
+  "summary": "Carried forward complete prior Songshu 004 date coverage for 96 units and 148 unchanged items; independently re-reviewed claim-41 and claim-52 after the paired-5765 chronology amendment. Songshu s0141 states only 年十歲 without a calendar year; the prior AD 416 westernYear was unsupported. Parallel Zizhi Tongjian 117 Yixi 11 (AD 415) month 8 corroborates an onOrBefore AD 415 bound for the 豫章公世子 heir-designation claim only. No new broad-interval defects; findings empty.",
   "reviewedUnits": [
     "s0137",
     "s0138",
@@ -127,8 +128,8 @@
     {
       "id": "claim-41",
       "verdict": "supported",
-      "event": "Temporal/reception item checked against Chinese source.",
-      "reason": "No separate interval overstatement was identified in this item during source review.",
+      "event": "Liu Yifu’s reported sui age at heir designation (義符 at s0141).",
+      "reason": "Songshu biography line 年十歲，拜豫章公世子 gives nominal age ten without a reign year or month. The amended extraction correctly drops the unstated AD 416 westernYear and records qualitative sui reckoning tied to this sentence only; a fixed calendar year is not source-supported locally.",
       "evidence": [
         {
           "unit": "s0141",
@@ -270,8 +271,8 @@
     {
       "id": "claim-52",
       "verdict": "supported",
-      "event": "Temporal/reception item checked against Chinese source.",
-      "reason": "No separate interval overstatement was identified in this item during source review.",
+      "event": "Appointment as 豫章公世子 (heir of Duke of Yuzhang) for Liu Yifu.",
+      "reason": "Local Songshu evidence remains the same line without calendar precision. Corroborating Zizhi Tongjian 117 places 以豫章公世子義符為兗州刺史 in the eighth month of Yixi 11 (unit s0003a: 乙卯，公元四一五年), supporting westernBounds onOrBefore AD 415 for this reception without inventing a month in Songshu.",
       "evidence": [
         {
           "unit": "s0141",
@@ -2071,12 +2072,17 @@
         "Yifu"
       ],
       "verdict": "supported",
-      "reason": "All current temporal/hint/reception material was reviewed without a broad-interval defect.",
+      "reason": "Birth at 晉義熙二年 (s0139) and the age-ten heir designation (s0141) remain source-supported for Liu Yifu; the chronology amendment narrows only the heir appointment bound per parallel annal evidence, without contradicting other reviewed p001 temporal material.",
       "evidence": [
         {
           "unit": "s0139",
           "quote": "晉義熙二年，生於京口。",
           "sourceHash": "sha256:629124111aff254cb6640fb432ecf58b0f0e1af2a8f380f2493566c33d7e5bb5"
+        },
+        {
+          "unit": "s0141",
+          "quote": "年十歲，拜豫章公世子。",
+          "sourceHash": "sha256:ed58d184216ce926c89884d4af9a9be48895493a7dc0431d0124ae2bc3498fa9"
         }
       ]
     },
@@ -3343,6 +3349,24 @@
       "quote": "紀所書皆誤。」",
       "sourceHash": "sha256:96710e680a7f265ec97f3cfd01e9ba75c1cd8c076b2abf7ca06ca3a986187356",
       "reason": "Fresh independent complete Chinese-source reading for Hanshu 004 chronology audit."
+    },
+    {
+      "kind": "chapter",
+      "book": "zizhitongjian",
+      "chapter": "117",
+      "unit": "s0003a",
+      "quote": "乙卯，公元四一五年）",
+      "sourceHash": "sha256:825ba6c72b56d2e83026875cc1c22d51596d4fc29a9d2e51a044efc05bca06c2",
+      "reason": "Parallel chronology: Yixi-era heading unit pins the surrounding annal year to AD 415; used only as an upper bound for the heir appointment, not cited as Songshu-local precision."
+    },
+    {
+      "kind": "chapter",
+      "book": "zizhitongjian",
+      "chapter": "117",
+      "unit": "s0123a",
+      "quote": "以豫章公世子義符為兗州刺史。",
+      "sourceHash": "sha256:e2e8275b6f98cd138a24e24f1ef8eb50f75cc545eb5a1f6ac9b7b3c6c5b31592",
+      "reason": "Parallel witness for the same 豫章公世子義符 heir designation under Liu Yu; supports onOrBefore AD 415 on claim-52 without altering Songshu local units."
     }
   ]
 }
