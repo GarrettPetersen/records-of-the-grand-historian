@@ -614,6 +614,29 @@ credential: create or recover a Cloudflare tunnel credential JSON, update
 `cloudflared.yml`, and restart only the tunnel LaunchAgent. Never reuse the MCP bearer or
 claim-signing secret for GitHub or Cloudflare.
 
+## Recover an exact response from the local transcript
+
+The roster last-text field is a preview and can show only the opening brace of
+a complete structured response. Verify that the assigned worker has returned
+to idle and record its exact terminal `lastActivityAt` in milliseconds. Capture
+the response using the agent UUID and exact request UUID from the local transcript
+or the exact `grokbot-N-TIMESTAMP` token from the dispatched prompt.
+
+```sh
+node scripts/capture-grokbot-transcript.mjs \
+  --agent-id "$agent_uuid" --request-id "$request_uuid" \
+  --response-timestamp "$terminal_activity_ms" --out "$new_private_receipt"
+```
+
+Use `--dispatch-receipt` in place of `--request-id` when the prompt has the
+dispatch receipt line. The script reads the matching local replica and writes
+a new private receipt with raw response text and digests. If the replica is
+missing, the dispatch is ambiguous, or the terminal activity differs, capture
+fails. Keep the existing assignment and investigate the same request before
+retrying. Validate the recovered content and its exact artifact pins against
+the assignment through the native review or submission path. The capture
+itself records transport evidence.
+
 ## Failure recovery
 
 - Headless LaunchAgent is absent: inspect the plist's embedded paths, then rerun
