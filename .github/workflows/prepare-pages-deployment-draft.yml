@@ -45,7 +45,7 @@ jobs:
           python3 - "$RUNNER_TEMP/paired-release-audit.json" <<'PYTHON'
           import json,sys
           proof=json.load(open(sys.argv[1]))
-          expected={'beiqishu/031': {'extraction': 'sha256:da5efdfa37cf8c5cfb3664d4a443321d9f42552a81538f1bc707d62d62c97fa4', 'dateAudit': 'sha256:abdc62a973ab9adea54a554ab6759e18b43a7ee0c39c6dbcc90fa205330020d8', 'identityReview': 'sha256:4088bade233056fc97704e72385734fe4f0aa82099ae5c13f71a2fab06565d38'}, 'songshu/004': {'extraction': 'sha256:14f04e995ce170646bab405abea1c503dfc36fe859765ac82fad568444572843', 'dateAudit': 'sha256:6ecce2f8c8fb5ebed2cc7b846f96b6eb943a07cfdcb2057d8195c82c3af1b405', 'identityReview': 'sha256:0a52cdce6201b5727bf2c425f2219e01559ca9b1823e66255504eb20a7ec0696'}}
+          expected={'beiqishu/031': {'extraction': 'sha256:e68d0b19e424183d90c15a432867839cbc872f8640bfb341b24af5417ffa3648', 'dateAudit': 'sha256:a88f6e872034dd765bb0c3f163a8b3d37215cbff6a28e2199e4968474c26d0c1', 'identityReview': 'sha256:8b376835cbbab15ee10e5d8fdcc263feebcfb9561ae730124aaf0a783dd417e1'}, 'songshu/004': {'extraction': 'sha256:53872856551f26ed66d36385e8933141b722a18c1e2e0683965839224e70e521', 'dateAudit': 'sha256:b18934568cf55ab1190312f90d1090d2a8ab7df665eb3068cbe4912621a65108', 'identityReview': 'sha256:10ecd2089cd1085c69b4254f440e3b7bd8c5857407a722028d66d5879682b829'}}
           assert {r['scope'] for r in proof['scopes']} == set(expected)
           for row in proof['scopes']:
               assert all(row['gate'][key]==value for key,value in expected[row['scope']].items()), row['scope']
