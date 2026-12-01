@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 import {
   capacityLimitMessage,
+  focusEmptyGrokBotComposer,
   isExactWorkerSearchResult,
   parseArgs,
   mergeLiveWorkerState,
@@ -28,6 +30,44 @@ test('parses only a loopback DevTools endpoint', () => {
   assert.equal(parseArgs(['daemon']).maxActive, 1);
   assert.throws(() => parseArgs(['once', '--force']), /Unknown option/);
   assert.throws(() => parseArgs(['once', '--cdp-url', 'http://0.0.0.0:9333']), /loopback-only/u);
+});
+
+test('dispatch preserves an existing Grok Bot draft and rejects a changed conversation', async () => {
+  const worker = { id: 'agent-26', worker: 'grokbot-26' };
+  let activeAgent = worker.id;
+  let restoredDraft = '';
+  let focused = 0;
+  class Composer {
+    innerText = 'Preserve this existing evidence.';
+    focus() {
+      focused++;
+      this.innerText = restoredDraft;
+      document.activeElement = this;
+    }
+  }
+  const composer = new Composer();
+  const document = {
+    activeElement: null,
+    querySelector(selector) {
+      return selector.startsWith('[data-agent-id]') ? { getAttribute: () => activeAgent } : composer;
+    },
+  };
+  const session = { evaluate: expression => runInNewContext(expression, { document, HTMLElement: Composer }) };
+  await assert.rejects(focusEmptyGrokBotComposer(session, worker), /existing prompt draft/u);
+  assert.equal(composer.innerText, 'Preserve this existing evidence.');
+  assert.equal(focused, 0);
+  composer.innerText = '';
+  activeAgent = 'different-agent';
+  await assert.rejects(focusEmptyGrokBotComposer(session, worker), /could not be focused/u);
+  assert.equal(focused, 0);
+  activeAgent = worker.id;
+  restoredDraft = 'Draft restored during focus.';
+  await assert.rejects(focusEmptyGrokBotComposer(session, worker), /existing prompt draft/u);
+  assert.equal(composer.innerText, restoredDraft);
+  composer.innerText = '';
+  restoredDraft = '';
+  await focusEmptyGrokBotComposer(session, worker);
+  assert.equal(focused, 2);
 });
 
 test('loads all twelve durable worker identities and fails on gaps', () => {

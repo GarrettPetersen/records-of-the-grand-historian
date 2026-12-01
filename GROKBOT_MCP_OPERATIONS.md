@@ -267,6 +267,9 @@ uses the existing MCP validator/publisher and requires no extra inference agent.
 
 Receipts are reserved on disk before sending a prompt. Completed or uncertain sends
 are not automatically sent again, even if the cooldown expires or the ticket ID changes.
+If the exact worker's composer already contains a draft, the dispatcher leaves it
+intact and stops before typing. Reconcile the draft and previous transcript before
+resuming the same sealed job. A marker in the composer provides no delivery evidence.
 An operator must inspect the existing conversation/job before authorizing a retry:
 set the next sequential `attempt`, `retryOf` to the prior job ID, and a `retryReason`.
 Earlier receipts remain in history. There is no `--force` bypass. A cycle lock prevents

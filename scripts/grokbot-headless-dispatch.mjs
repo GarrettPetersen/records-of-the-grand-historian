@@ -516,19 +516,27 @@ export async function probe(cdpUrl) {
   return status;
 }
 
+export async function focusEmptyGrokBotComposer(session, worker) {
+  const status = await session.evaluate(`(() => {
+    const active = document.querySelector('[data-agent-id][aria-current="page"]');
+    const composer = document.querySelector('[contenteditable="true"][role="textbox"][aria-label="Prompt"]');
+    if (active?.getAttribute('data-agent-id') !== ${JSON.stringify(worker.id)} || !(composer instanceof HTMLElement)) return 'unavailable';
+    if (composer.innerText.trim()) return 'draft';
+    composer.focus();
+    if (composer.innerText.trim()) return 'draft';
+    return document.activeElement === composer ? 'ready' : 'unavailable';
+  })()`);
+  if (status === 'draft') throw new Error(`Grok Bot has an existing prompt draft for ${worker.worker}; preserve and reconcile it before dispatch`);
+  if (status !== 'ready') throw new Error(`Grok Bot composer could not be focused for ${worker.worker}`);
+}
+
 export async function dispatchPrompt(cdpUrl, worker, prompt) {
   const main = await grokBotMain(cdpUrl);
   if (!main) throw new Error('Grok Bot main renderer is unavailable');
   try {
     await selectWorker(main.session, worker);
     await waitForComposer(main.session, worker);
-    const focused = await main.session.evaluate(`(() => {
-      const composer = document.querySelector('[contenteditable="true"][role="textbox"][aria-label="Prompt"]');
-      if (!(composer instanceof HTMLElement)) return false;
-      composer.focus();
-      return document.activeElement === composer;
-    })()`);
-    if (!focused) throw new Error(`Grok Bot composer could not be focused for ${worker.worker}`);
+    await focusEmptyGrokBotComposer(main.session, worker);
     const receipt = `Dispatch receipt: ${worker.worker}-${Date.now()}`;
     const dispatchedPrompt = `${prompt}\n\n${receipt}`;
     await main.session.call('Input.insertText', { text: dispatchedPrompt });
