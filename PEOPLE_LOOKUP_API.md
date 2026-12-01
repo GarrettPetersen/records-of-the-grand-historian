@@ -1,5 +1,15 @@
 # Cloud person lookup for chapter agents
 
+For a private chapter proof, the host can use an existing exact-revision registry
+artifact and export a bounded projection with
+`node .github/people-preflight/project-accepted-registry.mjs REVISION QUERY REGISTRY OUTPUT`.
+Run this in the hosted checkout that matches the accepted inputs. The query uses
+`kind: scoped-accepted-registry-query`, `sourceRevision`, `scope`,
+`localPeople` and `postingKeyHashes`. The projection carries the accepted
+chapter members, the requested postings and bounded neighbour dossier headers.
+The command checks the exact revision and registry input seal and writes one
+immutable projection. Native review still grants approval.
+
 This is a read-only evidence service, separate from inference and publication. The
 host sends a chapter packet to a Cursor cloud agent; the agent retrieves relevant
 canonical dossiers here rather than downloading the corpus or all person records.
