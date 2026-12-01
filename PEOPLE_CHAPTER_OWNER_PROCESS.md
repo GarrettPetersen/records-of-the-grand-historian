@@ -49,6 +49,26 @@ proofs. Preserve native loop limits and held evidence. Do not rereview the entir
 chapter for formatting, file locators or a host code/state defect. Diagnose and fix
 the shared applier once, with required code review, without changing content approval.
 
+### Stage a reviewed repair for a held chapter
+
+For a retained Grok Bot reviewer, preserve the held job and bind the approved
+repair method to the actual saved response. At an idle boundary, run the
+resource and master-sync checks. The host may then replay the approved exact
+owner operations in a separate candidate directory using
+`node scripts/stage-people-held-candidate.mjs --method METHOD --capture CAPTURE --out NEW_DIRECTORY`.
+The method pins the held job, source, extraction, review files and ordered
+operations. The capture binds the retained reviewer, local transcript request
+and response bytes. Stage beside the original job under the chapter-owner
+artifact directory. Use a new directory for every distinct verified candidate.
+
+Read the staged source and extraction with the receipt and operation journal.
+The candidate revision describes the replay. The original job, circuit breaker
+and review counter remain authoritative. Record the original owner's confirmation
+of the exact candidate, then review the changed content and dependencies with
+the retained independent reviewer and validate the resulting native reports.
+The stage command creates no authority to write the held job, grant approval,
+or publish.
+
 After current independent approval and deterministic checks, the host publishes the
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
