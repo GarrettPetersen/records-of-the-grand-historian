@@ -121,7 +121,7 @@ jobs:
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
-          const prepared=process.argv[2],sha=b=>'sha256:'+createHash('sha256').update(b).digest('hex');
+          const prepared=process.argv[2],sha=b=>createHash('sha256').update(b).digest('hex');
           const verified=JSON.parse(fs.readFileSync(prepared+'/captures/provenance.json'));
           assert.equal(verified.candidate,process.env.CANDIDATE);
           assert.equal(String(verified.preparationArtifact),process.env.PREPARATION);
@@ -129,7 +129,10 @@ jobs:
             const row=verified.captures[scope], dir=prepared+'/'+scope;
             const report=fs.readFileSync(prepared+'/captures/'+scope+'.json'),payload=JSON.parse(report);
             const p=JSON.parse(fs.readFileSync(dir+'/preparation-receipt.json'));
-            const transportFile=dir+'/transport-packet.json';
+            const part=p.reviewParts?.[0];
+            assert((p.reviewParts??[]).length<=1);
+            const transportFile=dir+'/'+(part?.file??'transport-packet.json');
+            assert.equal(row.transportSha256,part?.sha256??p.transportSha256);
             assert.equal(row.agentId,agentId);
             assert.match(row.runId,/^run-[a-f0-9-]{36}$/);
             assert.equal(payload.reviewer.agentId,agentId);
@@ -140,7 +143,8 @@ jobs:
             assert.equal(payload.reviews.length,1);
             assert.equal(payload.reviews[0].verdict,'approve');
             assert.equal(payload.reviews[0].unresolvedIdentity,true);
-            const journal={schemaVersion:1,kind:'captured-independent-identity-review',phase:'report-recorded',scope:p.scope,agentId,runId:row.runId,sourcePacketSha256:row.sourcePacketSha256,transportSha256:row.transportSha256,reportSha256:row.reportSha256,transportFile,transportPolicy:p.transportPolicy,authorAgentIds:[row.ownerAgentId]};
+            const capture={schemaVersion:1,kind:part?'captured-independent-identity-review-part':'captured-independent-identity-review',phase:'report-recorded',scope:p.scope,agentId,runId:row.runId,sourcePacketSha256:row.sourcePacketSha256,transportSha256:row.transportSha256,reportSha256:row.reportSha256,transportFile,reportFile:prepared+'/captures/'+scope+'.json',transportPolicy:p.transportPolicy,authorAgentIds:[row.ownerAgentId]};
+            const journal=part?{...capture,kind:'captured-independent-identity-review-parts',transportSha256:p.transportSha256,parts:[capture]}:capture;
             assert.notEqual(agentId,row.ownerAgentId);
             fs.writeFileSync(dir+'/capture-journal.json',JSON.stringify(journal,null,2)+'\n',{flag:'wx'});
           }
