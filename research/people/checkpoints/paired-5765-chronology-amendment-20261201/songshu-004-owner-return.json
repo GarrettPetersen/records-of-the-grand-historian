@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "kind": "chronology-amendment-owner-return",
+  "scope": {
+    "book": "songshu",
+    "chapter": "004",
+    "person": "p001",
+    "localId": "songshu:004:p001"
+  },
+  "owner": {
+    "workerId": "cursor-nov24-audited-recovery-4",
+    "agentId": "bc-fe43ebdf-900b-4477-abde-dd6496d385a0",
+    "runUrl": "https://cursor.com/agents/bc-fe43ebdf-900b-4477-abde-dd6496d385a0"
+  },
+  "branch": "cursor/codex-identity-review-songshu-004-c7f01b",
+  "evidenceCommit": "49ccf82be12134c8cd3b3eef3ef5cf88772f4afc",
+  "inputs": {
+    "handoff": {
+      "path": "research/people/checkpoints/paired-5765-chronology-amendment-20261201/songshu-004-handoff.json",
+      "sha256": "a75bcb95cf14fbdc1abb46310da08472c9e1a04740fe38cf1b55b9007ab5e8dc"
+    },
+    "candidate": {
+      "path": "research/people/checkpoints/paired-5765-chronology-amendment-20261201/songshu-004-candidate.json",
+      "sha256": "14f04e995ce170646bab405abea1c503dfc36fe859765ac82fad568444572843"
+    }
+  },
+  "pinnedCandidate": {
+    "candidateHash": "sha256:9a38cc33b130b2176d23c88a303b463556721cd839cc78b92605465cee94d53d",
+    "extractionProposal": {
+      "sourceHash": "sha256:6928a5e43f2a619ec3171d12de40285647c1ddf39ae71893f3235c68112554dc",
+      "extractionHash": "sha256:e68a4147dcc8a01cef24f3eb10e0abef3e1d0905db1cc29334be99b5b89b5a70"
+    }
+  },
+  "verdict": "adopt-candidate",
+  "notIndependentApproval": true,
+  "affectedClaims": [
+    {
+      "id": "claim-41",
+      "predicate": "age",
+      "localPerson": "p001",
+      "changeSummary": "Drop inferred westernYear AD 416 from the 年十歲 attestation; keep explicit sui age 10 with qualitative dateContext only."
+    },
+    {
+      "id": "claim-52",
+      "predicate": "noble-title",
+      "localPerson": "p001",
+      "changeSummary": "Replace westernYear AD 416 with westernBounds.onOrBefore AD 415 for 豫章公世子 appointment."
+    }
+  ],
+  "additionalChanges": [],
+  "reason": "Songshu 004 s0141 states only 年十歲，拜豫章公世子 without a reign or Western year, so pinning both the age claim and the heir appointment to AD 416 overreads the biography sentence. Birth at 晉義熙二年 (s0139) fixes sui context but does not calendarize this line. Zizhi Tongjian 117 s0123/s0123a places 豫章公世子義符 as Yanzhou governor in the eighth month of Yixi 11 (AD 415), aligning with Songshu 002 s0198; Songshu 046 s0126 may imply still-earlier use of 世子, so the appointment year stays uncertain. The pinned candidate preserves the stated sui age and bounds the title date without inventing a point year.",
+  "sourceWitnesses": [
+    {
+      "book": "songshu",
+      "chapter": "004",
+      "unitId": "s0141",
+      "quote": "年十歲，拜豫章公世子。"
+    },
+    {
+      "book": "songshu",
+      "chapter": "004",
+      "unitId": "s0139",
+      "quote": "晉義熙二年，生於京口。"
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "117",
+      "unitId": "s0123a",
+      "quote": "以豫章公世子義符為兗州刺史。"
+    },
+    {
+      "book": "songshu",
+      "chapter": "002",
+      "unitId": "s0198",
+      "quote": "以世子為兗州刺史。"
+    },
+    {
+      "book": "songshu",
+      "chapter": "046",
+      "unitId": "s0126",
+      "quote": "九年，世子始開征虜府",
+      "note": "Possible earlier 世子 context; retains uncertainty for appointment year."
+    }
+  ],
+  "uncertaintyRetained": {
+    "heirAppointmentWesternYear": "Appointment not fixed to a single AD year; bounded onOrBefore 415 per parallel annals."
+  },
+  "sealedInputsUnchangedExceptCandidateApply": [
+    "data/songshu/004.json",
+    "data/people/editorial-decisions/songshu/004.json",
+    "data/people/date-audits/songshu/004.json",
+    "data/people/identity-reviews/songshu/004.json"
+  ],
+  "wouldChangeOnApply": {
+    "data/people/extractions/songshu/004.json": "sha256:5448e67988a13b7d71a5be65749a33054c42d5fdd5f41e1d4afd47b5c8277423 -> proposed extractionHash e68a4147dcc8a01cef24f3eb10e0abef3e1d0905db1cc29334be99b5b89b5a70"
+  }
+}
