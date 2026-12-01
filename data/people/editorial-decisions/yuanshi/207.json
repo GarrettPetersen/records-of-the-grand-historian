@@ -1,127 +1,308 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "yuanshi",
   "chapter": "207",
-  "input": {
-    "chapterFingerprint": "sha256:2be124fc8e214117c36ed47d5f005a66b8961565a5df4102bac4bc117f790dbe",
-    "proposalsFingerprint": "sha256:d8c61c522e579ae8453be3601b80e0ac24edd53d6639fc04859853f9ac25aef6"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-6981966f-e675-459c-831f-e6a191d185b6",
-    "runId": "run-b40b1e98-8cf9-4d6e-8a7f-03ca275ea138",
-    "completedAt": "2026-08-12T16:20:00.199Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "yuanshi:207:r0001",
-      "unit": {
-        "id": "s0006",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:2be124fc8e214117c36ed47d5f005a66b8961565a5df4102bac4bc117f790dbe",
+        "proposalsFingerprint": "sha256:d8c61c522e579ae8453be3601b80e0ac24edd53d6639fc04859853f9ac25aef6"
       },
-      "field": "idiomatic",
-      "before": "The following first month he promoted Tie Shi to grand master for thriving affairs and ordered him to restore discipline in the censorate, with an edict announced at home and abroad.",
-      "after": "In the first month of the year after next he again ordered Grand Censor Tie Shi to restore discipline in the censorate, with an edict announced at home and abroad.",
-      "reason": "申命 means to reiterate an order to the existing Grand Censor (大夫), not a promotion to a title \"Grand Master for Thriving Affairs\".",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-6981966f-e675-459c-831f-e6a191d185b6",
+        "runId": "run-b40b1e98-8cf9-4d6e-8a7f-03ca275ea138",
+        "completedAt": "2026-08-12T16:20:00.199Z"
+      },
+      "proposals": [
+        {
+          "id": "yuanshi:207:r0001",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "The following first month he promoted Tie Shi to grand master for thriving affairs and ordered him to restore discipline in the censorate, with an edict announced at home and abroad.",
+          "after": "In the first month of the year after next he again ordered Grand Censor Tie Shi to restore discipline in the censorate, with an edict announced at home and abroad.",
+          "reason": "申命 means to reiterate an order to the existing Grand Censor (大夫), not a promotion to a title \"Grand Master for Thriving Affairs\".",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0002",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "In the first month of the year after next, Tie Shi was promoted to Grand Master for Thriving Affairs and charged to revive the standards of the censorate; an edict was proclaimed throughout the court and the realm.",
+          "after": "In the first month of the year after next, Grand Censor Tie Shi was again ordered to revive the standards of the censorate; an edict was proclaimed throughout the court and the realm.",
+          "reason": "申命大夫 means again ordering the Grand Censor, not promoting him to \"Grand Master for Thriving Affairs\".",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0003",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Yang Cheng then held Youzhou. In the sixth month Pingzhang Yuelu Buhua and privy council vice director Balahuozhe were sent to hunt him down, and in the seventh month they besieged the city.",
+          "after": "Yang Cheng then held Weizhou. In the sixth month Pingzhang Yuelu Buhua and privy council vice director Balahuozhe were sent to hunt him down, and in the seventh month they besieged the city.",
+          "reason": "蔚州 is Weizhou, not Youzhou (幽州); the place name is mistranslated.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0004",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "At that time Yang Cheng held Youzhou. In the sixth month an edict sent Pingzhang Yuelu Buhua and Vice Director of the Privy Council Balahuozhe to supervise troops in capturing him; in the seventh month they besieged his city.",
+          "after": "At that time Yang Cheng held Weizhou. In the sixth month an edict sent Pingzhang Yuelu Buhua and Vice Director of the Privy Council Balahuozhe to supervise troops in capturing him; in the seventh month they besieged his city.",
+          "reason": "蔚州 is Weizhou, not Youzhou (幽州); the place name is mistranslated.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "yuanshi:207:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0006 has 申命大夫鐵失，振舉臺綱: 申命 reiterates an order to the existing 大夫 (Grand Censor in this censorate context), not a promotion to a fabricated title \"grand master for thriving affairs\"; 又明年正月 is also restored correctly.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "申命大夫鐵失，振舉臺綱"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field makes the same error: 申命大夫鐵失 is again ordering Grand Censor Tie Shi, not promoting him to \"Grand Master for Thriving Affairs\". The proposed replacement matches the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "申命大夫鐵失"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0025 has 據蔚州; 蔚州 is Weizhou, not Youzhou (幽州). The proposed idiomatic correctly replaces only the place name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "據蔚州"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal likewise mistranslates 蔚州 as Youzhou; Weizhou is the correct reading, and the rest of the proposed sentence is unchanged and accurate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "據蔚州"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "yuanshi:207:r0002",
-      "unit": {
-        "id": "s0006",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:ccabba9dfb1d734c568c3215deb37afd33fa80657aed198a730e03e3906268a3",
+        "proposalsFingerprint": "sha256:c90bd2ecab57c27918686902c51d67f2ea539608b0cd67e4489a1bef73a1a82c"
       },
-      "field": "literal",
-      "before": "In the first month of the year after next, Tie Shi was promoted to Grand Master for Thriving Affairs and charged to revive the standards of the censorate; an edict was proclaimed throughout the court and the realm.",
-      "after": "In the first month of the year after next, Grand Censor Tie Shi was again ordered to revive the standards of the censorate; an edict was proclaimed throughout the court and the realm.",
-      "reason": "申命大夫 means again ordering the Grand Censor, not promoting him to \"Grand Master for Thriving Affairs\".",
-      "confidence": "high"
-    },
-    {
-      "id": "yuanshi:207:r0003",
-      "unit": {
-        "id": "s0025",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 3
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "cursor-nov24-independent-yuanshi-207",
+        "model": null,
+        "agentId": "bc-6fcd99fb-f1be-4ce3-8d14-ba199dca8220",
+        "runId": "run-ab9a7aa3-4629-4215-9078-de1d073bc707",
+        "completedAt": "2026-11-24T21:45:00Z"
       },
-      "field": "idiomatic",
-      "before": "Yang Cheng then held Youzhou. In the sixth month Pingzhang Yuelu Buhua and privy council vice director Balahuozhe were sent to hunt him down, and in the seventh month they besieged the city.",
-      "after": "Yang Cheng then held Weizhou. In the sixth month Pingzhang Yuelu Buhua and privy council vice director Balahuozhe were sent to hunt him down, and in the seventh month they besieged the city.",
-      "reason": "蔚州 is Weizhou, not Youzhou (幽州); the place name is mistranslated.",
-      "confidence": "high"
-    },
-    {
-      "id": "yuanshi:207:r0004",
-      "unit": {
-        "id": "s0025",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 3
-      },
-      "field": "literal",
-      "before": "At that time Yang Cheng held Youzhou. In the sixth month an edict sent Pingzhang Yuelu Buhua and Vice Director of the Privy Council Balahuozhe to supervise troops in capturing him; in the seventh month they besieged his city.",
-      "after": "At that time Yang Cheng held Weizhou. In the sixth month an edict sent Pingzhang Yuelu Buhua and Vice Director of the Privy Council Balahuozhe to supervise troops in capturing him; in the seventh month they besieged his city.",
-      "reason": "蔚州 is Weizhou, not Youzhou (幽州); the place name is mistranslated.",
-      "confidence": "high"
+      "proposals": [
+        {
+          "id": "yuanshi:207:r0005",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "That night Tie Shi, together with privy council administrator Yesen Timur, Minister of Revenue Shitu'er, former central pingzhang Chijin Timur, former Yunnan pingzhang Wanzhe, former associate censor Suonan, Tie Shi's younger brother Huizheng commissioner Suonan, Ceremonial Regalia Court commissioner Tuohuochi, privy council vice director Asan, privy council secretary Zhangtai, guard Tumian, and the princes Atibuhua, Boluo, Yuelu Timur, Qulvuhua, and Ulusibuhua, used Tie Shi's Asud guards as accomplices, killed right chancellor Bayiju, then burst into the forbidden tent and personally assassinated Emperor Yingzong in his sleeping quarters.",
+          "after": "That night Tie Shi, together with privy council administrator Yesen Timur, Minister of Revenue Shitu'er, former central pingzhang Chijin Timur, former Yunnan pingzhang Wanzhe, former associate censor Suonan, Tie Shi's younger brother, Xuanhui Commissioner Suonan, Ceremonial Regalia Court commissioner Tuohuochi, privy council vice director Asan, privy council secretary Zhangtai, guard Tumian, and the princes Atibuhua, Boluo, Yuelu Timur, Qulvuhua, and Ulusibuhua, used Tie Shi's Asud guard troops as outside support and killed Right Chancellor Bayiju. Tie Shi then forced his way straight into the imperial tent and personally murdered Emperor Yingzong in his sleeping quarters.",
+          "reason": "The second clause reintroduces 鐵失 as the individual who entered the tent and killed Emperor Yingzong. 外應 identifies outside support, and 宣徽使 is Xuanhui Commissioner.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0006",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "That evening Tie Shi, together with Privy Council administrator Yesen Timur, Minister of Revenue Shitu'er, former Pingzhang of the Central Secretariat Chijin Timur, former Pingzhang of the Yunnan Branch Secretariat Wanzhe, former Associate Censor Suonan, Tie Shi's younger brother Huizheng Court commissioner Suonan, Ceremonial Regalia Court commissioner Tuohuochi, Vice Director of the Privy Council Asan, Privy Council Secretary Zhangtai, guard Tumian, and the princes Atibuhua, Boluo, Yuelu Timur, Qulvuhua, Ulusibuhua, and others, using the Asud guard troops Tie Shi commanded as external support, killed Right Chancellor Bayiju; Tie Shi then directly breached the forbidden tent and personally assassinated Emperor Yingzong in his sleeping quarters.",
+          "after": "That evening Tie Shi, together with Privy Council administrator Yesen Timur, Minister of Revenue Shitu'er, former Pingzhang of the Central Secretariat Chijin Timur, former Pingzhang of the Yunnan Branch Secretariat Wanzhe, former Associate Censor Suonan, Tie Shi's younger brother, Xuanhui Commissioner Suonan, Ceremonial Regalia Court commissioner Tuohuochi, Vice Director of the Privy Council Asan, Privy Council Secretary Zhangtai, guard Tumian, and the princes Atibuhua, Boluo, Yuelu Timur, Qulvuhua, Ulusibuhua, and others, using the Asud guard troops Tie Shi commanded as external support, killed Right Chancellor Bayiju; Tie Shi then directly breached the forbidden tent and personally assassinated Emperor Yingzong in his sleeping quarters.",
+          "reason": "The title is 宣徽使, Xuanhui Commissioner, distinct from Huizheng 徽政. Distinguish both officials named Suonan in the English list.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0007",
+          "unit": {
+            "id": "s0095",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "On the fourth day of the ninth month the Prince of Jin took the throne; Tie Shi and his confederates were all executed.",
+          "after": "The Prince of Jin took the throne on the fourth day of the ninth month. The account sums up the aftermath by saying that Tie Shi and his faction were executed.",
+          "reason": "The ninth-month date belongs to the accession. The parallel annals place named executions or orders in the tenth month and record other outcomes separately.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0008",
+          "unit": {
+            "id": "s0095",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "On the fourth day of the ninth month the Prince of Jin ascended the throne; Tie Shi and his faction were all executed.",
+          "after": "On the fourth day of the ninth month, the Prince of Jin ascended the throne. Tie Shi and his faction all suffered execution.",
+          "reason": "Separates the dated accession clause from the collective punishment clause while preserving 皆.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0009",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "At the start of Emperor Yingzong's reign Tie Shi was Hanlin grand secretary and Huizheng Court commissioner, and was appointed superintendent of the Imperial Medical Academy.",
+          "after": "At the start of Emperor Yingzong's reign Tie Shi was Hanlin grand secretary and Commissioner of the Xuanhui Court, and was appointed superintendent of the Imperial Medical Academy.",
+          "reason": "The Chinese says 宣徽院使, Commissioner of the Xuanhui Court. The distinct 徽政 office at s0090 keeps its existing spelling.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:207:r0010",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Tie Shi, at the beginning of Emperor Yingzong's accession, was Hanlin Academician Grand Secretary and Huizheng Court commissioner, and was made superintendent of the Imperial Medical Academy.",
+          "after": "Tie Shi, at the beginning of Emperor Yingzong's accession, was Hanlin Academician Grand Secretary and Commissioner of the Xuanhui Court, and was made superintendent of the Imperial Medical Academy.",
+          "reason": "The Chinese says 宣徽院使, Commissioner of the Xuanhui Court. The distinct 徽政 office at s0090 keeps its existing spelling.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "yuanshi:207:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic s0094 must restore 鐵失 as the actor who 直犯禁幄并手弒英宗 and render 外應 as outside support for the Asud guard, matching 以鐵失所領阿速衞兵為外應.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0094",
+            "excerpt": "是夕，鐵失與知樞密院事也先鐵木兒、大司農失禿兒、前中書平章政事赤斤鐵木兒、前雲南行省平章政事完者、前治書侍御史鎖南、鐵失之弟宣徽使鎖南、典瑞院使脫火赤、樞密副使阿散、僉書樞密院事章台、衞士禿滿，及諸王按梯不花、孛羅、月魯鐵木兒、曲律不花、兀魯思不花等，以鐵失所領阿速衞兵為外應，殺右丞相拜住，而鐵失直犯禁幄，手弒英宗于臥所。"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal s0094 must label 宣徽使 for Tie Shi’s younger brother and keep 鐵失之弟 distinct from 前治書侍御史鎖南 in the English participant list.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0094",
+            "excerpt": "鐵失之弟宣徽使鎖南"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic s0095 should not fuse September 4 accession with immediate execution; 九月四日 belongs to 晉王即位 only.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0095",
+            "excerpt": "九月四日，晉王即位，鐵失及其黨皆伏誅。"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal s0095 preserves 皆 while separating the dated accession clause from the collective 伏誅 summary.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0095",
+            "excerpt": "九月四日，晉王即位，鐵失及其黨皆伏誅。"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0086 names 宣徽院使, not 徽政; Huizheng office remains at s0090 only.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0086",
+            "excerpt": "以翰林學士承旨、宣徽院使，為太醫院使。"
+          }
+        },
+        {
+          "repairId": "yuanshi:207:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal field must match 宣徽院使 at s0086 parallel to idiomatic repair.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "yuanshi/207 s0086",
+            "excerpt": "宣徽院使"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "yuanshi:207:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0006 has 申命大夫鐵失，振舉臺綱: 申命 reiterates an order to the existing 大夫 (Grand Censor in this censorate context), not a promotion to a fabricated title \"grand master for thriving affairs\"; 又明年正月 is also restored correctly.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0006",
-        "excerpt": "申命大夫鐵失，振舉臺綱"
-      }
-    },
-    {
-      "repairId": "yuanshi:207:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal field makes the same error: 申命大夫鐵失 is again ordering Grand Censor Tie Shi, not promoting him to \"Grand Master for Thriving Affairs\". The proposed replacement matches the Chinese.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0006",
-        "excerpt": "申命大夫鐵失"
-      }
-    },
-    {
-      "repairId": "yuanshi:207:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0025 has 據蔚州; 蔚州 is Weizhou, not Youzhou (幽州). The proposed idiomatic correctly replaces only the place name.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0025",
-        "excerpt": "據蔚州"
-      }
-    },
-    {
-      "repairId": "yuanshi:207:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal likewise mistranslates 蔚州 as Youzhou; Weizhou is the correct reading, and the rest of the proposed sentence is unchanged and accurate.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0025",
-        "excerpt": "據蔚州"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
