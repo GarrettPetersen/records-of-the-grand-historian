@@ -7,61 +7,54 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  scoped-projection:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      EXACT_ACCEPTED_REVISION: 76aaa019bd554403fe3cef33472f608f4b0f15f1
+      REGISTRY_RUN: 46742110336
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/people-preflight
+            data
+            functions
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify exact accepted source and install native dependencies
+        run: |
+          test "$(git rev-parse HEAD^)" = "$EXACT_ACCEPTED_REVISION"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd, -)" = ".github/people-preflight/jinshu032-registry-query.json,.github/people-preflight/project-accepted-registry.mjs,.github/workflows/people-registry-build.yml"
+          test ! -e public && test ! -e research
+          npm install --no-audit --no-fund
+      - name: Restore the exact shared registry and export bounded evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          provenance=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REGISTRY_RUN")
+          jq -e --arg rev "$EXACT_ACCEPTED_REVISION" '.status == "completed" and .conclusion == "success" and .head_sha == $rev and .head_branch == "master"' <<< "$provenance"
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REGISTRY_RUN/artifacts" --jq '.artifacts | map(select(.expired == false)) | if length == 1 then .[0] else error("Expected one exact registry artifact") end')
+          jq -e --arg name "people-registry-$EXACT_ACCEPTED_REVISION" '.name == $name and (.digest | startswith("sha256:"))' <<< "$artifact"
+          id=$(jq -r .id <<< "$artifact")
+          digest=$(jq -r .digest <<< "$artifact")
+          mkdir "$RUNNER_TEMP/registry-proof" "$RUNNER_TEMP/registry-source" "$RUNNER_TEMP/selected"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/registry.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/registry.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/registry.zip" -d "$RUNNER_TEMP/registry-proof"
+          (cd "$RUNNER_TEMP/registry-proof" && sha256sum -c SHA256SUMS)
+          tar -xzf "$RUNNER_TEMP/registry-proof/registry.tar.gz" -C "$RUNNER_TEMP/registry-source"
+          cmp "$RUNNER_TEMP/registry-proof/manifest.json" "$RUNNER_TEMP/registry-source/$EXACT_ACCEPTED_REVISION/manifest.json"
+          node .github/people-preflight/project-accepted-registry.mjs "$EXACT_ACCEPTED_REVISION" .github/people-preflight/jinshu032-registry-query.json "$RUNNER_TEMP/registry-source/$EXACT_ACCEPTED_REVISION" "$RUNNER_TEMP/selected/projection.json"
+          (cd "$RUNNER_TEMP/selected" && sha256sum projection.json > SHA256SUMS)
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshu032-scoped-accepted-registry
+          path: ${{ runner.temp }}/selected/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 3
