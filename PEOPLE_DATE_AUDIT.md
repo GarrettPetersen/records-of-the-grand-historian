@@ -303,6 +303,14 @@ intervals in 12 chapters. The committed preflight file is a dated triage snapsho
 rerun after repairs. Approval refuses these defects even if a reviewer marks all
 checks supported. Raw capture remains readable so old defects can be audited.
 
+To triage repeated inferred death claims, run
+`node scripts/screen-people-shared-death-witnesses.mjs --revision COMMIT`.
+The screen uses that revision's audited chapters with identity reviews. Repeat
+`--chapter BOOK/NNN` to select exact scopes. It reports cases where at least
+three inferred deaths cite the same single unit and the extraction has no
+Chinese mention of those people in that unit. Check named witnesses before
+changing any claim. The result identifies weak evidence for focused review.
+
 Reports carry schema/audit version 1, book/chapter, packet `sourceHash` and
 `extractionHash`, reviewer name and `independentOfExtractor: true`, ISO
 `reviewedAt`, summary, `reviewedUnits`, `itemChecks`, `personChecks`, `findings`
