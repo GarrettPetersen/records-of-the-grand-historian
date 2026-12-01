@@ -656,6 +656,14 @@ SHA-256, scoped validation, and shared-queue transition.
 
 ## Validation and release checklist
 
+The required master build gate runs the MCP, headless dispatch, and shared queue
+test suites offline. The MCP queue regression uses an authenticated request,
+the real operation worker, and a tiny shallow Git fixture. It verifies that a
+queue fetch failure surfaces as an error even while `/health` responds and that
+the next successful request reports the updated claim. On the deployed host,
+use the installed client's read-only `status --worker WORKER` to verify live
+queue access. That check neither claims work nor starts a model run.
+
 Before committing or deploying connector changes:
 
 ```bash
