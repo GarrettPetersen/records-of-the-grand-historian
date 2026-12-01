@@ -8,8 +8,9 @@ import {createHash} from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { inspectLocalDisk } from './check-local-disk.mjs';
+import { findGrokBotDispatch } from './capture-grokbot-transcript.mjs';
 import { acquireProcessRunLock } from './lib/process-run-lock.mjs';
-import { readDispatchJobs, dispatchApprovedWork, pendingDispatchJobs, dispatchMcpEnvironment } from './lib/grokbot-dispatch-work.mjs';
+import { readDispatchJobs, dispatchApprovedWork, dispatchJobKey, pendingDispatchJobs, dispatchMcpEnvironment } from './lib/grokbot-dispatch-work.mjs';
 
 const DEFAULT_CDP_URL = 'http://127.0.0.1:9229';
 const DEFAULT_INTERVAL_MS = 2 * 60 * 1000;
@@ -516,7 +517,10 @@ export async function probe(cdpUrl) {
   return status;
 }
 
-export async function dispatchPrompt(cdpUrl, worker, prompt) {
+export async function dispatchPrompt(cdpUrl, worker, prompt, dispatchReceipt = `${worker.worker}-${Date.now()}`) {
+  if (!/^grokbot-\d+-\d+$/u.test(dispatchReceipt) || !dispatchReceipt.startsWith(`${worker.worker}-`)) {
+    throw new Error('Dispatch receipt must name the exact Grok Bot worker');
+  }
   const main = await grokBotMain(cdpUrl);
   if (!main) throw new Error('Grok Bot main renderer is unavailable');
   try {
@@ -529,7 +533,7 @@ export async function dispatchPrompt(cdpUrl, worker, prompt) {
       return document.activeElement === composer;
     })()`);
     if (!focused) throw new Error(`Grok Bot composer could not be focused for ${worker.worker}`);
-    const receipt = `Dispatch receipt: ${worker.worker}-${Date.now()}`;
+    const receipt = `Dispatch receipt: ${dispatchReceipt}`;
     const dispatchedPrompt = `${prompt}\n\n${receipt}`;
     await main.session.call('Input.insertText', { text: dispatchedPrompt });
     const marker = receipt;
@@ -558,19 +562,14 @@ export async function dispatchPrompt(cdpUrl, worker, prompt) {
       windowsVirtualKeyCode: 13,
       nativeVirtualKeyCode: 36,
     });
-    const deadline = Date.now() + 10000;
+    const persistence = path.join(applicationSupportDirectory(), 'sand-client-persistence');
+    const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
-      const submitted = await main.session.evaluate(`(() => {
-        const composer = document.querySelector('[contenteditable="true"][role="textbox"][aria-label="Prompt"]');
-        const active = document.querySelector('[data-agent-id][aria-current="page"]');
-        if ((composer?.innerText ?? '').trim() !== '') return false;
-        if (active?.getAttribute('data-agent-id') !== ${JSON.stringify(worker.id)}) return false;
-        return document.body.innerText.includes(${JSON.stringify(marker)});
-      })()`);
-      if (submitted) return;
+      const accepted = findGrokBotDispatch(persistence, { agentId: worker.id, dispatchReceipt });
+      if (accepted) return { dispatchReceipt, ...accepted };
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
-    throw new Error(`Grok Bot did not accept the prompt for ${worker.worker}`);
+    throw new Error(`Grok Bot has no durable transcript acknowledgment for ${dispatchReceipt}; reconcile before retrying`);
   } finally {
     main.session.close();
   }
@@ -671,8 +670,12 @@ async function dispatchCycle(options) {
         assertHostSafe();
       },
       wake: async job => {
-        const worker=byWorker.get(job.worker);
-        await dispatchPrompt(options.cdpUrl, worker, workerPrompt(job.worker, job));
+        const worker = byWorker.get(job.worker);
+        const dispatchReceipt = `${worker.worker}-${Date.now()}`;
+        const receipt = state.dispatchJobs[dispatchJobKey(job)];
+        receipt.dispatchReceipt = dispatchReceipt;
+        writeState(state);
+        Object.assign(receipt, await dispatchPrompt(options.cdpUrl, worker, workerPrompt(job.worker, job), dispatchReceipt));
         state.workers[job.worker] = { agentId: worker.id, lastDispatchAt: Date.now(), lastActivityAtSeen: worker.lastActivityAt };
       },
     });

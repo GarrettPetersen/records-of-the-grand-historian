@@ -28,18 +28,15 @@ function persistenceKey(filename) {
   return Buffer.from(bytes).toString('utf8');
 }
 
-export function captureGrokBotTranscript(directory, { agentId, requestId, dispatchReceipt, responseTimestamp }) {
+function readDispatch(directory, { agentId, requestId, dispatchReceipt }) {
   if (!uuid.test(agentId ?? '')) throw new Error('A bare Grok Bot agent UUID is required');
   if (Boolean(requestId) === Boolean(dispatchReceipt) || (requestId && !uuid.test(requestId)) ||
       (dispatchReceipt && !/^grokbot-\d+-\d+$/u.test(dispatchReceipt))) {
     throw new Error('Supply exactly one request UUID or exact dispatch receipt token');
   }
-  if (!Number.isSafeInteger(responseTimestamp) || responseTimestamp <= 0) {
-    throw new Error('Supply the observed terminal activity timestamp in milliseconds');
-  }
-
   const files = fs.readdirSync(directory).filter(name =>
     name.endsWith('.blob') && persistenceKey(name).endsWith(`.transcript.replicas.${agentId}`));
+  if (files.length === 0) return null;
   if (files.length !== 1) throw new Error(`Expected one cached agent transcript, found ${files.length}`);
   const transcript = JSON.parse(fs.readFileSync(path.join(directory, files[0]), 'utf8')).value;
   if (!Array.isArray(transcript?.entries) || !Number.isSafeInteger(transcript.persistedAt)) {
@@ -48,6 +45,7 @@ export function captureGrokBotTranscript(directory, { agentId, requestId, dispat
   const prompts = transcript.entries.filter(entry => entry.role === 'user' && typeof entry.content === 'string' &&
     (requestId ? entry.requestId === requestId :
       entry.content.split(/\r?\n/u).includes(`Dispatch receipt: ${dispatchReceipt}`)));
+  if (prompts.length === 0) return null;
   if (prompts.length !== 1 || !uuid.test(prompts[0].requestId)) {
     throw new Error('The exact dispatch prompt is missing or ambiguous in the cached transcript');
   }
@@ -57,17 +55,38 @@ export function captureGrokBotTranscript(directory, { agentId, requestId, dispat
       new Set(entries.map(entry => entry.seq)).size !== entries.length) {
     throw new Error('Cached request has invalid or repeated sequence metadata');
   }
+  if (prompt.timestampMs > transcript.persistedAt) throw new Error('Cached prompt is newer than its transcript');
+  return { prompt, entries, persistedAt: transcript.persistedAt };
+}
+
+export function findGrokBotDispatch(directory, options) {
+  const dispatch = readDispatch(directory, options);
+  if (!dispatch) return null;
+  return {
+    requestId: dispatch.prompt.requestId,
+    promptTimestamp: dispatch.prompt.timestampMs,
+    persistedAt: dispatch.persistedAt,
+  };
+}
+
+export function captureGrokBotTranscript(directory, { agentId, requestId, dispatchReceipt, responseTimestamp }) {
+  if (!Number.isSafeInteger(responseTimestamp) || responseTimestamp <= 0) {
+    throw new Error('Supply the observed terminal activity timestamp in milliseconds');
+  }
+  const dispatch = readDispatch(directory, { agentId, requestId, dispatchReceipt });
+  if (!dispatch) throw new Error('The exact dispatch prompt is missing or ambiguous in the cached transcript');
+  const { prompt, entries, persistedAt } = dispatch;
   const response = entries.reduce((latest, entry) => entry.seq > latest.seq ? entry : latest);
   const raw = response.message?.content;
   if (response.seq <= prompt.seq || response.timestampMs !== responseTimestamp ||
-      response.timestampMs < prompt.timestampMs || response.timestampMs > transcript.persistedAt ||
+      response.timestampMs < prompt.timestampMs || response.timestampMs > persistedAt ||
       response.message?.type !== 'text' || typeof raw !== 'string' || !raw.trim() || response.isStreaming === true) {
     throw new Error('No complete text matches the observed terminal activity for this request');
   }
   return {
     agentId: `grokbot:${agentId}`, requestId: prompt.requestId,
     promptSequence: prompt.seq, responseSequence: response.seq, responseTimestamp,
-    persistedAt: transcript.persistedAt, cachedPromptSha256: digest(prompt.content),
+    persistedAt, cachedPromptSha256: digest(prompt.content),
     responseSha256: digest(raw), responseRaw: raw,
   };
 }

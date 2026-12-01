@@ -616,6 +616,12 @@ claim-signing secret for GitHub or Cloudflare.
 
 ## Recover an exact response from the local transcript
 
+The headless dispatcher records the receipt marker before sending. A job stays
+reserved as `dispatching` until the exact user prompt appears in that worker's
+local transcript. The acknowledged receipt records the request UUID. If it stays
+at `dispatching`, reconcile the same receipt and worker before authorizing a
+retry. An acknowledged prompt still requires a separate completed report check.
+
 The roster last-text field is a preview and can show only the opening brace of
 a complete structured response. Verify that the assigned worker has returned
 to idle and record its exact terminal `lastActivityAt` in milliseconds. Capture

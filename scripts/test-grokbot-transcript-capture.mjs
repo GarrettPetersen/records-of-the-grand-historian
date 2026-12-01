@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { captureGrokBotTranscript } from './capture-grokbot-transcript.mjs';
+import { captureGrokBotTranscript, findGrokBotDispatch } from './capture-grokbot-transcript.mjs';
 
 const agentId = '11111111-1111-4111-8111-111111111111';
 const requestId = '22222222-2222-4222-8222-222222222222';
@@ -47,6 +47,19 @@ test('captures exact UTF-8 return instead of the truncated roster preview', t =>
   assert.equal(capture.responseSha256, 'sha256:' + createHash('sha256').update(raw).digest('hex'));
 });
 
+test('acknowledges a dispatch only when the exact user prompt is in the assigned transcript', t => {
+  const unrelatedPrompt = { ...prompt, content: 'Other work.', requestId: otherRequest };
+  const agentResponse = { ...response, message: { type: 'text', content: prompt.content } };
+  const absent = fixture(t, [unrelatedPrompt, agentResponse]);
+  assert.equal(findGrokBotDispatch(absent, { agentId, dispatchReceipt }), null);
+
+  const present = fixture(t, [unrelatedPrompt, { ...prompt, seq: 2 }]);
+  assert.equal(findGrokBotDispatch(present, { agentId: otherRequest, dispatchReceipt }), null);
+  assert.deepEqual(findGrokBotDispatch(present, { agentId, dispatchReceipt }), {
+    requestId, promptTimestamp: prompt.timestampMs, persistedAt: responseTimestamp + 10,
+  });
+});
+
 test('refuses an intermediate entry or changed terminal activity timestamp', t => {
   const directory = fixture(t, [prompt, response, {
     ...response, seq: 4, timestampMs: responseTimestamp + 1, isStreaming: true,
@@ -60,6 +73,8 @@ test('refuses an intermediate entry or changed terminal activity timestamp', t =
 test('fails closed on missing or duplicate dispatch prompts', t => {
   const directory = fixture(t, [prompt, response, { ...prompt, seq: 4, requestId: otherRequest }]);
   assert.throws(() => captureGrokBotTranscript(directory, { agentId, dispatchReceipt, responseTimestamp }),
+    /prompt is missing or ambiguous/u);
+  assert.throws(() => findGrokBotDispatch(directory, { agentId, dispatchReceipt }),
     /prompt is missing or ambiguous/u);
   assert.throws(() => captureGrokBotTranscript(directory, { agentId, dispatchReceipt: 'grokbot-26-123', responseTimestamp }),
     /prompt is missing or ambiguous/u);
