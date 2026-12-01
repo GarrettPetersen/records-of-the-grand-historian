@@ -542,6 +542,29 @@ prompt, schema, packet, and draft returned by `get-chunk`. Validation failures a
 expected to be repaired and resubmitted; they do not overwrite the last accepted chunk.
 Stop after `finalize` returns the PR URL.
 
+### Paged source for focused identity reviews
+
+For a new sealed `identity-review` job, the coordinator may set
+`packet.initialSourceUnitKeys` to the full `book:chapter:unit` keys for the
+initial evidence. Include the primary witnesses for every affected case. Keep
+the full `packet.nativeTransport.units` array, including the Chinese and both
+English fields, in the owner-only job file. The normal 256 KiB job cap applies.
+Registration rejects missing or duplicate unit keys and caps initial source
+at 48 units and 24 KiB. Each deferred page holds at most 16 units and 24 KiB.
+
+The `review` chunk returns the initial evidence and a `packet.sourcePages`
+manifest. To look up a listed page, call `get-chunk` with its `chunkId` and
+the same claim token. Page responses carry the original sealed packet hash.
+The host uses `deliveryPacketSha256` from registration as the dispatch ticket's
+`packetFingerprint`. The emitted report schema uses the full `packetSha256`.
+Submit the report under `review`. Source pages are read-only and use the
+existing credential and five-operation broker surface.
+
+Use paging for newly prepared jobs after the upgraded broker is installed at
+an idle boundary. Existing sealed jobs retain their original packet shape and
+fingerprints. Keep the full source and transport on the host for native review
+recording, and give reviewers access to any deferred evidence they need.
+
 Do not ask the Bot to reveal its token file, run general shell commands, edit source
 translations, release queue claims, accept date audits, or bypass validation. The claim
 token can be retained in the active Bot conversation, but it is not a replacement for

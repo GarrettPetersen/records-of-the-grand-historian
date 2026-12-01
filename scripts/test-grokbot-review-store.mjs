@@ -28,6 +28,58 @@ test('sealed review round trip through the existing operations never invokes pub
  assert.equal(bridge.status({worker:job.worker}).reviews[0].status,'returned-awaiting-host');
  assert.deepEqual((await bridge.resumeOrClaim({worker:job.worker,reviewJob:job.id})).chunks,[]);
 });
+
+test('paged identity review serves all sealed units on demand and keeps the full report fingerprint', async t => {
+  const {store}=setup(t), job=fixture();
+  const units=Array.from({length:35}, (_,i)=>({book:'jinshu',chapter:'053',id:`s${i+1}`,zh:`文${i+1}`,en:`English ${i+1}`,literal:`Literal ${i+1}`}));
+  job.kind='identity-review';
+  job.packet={nativeTransport:{units,reviewCases:['case-one']},initialSourceUnitKeys:['jinshu:053:s4','jinshu:053:s7']};
+  const registration=store.register(job), bridge=bridgeFor(store);
+  const {claimToken,chunks}=await bridge.resumeOrClaim({worker:job.worker,reviewJob:job.id});
+  assert.deepEqual(chunks,[{id:'review'}]);
+  const initial=bridge.getChunk({claimToken,chunkId:'review'});
+  assert.deepEqual(initial.packet.nativeTransport.units,[units[3],units[6]]);
+  assert.deepEqual(initial.packet.nativeTransport.reviewCases,['case-one']);
+  assert.deepEqual(initial.packet.sourcePages.map(page=>page.unitKeys.length),[16,16,1]);
+  assert.equal(registration.deliveryPacketSha256,reviewFingerprint(initial.packet));
+  assert.equal(initial.schema.properties.packetSha256.const,registration.packetSha256);
+  assert.notEqual(registration.deliveryPacketSha256,registration.packetSha256);
+  const deferred=initial.packet.sourcePages.flatMap(({chunkId,unitKeys})=>{
+    const part=bridge.getChunk({claimToken,chunkId});
+    assert.equal(part.packetSha256,registration.packetSha256);
+    assert.deepEqual(part.units.map(u=>`${u.book}:${u.chapter}:${u.id}`),unitKeys);
+    assert.throws(()=>bridge.submitChunk({claimToken,chunkId,report:report(job)}),/require only a report/u);
+    return part.units;
+  });
+  assert.deepEqual(deferred,units.filter((_,i)=>i!==3&&i!==6));
+  assert.deepEqual(store.read(job.worker,job.id).packet,job.packet);
+  assert.throws(()=>bridge.getChunk({claimToken,chunkId:'review-source-4'}),/Unknown sealed review chunk/u);
+  assert.throws(()=>bridge.getChunk({claimToken:claimToken+'x',chunkId:'review-source-1'}),/signature/u);
+  assert.throws(()=>bridge.submitChunk({claimToken,chunkId:'review',report:{...report(job),packetSha256:registration.deliveryPacketSha256}}),/does not match its sealed job/u);
+  assert.equal(bridge.submitChunk({claimToken,chunkId:'review',report:report(job)}).qualityApproved,false);
+});
+
+test('paging fails before registration for unbound or malformed source selections', t => {
+  const {store}=setup(t);
+  const fixtureWithPages=()=>({ ...fixture(),kind:'identity-review',packet:{
+    nativeTransport:{units:[{book:'jinshu',chapter:'053',id:'s1',zh:'文',en:'English',literal:'Literal'}]},
+    initialSourceUnitKeys:['jinshu:053:s1'],
+  }});
+  for(const mutate of [
+    j=>j.kind='date-review',
+    j=>j.packet.sourcePages=[],
+    j=>j.packet.initialSourceUnitKeys=['jinshu:053:s2'],
+    j=>j.packet.initialSourceUnitKeys.push('jinshu:053:s1'),
+    j=>j.packet.nativeTransport.units.push(j.packet.nativeTransport.units[0]),
+    j=>delete j.packet.nativeTransport.units[0].literal,
+    j=>j.packet.nativeTransport.units[0].zh='文'.repeat(24*1024),
+  ]){
+    const job=fixtureWithPages();
+    mutate(job);
+    assert.throws(()=>store.register(job),/source|pagin/iu);
+  }
+  assert.deepEqual(store.list(fixture().worker),[]);
+});
 test('wrong identity, seal, schema and report kind preserve the original report',t=>{
  const {store}=setup(t),job=fixture();store.register(job);
  for(const mutate of [r=>r.packetSha256='0'.repeat(64),r=>r.reviewer.agentId='author-agent',r=>r.result.verdict='invented',r=>r.result.extra=true,r=>r.extra=true]){const r=report(job);mutate(r);assert.throws(()=>store.submit(job,r));}

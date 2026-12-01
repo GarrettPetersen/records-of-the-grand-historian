@@ -68,12 +68,12 @@ export function createGrokbotMcpServer(bridge) {
   server.registerTool('get_chunk', {
     description:
       'Return the prompt, schema, packet, and saved draft for exactly one sealed chunk. ' +
-      'Do not combine it with material from another chunk.',
+      'Paged identity reviews can also read the source page IDs listed in their sealed review packet.',
     inputSchema: z.object({
       claimToken: z.string().min(20),
       chunkId: z.string().min(1).max(32),
     }),
-    annotations: { title: 'Get sealed extraction chunk', readOnlyHint: true, idempotentHint: true },
+    annotations: { title: 'Get sealed work chunk or review source page', readOnlyHint: true, idempotentHint: true },
   }, toolHandler((args) => bridge.getChunk(args)));
 
   server.registerTool('submit_chunk', {

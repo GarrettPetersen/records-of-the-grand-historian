@@ -19,6 +19,7 @@ import {
 } from './people-work-queue.mjs';
 import { REPO_ROOT, readJson } from './people-content.mjs';
 import {GrokbotReviewStore,reviewFingerprint} from './grokbot-review-store.mjs';
+import {grokbotReviewSourcePages} from './grokbot-review-source-pages.mjs';
 
 const WORKER_PATTERN = /^grokbot-[a-z0-9][a-z0-9-]{0,47}$/u;
 const BOOK_PATTERN = /^[a-z0-9_-]+$/u;
@@ -372,11 +373,18 @@ export class GrokbotMcpBridge {
   getChunk({ claimToken, chunkId }) {
     const review=this.reviewClaim(claimToken);
     if(review){
-      if(chunkId!=='review')throw new Error('Unknown sealed review chunk');
       const {job}=review;
+      const delivery=grokbotReviewSourcePages(job.packet);
+      if(chunkId!=='review'){
+        const units=delivery?.pages.get(chunkId);
+        if(!units)throw new Error('Unknown sealed review chunk');
+        return {worker:job.worker,book:job.book,chapter:job.chapter,mode:'sealed-review-source',reviewJob:job.id,
+          chunkId,packetSha256:reviewFingerprint(job.packet),units};
+      }
       return {worker:job.worker,book:job.book,chapter:job.chapter,mode:'sealed-review',kind:job.kind,reviewJob:job.id,chunkId,prompt:job.prompt,
-        packet:job.packet,draft:job.draft,schema:{type:'object',additionalProperties:false,required:['schemaVersion','jobId','packetSha256','reviewer','result'],properties:{schemaVersion:{const:1},jobId:{const:job.id},packetSha256:{const:reviewFingerprint(job.packet)},reviewer:{type:'object',additionalProperties:false,required:['agentId','name'],properties:{agentId:{const:job.reviewerAgentId},name:{type:'string',minLength:1}}},result:job.reportSchema}},
-        instructions:'Return the complete review envelope with submit_chunk report. This stores an artifact only. Host validation and independent editorial/date/identity/publication gates remain required.'};
+        packet:delivery?.packet??job.packet,draft:job.draft,schema:{type:'object',additionalProperties:false,required:['schemaVersion','jobId','packetSha256','reviewer','result'],properties:{schemaVersion:{const:1},jobId:{const:job.id},packetSha256:{const:reviewFingerprint(job.packet)},reviewer:{type:'object',additionalProperties:false,required:['agentId','name'],properties:{agentId:{const:job.reviewerAgentId},name:{type:'string',minLength:1}}},result:job.reportSchema}},
+        instructions:(delivery?'Use get_chunk with the same claim token and a sourcePages chunkId to read deferred evidence when needed. Return results only for the review chunk. ':'')+
+          'Return the complete review envelope with submit_chunk report. This stores an artifact only. Host validation and independent editorial/date/identity/publication gates remain required.'};
     }
     const { payload, target } = this.verifiedClaim(claimToken);
     const assignment = readGrokbotAssignment(payload.worker, target);

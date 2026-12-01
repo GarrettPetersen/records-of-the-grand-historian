@@ -3,6 +3,7 @@ import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import Ajv from 'ajv';
 import {acquireProcessRunLock} from './process-run-lock.mjs';
+import {grokbotReviewSourcePages} from './grokbot-review-source-pages.mjs';
 
 const ID=/^[a-z0-9][a-z0-9-]{0,63}$/u;
 const WORKER=/^grokbot-[a-z0-9][a-z0-9-]{0,47}$/u;
@@ -41,6 +42,11 @@ function assertJob(job){
  need(Array.isArray(job.authorAgentIds)&&job.authorAgentIds.length>0&&job.authorAgentIds.every(id=>typeof id==='string'&&id.length>5)&&!job.authorAgentIds.includes(job.reviewerAgentId),'Reviewer must differ from every author');
  need(typeof job.prompt==='string'&&job.prompt.trim().length>20,'Sealed review instructions required');
  need(job.packet&&typeof job.packet==='object'&&!Array.isArray(job.packet)&&Object.keys(job.packet).length>0,'Nonempty sealed review packet required');
+ if(Object.hasOwn(job.packet,'initialSourceUnitKeys')){
+  need(job.kind==='identity-review','Paged source is supported only for sealed identity reviews');
+  need(!Object.hasOwn(job.packet,'sourcePages'),'Source page manifest is derived by the broker');
+  grokbotReviewSourcePages(job.packet);
+ }
  need(job.draft&&typeof job.draft==='object'&&!Array.isArray(job.draft),'Sealed report seed required');
  need(job.reportSchema&&typeof job.reportSchema==='object'&&!Array.isArray(job.reportSchema),'Closed result schema required');
  need(job.reportSchema.type==='object'&&job.reportSchema.additionalProperties===false&&Array.isArray(job.reportSchema.required)&&job.reportSchema.required.length>0,'Result schema must require a closed report object');
@@ -72,7 +78,9 @@ export class GrokbotReviewStore{
   const file=this.jobFile(job.worker,job.id),b=bytes(job);
   // Exclusive registration preserves every original job and uncertain dispatch.
   writeExclusiveAtomic(file,b);
-  return {id:job.id,worker:job.worker,jobSha256:reviewFingerprint(job),packetSha256:reviewFingerprint(job.packet)};
+  const delivery=grokbotReviewSourcePages(job.packet);
+  return {id:job.id,worker:job.worker,jobSha256:reviewFingerprint(job),packetSha256:reviewFingerprint(job.packet),
+   ...(delivery?{deliveryPacketSha256:reviewFingerprint(delivery.packet)}:{})};
   }finally{release();}
  }
  list(worker){
