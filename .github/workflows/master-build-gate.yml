@@ -92,6 +92,7 @@ jobs:
       - name: Test reviewed name spans and translation repairs
         run: |
           node scripts/test-people-reviewed-name-spans.mjs
+          node --test scripts/test-people-bilingual-name-links.mjs
           node scripts/apply-people-translation-repairs.mjs --self-test
 
       - name: Build and validate the full site

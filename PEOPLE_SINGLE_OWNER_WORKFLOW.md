@@ -65,6 +65,14 @@ Source repairs, extraction updates and date/identity proposals are reviewed as a
 coherent candidate before canonical publication, using existing reviewed production
 curation/applier contracts. No blanket source freeze before omissions are checked.
 
+Before sealing the final chapter review, run
+`node scripts/screen-people-bilingual-name-links.mjs --book BOOK --chapter NNN`.
+For private candidates, also supply `--source FILE --extraction FILE`. The
+read-only screen lists unlinked exact names anchored by a link in the other
+language of the same unit. Verify the local source before adding spans, since
+place names and homonyms can match too. Consolidate confirmed hits into one
+scoped repair and preserve approvals for unaffected evidence.
+
 ## One independent final reviewer, explicit native reports
 
 A separate conversation/model invocation reviews the finished candidate against the

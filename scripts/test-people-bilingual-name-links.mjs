@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { exactSpanAt } from './lib/people-content.mjs';
+import { screenBilingualNameLinks } from './screen-people-bilingual-name-links.mjs';
+
+function mention(unit, person, language, exact, occurrence = 0, kind = 'personal-name') {
+  return { unit: { id: unit.id }, person, kind, spans: {
+    zh: language === 'zh' ? [exactSpanAt(unit.zh, exact, occurrence)] : [],
+    en: language === 'en' ? [exactSpanAt(unit.en, exact, occurrence)] : [],
+  } };
+}
+
+test('flags standalone romanized callbacks and Chinese names anchored by a bilingual mention', () => {
+  const units = [
+    { id: 'header', en: 'Sun Chuo', zh: '孫綽' },
+    { id: 's0307', en: 'Sun Chuo and the other Chuo admired Chuo.', zh: '綽。' },
+    { id: 's0367', en: 'Sun Chuo wrote the inscription.', zh: '必須綽為碑文。' },
+  ];
+  const [header, callbacks, stele] = units;
+  const exact = [mention(header, 'p017', 'en', 'Sun Chuo'), mention(header, 'p017', 'zh', '孫綽'), mention(callbacks, 'p017', 'en', 'Sun Chuo'),
+    mention(callbacks, 'p017', 'zh', '綽'), mention(stele, 'p017', 'en', 'Sun Chuo')];
+  const hits = screenBilingualNameLinks(units, exact);
+  assert.deepEqual(hits.map(({ unit, language, person, exact, occurrence }) => [unit, language, person, exact, occurrence]), [
+    ['s0307', 'en', 'p017', 'Chuo', 1], ['s0307', 'en', 'p017', 'Chuo', 2], ['s0367', 'zh', 'p017', '綽', 0],
+  ]);
+  const patched = [...exact, mention(callbacks, 'p017', 'en', 'Chuo', 1), mention(callbacks, 'p017', 'en', 'Chuo', 2), mention(stele, 'p017', 'zh', '綽')];
+  assert.deepEqual(screenBilingualNameLinks(units, patched), []);
+});
+
+test('ignores proper-name substrings, overlapping links, and aliases shared by multiple people', () => {
+  const one = { id: 'one', en: 'Sun Chuo spelled Chuoguo.', zh: '孫綽' };
+  const two = { id: 'two', en: 'Li Chuo', zh: '李綽' };
+  const three = { id: 'three', en: 'Sun Chuo saw Chuo.', zh: '孫綽' };
+  const exact = [mention(one, 'a', 'en', 'Sun Chuo'), mention(one, 'a', 'zh', '孫綽'),
+    mention(two, 'b', 'en', 'Li Chuo'), mention(two, 'b', 'zh', '李綽'),
+    mention(three, 'a', 'zh', '孫綽'), mention(three, 'a', 'en', 'Sun Chuo')];
+  assert.deepEqual(screenBilingualNameLinks([one, three], exact.filter(row => row.unit.id !== 'two')).map(row => row.unit), ['three']);
+  assert.deepEqual(screenBilingualNameLinks([one, two, three], exact), []);
+  assert.deepEqual(screenBilingualNameLinks([one, three], [...exact.filter(row => row.unit.id !== 'two'), mention(three, 'c', 'en', 'Chuo', 1)]), []);
+});
+
+test('requires an opposite-language link in the same unit and ignores generic titles', () => {
+  const one = { id: 'one', en: 'Sun Chuo spoke to His Lordship.', zh: '綽' };
+  const two = { id: 'two', en: 'His Lordship heard Sun Chuo.', zh: '君' };
+  const three = { id: 'three', en: 'His Lordship answered.', zh: '綽' };
+  const exact = [mention(one, 'a', 'en', 'Sun Chuo'), mention(one, 'a', 'zh', '綽'),
+    mention(one, 'b', 'en', 'His Lordship', 0, 'title-reference'),
+    mention(three, 'b', 'zh', '綽', 0, 'title-reference')];
+  assert.deepEqual(screenBilingualNameLinks([one, two, three], exact), []);
+});

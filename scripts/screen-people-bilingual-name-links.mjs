@@ -1,0 +1,95 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { buildPeopleExtractionPacket } from './build-people-extraction-packet.mjs';
+import { loadProperNounMatcher } from './lib/people-candidates.mjs';
+import { DATA_DIR, codePoints, extractionPath, readJson } from './lib/people-content.mjs';
+import { validateCompactPeopleExtraction, validatePeopleExtraction } from './validate-people-extraction.mjs';
+
+const languages = ['zh', 'en'];
+const personalKinds = new Set(['personal-name', 'courtesy-name', 'childhood-name', 'religious-name', 'style-name']);
+const word = /[\p{L}\p{M}\p{N}]/u;
+const key = (language, exact) => `${language}\0${exact}`;
+const intersects = (span, candidate) => span.startCodePoint < candidate.endCodePoint && span.endCodePoint > candidate.startCodePoint;
+
+function occurrences(text, exact, language) {
+  const result = [];
+  const haystack = codePoints(text);
+  const needle = codePoints(exact);
+  let occurrence = 0;
+  for (let start = 0; start <= haystack.length - needle.length; start++) {
+    if (!needle.every((char, index) => haystack[start + index] === char)) continue;
+    const end = start + needle.length;
+    const index = occurrence++;
+    if (language === 'en' && (word.test(haystack[start - 1] ?? '') || word.test(haystack[end] ?? ''))) continue;
+    result.push({ exact, occurrence: index, startCodePoint: start, endCodePoint: end });
+  }
+  return result;
+}
+
+// Use reviewed source spans as retrieval evidence. A returned hit still needs
+// contextual review, especially for a one-character name or another homonym.
+export function screenBilingualNameLinks(units, mentions) {
+  const names = new Map();
+  const byUnit = new Map();
+  const owners = new Map();
+  for (const mention of mentions) {
+    if (!byUnit.has(mention.unit.id)) byUnit.set(mention.unit.id, { zh: [], en: [] });
+    for (const language of languages) for (const span of mention.spans[language]) {
+      byUnit.get(mention.unit.id)[language].push({ ...span, person: mention.person });
+      if (!personalKinds.has(mention.kind)) continue;
+      if (!names.has(mention.person)) names.set(mention.person, { zh: new Map(), en: new Map() });
+      const personNames = names.get(mention.person)[language];
+      personNames.set(span.exact, null);
+      const given = language === 'en' && mention.kind === 'personal-name' && span.exact.match(/\s+([\p{Lu}][\p{L}\p{M}]{2,})$/u)?.[1];
+      if (given && !personNames.has(given)) personNames.set(given, span.exact);
+    }
+  }
+  for (const [person, forms] of names) for (const language of languages) for (const exact of forms[language].keys()) {
+    const alias = key(language, exact);
+    if (!owners.has(alias)) owners.set(alias, new Set());
+    owners.get(alias).add(person);
+  }
+  const results = [];
+  for (const unit of units) {
+    const spans = byUnit.get(unit.id);
+    if (!spans) continue;
+    for (const language of languages) {
+      const opposite = spans[language === 'zh' ? 'en' : 'zh'];
+      const anchored = new Set(opposite.map(span => span.person));
+      const found = [];
+      for (const person of anchored) {
+        for (const [exact, fullName] of names.get(person)?.[language] ?? []) {
+          if (owners.get(key(language, exact)).size !== 1) continue;
+          if (fullName && !spans[language].some(span => span.person === person && span.exact === fullName)) continue;
+          for (const candidate of occurrences(unit[language], exact, language)) {
+            if (!spans[language].some(span => intersects(span, candidate))) found.push({ ...candidate, person });
+          }
+        }
+      }
+      const selected = [];
+      found.sort((a, b) => (b.endCodePoint - b.startCodePoint) - (a.endCodePoint - a.startCodePoint) || a.startCodePoint - b.startCodePoint || a.person.localeCompare(b.person));
+      for (const candidate of found) {
+        if (!selected.some(span => intersects(span, candidate) && span.person === candidate.person)) selected.push(candidate);
+      }
+      results.push(...selected.map(candidate => ({ unit: unit.id, language, ...candidate })));
+    }
+  }
+  return results;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { values: { book, chapter, source, extraction } } = parseArgs({ options: {
+    book: { type: 'string' }, chapter: { type: 'string' }, source: { type: 'string' }, extraction: { type: 'string' },
+  } });
+  if (!/^[a-z0-9_-]+$/u.test(book ?? '') || !/^\d{3}$/u.test(chapter ?? '') || Boolean(source) !== Boolean(extraction)) {
+    throw new Error('Usage: screen-people-bilingual-name-links.mjs --book BOOK --chapter NNN [--source FILE --extraction FILE]');
+  }
+  const raw = readJson(extraction ?? extractionPath(book, chapter));
+  const chapterData = readJson(source ?? path.join(DATA_DIR, book, `${chapter}.json`));
+  const packet = buildPeopleExtractionPacket(book, chapter, { chapterData, properNounMatcher: loadProperNounMatcher() });
+  const validate = raw.schemaVersion === 2 ? validateCompactPeopleExtraction : validatePeopleExtraction;
+  const { normalized } = validate(raw, packet, { strictAliasDispositions: true });
+  console.log(JSON.stringify({ scope: `${book}/${chapter}`, unitsChecked: packet.units.length,
+    requiresSourceReview: true, findings: screenBilingualNameLinks(packet.units, normalized.mentions) }, null, 2));
+}
