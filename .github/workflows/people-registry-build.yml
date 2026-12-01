@@ -1,67 +1,184 @@
-name: Remote people registry
-
+name: Record the three independently bound Jiuwudaishi 062 identity cases
 on:
   workflow_dispatch:
-
+    inputs:
+      candidate:
+        description: Exact four-file amendment commit
+        required: true
+        type: string
+      captures:
+        description: Exact commit with verified reviewer captures
+        required: true
+        type: string
+      preparation:
+        description: Immutable current-plan artifact ID
+        required: true
+        type: string
+      preparation_digest:
+        description: SHA-256 of the current-plan Actions ZIP
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: jiuwudaishi062-current-record-${{ inputs.candidate }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 32
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      BASE: 76aaa019bd554403fe3cef33472f608f4b0f15f1
+      REGISTRY_REV: d469f117eafadaa2d08b083c6744e3a412eae70d
+      CANDIDATE: ${{ inputs.candidate }}
+      CAPTURES: ${{ inputs.captures }}
+      PREPARATION: ${{ inputs.preparation }}
+      PREPARATION_DIGEST: ${{ inputs.preparation_digest }}
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
+      - name: Check out the dated amendment
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 2
+      - name: Verify the exact candidate scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git diff --name-only "$BASE" HEAD)" = "$(cat <<'PATHS'
+          data/jiuwudaishi/062.json
+          data/people/date-audits/jiuwudaishi/062.json
+          data/people/editorial-decisions/jiuwudaishi/062.json
+          data/people/extractions/jiuwudaishi/062.json
+          PATHS
+          )"
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify the exact independent chronology report
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {buildDateAuditPacket,validateNewDateAuditReport,dateAuditReferencesCurrent} from './scripts/lib/people-date-audit.mjs';
+          for(const [book,chapter,items,people] of [['jiuwudaishi','062',246,92]]) {
+            const report=JSON.parse(fs.readFileSync('data/people/date-audits/'+book+'/'+chapter+'.json'));
+            const packet=buildDateAuditPacket(book,chapter);
+            assert.equal(report.status,'audited');
+            assert.equal(packet.items.length,items);
+            assert.equal(packet.people.length,people);
+            validateNewDateAuditReport(report,packet);
+            assert(dateAuditReferencesCurrent(report));
+          }
+          NODE
+      - name: Restore the sole pinned parent registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
-      - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          folder="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          mkdir -p "$folder" "$RUNNER_TEMP/paired-base"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15356229657/zip" > "$RUNNER_TEMP/paired-base.zip"
+          echo "439dc374b198ba3dc3d8ae3733a24e78efa8ceacb8bd2d220464495831a83d04  $RUNNER_TEMP/paired-base.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/paired-base.zip" -d "$RUNNER_TEMP/paired-base"
+          (cd "$RUNNER_TEMP/paired-base" && sha256sum --check SHA256SUMS)
+          tar -xzf "$RUNNER_TEMP/paired-base/registry.tar.gz" -C "$folder"
+          cmp "$folder/$REGISTRY_REV/manifest.json" "$RUNNER_TEMP/paired-base/manifest.json"
+      - name: Restore exact current-plan evidence and verify actual capture files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PREPARATION" =~ ^[0-9]+$ ]]
+          [[ "$PREPARATION_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$CAPTURES" =~ ^[a-f0-9]{40}$ ]]
+          folder="$GITHUB_WORKSPACE/data/people/generated"
+          prepared="$folder/jiuwudaishi062-current-current-plan"
+          mkdir -p "$prepared/captures"
+          download="$RUNNER_TEMP/paired-current-plan.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PREPARATION/zip" > "$download"
+          printf '%s  %s\n' "$PREPARATION_DIGEST" "$download" | sha256sum --check
+          unzip -q "$download" -d "$prepared"
+          (cd "$prepared" && sha256sum --check SHA256SUMS)
+          test -f "$prepared/identity-dossiers/$CANDIDATE/delta.json"
+          mv "$prepared/identity-dossiers/$CANDIDATE" "$folder/identity-dossiers/"
+          path=research/people/checkpoints/jiuwudaishi062-current-native-captures
+          for file in provenance.json jiuwudaishi-062.json; do
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/$path/$file?ref=$CAPTURES" > "$prepared/captures/$file"
+          done
+          node --input-type=module - "$prepared" <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const prepared=process.argv[2],sha=b=>createHash('sha256').update(b).digest('hex');
+          const verified=JSON.parse(fs.readFileSync(prepared+'/captures/provenance.json'));
+          assert.equal(verified.candidate,process.env.CANDIDATE);
+          assert.equal(String(verified.preparationArtifact),process.env.PREPARATION);
+          for(const [scope,agentId] of [['jiuwudaishi-062','bc-bf6eb42f-69fb-4ab4-ab8a-2636227d348c']]) {
+            const row=verified.captures[scope], dir=prepared+'/'+scope;
+            const report=fs.readFileSync(prepared+'/captures/'+scope+'.json'),payload=JSON.parse(report);
+            const p=JSON.parse(fs.readFileSync(dir+'/preparation-receipt.json'));
+            const part=p.reviewParts?.[0];
+            assert((p.reviewParts??[]).length<=1);
+            const transportFile=dir+'/'+(part?.file??'transport-packet.json');
+            assert.equal(row.transportSha256,part?.sha256??p.transportSha256);
+            assert.equal(row.agentId,agentId);
+            assert.match(row.runId,/^run-[a-f0-9-]{36}$/);
+            assert.equal(payload.reviewer.agentId,agentId);
+            assert.equal(sha(report),row.reportSha256);
+            assert.equal(row.sourcePacketSha256,p.sourcePacketSha256);
+            assert.equal(row.transportSha256,sha(fs.readFileSync(transportFile)));
+            assert.equal(payload.planFingerprint,p.planFingerprint);
+            assert.equal(payload.reviews.length,3);
+            assert(payload.reviews.every(r=>r.verdict==='approve'&&r.unresolvedIdentity===true));
+            const capture={schemaVersion:1,kind:part?'captured-independent-identity-review-part':'captured-independent-identity-review',phase:'report-recorded',scope:p.scope,agentId,runId:row.runId,sourcePacketSha256:row.sourcePacketSha256,transportSha256:row.transportSha256,reportSha256:row.reportSha256,transportFile,reportFile:prepared+'/captures/'+scope+'.json',transportPolicy:p.transportPolicy,authorAgentIds:[row.ownerAgentId]};
+            const journal=part?{...capture,kind:'captured-independent-identity-review-parts',transportSha256:p.transportSha256,parts:[capture]}:capture;
+            assert.notEqual(agentId,row.ownerAgentId);
+            fs.writeFileSync(dir+'/capture-journal.json',JSON.stringify(journal,null,2)+'\n',{flag:'wx'});
+          }
+          NODE
+      - name: Record current native paired identity proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          generated="$GITHUB_WORKSPACE/data/people/generated"
+          prepared="$generated/jiuwudaishi062-current-current-plan"
+          out="$generated/jiuwudaishi062-current-recorded"
+          mkdir -p "$out"
+          for scope in jiuwudaishi-062; do
+            node scripts/record-people-chapter-identity.mjs \
+              --packet "$prepared/$scope/source-review-packet.json" \
+              --report "$prepared/captures/$scope.json" \
+              --job "$prepared/$scope/capture-journal.json" \
+              --registry "$generated/identity-dossiers/$CANDIDATE" \
+              --out "$out/$scope.json" > "$out/$scope-receipt.json"
+          done
+          node --input-type=module - "$out" <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          for(const [scope,n] of [['jiuwudaishi-062',92]]) {
+            const receipt=JSON.parse(fs.readFileSync(process.argv[2]+'/'+scope+'-receipt.json'));
+            assert.equal(receipt.nativeIdentityProofAccepted,true);
+            assert.equal(receipt.reviewedCases,n);
+            assert.equal(receipt.sourceRevision,process.env.CANDIDATE);
+          }
+          NODE
+          cp "$prepared/captures/provenance.json" "$out/capture-provenance.json"
+          (cd "$out" && sha256sum -- *.json > SHA256SUMS)
+      - name: Preserve native recorded proofs
+        uses: actions/upload-artifact@v4
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jiuwudaishi062-current-recorded-${{ inputs.candidate }}
+          path: data/people/generated/jiuwudaishi062-current-recorded/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
