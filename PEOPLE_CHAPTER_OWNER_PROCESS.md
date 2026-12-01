@@ -69,6 +69,20 @@ the retained independent reviewer and validate the resulting native reports.
 The stage command creates no authority to write the held job, grant approval,
 or publish.
 
+For a held chronology report, `prepareHeldChronologyReview` in
+`scripts/lib/people-held-chronology.mjs` computes the changed item and person
+checks from the sealed before and after packets and compact extractions. It
+also includes changed mention occurrences, even when a unit's set of people
+stays the same. Give the retained reviewer the exact preflight digest, the
+changed Chinese and English evidence, any needed context, and the unchanged
+historical checks. Supply the exact current check rows, retired IDs and explicit
+affirmation of the unchanged supported checks in the captured review.
+`composeHeldChronologyReview` stages a report only after binding that actual
+return to the retained reviewer, checking scope and independence, and passing
+native date-approval validation. Keep the previous report in history. The
+normal editorial, canonical identity, and release validation still apply.
+Exercise the focused cases with `node --test scripts/test-people-held-chronology.mjs`.
+
 After current independent approval and deterministic checks, the host publishes the
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
