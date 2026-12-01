@@ -133,9 +133,10 @@ imply a cold cache; keep stable prompt/tool prefixes, but measure provider cachi
 For Cursor, keep exact agent IDs, run IDs, roles, and chapter scope sets at
 dispatch, including failed, superseded, and repair runs. After draining, run
 `node scripts/reconcile-people-cursor-usage.mjs BINDINGS.json` from the repository
-root to join those bindings to the provider's run usage. Retain the bindings
-and reconciliation output. A shared run stays under its full scope set. Missing
-fields and unbound provider runs are visible in the receipt. Bind those runs
+root to query each bound run directly. Retain the bindings and reconciliation
+output. A shared run stays under its full scope set. Use the agent-wide list to
+find unbound runs and surface discrepancies. Bound totals use the exact run
+responses and show missing fields explicitly. Bind those runs
 only when an authoritative record establishes their scopes. Provider charges
 and usage value do not establish how much included allowance was consumed.
 

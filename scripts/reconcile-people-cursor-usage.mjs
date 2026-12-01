@@ -4,7 +4,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDotenv } from './load-dotenv.mjs';
 
-const metricNames = ['totalTokens', 'cacheReadTokens', 'rawCostCents', 'chargedCents'];
+const metricNames = [
+  'totalTokens', 'inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens',
+  'rawCostCents', 'chargedCents',
+];
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const agentPattern = new RegExp(`^bc-${uuid}$`, 'u');
 const runPattern = new RegExp(`^run-${uuid}$`, 'u');
@@ -40,6 +43,17 @@ function aggregate(runs) {
   }));
 }
 
+function usageMetrics(row, runId) {
+  if (!row) return null;
+  return Object.fromEntries(metricNames.map(name => {
+    const value = (name.endsWith('Tokens') ? row.usage : row.cost)?.[name];
+    if (value != null && (!Number.isFinite(value) || value < 0)) {
+      throw new Error(`Invalid ${name} for ${runId}`);
+    }
+    return [name, value ?? null];
+  }));
+}
+
 export async function reconcilePeopleCursorUsage(input, getUsage) {
   const bindings = bindingsFrom(input);
   const byAgent = Map.groupBy(bindings, binding => binding.agentId);
@@ -54,21 +68,21 @@ export async function reconcilePeopleCursorUsage(input, getUsage) {
       }
       usageByRun.set(row.runId, row);
     }
-    function runMetrics(runId) {
-      const row = usageByRun.get(runId);
-      if (!row) return null;
-      return Object.fromEntries(metricNames.map(name => {
-        const value = (name.endsWith('Tokens') ? row.usage : row.cost)?.[name];
-        if (value != null && (!Number.isFinite(value) || value < 0)) {
-          throw new Error(`Invalid ${name} for ${runId}`);
-        }
-        return [name, value ?? null];
-      }));
+    const runs = [];
+    for (const binding of assigned) {
+      const { runId } = binding;
+      const exact = await getUsage(agentId, runId);
+      const metrics = usageMetrics(exact, runId);
+      const agentListMetrics = usageMetrics(usageByRun.get(runId), runId);
+      const differingMetrics = metrics && agentListMetrics
+        ? metricNames.filter(name => metrics[name] !== agentListMetrics[name]) : [];
+      runs.push({ ...binding, metrics, agentListMetrics, differingMetrics });
     }
-    const runs = assigned.map(binding => ({ ...binding, metrics: runMetrics(binding.runId) }));
     const assignedIds = new Set(assigned.map(binding => binding.runId));
     const unattributed = [...usageByRun.keys()].filter(id => !assignedIds.has(id));
-    reports.push({ runs, unattributed: unattributed.map(runId => ({ agentId, runId, metrics: runMetrics(runId) })) });
+    reports.push({ runs, unattributed: unattributed.map(runId => ({
+      agentId, runId, metrics: usageMetrics(usageByRun.get(runId), runId),
+    })) });
   }
   const runs = reports.flatMap(report => report.runs);
   const unattributed = reports.flatMap(report => report.unattributed);
@@ -99,7 +113,8 @@ Run from the repository root using the coordinator's CURSOR_API_KEY. Outputs JSO
 Input: {"schemaVersion":1,"runs":[{"agentId":"bc-<UUID>","runId":"run-<UUID>","scopes":["jinshu/053"],"role":"reviewer"}]}
 Record exact run IDs and all chapter scopes at dispatch. Include failed, superseded, and repair runs.
 Each scope total groups runs with that exact scope set. Multi-chapter runs stay shared.
-Unattributed and missing run usage stays explicit. Charges do not measure included allowance consumption.`;
+Bound totals use exact run responses. Agent-wide rows locate unattributed runs and expose discrepancies with the exact response.
+Missing run metrics remain unknown. Charges do not measure included allowance consumption.`;
   if (args.length === 1 && args[0] === '--help') return console.log(usage);
   if (args.length !== 1) throw new Error(usage);
   const input = JSON.parse(await readFile(args[0], 'utf8'));
@@ -107,11 +122,11 @@ Unattributed and missing run usage stays explicit. Charges do not measure includ
   const apiKey = process.env.CURSOR_API_KEY;
   if (!apiKey) throw new Error('CURSOR_API_KEY is required');
   const { Agent } = await import('@cursor/sdk');
-  const receipt = await reconcilePeopleCursorUsage(input, async agentId => {
+  const receipt = await reconcilePeopleCursorUsage(input, async (agentId, runId) => {
     try {
-      return await Agent.getUsage(agentId, { runtime: 'cloud', apiKey });
+      return await Agent.getUsage(agentId, { runtime: 'cloud', apiKey, ...(runId ? { runId } : {}) });
     } catch {
-      throw new Error(`Cursor usage read failed for ${agentId}`);
+      throw new Error(`Cursor usage read failed for ${agentId}${runId ? ` / ${runId}` : ''}`);
     }
   });
   console.log(JSON.stringify(receipt, null, 2));
