@@ -4,14 +4,15 @@
   "book": "beiqishu",
   "chapter": "031",
   "sourceHash": "sha256:034a512c49c61302d47eb3298b5ae3f29dee9c99f0d148ca75f6392184d10fb4",
-  "extractionHash": "sha256:054ac7378f4121feb732da9b43019abece106239417086857b618374596563d7",
+  "extractionHash": "sha256:ebcceb139bf7c440a436a5d3c9e251b981620886635f7caa5bc57eb190afd276",
   "status": "audited",
   "reviewer": {
-    "name": "Codex independent Beiqishu 031 chronology auditor",
+    "name": "cursor-nov24-independent-beiqishu-031",
+    "agentId": "bc-8c9fa00c-26be-4522-99d4-ff42a958e0e4",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T02:44:17.352Z",
-  "summary": "Complete independent audit of all 208 Chinese units, 125 temporal or active-hint items, and 52 people. Current chronology, ownership, conversions, and receptions are source-supported; no findings remain.",
+  "reviewedAt": "2026-12-01T17:38:16.883Z",
+  "summary": "Focused independent continuation for paired chronology amendment PR #5765: rechecked owner-adopted candidate claim-150 (p015 death, westernYear AD 559) against Beiqishu 031 primary text and Northern Qi annals; all other 124 items, 52 person checks, and 208 reviewed units carry forward unchanged from the sealed prior complete audit.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -311,7 +312,7 @@
       "id": "claim-150",
       "verdict": "supported",
       "event": "Chronology and ownership for p015's death record.",
-      "reason": "Independent Chinese-source review confirms the event owner, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "reason": "Beiqishu 031 s0119「及帝崩，濟南嗣立。」attributes Gao Yang (p015) through the undated succession clause 及帝崩 referring to Wenxuan; the biography sentence does not place the death in AD 560. Northern Qi annals date Wenxuan’s death to Tianbao 10: Beiqishu 004 s0466 (冬十月甲午，帝暴崩於晉陽宮德陽堂，時年三十一。) and Beiqishu 005 s0022 (十年十月，文宣崩。), with Tianbao inception in 004 s0144—together fixing AD 559 as the death year. The pinned candidate westernYear AD 559 matches that annal bundle and the unchanged active hint AD 550–559; shrinking from a 559–560 interval is source-supported, not an ownership change.",
       "evidence": [
         {
           "unit": "s0119",
@@ -1271,7 +1272,7 @@
       "id": "hints-p015",
       "verdict": "supported",
       "event": "Chronology and ownership for p015's active-date-hints record.",
-      "reason": "Independent Chinese-source review confirms the event owner, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "reason": "Independent reaffirmation: active-date hint AD 550–559 for Gao Yang’s Northern Qi reign remains consistent with Tianbao annal dating and the amended AD 559 death endpoint; no hint revision required.",
       "evidence": [
         {
           "unit": "s0039",
@@ -2299,5 +2300,33 @@
     }
   ],
   "findings": [],
-  "references": []
+  "references": [
+    {
+      "kind": "chapter",
+      "book": "beiqishu",
+      "chapter": "004",
+      "unit": "s0466",
+      "quote": "冬十月甲午，帝暴崩於晉陽宮德陽堂，時年三十一。",
+      "sourceHash": "sha256:b85e321537f67126f933ca9611a70eec61e842fe3156a1db2713f4b81b25b41a",
+      "reason": "Annal death notice for Wenxuan (文宣) in Tianbao year 10, tenth month, fixing the calendar year of death independently of biography 031’s undated 及帝崩 clause."
+    },
+    {
+      "kind": "chapter",
+      "book": "beiqishu",
+      "chapter": "005",
+      "unit": "s0022",
+      "quote": "十年十月，文宣崩。",
+      "sourceHash": "sha256:efb1a7b8bed0fbac7abb5833361d710ce7e7cfc5e215d48bfbdb2db4522ae1a5",
+      "reason": "Basic annals corroborate Wenxuan’s death in the tenth year, tenth month—the same Tianbao 10 frame used to derive AD 559 for p015’s death claim."
+    },
+    {
+      "kind": "chapter",
+      "book": "beiqishu",
+      "chapter": "004",
+      "unit": "s0144",
+      "quote": "改武定八年為天保元年。",
+      "sourceHash": "sha256:20aaa446998cebfe03c2dc2b452260d7fb8b9d3dbe052f8b49608038d17ac462",
+      "reason": "Establishes the Tianbao (天保) era starting point needed to translate Tianbao 10 to Western AD 559 when reading s0466 and s0022."
+    }
+  ]
 }
