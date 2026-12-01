@@ -85,7 +85,7 @@ function embeddedTitleFixture() {
   const f = fixture(), unit = 'fixture:001:s0001', motherId = 'fixture:001:p001';
   f.person.mentionException = 'Only named inside the reference to his mother.';
   f.person.claims = [
-    {id:'title', subject:f.person.localId, predicate:'name', certainty:'explicit', evidence:[unit], value:{kind:'title', zh:'桓'}},
+    {id:'title', subject:f.person.localId, predicate:'name', certainty:'explicit', evidence:[unit], value:{kind:'title', zh:'桓', en:'Huan'}},
   ];
   const mother = f.corpus.localPeople.get(motherId);
   mother.mentions = [{unit:{id:'s0001'}, spans:{zh:[{exact:'桓母'}]}}];
@@ -93,17 +93,21 @@ function embeddedTitleFixture() {
     value:{relation:'parent-of', subjectRole:'mother', objectRole:'son', personId:f.person.localId, kinshipTerm:{zh:'桓母'}}};
   f.corpus.chapters[0].extraction.claims = [relation];
   f.source.zh = '魯隱尊桓母。';
+  f.source.en = "Duke Yin honored Huan's mother.";
   f.certificate.retained[0].sourceWitnesses[0].quote = '桓';
   return {...f, mother, relation};
 }
 
 test('a reviewed title embedded in the attributed reference to its bearer’s mother has a citation', () => {
-  const {run} = embeddedTitleFixture();
+  const {run, source} = embeddedTitleFixture();
   const [ref] = run();
   assert.equal(ref.sourceQuote, '桓母');
   assert.deepEqual(ref.kinds, ['inferred-kinship']);
   assert.deepEqual(ref.mentionRefs, []);
   assert.match(ref.inference, /named within a reference to his mother/);
+  assert.deepEqual(ref.nestedName, { zh: '桓', en: 'Huan' });
+  source.en = 'Duke Yin honored the mother.';
+  assert.deepEqual(run()[0].nestedName, { zh: '桓' });
 });
 
 test('an embedded title requires the exact linked phrase, explicit parentage and the same evidence unit', () => {
@@ -202,6 +206,50 @@ test('a reviewed imperial pronoun can cite only its uniquely attributed, immedia
     f => { f.source.zh = '使者引謂朕曰。'; },
   ]) {
     const f = edictFixture();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});
+
+function regnalEdictFixture() {
+  const fixture = embeddedTitleFixture();
+  const { person, source, corpus, certificate } = fixture;
+  const intro = 'fixture:001:s0001', continuation = 'fixture:001:s0002';
+  source.zh = '同治元年諭曰：「馬政廢弛。';
+  corpus.chapters[0].packet.units.push({ ...source, id: 's0002', zh: '著為令。」' });
+  certificate.retained[0].sourceWitnesses[0].quote = '同治';
+  const name = { id: 'regnal-name', subject: person.localId, predicate: 'name', certainty: 'explicit',
+    evidence: [intro], value: { kind: 'regnal-name', zh: '同治' } };
+  const author = { id: 'edict-author', subject: person.localId, predicate: 'attribution', certainty: 'explicit',
+    evidence: [intro, continuation], value: { kind: 'edict', role: 'author', dateContext: { sourceDate: { text: '同治元年' } } } };
+  person.claims = [name, author];
+  corpus.chapters[0].extraction.claims = person.claims;
+  return { ...fixture, name, author };
+}
+
+test('a reign-dated edict cites its independently reviewed attribution without linking the date', () => {
+  const f = regnalEdictFixture();
+  const before = structuredClone(f.person);
+  const [reference] = f.run();
+  assert.equal(reference.sourceQuote, '同治元年諭曰');
+  assert.deepEqual(reference.kinds, ['reviewed-allusion']);
+  assert.deepEqual(reference.claimRefs, ['edict-author', 'regnal-name']);
+  assert.deepEqual(reference.mentionRefs, []);
+  assert.deepEqual(f.person, before);
+});
+
+test('reign dates without a unique same-passage edict attribution give no indirect citation', () => {
+  for (const mutate of [
+    f => { f.source.zh = '同治二年，著為令。'; },
+    f => { f.name.value.kind = 'title'; },
+    f => { f.author.certainty = 'strongly-inferred'; },
+    f => { f.author.subject = f.mother.localId; },
+    f => { f.author.value.dateContext.sourceDate.text = '同治二年'; },
+    f => { f.author.evidence.pop(); },
+    f => { f.corpus.chapters[0].packet.units[1].zh = '著為令。'; },
+    f => { f.person.claims.push({ ...f.author, id: 'competing-author', subject: f.mother.localId }); },
+  ]) {
+    const f = regnalEdictFixture();
     mutate(f);
     assert.deepEqual(f.run(), []);
   }

@@ -1,6 +1,6 @@
 import { IDENTITY_UNCERTAINTY_NOTE } from './people-chapter-identity.mjs';
 import { chineseText, englishText, sourceUnitAt } from './people-content.mjs';
-import { chapterPeopleContext } from './people-site.mjs';
+import { chapterPeopleContext, indexNestedNameLinks, nestedPersonLinksForUnit } from './people-site.mjs';
 import { assessEbookPeopleReadiness } from './ebook-people-readiness.mjs';
 import { ebookSentenceHref } from './ebook-content-layout.mjs';
 import { escapeXml, textContent, visibleTableText, formatList } from './ebook-text.mjs';
@@ -36,9 +36,10 @@ export function buildEbookPeople(siteContext, product, { allowPreview = false } 
   for (const shard of shards) {
     for (const person of shard.people) fileByPersonId.set(person.id, shard.file);
   }
+  const linkContext = { ...siteContext, nestedNameLinks: indexNestedNameLinks(people) };
   const chapterContexts = new Map(product.chapters.map((chapter) => {
     const chapterId = String(chapter).padStart(3, '0');
-    return [chapterId, chapterPeopleContext(siteContext, product.book, chapterId)];
+    return [chapterId, chapterPeopleContext(linkContext, product.book, chapterId)];
   }));
   const mentionSpanKeys = new Set();
   for (const [chapterId, context] of chapterContexts) {
@@ -54,6 +55,12 @@ export function buildEbookPeople(siteContext, product, { allowPreview = false } 
       }
     }
   }
+  const nestedMentionLinks = [...chapterContexts.values()].reduce((count, context) => {
+    for (const unitId of context?.nestedNamesByUnit?.keys() ?? []) {
+      count += nestedPersonLinksForUnit(context, unitId, 'en').length;
+    }
+    return count;
+  }, 0);
   const backlinks = people.reduce((total, person) =>
     total + person.references.filter((reference) =>
       reference.book === product.book && chapterIds.has(reference.chapter)
@@ -76,7 +83,7 @@ export function buildEbookPeople(siteContext, product, { allowPreview = false } 
     shards,
     fileByPersonId,
     chapterContexts,
-    expectedMentionLinks: mentionSpanKeys.size,
+    expectedMentionLinks: mentionSpanKeys.size + nestedMentionLinks,
     expectedBacklinks: backlinks,
   };
 }

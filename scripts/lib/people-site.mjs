@@ -140,6 +140,18 @@ export function renderPersonLinkedText({
   return html;
 }
 
+export function chapterPeopleLinkUnitIds(chapterContext) {
+  return new Set([...chapterContext.mentionsByUnit.keys(), ...(chapterContext.nestedNamesByUnit?.keys() ?? [])]);
+}
+
+export function nestedPersonLinksForUnit(chapterContext, unitId, language) {
+  const targets = chapterContext?.nestedNamesByUnit?.get(unitId);
+  if (!targets) return [];
+  const mentions = chapterContext.mentionsByUnit.get(unitId) ?? [];
+  return [...targets.values()].filter(target => target.names[language] &&
+    !mentions.some(mention => mention.personId === target.personId && mention.spans[language]?.length));
+}
+
 export function renderUnitWithPeople({
   unitId,
   text,
@@ -151,12 +163,9 @@ export function renderUnitWithPeople({
 }) {
   const mentions = chapterContext?.mentionsByUnit.get(unitId) ?? [];
   const linked = renderPersonLinkedText({ text, mentions, language, hrefPrefix, hrefForPerson, chineseWordSpans });
-  const nestedNames = chapterContext?.nestedNamesByUnit?.get(unitId);
-  if (!nestedNames) return linked;
   const adjacentLinks = [];
-  for (const target of nestedNames.values()) {
+  for (const target of nestedPersonLinksForUnit(chapterContext, unitId, language)) {
     const name = target.names[language];
-    if (!name || mentions.some(mention => mention.personId === target.personId && mention.spans[language]?.length)) continue;
     if (!String(text).includes(name)) {
       throw new Error(`Reviewed nested name ${target.personId} is absent from ${language}-${unitId}`);
     }

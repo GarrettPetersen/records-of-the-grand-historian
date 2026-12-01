@@ -1522,6 +1522,79 @@
       "claimRetractions": [],
       "claimRevisions": [],
       "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:e6c4589334d7c9cbb4d72c039c7cc74a23a2a685a522cef63c6752a0bd10ad41",
+        "proposalsFingerprint": "sha256:0e2037c5001885fc9e2fa73fe82f91c57f920a99288e34a38f806f3e46794723"
+      },
+      "reviewer": {
+        "kind": "grokbot",
+        "name": "grokbot-29",
+        "model": null,
+        "agentId": "grokbot:cbad47a5-c3f9-40f9-88c9-22e8d960146a",
+        "runId": "ab5745a5-23aa-4589-afb2-b5b0ceb6429b",
+        "completedAt": "2026-12-01T22:23:36.818Z"
+      },
+      "proposals": [
+        {
+          "id": "jinshu:032:r0051",
+          "unit": {
+            "id": "s0218",
+            "kind": "paragraph-sentence",
+            "blockIndex": 31,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "Lu Yin honored Huan's mother; separately built Zhongzi's temple but did not receive joint sacrifice in Hui's temple.",
+          "after": "Duke Yin of Lu honored Huan's mother and established a separate temple for Zhongzi. She was not offered sacrifices alongside Duke Hui in his temple.",
+          "reason": "Retained author confirmed antecedent of the final sacrificial clause.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshu:032:r0052",
+          "unit": {
+            "id": "s0218",
+            "kind": "paragraph-sentence",
+            "blockIndex": 31,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "Duke Yin of Lu honored Huan's mother in a separate shrine to Zhongzi rather than beside Duke Hui's tablet.",
+          "after": "Duke Yin of Lu honored Huan's mother by establishing a separate shrine for Zhongzi, without including her in the offerings at Duke Hui’s temple.",
+          "reason": "The text contrasts a separate shrine with joint offerings in Duke Hui’s temple. It does not specify the placement of Duke Hui’s tablet.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshu:032:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "而不配食于惠廟 has no stated subject, and in context the one not paired in sacrifice is Huan's mother, Zhongzi, in Duke Hui's (惠) temple. The new wording supplies that antecedent ('She') and correctly renders 配食 as being offered sacrifices alongside Duke Hui.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0218",
+            "excerpt": "魯隱尊桓母，別考仲子之宮而不配食于惠廟"
+          }
+        },
+        {
+          "repairId": "jinshu:032:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "It matches s0218 魯隱尊桓母，別考仲子之宮而不配食于惠廟: the honor took the form of a separate shrine for Zhongzi (別考仲子之宮), and she was not included in the paired offerings at Duke Hui's temple (不配食于惠廟). 'by establishing' correctly makes Huan's mother and Zhongzi one person. The proposal's reason is right that the current English 'rather than beside Duke Hui's tablet' over-specifies: the source mentions joint offerings in the temple (配食), not the placement of a tablet.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0218",
+            "excerpt": "魯隱尊桓母，別考仲子之宮而不配食于惠廟"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
   ]
 }
