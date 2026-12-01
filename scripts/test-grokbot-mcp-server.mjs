@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { GitHubPublisher, grokbotMcpTokenInternals } from './lib/grokbot-mcp-bridge.mjs';
 import { startGrokbotMcpServer } from './grokbot-mcp-server.mjs';
+import { DEFAULT_PEOPLE_QUEUE_BRANCH, PEOPLE_QUEUE_FILE } from './lib/people-work-queue.mjs';
 
 const AUTH_TOKEN = 'a'.repeat(48);
 const CLAIM_SECRET = 'c'.repeat(48);
@@ -134,6 +135,98 @@ test('HTTP endpoint requires bearer auth and exposes only the narrow lane tools'
   assert.equal(result.isError, undefined);
   assert.deepEqual(JSON.parse(result.content[0].text), { worker: 'grokbot-01', claims: [] });
   assert.deepEqual(calls, [{ worker: 'grokbot-01' }]);
+});
+
+test('authenticated status reads the real Git queue and fails closed when its fetch breaks', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'grokbot-mcp-queue-test-'));
+  const origin = path.join(directory, 'origin.git');
+  const publisher = path.join(directory, 'publisher');
+  const runtime = path.join(directory, 'runtime');
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+  function git(cwd, ...args) {
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  }
+
+  git(directory, 'init', '--bare', '--initial-branch=master', origin);
+  git(directory, 'init', '--initial-branch=master', publisher);
+  git(publisher, 'config', 'user.name', 'MCP test');
+  git(publisher, 'config', 'user.email', 'mcp-test@example.invalid');
+  git(publisher, 'remote', 'add', 'origin', origin);
+  git(publisher, 'commit', '--no-gpg-sign', '--allow-empty', '-m', 'Base');
+  git(publisher, 'push', 'origin', 'master');
+  git(publisher, 'checkout', '--orphan', DEFAULT_PEOPLE_QUEUE_BRANCH);
+
+  function publishLedger(status) {
+    fs.writeFileSync(path.join(publisher, PEOPLE_QUEUE_FILE), JSON.stringify({
+      schemaVersion: 1,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      claims: {
+        'shiji/001': {
+          lane: 'grokbot', worker: 'grokbot-24', status,
+          sticky: true, updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+        'shiji/002': {
+          lane: 'grokbot', worker: 'grokbot-25', status: 'claimed',
+          sticky: true, updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      },
+    }));
+    git(publisher, 'add', PEOPLE_QUEUE_FILE);
+    git(publisher, 'commit', '--no-gpg-sign', '-m', `Queue: ${status}`);
+    git(publisher, 'push', 'origin', DEFAULT_PEOPLE_QUEUE_BRANCH);
+    return git(publisher, 'rev-parse', 'HEAD');
+  }
+
+  const firstRevision = publishLedger('claimed');
+  git(directory, 'clone', '--single-branch', '--depth=1', '--no-tags', pathToFileURL(origin).href, runtime);
+  fs.mkdirSync(path.join(runtime, 'data/people'), { recursive: true });
+  fs.copyFileSync(new URL('../data/people/config.json', import.meta.url), path.join(runtime, 'data/people/config.json'));
+
+  const running = startGrokbotMcpServer({ env: {
+    HOST: '127.0.0.1',
+    PORT: '0',
+    PEOPLE_REPO_ROOT: runtime,
+    GITHUB_TOKEN: '',
+    GROKBOT_MCP_AUTH_TOKEN: AUTH_TOKEN,
+    GROKBOT_MCP_CLAIM_SECRET: CLAIM_SECRET,
+  } });
+  t.after(async () => running.close());
+  if (!running.httpServer.listening) await once(running.httpServer, 'listening');
+  const base = `http://127.0.0.1:${running.httpServer.address().port}`;
+  const client = new Client({ name: 'grokbot-queue-test', version: '1.0.0' });
+  t.after(async () => client.close());
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+    requestInit: { headers: { Authorization: `Bearer ${AUTH_TOKEN}` } },
+  }));
+  const getStatus = () => client.callTool({ name: 'worker_status', arguments: { worker: 'grokbot-24' } });
+  function expectStatus(result, status) {
+    assert.ok(!result.isError, result.content[0].text);
+    assert.deepEqual(JSON.parse(result.content[0].text), {
+      worker: 'grokbot-24', claims: [{ chapter: 'shiji/001', status, prUrl: null }], reviews: [],
+    });
+  }
+
+  expectStatus(await getStatus(), 'claimed');
+  const ref = `refs/remotes/origin/${DEFAULT_PEOPLE_QUEUE_BRANCH}`;
+  assert.equal(git(runtime, 'rev-parse', ref), firstRevision);
+
+  const lock = path.join(runtime, '.git', `${ref}.lock`);
+  fs.writeFileSync(lock, '', { flag: 'wx' });
+  const secondRevision = publishLedger('ready');
+  // HTTP health can pass even when the worker cannot refresh its ownership data.
+  assert.equal((await (await fetch(`${base}/health`)).json()).ok, true);
+  const blocked = await getStatus();
+  assert.equal(blocked.isError, true);
+  assert.match(blocked.content[0].text, /Cannot fetch shared people queue/u);
+  assert.equal(git(runtime, 'rev-parse', ref), firstRevision);
+
+  fs.unlinkSync(lock);
+  expectStatus(await getStatus(), 'ready');
+  assert.equal(git(runtime, 'rev-parse', ref), secondRevision);
 });
 
 test('bootstrap URL is high-entropy, single-use, and never cacheable', async t => {
