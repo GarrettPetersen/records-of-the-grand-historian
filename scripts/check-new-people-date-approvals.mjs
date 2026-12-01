@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import path from 'node:path';
-import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+import { PEOPLE_DIR, REPO_ROOT, readJson } from './lib/people-content.mjs';
 import { buildDateAuditPacket, dateAuditReferencesCurrent, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
+import { validateSharedDeathWitnesses } from './screen-people-shared-death-witnesses.mjs';
 
 const { values: { base } } = parseArgs({ options: { base: { type: 'string' } } });
 if (!/^[a-f0-9]{40}$/u.test(base ?? '') || /^0+$/u.test(base)) {
@@ -19,8 +20,10 @@ for (const relative of changed.split('\0').filter(Boolean)) {
   const report = readJson(path.join(REPO_ROOT, relative));
   if (report.status !== 'audited') continue;
   try {
-    validateNewDateAuditReport(report, buildDateAuditPacket(book, chapter));
+    const extraction = readJson(path.join(PEOPLE_DIR, 'extractions', book, `${chapter}.json`));
+    validateNewDateAuditReport(report, buildDateAuditPacket(book, chapter, { extraction }));
     if (!dateAuditReferencesCurrent(report)) throw new Error('Independent date reference changed or quotation is unsupported');
+    validateSharedDeathWitnesses(extraction, report);
     checked++;
   } catch (error) {
     errors.push(`${book}/${chapter}: ${error.message}`);

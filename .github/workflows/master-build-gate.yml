@@ -49,6 +49,9 @@ jobs:
       - name: Test people date-hint normalization
         run: npm run people:hints:self-test
 
+      - name: Test shared death-witness detection
+        run: node --test scripts/test-people-shared-death-witnesses.mjs
+
       - name: Prevent duplicate storage and local corpus builds
         run: |
           node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs
