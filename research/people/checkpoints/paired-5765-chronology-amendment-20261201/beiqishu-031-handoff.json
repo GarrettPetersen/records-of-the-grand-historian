@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "kind": "chronology-amendment-proposal",
+  "master": "e8eaae2e1551586c4ccd9c0def9784d40a343836",
+  "protectedRelease": 463240765,
+  "scope": {
+    "book": "beiqishu",
+    "chapter": "031",
+    "person": "p015"
+  },
+  "ownerAgentId": "bc-bb21451a-7280-4821-83b7-a61b1bae197a",
+  "inputs": {
+    "data/beiqishu/031.json": "sha256:9425f03887bf69bf3b993ca9f3c85bf9215f69ec842a1a9e423fd96225e25004",
+    "data/people/extractions/beiqishu/031.json": "sha256:bb0095e03bbb07d5cd42fdfd5e354865c99c00161684fa1c63c37768b5a0ae04",
+    "data/people/editorial-decisions/beiqishu/031.json": "sha256:636e8a286509bb109e921d6c5175e9410a0d3d657d0bf917f4d22301060e5f37",
+    "data/people/date-audits/beiqishu/031.json": "sha256:5d4b0619cbf43d30ddd4434a98de1539b48b52f5536f36fa66631405164bd306",
+    "data/people/identity-reviews/beiqishu/031.json": "sha256:cf1d85423b8040faa986555dbafbd0581ef94dc298ed3fe6b6ef5545070364d8"
+  },
+  "counts": {
+    "units": 208,
+    "items": 125,
+    "people": 52,
+    "mentions": 410
+  },
+  "changed": [
+    "claim-150"
+  ],
+  "semantic": [
+    "beiqishu:031:p015"
+  ],
+  "previousChecks": [
+    {
+      "id": "claim-150",
+      "verdict": "supported",
+      "event": "Chronology and ownership for p015's death record.",
+      "reason": "Independent Chinese-source review confirms the event owner, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "evidence": [
+        {
+          "unit": "s0119",
+          "quote": "及帝崩，濟南嗣立。"
+        }
+      ]
+    }
+  ],
+  "localWitnesses": [
+    {
+      "id": "s0119",
+      "zh": "及帝崩，濟南嗣立。",
+      "en": "When Gao Yang died, Prince of Jinan succeeded to the throne.",
+      "literal": "When the emperor died, Jinan succeeded to the throne.",
+      "blockIndex": 13
+    }
+  ],
+  "parallel": [
+    {
+      "book": "beiqishu",
+      "chapter": "004",
+      "hash": "sha256:ca6ed8e9309ee7fe52340b2e9b781e4cb3c24093c557b6392b7843350ce9f097",
+      "units": [
+        {
+          "id": "s0144",
+          "zh": "改武定八年為天保元年。",
+          "literal": "Change Wuding year eight to Tianbao year one.",
+          "idiomatic": "Wuding year eight is changed to Tianbao year one."
+        },
+        {
+          "id": "s0451",
+          "zh": "十年春正月戊戌，以司空侯莫陳相為大將軍。",
+          "literal": "In the first month of spring in the tenth year, on wuxu day, Houmochen Xiang, Minister of Works, was made Grand General.",
+          "idiomatic": "In the first month of spring of the tenth year, on wuxu day, Minister of Works Houmochen Xiang was made grand general."
+        },
+        {
+          "id": "s0466",
+          "zh": "冬十月甲午，帝暴崩於晉陽宮德陽堂，時年三十一。",
+          "literal": "On jiawu day in the tenth month of winter, the Emperor suddenly died in the Deyang Hall of Jinyang Palace; he was thirty-one.",
+          "idiomatic": "On jiawu day in the tenth month of winter the emperor suddenly died in Deyang Hall of Jinyang Palace; he was thirty-one."
+        }
+      ]
+    },
+    {
+      "book": "beiqishu",
+      "chapter": "005",
+      "hash": "sha256:e7993ff0ed1cbb3be70094b8734df47e8462bac3c3bb5e43a2bb2a49e1334351",
+      "units": [
+        {
+          "id": "s0022",
+          "zh": "十年十月，文宣崩。",
+          "literal": "In the tenth month of the tenth year, Wenxuan died.",
+          "idiomatic": "In the tenth month of the tenth year, Emperor Wenxuan died."
+        }
+      ]
+    }
+  ],
+  "proposal": {
+    "schemaVersion": 1,
+    "book": "beiqishu",
+    "chapter": "031",
+    "sourceHash": "sha256:034a512c49c61302d47eb3298b5ae3f29dee9c99f0d148ca75f6392184d10fb4",
+    "extractionHash": "sha256:054ac7378f4121feb732da9b43019abece106239417086857b618374596563d7",
+    "auditCommit": "e8eaae2e1551586c4ccd9c0def9784d40a343836",
+    "author": {
+      "name": "Codex glossary coordinator preflight",
+      "agentId": "codex-paired-5765-preflight"
+    },
+    "changes": [
+      {
+        "kind": "replace",
+        "id": "claim-150",
+        "before": [
+          "p015",
+          "death",
+          {
+            "dateContext": {
+              "sourceDate": {
+                "text": "及帝崩"
+              },
+              "westernInterval": {
+                "start": {
+                  "era": "AD",
+                  "year": 559,
+                  "precision": "year"
+                },
+                "end": {
+                  "era": "AD",
+                  "year": 560,
+                  "precision": "year"
+                }
+              }
+            }
+          },
+          "explicit",
+          [
+            "s0119"
+          ]
+        ],
+        "after": [
+          "p015",
+          "death",
+          {
+            "dateContext": {
+              "sourceDate": {
+                "text": "及帝崩"
+              },
+              "westernYear": {
+                "era": "AD",
+                "year": 559,
+                "precision": "year"
+              }
+            }
+          },
+          "explicit",
+          [
+            "s0119"
+          ]
+        ],
+        "reason": "Beiqishu 004 s0451–s0466 dates Gao Yang’s death to Tianbao 10, tenth month, jiawu (AD 559), corroborated by Beiqishu 005 s0022. The later succession does not give a 560 death date."
+      }
+    ]
+  },
+  "candidateHash": "sha256:ebcceb139bf7c440a436a5d3c9e251b981620886635f7caa5bc57eb190afd276",
+  "independentReviewRequired": true,
+  "grantsApproval": false
+}
