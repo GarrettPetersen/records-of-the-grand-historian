@@ -1,67 +1,120 @@
-name: Remote people registry
-
+name: Prepare paired chronology amendments for native recording
 on:
   workflow_dispatch:
-
+    inputs:
+      candidate:
+        description: Exact four-file amendment commit
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: paired-5765-amendment-${{ inputs.candidate }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 32
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      BASE: e8eaae2e1551586c4ccd9c0def9784d40a343836
+      REGISTRY_REV: b4e9d18a20d7a9b98e8b7c2e73f0d3c592a69e37
+      CANDIDATE: ${{ inputs.candidate }}
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
+      - name: Check out the dated amendment
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 2
+      - name: Verify the exact candidate scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git diff --name-only "$BASE" HEAD)" = "$(cat <<'PATHS'
+          data/people/date-audits/beiqishu/031.json
+          data/people/date-audits/songshu/004.json
+          data/people/extractions/beiqishu/031.json
+          data/people/extractions/songshu/004.json
+          PATHS
+          )"
+          git fetch --no-tags --depth 1 origin "$REGISTRY_REV"
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify both independent date reports
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {buildDateAuditPacket,validateNewDateAuditReport,dateAuditReferencesCurrent} from './scripts/lib/people-date-audit.mjs';
+          for(const [book,chapter,items,people] of [['beiqishu','031',125,52],['songshu','004',150,30]]) {
+            const report=JSON.parse(fs.readFileSync('data/people/date-audits/'+book+'/'+chapter+'.json'));
+            const packet=buildDateAuditPacket(book,chapter);
+            assert.equal(report.status,'audited');
+            assert.equal(packet.items.length,items);
+            assert.equal(packet.people.length,people);
+            validateNewDateAuditReport(report,packet);
+            assert(dateAuditReferencesCurrent(report));
+          }
+          NODE
+      - name: Restore the sole pinned parent registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
-      - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          folder="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          mkdir -p "$folder" "$RUNNER_TEMP/paired-base"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15360107087/zip" > "$RUNNER_TEMP/paired-base.zip"
+          echo "22b0293a7f01ddd3510f33c3de10eb02e61fed9c6c5be5fbcf01e025679674a4  $RUNNER_TEMP/paired-base.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/paired-base.zip" -d "$RUNNER_TEMP/paired-base"
+          (cd "$RUNNER_TEMP/paired-base" && sha256sum --check SHA256SUMS)
+          tar -xzf "$RUNNER_TEMP/paired-base/registry.tar.gz" -C "$folder"
+          cmp "$folder/$REGISTRY_REV/manifest.json" "$RUNNER_TEMP/paired-base/manifest.json"
+      - name: Reconcile the exact amended current plans
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder="$GITHUB_WORKSPACE/data/people/generated"
+          registry="$folder/identity-dossiers/$CANDIDATE"
+          out="$folder/paired-5765-current-plan"
+          mkdir -p "$out"
+          node scripts/update-people-identity-registry.mjs --source-revision "$CANDIDATE"             --registry "$folder/identity-dossiers/$REGISTRY_REV" --out "$registry" > "$out/registry-receipt.json"
+          mkdir -p "$out/identity-dossiers"
+          cp -r "$registry" "$out/identity-dossiers/"
+          for scope in beiqishu/031 songshu/004; do
+            book="${scope%/*}"
+            chapter="${scope#*/}"
+            node scripts/prepare-people-chapter-identity.mjs --book "$book" --chapter "$chapter"               --source-revision "$CANDIDATE" --registry "$registry"               --out "$out/$book-$chapter"               --retained-composition "$GITHUB_WORKSPACE/data/people/identity-reviews/$scope.json"
+          done
+          node --input-type=module - "$out" <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const root=process.argv[2];
+          const registry=JSON.parse(fs.readFileSync(root+'/registry-receipt.json'));
+          assert.equal(registry.changedMembers,1);
+          assert.equal(registry.updatedDossiers,1);
+          assert.equal(registry.membershipChanges,0);
+          for(const [scope,retained] of [['beiqishu-031',51],['songshu-004',29]]) {
+            const r=JSON.parse(fs.readFileSync(root+'/'+scope+'/preparation-receipt.json'));
+            assert.equal(r.reusedCases,retained);
+            assert.equal(r.newReviewCases,1);
+            assert.equal(r.retainedHoldCases,0);
+          }
+          NODE
+          (cd "$out" && find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/paired-sha256sums")
+          mv "$RUNNER_TEMP/paired-sha256sums" "$out/SHA256SUMS"
+      - name: Preserve bounded current plan and reconciliation proofs
+        uses: actions/upload-artifact@v4
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: paired-5765-current-plan-${{ inputs.candidate }}
+          path: data/people/generated/paired-5765-current-plan/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
