@@ -3,12 +3,14 @@ import { parseArgs } from 'node:util';
 import { scopedPreferredDisplayErrors } from './compile-people-catalog.mjs';
 import { loadProperNounMatcher } from './lib/people-candidates.mjs';
 import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+import { applyEbookPreferredNames } from './lib/people-product-inputs.mjs';
 import { peopleDigest } from './lib/people-identity-seal.mjs';
 import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
 
 const { values } = parseArgs({ options: {
   revision: { type: 'string' },
   baseline: { type: 'string' },
+  ebook: { type: 'boolean' },
   chapter: { type: 'string', multiple: true },
 } });
 const scopes = values.chapter ?? [];
@@ -92,5 +94,30 @@ for (const [id, target] of targets) {
   reports.push({ canonicalPersonId: id, localPeople: [...target.local], retainedLiveMembers: retained,
     errors: scopedPreferredDisplayErrors(id, members, overrides[id]) });
 }
-console.log(JSON.stringify({ revision: values.revision, baseline: status.certificate.projection, scopes, reports }, null, 2));
-if (reports.some(report => report.errors.length)) process.exitCode = 1;
+const ebookReports = [];
+if (values.ebook) {
+  const policy = json('ebooks/people-preferred-names.json');
+  for (const scope of scopes) {
+    const [book] = scope.split('/');
+    const { localPeople, assignments, cases } = loadScope(scope);
+    const catalog = { localPersonMap: Object.fromEntries(assignments) };
+    let scopedOverrides;
+    try {
+      scopedOverrides = applyEbookPreferredNames({ localPeople }, catalog, overrides, book, policy);
+    } catch (error) {
+      ebookReports.push({ scope, errors: [error.message] });
+      continue;
+    }
+    const membersById = new Map();
+    for (const item of cases) {
+      const members = membersById.get(item.canonicalPersonId) ?? [];
+      for (const localId of item.localPeople) members.push(localPeople.get(localId));
+      membersById.set(item.canonicalPersonId, members);
+    }
+    const errors = [...membersById].flatMap(([id, members]) => scopedPreferredDisplayErrors(id, members, scopedOverrides[id] ?? {}));
+    ebookReports.push({ scope, people: localPeople.size, errors });
+  }
+}
+console.log(JSON.stringify({ revision: values.revision, baseline: status.certificate.projection, scopes, reports,
+  ...(values.ebook ? { ebookReports } : {}) }, null, 2));
+if ([...reports, ...ebookReports].some(report => report.errors.length)) process.exitCode = 1;

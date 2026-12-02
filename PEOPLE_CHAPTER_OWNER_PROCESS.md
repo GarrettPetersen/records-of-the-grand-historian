@@ -101,13 +101,15 @@ in Bash or Zsh:
 ```sh
 node scripts/preflight-people-website-display.mjs --revision FULL_GIT_SHA \
   --baseline <(curl -fsS https://24histories.com/data/people/site-status.json) \
-  --chapter BOOK/NNN
+  --chapter BOOK/NNN --ebook
 ```
 
 The check applies the website's name and description rules to the changed
 members and their unchanged live identity peers. It verifies live source,
-extraction and review digests before using those peers. Private ebook display
-rules and the full protected publication check still run separately.
+extraction and review digests before using those peers. The `--ebook` flag also
+checks each requested chapter against the private ebook display policy using
+its standalone release scope. Use the candidate's runtime for both checks.
+The protected publication workflow still verifies rendered links and outputs.
 
 For a chapter source or extraction repair, run
 `node scripts/check-people-identity-dependencies.mjs --chapter BOOK:NNN` on the

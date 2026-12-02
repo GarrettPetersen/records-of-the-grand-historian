@@ -33,6 +33,13 @@ test('ebook labels are confined to their pinned current source claim and never a
   assert.throws(() => f.run('jinshu'), /lacks scoped source support/);
   use([entry, { ...entry }]);
   assert.throws(() => f.run('jinshu'), /duplicate ebook preferred name/);
+
+  use([entry]);
+  f.write('overrides.json', { people: { [f.id]: { preferredSlug: 'tang-07szn5kv' } } });
+  assert.equal(f.run().catalog.people[0].slug, 'tang-07szn5kv');
+  assert.throws(() => f.run('jinshu'), /Ebook preferred name lacks its exact current source claim/);
+  f.write('overrides.json', { people: { [f.id]: { preferredSlug: 'tang-07szn5kv', preferredName: entry.name } } });
+  assert.equal(f.run('jinshu').catalog.people[0].preferredName.en, 'Cheng Tang');
 });
 
 test('website display can use a qualified peer while a chapter-only projection reports missing support', () => {
