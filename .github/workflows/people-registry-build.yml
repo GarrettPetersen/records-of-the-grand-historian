@@ -1,13 +1,13 @@
-name: Reconcile three recovered Qingshigao collateral proofs
+name: Prepare Qingshigao 026 residual identity packets
 on:
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  replay:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
       NODE_OPTIONS: --max-old-space-size=4096
@@ -24,23 +24,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify original source archive and reconcile retained proof components
+      - name: Verify immutable inputs and build the conditional registry
         run: |
           set -euo pipefail
           test ! -e public
+          test "$(git rev-parse HEAD^)" = 707c20b1c967883ef6f21633e3970600dcf7e0af
           npm install --no-audit --no-fund
-          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15647711542/zip > "$RUNNER_TEMP/recovered-pair.zip"
-          test "$(sha256sum "$RUNNER_TEMP/recovered-pair.zip" | cut -d ' ' -f 1)" = 0417727d82a0c767f8c68b8fa55b947688531e90278aa66a10b912c147b54bf8
-          for scope in hanshu-091 shiji-098; do
-            mkdir -p "$RUNNER_TEMP/recovered/$scope"
-            unzip -p "$RUNNER_TEMP/recovered-pair.zip" "$scope-source-review-packet.json" > "$RUNNER_TEMP/recovered/$scope/source-review-packet.json"
-          done
-          mkdir "$RUNNER_TEMP/results"
-          node .github/people-preflight/qingshigao026-recovered-legacy.mjs "$RUNNER_TEMP/results/proofs" "$RUNNER_TEMP/recovered"
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15647711542/zip > "$RUNNER_TEMP/recovered.zip"
+          test "$(sha256sum "$RUNNER_TEMP/recovered.zip" | cut -d ' ' -f 1)" = 0417727d82a0c767f8c68b8fa55b947688531e90278aa66a10b912c147b54bf8
+          mkdir -p "$RUNNER_TEMP/recovered/hanshu-091"
+          unzip -p "$RUNNER_TEMP/recovered.zip" hanshu-091-source-review-packet.json > "$RUNNER_TEMP/recovered/hanshu-091/source-review-packet.json"
+          root="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          registry="$root/$GITHUB_SHA"
+          mkdir -p "$root"
+          node scripts/people-identity-registry-worker.mjs --out "$registry" --revision "$GITHUB_SHA"
+          node .github/people-preflight/qingshigao026-three-case-review.mjs "$RUNNER_TEMP/retained" "$RUNNER_TEMP/recovered" "$registry" "$RUNNER_TEMP/three-case-review"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: qingshigao026-recovered-legacy-proof-triple-results
-          path: ${{ runner.temp }}/results/
+          name: qingshigao026-exact-three-case-review
+          path: ${{ runner.temp }}/three-case-review/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
