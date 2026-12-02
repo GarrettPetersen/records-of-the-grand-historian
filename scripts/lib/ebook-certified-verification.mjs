@@ -1,13 +1,20 @@
 import path from 'node:path';
+import { load } from 'cheerio';
 import { DATA_DIR, contentUnits, readJson } from './people-content.mjs';
 import { loadCertifiedEbookPeople, assertEbookPeopleCertificate } from './ebook-certified-people.mjs';
 import { buildEbookPeople, ebookPersonHref, renderEbookPeopleIndex, renderEbookGlossaryShard } from './ebook-people-render.mjs';
-import { planEbookContentDocuments } from './ebook-content-layout.mjs';
+import { ebookSentenceAnchor, planEbookContentDocuments } from './ebook-content-layout.mjs';
 import { chapterPeopleLinkUnitIds, renderUnitWithPeople } from './people-site.mjs';
 import { getMainText } from './ebook-text.mjs';
 import { assertCertifiedEbookSources } from './ebook-certified-source.mjs';
 
-const personLinks = html => [...html.matchAll(/<a class="person-link"(?=\s|>)[^>]*>[\s\S]*?<\/a>/gu)].map(match => match[0]).sort();
+function personLinks(html, expectedAnchor = null) {
+  const document = load(html, { xmlMode: true });
+  return document('a.person-link, a[data-person-id], a[data-nested-person-id]').map((_, link) => {
+    const anchor = expectedAnchor ?? document(link).closest('[id^="chapter-"][id*="-en-"]').attr('id');
+    return JSON.stringify([anchor, document.html(link)]);
+  }).get();
+}
 
 // Compare the real packaged reading artifact with fresh qualified source facts.
 // Neither a QA ready flag nor an attacker-adjusted count/hash can replace this.
@@ -43,12 +50,12 @@ export function verifyCertifiedEbookPeople({ product, entries, readEntry, hasAbo
       const html = renderUnitWithPeople({ unitId, text: getMainText(unit), language: 'en',
         chapterContext, chineseWordSpans: false,
         hrefForPerson: ({ personId }) => ebookPersonHref(state, personId, 'chapter') });
-      expectedLinksByDocument.get(entry).push(...personLinks(html));
+      expectedLinksByDocument.get(entry).push(...personLinks(html, ebookSentenceAnchor(chapter, 'en', unitId)));
     }
   }
   for (const [entry, links] of expectedLinksByDocument) {
-    if (JSON.stringify(personLinks(readEntry(entry))) !== JSON.stringify(links.sort())) {
-      throw new Error(`EPUB English person links differ from current scoped extraction: ${entry}`);
+    if (JSON.stringify(personLinks(readEntry(entry)).sort()) !== JSON.stringify(links.sort())) {
+      throw new Error(`EPUB English person links or sentence anchors differ from current scoped extraction: ${entry}`);
     }
   }
   // Extra text documents must not carry unverified person links.

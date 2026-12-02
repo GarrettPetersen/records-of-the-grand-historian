@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { load } from 'cheerio';
 import { hasPersonLinks } from './lib/people-html-link-detection.mjs';
-import { nestedChapterLinkErrors, reviewedSourceBacklinkErrors } from './verify-people-site.mjs';
+import { renderPersonLinkedText } from './lib/people-site.mjs';
+import { directChapterLinkErrors, nestedChapterLinkErrors, reviewedSourceBacklinkErrors } from './verify-people-site.mjs';
 const cases = [
   '', '<p>無名。 A normal unannotated chapter.</p>',
   '<a href="/people/name.html">No person attribute</a>',
@@ -29,6 +30,27 @@ test('person-link detection preserves the actual DOM predicate across HTML synta
 });
 test('invalid chapter data fails loudly rather than being treated as absence', () => {
   for (const value of [null, undefined, 0, {}, []]) assert.throws(() => hasPersonLinks(value), TypeError);
+});
+
+test('direct chapter links preserve every repeated mention, exact label and canonical target', () => {
+  const mention = { unit: { id: 's0307' }, personId: 'per_sun', slug: 'sun-chuo', spans: {
+    en: [{ exact: 'Chuo', occurrence: 0 }, { exact: 'Chuo', occurrence: 1 }],
+    zh: [{ exact: '孫 綽', occurrence: 0 }],
+  } };
+  const chapter = { book: 'jinshu', chapter: '056', mentions: [mention, mention] };
+  const render = (language, text, mentions = chapter.mentions) => `<span id="${language}-s0307">` +
+    renderPersonLinkedText({ text, mentions, language }) + '</span>';
+  const en = render('en', 'Chuo sent it to Chuo.');
+  const zh = render('zh', '孫 綽。');
+  const oneMissing = render('en', 'Chuo sent it to Chuo.', [{ ...mention, spans: { en: mention.spans.en.slice(0, 1) } }]);
+  const linkErrors = (english, chinese = zh) => directChapterLinkErrors(load(english + chinese), chapter);
+
+  assert.deepEqual(linkErrors(en), []);
+  assert.match(linkErrors(oneMissing)[0], /omits 1 direct person link.*en-s0307/u);
+  assert.match(linkErrors(en.replace('>Chuo</a>', '>his name</a>'))[0], /unexpected direct person link.*his name/u);
+  assert.match(linkErrors(en.replace('sun-chuo.html', 'different-person.html'))[0], /unexpected direct person link.*different-person/u);
+  assert.match(linkErrors(en + en)[0], /unexpected direct person link.*en-s0307/u);
+  assert.match(linkErrors(en, zh.replace('zh-s0307', 'zh-s0308'))[0], /unexpected direct person link.*zh-s0308/u);
 });
 
 test('reviewed source backlinks cannot be replaced with fact citations or a link to another chapter', () => {

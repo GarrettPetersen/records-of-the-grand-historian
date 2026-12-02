@@ -88,6 +88,37 @@ export function nestedChapterLinkErrors(document, chapter, namesByUnit) {
   return errors;
 }
 
+export function directChapterLinkErrors(document, chapter) {
+  const scope = `${chapter.book}/${chapter.chapter}`;
+  const expected = new Map();
+  const seenSpans = new Set();
+  const displayedText = (anchor, text) => anchor?.startsWith('zh-') ? text.replace(/\s/gu, '') : text.replace(/\r\n?/gu, '\n');
+  const linkKey = (anchor, personId, href, text) => JSON.stringify([anchor, personId, href, displayedText(anchor, text)]);
+  for (const { unit, personId, slug, spans } of chapter.mentions) {
+    for (const language of ['zh', 'en']) for (const { exact, occurrence } of spans[language] ?? []) {
+      const anchor = `${language}-${unit.id}`;
+      const span = JSON.stringify([anchor, personId, exact, occurrence]);
+      if (seenSpans.has(span)) continue;
+      seenSpans.add(span);
+      const key = linkKey(anchor, personId, `../people/${slug}.html`, exact);
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+    }
+  }
+
+  const errors = [];
+  document('a[data-person-id]').each((_, node) => {
+    const link = document(node);
+    const anchor = link.closest('[id^="zh-"], [id^="en-"]').attr('id');
+    const key = linkKey(anchor, link.attr('data-person-id'), link.attr('href'), link.text());
+    const remaining = expected.get(key) ?? 0;
+    if (remaining === 0) errors.push(`${scope} has an unexpected direct person link ${key}`);
+    else if (remaining === 1) expected.delete(key);
+    else expected.set(key, remaining - 1);
+  });
+  for (const [key, count] of expected) errors.push(`${scope} omits ${count} direct person link(s) ${key}`);
+  return errors;
+}
+
 function loadSearchEntries(outputRoot, errors) {
   const indexPath = path.join(outputRoot, 'data', 'people', 'search', 'index.json');
   if (!fs.existsSync(indexPath)) {
@@ -317,19 +348,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
         continue;
       }
       const document = loadHtml(fs.readFileSync(chapterFile, 'utf8'));
-      const renderedLinks = new Set();
-      document('a[data-person-id]').each((_, link) => {
-        const personId = document(link).attr('data-person-id');
-        const sentenceId = document(link).closest('[id^="zh-"], [id^="en-"]').attr('id');
-        if (personId && sentenceId) renderedLinks.add(`${sentenceId}:${personId}`);
-      });
-      for (const mention of chapter.mentions) {
-        for (const language of ['zh', 'en']) {
-          if (!(mention.spans[language] ?? []).length) continue;
-          assert(renderedLinks.has(`${language}-${mention.unit.id}:${mention.personId}`),
-            `${chapter.book}/${chapter.chapter} omits ${language} link ${mention.mentionId}`, errors);
-        }
-      }
+      errors.push(...directChapterLinkErrors(document, chapter));
       errors.push(...nestedChapterLinkErrors(document, chapter, nestedNameLinks.get(`${chapter.book}:${chapter.chapter}`)));
     }
   }

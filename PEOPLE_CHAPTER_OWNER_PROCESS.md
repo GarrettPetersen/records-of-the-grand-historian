@@ -54,6 +54,19 @@ chapter, canonical records, backlinks/search and ebook eligibility through norma
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
 Completion means a verified released chapter, not a draft or a successful tool call.
 
+### Check hosted preflight changes
+
+Use Node 22.13 or later in the Node 22 release line, or Node 24 or later. Install
+development dependencies and run `npm run people:preflight:self-test`.
+The suite checks JavaScript under `.github/people-preflight/` and runs fixture tests
+for approved labels, date hints, source-supported person records, and bilingual
+chapter links and profile backlinks. It requires no model calls or corpus build.
+The master build gate and remote registry workflow run it before expensive work.
+For a temporary hosted chapter workflow, keep its runner in that directory and
+run the same command after dependency installation, before the bounded chapter
+replay and the full build. Keep the exact candidate replay and native release
+checks for chapter evidence and rendered outputs.
+
 The user-authorized single untouched-chapter pilot tests the complete path, while
 existing partly finished chapters continue under this same process. Measure published
 chapters per day, total owner/reviewer usage and repair rounds before scaling.

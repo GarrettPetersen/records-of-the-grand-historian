@@ -13,7 +13,7 @@ import { assertChapterGates, assertProductScope, assertScopedIdentity, assertEbo
 import { assertIdentitySeal, peopleDigest } from './lib/people-identity-seal.mjs';
 import { buildEbookPeople, renderEbookPeopleIndex, renderEbookGlossaryShard, ebookPersonHref } from './lib/ebook-people-render.mjs';
 import { verifyCertifiedEbookPeople } from './lib/ebook-certified-verification.mjs';
-import { planEbookContentDocuments } from './lib/ebook-content-layout.mjs';
+import { ebookSentenceAnchor, planEbookContentDocuments } from './lib/ebook-content-layout.mjs';
 import { renderUnitWithPeople } from './lib/people-site.mjs';
 import { editorialDecisionSeed, validateAppliedEditorialDecisions } from './lib/people-editorial-decisions.mjs';
 import { buildPeopleExtractionPacket, buildPeopleExtractionSeed } from './build-people-extraction-packet.mjs';
@@ -334,7 +334,8 @@ function renderedFixture(f = fixture()) {
     for (const unit of f.data.get(chapter).content[0].sentences) {
       const html = renderUnitWithPeople({ unitId: unit.id, text: unit.idiomatic, language: 'en', chineseWordSpans: false,
         chapterContext: state.chapterContexts.get(chapter), hrefForPerson: ({ personId }) => ebookPersonHref(state, personId) });
-      files.set(entry, (files.get(entry) ?? '') + html);
+      const anchor = ebookSentenceAnchor(chapter, 'en', unit.id);
+      files.set(entry, (files.get(entry) ?? '') + `<span id="${anchor}">${html}</span>`);
     }
   }
   return { ...f, state, files, verify: () => verifyCertifiedEbookPeople({ product, context: f.context, chapterData: f.data,
@@ -358,7 +359,7 @@ test('certified ebook verifies a reviewed embedded link in a unit without a dire
   assert.equal(rendered.state.expectedBacklinks, 3);
   const [entry, html] = [...rendered.files].find(([, markup]) => markup.includes('data-nested-person-id'));
   rendered.files.set(entry, html.replace(/<sup class="person-nested-link">.*?<\/sup>/u, ''));
-  assert.throws(() => rendered.verify(), /English person links differ/u);
+  assert.throws(() => rendered.verify(), /English person links or sentence anchors differ/u);
 });
 
 test('actual shared ebook renderer emits only scoped facts, scoped inverse family, bilingual snippets and links', () => {
@@ -384,6 +385,17 @@ test('real artifact comparison rejects fact leakage, forged certificates, missin
   ]) {
     const f = renderedFixture(); mutate(f); assert.throws(f.verify);
   }
+});
+
+test('real artifact comparison rejects an unchanged link moved to a different sentence', () => {
+  const f = renderedFixture();
+  const entry = [...f.files.keys()].find(file => file.startsWith('EPUB/text/'));
+  const original = f.files.get(entry);
+  const originalAnchor = ebookSentenceAnchor('001', 'en', 's0001');
+  const wrongAnchor = ebookSentenceAnchor('001', 'en', 's0002');
+  assert(original.includes(originalAnchor));
+  f.files.set(entry, original.replace(originalAnchor, wrongAnchor));
+  assert.throws(f.verify, /person links or sentence anchors differ/u);
 });
 
 test('whole-source binding rejects an extra unmentioned person event even when every glossary/person anchor is unchanged', () => {
