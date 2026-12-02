@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T20:44:55.060Z",
+  "observedAt": "2026-12-02T20:47:10.722Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
-    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:814"
+    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:816"
   },
   "live": {
     "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -78,7 +78,7 @@
     "identityCasesPassed": 23,
     "identityScopes": 8,
     "primaryWitnessesVerified": 99,
-    "pending": "Verified native draft composed. Accepted membership replay, mechanical collateral proof updates across six chapters, protected build and live release are still required.",
+    "pending": "Native focused evidence and all 131 collateral identity decisions passed exact conditional-registry validation. Next verify release candidate, protected website and ebook build, merge and live status.",
     "chronologyPreview": {
       "items": 44,
       "people": 16,
@@ -644,7 +644,8 @@
         "cases": 3,
         "verifiedWitnesses": 6,
         "usageAudit": "research/people/checkpoints/people-glossary-supervisor/qingshigao026-focused-review-usage-audit.json",
-        "nativeAdmissionPending": true
+        "nativeAdmissionPending": false,
+        "nativeAdmissionScope": "Verified against the conditional candidate registry. Final master release validation and live verification remain pending."
       },
       "nativeCaptureAudit": {
         "result": [
@@ -700,14 +701,37 @@
         "exactReturn": "2f9ec281e0174294193ea9d5f638ce4d42172550",
         "agentId": "bc-c9538c0b-39de-4f71-b8e7-cd77d949fe67",
         "runId": "run-baf5b640-5415-45a1-a91b-662bd91f4619",
-        "fullRegistryReplayPending": true,
+        "fullRegistryReplayPending": false,
         "validationView": "approved conditional plan with exact pinned source chapters",
         "materialsRead": 44,
         "currentHostedReplay": {
+          "status": "completed",
+          "conclusion": "success",
+          "artifact": 15653225941,
           "run": 46965729145,
           "head": "8aa934df0467f2d151642862a1fde5c3d2392c88",
-          "status": "in_progress",
-          "conclusion": null
+          "verifiedProofs": [
+            {
+              "scope": "hanshu/091",
+              "proofSha256": "sha256:5427267ff2bb7598e8ef83a3a87a8e101df3376b1496d2115024d069ad5d0324",
+              "reportSha256": "sha256:5b8f1990bf3af594f72bfb1c47aa4304d3553abda78f814be5469f11a80ae16e",
+              "cases": 85,
+              "newReviews": 1,
+              "path": "hanshu-091-identity-review.json"
+            },
+            {
+              "scope": "shiji/084",
+              "proofSha256": "sha256:2f6d41fc0b74d4ee8825a0a507cbe2915d3a9d65e66681a03d89a0e1d0fd4da5",
+              "reportSha256": "sha256:72b91b9a5d3148e3335d2ed358cff8bc07d9f9e390f646fe7718dc565946a0c0",
+              "cases": 46,
+              "newReviews": 2,
+              "path": "shiji-084-identity-review.json"
+            }
+          ],
+          "receiptPaths": [
+            "receipt.json"
+          ],
+          "checksumEqualToIndependentReplay": true
         }
       }
     }
