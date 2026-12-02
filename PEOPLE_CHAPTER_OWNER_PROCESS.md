@@ -92,6 +92,16 @@ run the same command after dependency installation, before the bounded chapter
 replay and the full build. Keep the exact candidate replay and native release
 checks for chapter evidence and rendered outputs.
 
+For a chapter source or extraction repair, run
+`node scripts/check-people-identity-dependencies.mjs --chapter BOOK:NNN` on the
+candidate before requesting a full build. It lists other chapters whose legacy
+identity proofs recorded a different fingerprint for a person in the repaired
+chapter. Generated mention ID changes and substantive evidence changes both
+surface here. Use `--strict` to require a clean diagnostic locally. On a clean
+GitHub checkout, `--base FULL_GIT_SHA` checks every changed source scope. The
+master build gate publishes these findings as warnings before the full build.
+Resolve findings through the native identity validators and release checks.
+
 The user-authorized single untouched-chapter pilot tests the complete path, while
 existing partly finished chapters continue under this same process. Measure published
 chapters per day, total owner/reviewer usage and repair rounds before scaling.
