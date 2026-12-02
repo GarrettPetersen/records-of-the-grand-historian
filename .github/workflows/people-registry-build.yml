@@ -1,70 +1,65 @@
-name: Remote people registry
-
+name: Recover exact archived Jinshu 109 review packet
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: people-jinshu109-archived-packet
   cancel-in-progress: false
-
 jobs:
-  registry:
+  recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 28
     env:
+      SOURCE: 0ee7905ffd67b6c38c480b3747c267bc97800f71
       NODE_OPTIONS: --max-old-space-size=3072
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reconstruct historical packet and compare the original digests
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          export REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$SOURCE"
+          mkdir -p "$(dirname "$REGISTRY")"
+          node scripts/people-identity-registry-worker.mjs --out "$REGISTRY" --revision "$SOURCE"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { prepareChapterIdentityReview } from './scripts/prepare-people-chapter-identity.mjs';
+
+          const expectedParts = [
+            '772b27846e0b602a3466ab2a082b25945bb584d1a240e3d9153ac4a0124bcf8f',
+            '0440a7a35f949710d84391a5d15dd7e32ef581b22bd8607b1c094dea9b8085a7',
+            '4388451dd2672799517f0f71f1e06a75fb44dbe1815d0a9a14157af0b6ace4a9',
+            'c8c26baa354b65ea4958495d41dba94656952fef8ba761a56bed1cb9059d16af',
+            '80301f255ca2d2435365f578365ca8e1d28170682a428f55d4335f33815dafa5',
+          ];
+          const receipt = await prepareChapterIdentityReview({
+            book: 'jinshu',
+            chapter: '109',
+            sourceRevision: process.env.SOURCE,
+            registry: process.env.REGISTRY,
+            out: process.env.RUNNER_TEMP + '/recovered-jinshu109',
+            transportMaxBytes: 384 * 1024,
+          });
+          const hash = value => value.replace(/^sha256:/u, '');
+          assert.equal(receipt.packetBytes, 3627299);
+          assert.equal(hash(receipt.sourcePacketSha256), 'dc9b35ea01f7ee7f447f7372c00ed4f942d7c5122166f07f8d603d3865481e47');
+          assert.equal(receipt.planFingerprint, 'sha256:0f9c58ddc536b0e1f18ce6970c5db19048d05a2cafca16000e204d472c7a3bed');
+          assert.equal(receipt.metrics.cases, 141);
+          assert.deepEqual(receipt.reviewParts.map(part => hash(part.sha256)), expectedParts);
+          console.log(JSON.stringify({ scope: receipt.scope, exactHistoricalPacket: true, cases: receipt.metrics.cases, grantsApproval: false }));
+          JS
+          test "$(sha256sum "$RUNNER_TEMP/recovered-jinshu109/source-review-packet.json" | cut -d ' ' -f 1)" = dc9b35ea01f7ee7f447f7372c00ed4f942d7c5122166f07f8d603d3865481e47
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshu109-original-source-review-packet
+          path: ${{ runner.temp }}/recovered-jinshu109/source-review-packet.json
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 30
