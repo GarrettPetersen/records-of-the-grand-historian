@@ -80,6 +80,18 @@ require their exact coverage, fingerprints and provenance. If a specific native
 recorder cannot accept that capture, preserve the review and report the adapter gap;
 do not relabel it as approved or buy a redundant review without diagnosing the gap.
 
+Screen the candidate chronology before asking the reviewer to make another pass.
+Run `node scripts/inspect-people-date-witnesses.mjs --packet PACKET --extraction CANDIDATE --report DATE_REPORT`.
+It reports quotations naming a neighboring person, a single quotation reused as
+sole evidence for three or more active-date hint owners, and recorded date wording
+missing from reviewer quotations. It distinguishes wording present elsewhere in
+the same unit, in extraction evidence, or elsewhere in the chapter. The master
+gate also screens changed approvals and prints findings as warnings. Inspect those
+findings against the source. Legitimate shared headings and indirect witnesses
+remain possible. Native validation still rejects invalid literal quotations and
+enumerates primary identity quotation errors with their case IDs. Run the focused
+regressions with `node --test scripts/test-people-date-witnesses.mjs scripts/test-people-identity-dossiers.mjs`.
+
 The current canonical runtime's `publish-people-combined-curation.mjs` already
 requires the identity report, date report and input seal to identify the same
 independent reviewer. Use that existing contract rather than inventing three review
