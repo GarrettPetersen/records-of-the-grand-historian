@@ -1,26 +1,17 @@
-name: Prepare Qingshigao 026 native review evidence
+name: Validate Qingshigao 026 independent return
 on:
   workflow_dispatch:
-    inputs:
-      candidate_artifact:
-        required: true
-        type: string
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
-  native-review-evidence:
+  native-return-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      ARTIFACT: ${{ inputs.candidate_artifact }}
-      EXACT_CANDIDATE: 6a192c37f4b89256aa861310000bde6013590154
-      OUTPUT_REF: refs/heads/codex/qingshigao026-native-review-evidence
-      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/native-review-evidence
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 10
           sparse-checkout: |
             .github/people-preflight
             data
@@ -30,39 +21,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify candidate and install dependencies
+      - name: Verify the exact reviewed commit and install dependencies
         run: |
-          test "$(git rev-parse HEAD^)" = "$EXACT_CANDIDATE"
+          test "$(git rev-parse HEAD^)" = be8b330376447acbd2e7c3c55f28e17b25167a38
           test ! -e public
-          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd, -)" = ".github/people-preflight/qingshigao026-native-review-packets.mjs,.github/workflows/people-registry-build.yml"
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Authenticate the hosted candidate evidence
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Replay the captured review through native validators
         run: |
-          [[ "$ARTIFACT" =~ ^[1-9][0-9]*$ ]]
-          built=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/46941771393")
-          jq -e --arg candidate "$EXACT_CANDIDATE" '.status == "completed" and .conclusion == "success" and .head_sha == $candidate' <<< "$built"
-          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")
-          jq -e --arg candidate "$EXACT_CANDIDATE" '.name == "qingshigao026-provisional-review-evidence" and .expired == false and .workflow_run.id == 46941771393 and .workflow_run.head_sha == $candidate' <<< "$artifact"
-          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$artifact")
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/evidence.zip"
-          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/evidence.zip" | sha256sum -c -
-          mkdir "$RUNNER_TEMP/evidence"
-          unzip -q "$RUNNER_TEMP/evidence.zip" -d "$RUNNER_TEMP/evidence"
-          (cd "$RUNNER_TEMP/evidence" && sha256sum -c SHA256SUMS)
-      - name: Prepare native review parts and immutable GitHub handoff
-        run: |
-          node .github/people-preflight/qingshigao026-native-review-packets.mjs "$RUNNER_TEMP/evidence" "$GITHUB_WORKSPACE/$OUTPUT_DIR"
-          (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
-          cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
-          test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "$OUTPUT_DIR"
-          git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
-          git commit -m 'Seal Qingshigao 026 native review evidence'
-          git push origin "HEAD:$OUTPUT_REF"
-          git rev-parse HEAD
-          sha256sum "$OUTPUT_DIR/manifest.json"
+          node .github/people-preflight/qingshigao026-validate-review-return.mjs "$RUNNER_TEMP/qingshigao026-review-replay.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qingshigao026-native-review-replay
+          path: ${{ runner.temp }}/qingshigao026-review-replay.json
+          if-no-files-found: error
+          retention-days: 3
