@@ -1,47 +1,36 @@
-name: Render the bounded Qingshigao 026 identity reviewer starter
+name: Checkpoint exact three-case reviewer prompt evidence
 on:
   workflow_dispatch:
-    inputs:
-      artifact:
-        required: true
-        type: string
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  render:
+  checkpoint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      ARTIFACT: ${{ inputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            .github/people-preflight
-            scripts
-            functions
-            data/people/config.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - name: Render and validate three review cases
+            research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202
+      - name: Verify exact hosted starter and preserve a Git checkpoint
         run: |
           set -euo pipefail
-          [[ "$ARTIFACT" =~ ^[0-9]+$ ]]
-          item="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")"
-          jq -e '.name=="qingshigao026-exact-three-case-review" and .expired==false and .workflow_run.id==46962049236 and .workflow_run.head_sha=="28140dda68da1c249412650cae92478bcd45535e"' <<< "$item"
-          expected="$(jq -r '.digest | select(test("^sha256:[a-f0-9]{64}$"))|split(":")[1]' <<< "$item")"
-          test -n "$expected"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/prepared.zip"
-          test "$(sha256sum "$RUNNER_TEMP/prepared.zip" | cut -d ' ' -f 1)" = "$expected"
-          unzip -q "$RUNNER_TEMP/prepared.zip" -d "$RUNNER_TEMP/prepared"
-          npm install --no-audit --no-fund
-          node .github/people-preflight/qingshigao026-three-case-starter.mjs "$RUNNER_TEMP/prepared" "$RUNNER_TEMP/reviewer-starter.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: qingshigao026-bounded-three-case-reviewer-starter
-          path: ${{ runner.temp }}/reviewer-starter.json
-          if-no-files-found: error
-          retention-days: 14
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15650710028" --jq '.workflow_run.id==46963441219 and .expired==false and .digest=="sha256:42589237150308e0cc155771c27db7cfb5b92bdcc05b445d032521c0152bda27"' | grep -x true
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15650710028/zip" > "$RUNNER_TEMP/starter.zip"
+          test "$(sha256sum "$RUNNER_TEMP/starter.zip" | cut -d ' ' -f 1)" = 42589237150308e0cc155771c27db7cfb5b92bdcc05b445d032521c0152bda27
+          output=research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/focused-three-case-review
+          mkdir "$output"
+          unzip -p "$RUNNER_TEMP/starter.zip" reviewer-starter.json > "$output/reviewer-starter.json"
+          test "$(wc -c < "$output/reviewer-starter.json")" -eq 10301
+          test "$(sha256sum "$output/reviewer-starter.json" | cut -d ' ' -f 1)" = c854412772e2f23a8a5b9e8184fa3787d9eaeaa5ec3ccaabf6b5031ca771ccba
+          ref=refs/heads/codex/qingshigao026-three-case-review-dispatch
+          test -z "$(git ls-remote --refs origin "$ref")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$output/reviewer-starter.json"
+          git commit -m 'Preserve exact hosted three-case independent review starter'
+          git push origin "HEAD:$ref"
+          git rev-parse HEAD
