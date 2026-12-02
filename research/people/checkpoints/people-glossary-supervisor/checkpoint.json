@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T20:54:44.910487+00:00",
+  "observedAt": "2026-12-02T20:56:41.822558+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -12,7 +12,8 @@
     "chaptersWithPeople": 142,
     "zeroPersonReviews": 15,
     "people": 8865,
-    "totalCorpusChapters": 4099
+    "totalCorpusChapters": 4099,
+    "latestStatusVerifiedAt": "2026-12-02T20:56:37.753596+00:00"
   },
   "beiqishu048": {
     "pr": 5780,
@@ -760,7 +761,18 @@
       ],
       "externalMappedMentionIds": 36,
       "externalMappedClaimIds": 98,
-      "liveVerified": false
+      "liveVerified": false,
+      "qualifiedSteps": {
+        "Verify exact affected chronology, identity, and publication references": "success",
+        "Build and validate the full production website": "",
+        "Verify all fourteen affected website and private ebook contributions": ""
+      }
+    },
+    "avoidableIdChurnCause": {
+      "compactExpansion": "scripts/lib/people-compact.mjs generates mention and claim IDs from position when hydrating compact rows",
+      "proofBinding": "Legacy source evidence and member contract hash rows containing generated IDs",
+      "provenEffect": "Six neighboring proofs needed 36 mention and 98 claim mappings even though their reviewed plan, report, and receipt did not change",
+      "followUp": "Calibrate a versioned proof contract separately from release: retain substantive claim and occurrence evidence and exact witness locators while isolating generated ordinals. Preserve legacy proof bytes and require native replay."
     }
   },
   "regression": {
@@ -790,7 +802,7 @@
       "head": "82c9ff17786e1b1e2bb5dcf49d7d1ce310da6ec3",
       "run": 46967898965,
       "status": "in_progress",
-      "preflightConclusion": null,
+      "preflightConclusion": "success",
       "preflightFileTestsPassed": 5,
       "originalCaptureVerified": true,
       "affectedScopes": [
