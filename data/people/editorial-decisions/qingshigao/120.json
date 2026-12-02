@@ -1,75 +1,329 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "120",
-  "input": {
-    "chapterFingerprint": "sha256:f0cc1e28843661addc570c4de442274d54e1052a0e2bb3113cd7d9b91ade467a",
-    "proposalsFingerprint": "sha256:52e23318711d74563510965bf9ab632ac7af9c563f2af60bfff17606ff28ce06"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-a82e83b4-85a7-4018-b4ce-066ded3d35c7",
-    "runId": "run-eb8502d5-8832-496a-91e6-d156c2acdab6",
-    "completedAt": "2026-08-11T21:08:01.882Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:120:r0001",
-      "unit": {
-        "id": "s0013",
-        "kind": "paragraph-sentence",
-        "blockIndex": 0,
-        "collection": "sentences",
-        "itemIndex": 12
+      "input": {
+        "chapterFingerprint": "sha256:f0cc1e28843661addc570c4de442274d54e1052a0e2bb3113cd7d9b91ade467a",
+        "proposalsFingerprint": "sha256:52e23318711d74563510965bf9ab632ac7af9c563f2af60bfff17606ff28ce06"
       },
-      "field": "idiomatic",
-      "before": "New policies multiplied and officials strained every nerve for gain, while the sage-kings' counsel—to swell the population, lighten consumption, and husband resources in haste—was left unheeded.",
-      "after": "New policies multiplied and officials strained every nerve for gain, while the sage-kings' counsel—to increase the multitude and lessen consumption, to produce with urgency and spend with ease—was left unheeded.",
-      "reason": "为疾用舒 means produce urgently and spend leisurely/with ease; 'husband resources in haste' reverses and conflates the classical pair.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-a82e83b4-85a7-4018-b4ce-066ded3d35c7",
+        "runId": "run-eb8502d5-8832-496a-91e6-d156c2acdab6",
+        "completedAt": "2026-08-11T21:08:01.882Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:120:r0001",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "New policies multiplied and officials strained every nerve for gain, while the sage-kings' counsel—to swell the population, lighten consumption, and husband resources in haste—was left unheeded.",
+          "after": "New policies multiplied and officials strained every nerve for gain, while the sage-kings' counsel—to increase the multitude and lessen consumption, to produce with urgency and spend with ease—was left unheeded.",
+          "reason": "为疾用舒 means produce urgently and spend leisurely/with ease; 'husband resources in haste' reverses and conflates the classical pair.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0002",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "New policies proliferated, and they strove unceasingly to seek profit; yet regarding the way of the ancient sage-kings—to increase the people and reduce consumption, and to use resources sparingly in times of urgency—they were ignorant and did not discuss it.",
+          "after": "New policies proliferated, and they strove unceasingly to seek profit; yet regarding the way of the ancient sage-kings—to increase the people and reduce consumption, and to produce with urgency while spending with ease—they were ignorant and did not discuss it.",
+          "reason": "为疾用舒 is produce-with-urgency and use-with-ease, not 'use resources sparingly in times of urgency'.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:120:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "In s0013, 生眾食寡、為疾用舒 is the classical fiscal pair: increase producers/multitude and lessen consumption, then produce with urgency and spend with ease. The prior idiomatic 'husband resources in haste' conflates and reverses 為疾用舒; the proposed replacement restores that sense without inventing content.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "生眾食寡、為疾用舒"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same focus phrase 為疾用舒 pairs urgent production (為疾) with leisurely spending (用舒). The prior literal 'use resources sparingly in times of urgency' misreads that pair; the proposed 'produce with urgency while spending with ease' matches the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "為疾用舒"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "qingshigao:120:r0002",
-      "unit": {
-        "id": "s0013",
-        "kind": "paragraph-sentence",
-        "blockIndex": 0,
-        "collection": "sentences",
-        "itemIndex": 12
+      "input": {
+        "chapterFingerprint": "sha256:1ac382ed39d56a73595311a142e0dcefd59feeddadbf56285376a59a1a0ab1ec",
+        "proposalsFingerprint": "sha256:9454ddacd8713dd7745a19362bcce121f34f79e6bf0041207f81fb74fa3d6a89"
       },
-      "field": "literal",
-      "before": "New policies proliferated, and they strove unceasingly to seek profit; yet regarding the way of the ancient sage-kings—to increase the people and reduce consumption, and to use resources sparingly in times of urgency—they were ignorant and did not discuss it.",
-      "after": "New policies proliferated, and they strove unceasingly to seek profit; yet regarding the way of the ancient sage-kings—to increase the people and reduce consumption, and to produce with urgency while spending with ease—they were ignorant and did not discuss it.",
-      "reason": "为疾用舒 is produce-with-urgency and use-with-ease, not 'use resources sparingly in times of urgency'.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:120:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "In s0013, 生眾食寡、為疾用舒 is the classical fiscal pair: increase producers/multitude and lessen consumption, then produce with urgency and spend with ease. The prior idiomatic 'husband resources in haste' conflates and reverses 為疾用舒; the proposed replacement restores that sense without inventing content.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0013",
-        "excerpt": "生眾食寡、為疾用舒"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qingshigao 120 reviewer",
+        "model": "composer-2.5",
+        "agentId": "bc-c946e091-98ac-4560-ba33-26a464ad0617",
+        "runId": "run-88e66785-6ea8-4236-8946-3fb6fb6ea6a2",
+        "completedAt": "2026-12-02T12:18:17.957Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:120:r0003",
+          "unit": {
+            "id": "s0001",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Food and Money 1. At the end of the Ming, harsh policies arose one after another; fundraising levies and increased military provisions were imposed, and the people were impoverished while state finances were exhausted.",
+          "after": "Treatise 95. Food and Money, Part 1. At the end of the Ming, harsh policies arose one after another. Special levies and increased military allocations left the people impoverished and the treasury depleted.",
+          "reason": "Pinned Chinese opens with 志九十五 食貨一, not only 食貨一. 籌捐 and 增餉 are distinct fiscal measures; 民窮財困 burdens both populace and state coffers.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0004",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "After the Daoguang and Xianfeng periods, the maritime ban was largely lifted, and the dynasty was beset by one crisis after another.",
+          "after": "From the Daoguang and Xianfeng reigns onward, maritime restrictions were largely lifted, and the state faced one crisis after another.",
+          "reason": "道、咸以降 marks a forward span from those reigns (以降), not a vague “after those periods.” 海禁大開 and 國家多故 match lifted maritime limits and recurring state troubles.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0005",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "The nation's assets were pledged to service foreign loans, and decades of payments still could not clear the debt.",
+          "after": "The state pledged China's assets as collateral to take out foreign loans, and the debt could not be paid off for decades.",
+          "reason": "抵借 is pledge-for-borrowing (以中國所有財產抵借外債), not servicing existing loans. 積數十年不能清償 is decades without clearing the debt, without implying a fixed payment schedule.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0006",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Railways were built, the postal system modernized, telegraph bureaus established, and steam shipping brought into regular service.",
+          "after": "Railways were built, the postal system was reorganized, telegraph bureaus were established, and maritime traffic was opened to seagoing ships.",
+          "reason": "通海舶 refers to seagoing vessels (海舶), parallel to 創鐵路、改郵傳、設電局; the source does not specify steam.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0007",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "New policies proliferated, and they strove unceasingly to seek profit; yet regarding the way of the ancient sage-kings—to increase the people and reduce consumption, and to produce with urgency while spending with ease—they were ignorant and did not discuss it.",
+          "after": "New policies proliferated, and they strove unceasingly for profit. Yet regarding the ancient sage-kings' way—that many should produce wealth and few consume it, that production should be swift and spending slow—they were benighted and did not discuss it.",
+          "reason": "生眾食寡、為疾用舒 abbreviates the fiscal maxim attested in full at Yuanshi 093 s0005 and Songshi 173 s0037 (生之者眾，食之者寡，為之者疾，用之者舒). 昧焉不講 must retain benighted non-discussion, not only “disregard.”",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0008",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "New policies multiplied and officials strained every nerve for gain, while the sage-kings' counsel—to increase the multitude and lessen consumption, to produce with urgency and spend with ease—was left unheeded.",
+          "after": "New policies multiplied and officials strained every nerve for profit, while the sage-kings' counsel went unheeded. Let many produce wealth and few consume it, let production be swift, and let spending be measured.",
+          "reason": "Restore the producer/consumer and fast-production/slow-spending contrast from the abbreviated maxim; 舒 as measured spending aligns with 用之者舒 in the parallel quotations.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:120:r0009",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "For all newly born population, taxation was never increased; moreover, land taxes throughout the empire were universally remitted, again and again.",
+          "after": "No additional tax was ever imposed for increases in the taxable population. Taxes throughout the realm were also remitted universally, a second and even a third time.",
+          "reason": "Pinned s0004: 凡滋生人丁，永不加賦 fixes the Qing rule against raising levies on newly registered population (not a generic “taxation was never increased”). 又普免天下租稅，至再至三 states a universal remission and an explicit second and third round; “again and again” in the current literal drops 至再至三, which the existing idiomatic already renders correctly. Idiomatic left unchanged.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:120:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese opens 志九十五 食貨一; proposed literal matches 籌捐/增餉 and dual 民窮財困 burden on people and treasury.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0001",
+            "excerpt": "志九十五 食貨一 明末，苛政紛起，籌捐增餉，民窮財困。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "以降 correctly rendered as forward span from Daoguang and Xianfeng reigns; 海禁大開 and 國家多故 align with lifted maritime limits and recurring crises—not legendary Tang/Yu.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "道、咸以降，海禁大開，國家多故。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "抵借 is collateralized borrowing, not servicing prior loans; decades without clearing debt matches 積數十年不能清償 without inventing a payment schedule.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0009",
+            "excerpt": "以中國所有財產抵借外債，積數十年不能清償。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "通海舶 parallels 創鐵路、改郵傳、設電局 as opening seagoing traffic; source does not specify steam propulsion.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "以及創鐵路，改郵傳，設電局，通海舶。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Abbreviated 生眾食寡、為疾用舒 expanded consistently with Yuanshi 093 and Songshi 173 parallels; 昧焉不講 as benighted non-discussion is warranted.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "而於古先聖王生眾食寡、為疾用舒之道，昧焉不講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic expansion of the same abbreviated maxim is source-faithful; freestanding English clauses mirror the full fiscal contrast without adding unrepeated doctrine.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "而於古先聖王生眾食寡、為疾用舒之道，昧焉不講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:120:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "永不加賦 targets newly registered population, not all taxation; 至再至三 preserves explicit second and third universal remissions.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0004",
+            "excerpt": "凡滋生人丁，永不加賦，又普免天下租稅，至再至三。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "qingshigao:120:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The same focus phrase 為疾用舒 pairs urgent production (為疾) with leisurely spending (用舒). The prior literal 'use resources sparingly in times of urgency' misreads that pair; the proposed 'produce with urgency while spending with ease' matches the Chinese.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0013",
-        "excerpt": "為疾用舒"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:0cedbbb5811c665902abd371590d46ca9d8e04ff472195206f1d5cafa8551841",
+        "proposalsFingerprint": "sha256:19ee48985ea48d0bfee2a9dfed45c8e9d4398f9837261b43ca7a39957241245c"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qingshigao 120 reviewer",
+        "model": "composer-2.5",
+        "agentId": "bc-c946e091-98ac-4560-ba33-26a464ad0617",
+        "runId": "run-84e6097e-7fcb-48c5-9430-1fc00907c5f4",
+        "completedAt": "2026-12-02T12:25:02.144Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:120:r0010",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Consider—even in the well-governed age of Tang and Yu, in instructing Shun and Yu they earnestly took as a warning: \"When the four seas are destitute, Heaven's blessings will end forever.\"",
+          "after": "Now, in the well-governed age of Tang and Yu, in admonishing Shun and Yu the Great they earnestly took as warning: \"When the four seas are impoverished, Heaven's blessings end forever.\"",
+          "reason": "Pinned s0014 separates two layers: 唐、虞治平之世 names the Yao–Shun golden age by its traditional dynastic designations (陶唐、有虞), not the later Tang dynasty and not Yu the Great (禹). 告舜、禹 names the two addressees, Shun (舜) and Yu (禹); rendering the second addressee as \"Yu the Great\" keeps 禹 distinct from 虞 in the era pair. 諄談以…為戒 preserves earnest warning; the quoted maxim 四海困窮，天祿永終 stays on impoverishment and the end of Heaven's blessings (天祿), not mandate. Idiomatic unchanged.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:120:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal may keep era-layer 唐、虞 as “Tang and Yu” without parenthetic gloss: Chinese already splits era designations (陶唐、有虞) from addressees 告舜、禹. Rendering the second layer “Shun and Yu the Great” disambiguates 禹 from 虞 (homograph Yu in the dyad). 諄諄→earnestly and 天祿→Heaven’s blessings (not mandate) match the sealed text. Prior gloss in the era phrase is optional, not required, given this two-layer structure. Minor: 夫以 as “Now” is weaker than “considering” but not a blocking literal defect.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0014",
+            "excerpt": "夫以唐、虞治平之世，而其告舜、禹也，諄諄以「四海困窮，天祿永終」為戒。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
