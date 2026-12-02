@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T19:10:01.230Z",
+  "observedAt": "2026-12-02T19:18:50.046Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
-    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:777"
+    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:783"
   },
   "live": {
     "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -19,8 +19,9 @@
     "expectedHead": "0214cec8b6793644e4fca09a1f29ad2eb311c139",
     "repairedWebsiteAndEbookPass": true,
     "ebookPeopleChecked": 62,
-    "ci": "No required CI run visible on repaired revision. GitHub Actions incident 121bhnw0ptrb remains unresolved.",
-    "next": "Verify protected CI on this exact revision, then independently verify live chapter contribution after release."
+    "ci": "Protected CI in progress on the repaired website and ebook display revision.",
+    "next": "Verify protected CI on this exact revision, then independently verify live chapter contribution after release.",
+    "protectedRun": 46948691196
   },
   "qingshigao026": {
     "candidate": "6a192c37f4b89256aa861310000bde6013590154",
@@ -31,7 +32,7 @@
     "identityCasesPassed": 23,
     "identityScopes": 8,
     "primaryWitnessesVerified": 99,
-    "pending": "The retained reviewer approved the exact chronology source-pin correction. Native recording and evidence for complete bilingual fidelity remain pending.",
+    "pending": "Corrected chronology passed the hosted native recorder preview. Retained owner is reviewing the missing bilingual fields, then the separate independent reviewer verifies the exact new changes and coverage.",
     "chronologyPreview": {
       "items": 44,
       "people": 16,
@@ -52,7 +53,10 @@
     "chronologyContinuation": {
       "runId": "run-5b15c8ed-71ea-4164-a425-6032eb392ae0",
       "approvedExactCorrection": true,
-      "recorderAdmissionPending": true
+      "recorderAdmissionPending": true,
+      "preparationRun": 46948427928,
+      "nativeMetadataRebindPassed": true,
+      "preparedCanonicalWrites": 0
     },
     "bilingualCoverage": {
       "unitsWithBothEnglishFields": 414,
@@ -70,7 +74,29 @@
         "s0005": "idiomatic outstanding",
         "s0063": "literal outstanding"
       },
-      "sourceFieldDigest": "sha256:bda3e17a68ab9106aa23f14af0f86daaf0d57dcb5afe39010b25b62f70d72710"
+      "sourceFieldDigest": "sha256:bda3e17a68ab9106aa23f14af0f86daaf0d57dcb5afe39010b25b62f70d72710",
+      "evidence": {
+        "commit": "39c1319ded079d5991071dfce6e54af5a8d5a9cf",
+        "pages": 11,
+        "bytes": 149384,
+        "sourceUnits": 414,
+        "outstandingFields": 821,
+        "preservedFields": 7,
+        "allPageDigestsVerified": true
+      },
+      "owner": {
+        "actor": "bc-5782b067-a4f3-49a7-936b-07d6064d1de5",
+        "runId": "run-7b2a234f-57a8-4551-a773-434ab1630a1a",
+        "status": "running",
+        "dispatchCommit": "070b83efb3601851aa24f5fb52b8295921c66444",
+        "returnBranch": "codex/qingshigao026-english-owner-return"
+      }
+    },
+    "supplementalEditorialEvidence": {
+      "commit": "d9033b4233a8c92b03e4a75bd8211225332360bb",
+      "fields": 8,
+      "sha256": "sha256:5911e72791d8d753ef631643cc5d7c7c11f09241bd7a74b32b3e9e642034a726",
+      "acceptancePending": true
     }
   },
   "regression": {
@@ -82,7 +108,8 @@
       "identityCertifiedScopes": 21,
       "requiresSourceReview": true
     },
-    "protectedRunConclusion": "success"
+    "protectedRunConclusion": "success",
+    "fractionPreflight": "0e43a3568656c5c973f7c85b9b1f12b43c465fad"
   },
   "resourcePolicy": "Read-only local checks and GitHub-hosted mutations under the GitHub-only guard. No local builds or worktrees while below local reserve."
 }
