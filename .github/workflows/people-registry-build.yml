@@ -29,7 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           test ! -e public
-          test "$(git rev-parse HEAD^)" = 2f9ec281e0174294193ea9d5f638ce4d42172550
+          test "$(git rev-parse HEAD^)" = 0a8c94ca9e90f9a100e36a394df1ab9154af68ed
+          test "$(git rev-parse HEAD^^)" = 2f9ec281e0174294193ea9d5f638ce4d42172550
           git diff --exit-code "$CONDITIONAL_REVISION" HEAD -- data scripts functions
           npm install --no-audit --no-fund
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15647484997" --jq '.workflow_run.id==46962049236 and .workflow_run.head_sha=="28140dda68da1c249412650cae92478bcd45535e" and .expired==false' | grep -x true
