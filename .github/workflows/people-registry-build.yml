@@ -1,67 +1,53 @@
 name: Remote people registry
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  website-kdp-qualification:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 105
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      TARGET: 732a9b81d8bc17526008bdf2ad1c00dfea88cd28
+      BASE: dd0c9ff802d1a56461a554fa9643e6dd8c0a11ab
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 4
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify pinned source and install dependencies
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          test "$(git rev-parse HEAD^)" = "$TARGET"
+          test "$(git rev-parse HEAD^^^)" = "$BASE"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd, -)" = ".github/people-preflight/jinshu032-056-built-product-proof.mjs,.github/people-preflight/jinshu056-bounded-product-preflight.mjs,.github/workflows/people-registry-build.yml"
+          npm install --no-audit --no-fund
+          node scripts/check-new-people-date-approvals.mjs --base "$BASE"
+          curl -fsS https://24histories.com/data/people/site-status.json > "$RUNNER_TEMP/live-before.json"
+          printf '%s  %s\n' '755d7c8717f60089e0eecee43504ed0c354ca0cc9c4e1fb3305200998af37c53' "$RUNNER_TEMP/live-before.json" | sha256sum -c -
+      - name: Check bounded Jinshu 056 website and KDP rendering
+        run: node .github/people-preflight/jinshu056-bounded-product-preflight.mjs
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshu056-bounded-native-product
+          path: ${{ runner.temp }}/jinshu056-product-preflight.json
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+      - name: Build and verify exact website
+        run: npm run build
+      - name: Verify qualified KDP chapter contribution and website proof
+        run: |
+          node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 032 --out "$RUNNER_TEMP/contribution"
+          node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 056 --out "$RUNNER_TEMP/contribution056"
+          node .github/people-preflight/jinshu032-056-built-product-proof.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jinshu032-056-exact-website-kdp-qualification
+          path: |
+            ${{ runner.temp }}/jinshu032-built-product-proof.json
+            ${{ runner.temp }}/contribution/
+            ${{ runner.temp }}/contribution056/
+            ${{ runner.temp }}/jinshu056-built-product-proof.json
+          if-no-files-found: error
+          retention-days: 14
