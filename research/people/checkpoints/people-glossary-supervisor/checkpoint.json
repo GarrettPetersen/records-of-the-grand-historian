@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T20:00:27.526091+00:00",
+  "observedAt": "2026-12-02T20:02:51.951Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -324,8 +324,15 @@
         "run": 46957695750,
         "attempt": 1,
         "head": "fdca635adb240a37f7879530dd9623dce410d82e",
-        "status": "in_progress",
-        "conclusion": null
+        "status": "completed",
+        "conclusion": "failure",
+        "nativeValidation": {
+          "testsPassed": 20,
+          "externalDependencies": 8,
+          "discrepancies": 0,
+          "passed": true
+        },
+        "terminalFailure": "Artifact upload had the wrong extension. Exact validation output is in the run log."
       },
       "firstHostedOrdinalReplay": {
         "run": 46956644312,
@@ -349,8 +356,8 @@
         "run": 45331566653,
         "attempt": 2,
         "head": "72f3d830f4e8a08031ae259f08c4a5df999e5ff0",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "source": "110c2f92a0e7994af8d9218f76c80ccd72b98d5c",
         "artifactName": "campaign-audited-non-jinshu-identity-evidence",
         "scopes": {
@@ -373,7 +380,27 @@
             "gitBlob": "6caed043c4a2638b84b16c9b01f7661a4493af5c",
             "plan": "sha256:88fc3ce56de79aeef4c7d754025caea9d283982fdfc8287c23fd4e727ebee05f"
           }
-        }
+        },
+        "capturedComponents": [
+          {
+            "path": "research/people/checkpoints/people-glossary-supervisor/recovered-identity-review-components/nanqishu-060.json",
+            "sha256": "b1ee47ba206c28761d904484e5e20008e996ff753b295837caf2ac4ccf44a453",
+            "bytes": 105677,
+            "componentId": "sha256:5fcdf523613b18927894dd7b9c176044849d5b167ba52525c655aa0ed3e0f5e8",
+            "originalCases": 15,
+            "scope": "nanqishu/060",
+            "blob": "bc52e67e9819b51550004689662b62510b91e69f"
+          },
+          {
+            "path": "research/people/checkpoints/people-glossary-supervisor/recovered-identity-review-components/shiji-115.json",
+            "sha256": "b8c511bef544e731a6a53ae023ed182f975dcc03ca928a6ad284c3225c16e9ba",
+            "bytes": 127020,
+            "componentId": "sha256:d289d8fe2c45f245becb60dae65f4b793db8cbf3eb748bbe40deeed1a6067c2a",
+            "originalCases": 22,
+            "scope": "shiji/115",
+            "blob": "1da84ae6586c5c94f55d68e0b78fac74f7659bc3"
+          }
+        ]
       },
       "boundedRegistryRecovery": {
         "run": 46957188120,
