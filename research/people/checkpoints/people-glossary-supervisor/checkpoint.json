@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T19:18:50.046Z",
+  "observedAt": "2026-12-02T19:24:31.587Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
-    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:783"
+    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:787"
   },
   "live": {
     "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -21,7 +21,12 @@
     "ebookPeopleChecked": 62,
     "ci": "Protected CI in progress on the repaired website and ebook display revision.",
     "next": "Verify protected CI on this exact revision, then independently verify live chapter contribution after release.",
-    "protectedRun": 46948691196
+    "protectedRun": 46948691196,
+    "latestGate": {
+      "status": "in_progress",
+      "head": "0214cec8b6793644e4fca09a1f29ad2eb311c139",
+      "fullBuildStartedAt": "2026-12-02T19:21:59Z"
+    }
   },
   "qingshigao026": {
     "candidate": "6a192c37f4b89256aa861310000bde6013590154",
@@ -32,7 +37,7 @@
     "identityCasesPassed": 23,
     "identityScopes": 8,
     "primaryWitnessesVerified": 99,
-    "pending": "Corrected chronology passed the hosted native recorder preview. Retained owner is reviewing the missing bilingual fields, then the separate independent reviewer verifies the exact new changes and coverage.",
+    "pending": "Owner sweep returned. Independent draft preparation active, then reviewer covers both English fields and the focused chronology transition.",
     "chronologyPreview": {
       "items": 44,
       "people": 16,
@@ -42,10 +47,10 @@
     },
     "displayPatch": "e63538495999e581d7946afb6520dcb5f23f0538",
     "measuredCursor": {
-      "finishedRuns": 7,
-      "totalTokens": 26940022,
-      "cacheReadTokens": 24141568,
-      "rawCostCents": 2173.5194,
+      "finishedRuns": 8,
+      "totalTokens": 29911031,
+      "cacheReadTokens": 26583232,
+      "rawCostCents": 2466.0941,
       "billedCents": 0,
       "includedAllowanceUsed": null,
       "scope": "Tracked owner and reviewer runs. Original extraction and chronology costs are additional."
@@ -87,9 +92,29 @@
       "owner": {
         "actor": "bc-5782b067-a4f3-49a7-936b-07d6064d1de5",
         "runId": "run-7b2a234f-57a8-4551-a773-434ab1630a1a",
-        "status": "running",
+        "status": "finished",
         "dispatchCommit": "070b83efb3601851aa24f5fb52b8295921c66444",
-        "returnBranch": "codex/qingshigao026-english-owner-return"
+        "returnBranch": "codex/qingshigao026-english-owner-return",
+        "returnCommit": "ab3289bfd2dd63646bf2482231dc5d59a3df7eb8",
+        "resultSha256": "5417558e6bace7dbaf75fd58a8b1f17775e7f00efb80855bec9dd5f5ebfee0f0",
+        "tokens": 2971009
+      },
+      "draftPreparation": {
+        "run": 46951149500,
+        "revision": "31857df117d186b2d7d2b21945f2f85a92a45636",
+        "pendingRepairCount": 8,
+        "independentCoveragePending": true,
+        "chronologyItems": [
+          "claim-32",
+          "hints-p014"
+        ],
+        "chronologyPeople": [
+          "p014"
+        ],
+        "legacyIdentityChanged": [
+          "qingshigao:026:p014"
+        ],
+        "dossierContractsChanged": 0
       }
     },
     "supplementalEditorialEvidence": {
