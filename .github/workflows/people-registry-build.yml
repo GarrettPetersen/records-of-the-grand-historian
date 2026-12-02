@@ -1,20 +1,20 @@
-name: Bind Qingshigao 026 final native chapter evidence
+name: Recompose Qingshigao 026 affected published identity proofs
 on:
   workflow_dispatch:
 permissions:
   contents: write
   actions: read
 jobs:
-  native-chapter-draft:
+  collateral-proof-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      OUTPUT_REF: refs/heads/codex/qingshigao026-reviewed-native-draft
-      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/reviewed-native-draft
+      OUTPUT_REF: refs/heads/codex/qingshigao026-collateral-native-evidence
+      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/collateral-native-evidence
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 18
+          fetch-depth: 24
           sparse-checkout: |
             .github/people-preflight
             data
@@ -24,15 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify final reviewed evidence and install dependencies
+      - name: Verify scoped replay inputs
         run: |
-          test "$(git rev-parse HEAD^)" = 7be59bbfb8310a0cd39ae0c1c5b4cf5fe816d442
+          test "$(git rev-parse HEAD^)" = daac784e8cbdba4050d4b45d1d1c2c58db75cf87
           test ! -e public
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Compose actual final editorial, date and identity evidence
+      - name: Run native retained proof composition
         run: |
-          node .github/people-preflight/qingshigao026-final-native-draft.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
+          node .github/people-preflight/qingshigao026-collateral-reuse.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
           (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
           cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
           test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
@@ -40,7 +40,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$OUTPUT_DIR"
           git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
-          git commit -m 'Seal Qingshigao 026 final native chapter draft'
+          git commit -m 'Seal Qingshigao 026 collateral native proof replay'
           git push origin "HEAD:$OUTPUT_REF"
           git rev-parse HEAD
           sha256sum "$OUTPUT_DIR/receipt.json"
