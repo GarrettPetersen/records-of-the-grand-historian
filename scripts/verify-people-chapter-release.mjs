@@ -127,6 +127,6 @@ if (batch) {
   const scope = { book, chapter };
   assert(validScope(scope), usage);
   const inputs = chapterIdentityInputs(book, chapter);
-  const receipt = verifyChapter({ ...scope, inputs, out }, loadQualifiedPeopleScope([scope]));
+  const receipt = verifyChapter({ ...scope, inputs, out }, loadQualifiedPeopleScope([scope], { ebookBook: book }));
   console.log(JSON.stringify(receipt));
 }
