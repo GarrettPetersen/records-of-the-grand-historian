@@ -57,6 +57,23 @@ function assertJob(job){
  return job;
 }
 
+function assertNativeReviewCaseScope(job){
+ const cases=job.packet.nativeTransport?.reviewCases;
+ const reviews=job.reportSchema.properties?.reviews;
+ const allowed=reviews?.items?.properties?.caseId?.enum;
+ if(job.kind!=='identity-review'||!Array.isArray(cases)||!Array.isArray(allowed))return;
+ const expected=cases.map(row=>row?.caseId);
+ const matches=ids=>ids.length===expected.length&&new Set(ids).size===expected.length&&expected.every(id=>ids.includes(id));
+ need(expected.length>0&&new Set(expected).size===expected.length&&expected.every(id=>typeof id==='string'&&id.length>0)&&matches(allowed),
+  'Native identity review case enum differs from the sealed transport');
+ need(reviews.minItems===expected.length&&reviews.maxItems===expected.length,
+  'Native identity review count differs from the sealed transport');
+ if(reviews.allOf!==undefined){
+  const required=reviews.allOf.map(rule=>rule.contains?.properties?.caseId?.const);
+  need(matches(required),'Native identity review required case IDs differ from the sealed transport');
+ }
+}
+
 /** Artifact transport only. Neither a shaped report nor finalization grants review approval. */
 export class GrokbotReviewStore{
  constructor(root){this.root=path.resolve(root);}
@@ -70,6 +87,7 @@ export class GrokbotReviewStore{
  }
  register(job){
   assertJob(job);
+  assertNativeReviewCaseScope(job);
   privateDirectory(this.root,{create:true});privateDirectory(this.directory(job.worker),{create:true});
   const lock=path.join(this.directory(job.worker),'.registration.lock');
   const release=acquireProcessRunLock(lock,{label:'GrokBot review registration; inspect preserved owner before retrying',failIfExists:true});

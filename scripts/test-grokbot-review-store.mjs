@@ -80,6 +80,29 @@ test('paging fails before registration for unbound or malformed source selection
   }
   assert.deepEqual(store.list(fixture().worker),[]);
 });
+
+test('native identity registration checks the sealed case enum, count and inherited coverage clauses', t => {
+  const { store } = setup(t);
+  const ids = ['current-one', 'current-two'];
+  const coverage = id => ({ contains: { type: 'object', required: ['caseId'], properties: { caseId: { const: id } } } });
+  const job = { ...fixture(), kind: 'identity-review', packet: { nativeTransport: { reviewCases: ids.map(caseId => ({ caseId })) } },
+    reportSchema: { type: 'object', additionalProperties: false, required: ['reviews'], properties: { reviews: {
+      type: 'array', minItems: 2, maxItems: 2,
+      items: { type: 'object', required: ['caseId'], properties: { caseId: { enum: ids } } },
+      allOf: ids.map(coverage),
+    } } } };
+  for (const [change, expected] of [
+    [reviews => { reviews.allOf = ['old-one', 'old-two'].map(coverage); }, /required case IDs/u],
+    [reviews => { reviews.allOf[1] = coverage(ids[0]); }, /required case IDs/u],
+    [reviews => { reviews.items.properties.caseId.enum = ['current-one', 'old-two']; }, /case enum/u],
+    [reviews => { reviews.maxItems = 3; }, /review count/u],
+  ]) {
+    const stale = structuredClone(job);
+    change(stale.reportSchema.properties.reviews);
+    assert.throws(() => store.register(stale), expected);
+  }
+  assert.equal(store.register(job).id, job.id);
+});
 test('wrong identity, seal, schema and report kind preserve the original report',t=>{
  const {store}=setup(t),job=fixture();store.register(job);
  for(const mutate of [r=>r.packetSha256='0'.repeat(64),r=>r.reviewer.agentId='author-agent',r=>r.result.verdict='invented',r=>r.result.extra=true,r=>r.extra=true]){const r=report(job);mutate(r);assert.throws(()=>store.submit(job,r));}
