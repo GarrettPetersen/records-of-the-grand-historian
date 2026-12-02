@@ -1,21 +1,22 @@
-name: Qingshigao 026 hosted review preflight
+name: Prepare Qingshigao 026 native review evidence
 on:
   workflow_dispatch:
     inputs:
-      before_artifact:
+      candidate_artifact:
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  closure-preflight:
+  native-review-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
-      BEFORE_ARTIFACT: ${{ inputs.before_artifact }}
-      EXPECTED_PARENT: 1c7888a9a40197080d1af24ea974eece6d88c515
+      ARTIFACT: ${{ inputs.candidate_artifact }}
+      EXACT_CANDIDATE: 6a192c37f4b89256aa861310000bde6013590154
+      OUTPUT_REF: refs/heads/codex/qingshigao026-native-review-evidence
+      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/native-review-evidence
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,38 +30,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify the conditional candidate and install exact runtime
+      - name: Verify candidate and install dependencies
         run: |
-          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD^)" = "$EXACT_CANDIDATE"
           test ! -e public
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd, -)" = ".github/people-preflight/qingshigao026-native-review-packets.mjs,.github/workflows/people-registry-build.yml"
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Authenticate exact hosted baseline
+      - name: Authenticate the hosted candidate evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$BEFORE_ARTIFACT" =~ ^[1-9][0-9]*$ ]]
-          baseline=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BEFORE_ARTIFACT")
-          jq -e '.name == "qingshigao026-scoped-accepted-registry" and .expired == false and .workflow_run.id == 46937729086 and .workflow_run.head_sha == "6746d21e858a3d1c69c027202c424a481978108e"' <<< "$baseline"
-          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$baseline")
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BEFORE_ARTIFACT/zip" > "$RUNNER_TEMP/baseline.zip"
-          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/baseline.zip" | sha256sum -c -
-          mkdir "$RUNNER_TEMP/baseline"
-          unzip -q "$RUNNER_TEMP/baseline.zip" -d "$RUNNER_TEMP/baseline"
-          (cd "$RUNNER_TEMP/baseline" && sha256sum -c SHA256SUMS)
-      - name: Compile one provisional registry on GitHub
+          [[ "$ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+          built=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/46941771393")
+          jq -e --arg candidate "$EXACT_CANDIDATE" '.status == "completed" and .conclusion == "success" and .head_sha == $candidate' <<< "$built"
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")
+          jq -e --arg candidate "$EXACT_CANDIDATE" '.name == "qingshigao026-provisional-review-evidence" and .expired == false and .workflow_run.id == 46941771393 and .workflow_run.head_sha == $candidate' <<< "$artifact"
+          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$artifact")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/evidence.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/evidence.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/evidence"
+          unzip -q "$RUNNER_TEMP/evidence.zip" -d "$RUNNER_TEMP/evidence"
+          (cd "$RUNNER_TEMP/evidence" && sha256sum -c SHA256SUMS)
+      - name: Prepare native review parts and immutable GitHub handoff
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" --revision "$GITHUB_SHA"
-      - name: Replay source, date-row and membership closure
-        run: |
-          node .github/people-preflight/qingshigao026-review-preflight.mjs "$GITHUB_SHA" \
-            "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" "$RUNNER_TEMP/selected" "$RUNNER_TEMP/baseline/projection.json"
-          (cd "$RUNNER_TEMP/selected" && sha256sum ./*.json > SHA256SUMS)
-          cat "$RUNNER_TEMP/selected/candidate-preflight.json" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: qingshigao026-provisional-review-evidence
-          path: ${{ runner.temp }}/selected/
-          if-no-files-found: error
-          retention-days: 3
+          node .github/people-preflight/qingshigao026-native-review-packets.mjs "$RUNNER_TEMP/evidence" "$GITHUB_WORKSPACE/$OUTPUT_DIR"
+          (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
+          cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
+          test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$OUTPUT_DIR"
+          git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
+          git commit -m 'Seal Qingshigao 026 native review evidence'
+          git push origin "HEAD:$OUTPUT_REF"
+          git rev-parse HEAD
+          sha256sum "$OUTPUT_DIR/manifest.json"
