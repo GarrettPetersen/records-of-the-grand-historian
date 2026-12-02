@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T19:46:57.185Z",
+  "observedAt": "2026-12-02T19:55:21.568Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
-    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:793"
+    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:797"
   },
   "live": {
     "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -319,7 +319,58 @@
         "focusedTestsPassed": 15,
         "verifiedAgainstOriginalFingerprints": 8,
         "fullMembershipReplayPending": true
+      },
+      "hostedOrdinalReplay": {
+        "run": 46956644312,
+        "attempt": 1,
+        "head": "96d6c5411f9df09922b1713747d0649ad00bc83c",
+        "status": "completed",
+        "conclusion": "failure"
       }
+    },
+    "olderMembershipProofRecovery": {
+      "rationale": "Recover exact historical packets after original artifact expiry; verify archived digests before using evidence in native proof composition. Keep targeted changed membership decisions separate from generated-ID replay.",
+      "originalMembershipReplay": {
+        "run": 46954914209,
+        "resultCommit": "416b7aac85123ecdc9d299c80b06b0181f7eeb49",
+        "readyScopes": [
+          "chenshu/030",
+          "shiji/051"
+        ]
+      },
+      "originalPreparationRerun": {
+        "run": 45331566653,
+        "attempt": 2,
+        "head": "72f3d830f4e8a08031ae259f08c4a5df999e5ff0",
+        "status": "in_progress",
+        "conclusion": null,
+        "source": "110c2f92a0e7994af8d9218f76c80ccd72b98d5c",
+        "artifactName": "campaign-audited-non-jinshu-identity-evidence",
+        "scopes": {
+          "nanqishu/060": "a3480390fcf7c144ec465d206b6d0519bd2dba14cc3d278f022708d12d240e2e",
+          "shiji/115": "d61449f09ca1690436f94fb0975d96394f5b7e3abe352fb14706101bb78d0fb7"
+        }
+      },
+      "boundedRegistryRecovery": {
+        "run": 46957188120,
+        "attempt": 1,
+        "head": "d0cf2914872cd08e9485e48edf5cbe317781f8a2",
+        "status": "in_progress",
+        "conclusion": null,
+        "source": "a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9",
+        "historicalRegistryRun": 45362321360,
+        "artifactName": "exact-historical-identity-source-packets",
+        "scopes": {
+          "hanshu/091": "ab47b0709537f009006594e39c863a0293104381a351d0bfb5f9d2b8de13f1cb",
+          "shiji/098": "c82ccb6b3ab36bd04227bba0e2ebc56a5912c5481e8ddd8582dd6ee0cc8577d6"
+        }
+      },
+      "pendingArchiveSearch": {
+        "scope": "shiji/084",
+        "plan": "sha256:467dd42e0f474b79e04c96b20c3998f4e25a70ee012695fd1fd8481bc7fcf01c",
+        "historicalProofCommit": "1c62a2f2c0db537c3cc659928d45a91898593f85"
+      },
+      "grantsApproval": false
     }
   },
   "regression": {
