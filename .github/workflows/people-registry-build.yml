@@ -1,70 +1,117 @@
-name: Remote people registry
-
+name: Qualify exact Qingshigao 026 release candidate
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
+env:
+  APPROVAL_BASE: 0214cec8b6793644e4fca09a1f29ad2eb311c139
+  MASTER_BEFORE: 6045fd7af8d7fc711e51da285a26f7f27f0b9402
 jobs:
-  registry:
+  assemble:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      revision: ${{ steps.assemble.outputs.revision }}
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 3
+          sparse-checkout: |
+            data/people/identity-reviews
+      - name: Assemble only approved source and proof bytes on a private candidate branch
+        id: assemble
+        run: |
+          set -euo pipefail
+          parent="$(git rev-parse HEAD^)"
+          test "$(git rev-parse HEAD^^)" = "$APPROVAL_BASE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" = "$MASTER_BEFORE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/5780" --jq .head.sha)" = "$APPROVAL_BASE"
+          verify_archive() {
+            local id="$1" expected="$2" dest="$RUNNER_TEMP/$1.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dest"
+            test "$(sha256sum "$dest" | cut -d ' ' -f 1)" = "$expected"
+          }
+          verify_archive 15649500009 0db03735e30a97268d565fd2378d430455e89cc312f1f957234da09455d12946
+          verify_archive 15647473540 27df710b9273c99c2abe0fdc4232eb2c6b13b1d306b14f5c95c6ef5f6c183888
+          verify_archive 15653225941 229f5d912653ecc4faec11133743c8811ee1d79ccadf91ca4b14da786a85e440
+          git switch --detach "$parent"
+          install_proof() {
+            local id="$1" book="$2" chapter="$3" expected="$4"
+            local zip="$RUNNER_TEMP/$id.zip"
+            local entry
+            entry="$(unzip -Z1 "$zip" | awk -F/ -v name="$book-$chapter-identity-review.json" '$NF==name{print $0; n++} END{if(n!=1) exit 1}')"
+            local file="data/people/identity-reviews/$book/$chapter.json"
+            unzip -p "$zip" "$entry" > "$file"
+            test "$(sha256sum "$file" | cut -d ' ' -f 1)" = "$expected"
+            jq -e --arg book "$book" --arg chapter "$chapter" '.kind=="chapter-identity-review-composition" and .scope=={book:$book,chapter:$chapter}' "$file" >/dev/null
+            git add -- "$file"
+          }
+          install_proof 15649500009 nanqishu 060 79edf840b48cabd24dfc8803dee8e98708499af5aca88fe9a5a43877c31ae713
+          install_proof 15649500009 shiji 115 0a87d117539e01a56386be9ff560526c0aef8bff91e4285e4dfb20bfc4e7ee22
+          install_proof 15647473540 shiji 098 e89b3ae00013fb21e27cb6cf156a570e48f3f1235b663d981f0674895b39065b
+          install_proof 15653225941 hanshu 091 5427267ff2bb7598e8ef83a3a87a8e101df3376b1496d2115024d069ad5d0324
+          install_proof 15653225941 shiji 084 2f6d41fc0b74d4ee8825a0a507cbe2915d3a9d65e66681a03d89a0e1d0fd4da5
+          test "$(git diff --cached --name-only | wc -l)" -eq 5
+          ref=refs/heads/codex/qingshigao026-exact-conditional-release
+          test -z "$(git ls-remote --refs origin "$ref")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Install five independently validated collateral identity proofs'
+          revision="$(git rev-parse HEAD)"
+          test "$(git diff --name-only "$APPROVAL_BASE" "$revision" | wc -l)" -eq 24
+          test -z "$(git diff --name-only "$APPROVAL_BASE" "$revision" -- .github)"
+          git push origin "HEAD:$ref"
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+          echo "Exact release candidate $revision"
+  qualify:
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CANDIDATE: ${{ needs.assemble.outputs.revision }}
+      NODE_OPTIONS: --max-old-space-size=6144
+      PEOPLE_SITE_QUALIFICATION_TIMING: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.assemble.outputs.revision }}
+          fetch-depth: 3
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify exact affected chronology, identity, and publication references
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^^)" = "$APPROVAL_BASE"
+          npm install --no-audit --no-fund
+          npm run people:preflight:self-test
+          node --test scripts/test-people-chapter-identity.mjs scripts/test-people-identity-dependencies.mjs
+          node scripts/check-people-identity-dependencies.mjs --chapter qingshigao:026 --strict
+          node scripts/check-people-identity-dependencies.mjs --base "$APPROVAL_BASE"
+          node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
+          node scripts/inspect-people-date-witnesses.mjs --base "$APPROVAL_BASE"
+          node scripts/preflight-people-source-references.mjs --base "$APPROVAL_BASE"
+      - name: Build and validate the full production website
+        run: npm run build
+      - name: Verify all fourteen affected website and private ebook contributions
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          scopes="$RUNNER_TEMP/changed-people-scopes.json"
+          node scripts/plan-people-release-contributions.mjs --base "$APPROVAL_BASE" --head "$CANDIDATE" --status public/data/people/site-status.json > "$scopes"
+          jq -e 'length==14' "$scopes"
+          node scripts/verify-people-chapter-release.mjs --batch "$scopes" --out "$RUNNER_TEMP/contributions" --website-root public
+          cp "$scopes" "$RUNNER_TEMP/contributions/expected-scopes.json"
+          jq -n --arg head "$CANDIDATE" --arg base "$APPROVAL_BASE" '{candidate:$head,conditionalBase:$base,scopeCount:14,published:false}' > "$RUNNER_TEMP/contributions/candidate.json"
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: qingshigao026-conditional-affected-chapter-contributions
+          path: ${{ runner.temp }}/contributions/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 30
