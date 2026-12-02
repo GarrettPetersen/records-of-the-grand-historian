@@ -1,36 +1,49 @@
-name: Checkpoint exact three-case reviewer prompt evidence
+name: Validate the captured three-case identity review
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
-  checkpoint:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=4096
+      CONDITIONAL_REVISION: 28140dda68da1c249412650cae92478bcd45535e
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 32
           sparse-checkout: |
+            .github/people-preflight
+            data
+            functions
+            scripts
             research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202
-      - name: Verify exact hosted starter and preserve a Git checkpoint
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Authenticate provider and packet evidence then replay native validation
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15650710028" --jq '.workflow_run.id==46963441219 and .expired==false and .digest=="sha256:42589237150308e0cc155771c27db7cfb5b92bdcc05b445d032521c0152bda27"' | grep -x true
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15650710028/zip" > "$RUNNER_TEMP/starter.zip"
-          test "$(sha256sum "$RUNNER_TEMP/starter.zip" | cut -d ' ' -f 1)" = 42589237150308e0cc155771c27db7cfb5b92bdcc05b445d032521c0152bda27
-          output=research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/focused-three-case-review
-          mkdir "$output"
-          unzip -p "$RUNNER_TEMP/starter.zip" reviewer-starter.json > "$output/reviewer-starter.json"
-          test "$(wc -c < "$output/reviewer-starter.json")" -eq 10301
-          test "$(sha256sum "$output/reviewer-starter.json" | cut -d ' ' -f 1)" = c854412772e2f23a8a5b9e8184fa3787d9eaeaa5ec3ccaabf6b5031ca771ccba
-          ref=refs/heads/codex/qingshigao026-three-case-review-dispatch
-          test -z "$(git ls-remote --refs origin "$ref")"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "$output/reviewer-starter.json"
-          git commit -m 'Preserve exact hosted three-case independent review starter'
-          git push origin "HEAD:$ref"
-          git rev-parse HEAD
+          test ! -e public
+          test "$(git rev-parse HEAD^)" = 2f9ec281e0174294193ea9d5f638ce4d42172550
+          git diff --exit-code "$CONDITIONAL_REVISION" HEAD -- data scripts functions
+          npm install --no-audit --no-fund
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15647484997" --jq '.workflow_run.id==46962049236 and .workflow_run.head_sha=="28140dda68da1c249412650cae92478bcd45535e" and .expired==false' | grep -x true
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15647484997/zip" > "$RUNNER_TEMP/packet.zip"
+          test "$(sha256sum "$RUNNER_TEMP/packet.zip" | cut -d ' ' -f 1)" = 822a9a7b6f490f98d6ef962e9e9ee23362952486ea0aa8495ecebc45c1888964
+          unzip -q "$RUNNER_TEMP/packet.zip" -d "$RUNNER_TEMP/packet"
+          root="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          registry="$root/$CONDITIONAL_REVISION"
+          mkdir -p "$root" "$RUNNER_TEMP/validated"
+          node scripts/people-identity-registry-worker.mjs --out "$registry" --revision "$CONDITIONAL_REVISION"
+          node .github/people-preflight/qingshigao026-three-case-native-return.mjs "$RUNNER_TEMP/packet" "$registry" "$RUNNER_TEMP/validated"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qingshigao026-three-case-native-validated-reviews
+          path: ${{ runner.temp }}/validated/
+          if-no-files-found: error
+          retention-days: 14
