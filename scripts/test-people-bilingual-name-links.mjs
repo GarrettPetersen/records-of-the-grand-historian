@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exactSpanAt } from './lib/people-content.mjs';
-import { screenBilingualNameLinks } from './screen-people-bilingual-name-links.mjs';
+import { screenBilingualNameLinks, screenPlaceNameLinks } from './screen-people-bilingual-name-links.mjs';
 
 function mention(unit, person, language, exact, occurrence = 0, kind = 'personal-name') {
   return { unit: { id: unit.id }, person, kind, spans: {
@@ -47,4 +47,25 @@ test('requires an opposite-language link in the same unit and ignores generic ti
     mention(one, 'b', 'en', 'His Lordship', 0, 'title-reference'),
     mention(three, 'b', 'zh', '綽', 0, 'title-reference')];
   assert.deepEqual(screenBilingualNameLinks([one, two, three], exact), []);
+});
+
+test('flags the place named Lingyang without flagging the empress’s name', () => {
+  const bio = { id: 's0044', zh: '成恭杜皇后諱陵陽', en: 'Empress Du’s personal name was Lingyang.' };
+  const county = { id: 's0050', zh: '改宣城陵陽縣為廣陽縣。', en: 'Lingyang county in Xuancheng commandery was renamed Guangyang.' };
+  const evidence = [mention(bio, 'p020', 'zh', '陵陽'), mention(bio, 'p020', 'en', 'Lingyang'), mention(county, 'p020', 'en', 'Lingyang')];
+  const findings = screenPlaceNameLinks([bio, county], evidence);
+  assert.deepEqual(findings.map(({ unit, exact, context }) => [unit, exact, context]), [['s0050', 'Lingyang', 'english-place-suffix']]);
+  assert.deepEqual(screenPlaceNameLinks([bio, county], evidence.slice(0, -1)), []);
+});
+
+test('flags Gaoping as an origin qualifier while keeping a recommendation title distinct', () => {
+  const unit = { id: 's0181', zh: '統舉高平郗鑒為賢良，陳留阮修為直言，濟北程收為方正，時以為知人。',
+    en: 'Jiang Tong recommended Xi Jian of Gaoping as worthy and excellent, Ruan Xiu of Chenliu as candid critic, and Cheng Shou of Jibei as upright and incorrupt.' };
+  const tags = [mention(unit, 'p073', 'zh', '郗鑒'), mention(unit, 'p073', 'en', 'Xi Jian'),
+    mention(unit, 'p073', 'zh', '高平', 0, 'title-reference'), mention(unit, 'p073', 'en', 'Gaoping', 0, 'title-reference'),
+    mention(unit, 'p073', 'zh', '賢良', 0, 'title-reference'), mention(unit, 'p073', 'en', 'worthy and excellent', 0, 'title-reference')];
+  const findings = screenPlaceNameLinks([unit], tags);
+  assert.deepEqual(findings.map(({ unit, exact, context, pairedChinese }) => [unit, exact, context, pairedChinese.exact]),
+    [['s0181', 'Gaoping', 'bilingual-origin-qualifier', '高平']]);
+  assert.deepEqual(screenPlaceNameLinks([unit], tags.filter(row => row.spans.zh[0]?.exact !== '高平')), []);
 });

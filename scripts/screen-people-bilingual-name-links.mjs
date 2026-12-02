@@ -9,6 +9,7 @@ import { validateCompactPeopleExtraction, validatePeopleExtraction } from './val
 const languages = ['zh', 'en'];
 const personalKinds = new Set(['personal-name', 'courtesy-name', 'childhood-name', 'religious-name', 'style-name']);
 const word = /[\p{L}\p{M}\p{N}]/u;
+const placeSuffix = /^\s+(?:county|commandery|prefecture|province|district)\b/iu;
 const key = (language, exact) => `${language}\0${exact}`;
 const intersects = (span, candidate) => span.startCodePoint < candidate.endCodePoint && span.endCodePoint > candidate.startCodePoint;
 
@@ -78,6 +79,41 @@ export function screenBilingualNameLinks(units, mentions) {
   return results;
 }
 
+export function screenPlaceNameLinks(units, mentions) {
+  const byUnit = new Map();
+  for (const mention of mentions) {
+    if (!personalKinds.has(mention.kind) && mention.kind !== 'title-reference') continue;
+    const unitId = mention.unit.id;
+    if (!byUnit.has(unitId)) byUnit.set(unitId, []);
+    for (const language of languages) for (const span of mention.spans[language]) {
+      byUnit.get(unitId).push({ person: mention.person, kind: mention.kind, language, ...span });
+    }
+  }
+  const findings = [];
+  for (const unit of units) {
+    const spans = byUnit.get(unit.id);
+    if (!spans?.length) continue;
+    const english = codePoints(unit.en);
+    for (const span of spans.filter(span => span.language === 'en')) {
+      if (placeSuffix.test(english.slice(span.endCodePoint).join(''))) {
+        findings.push({ unit: unit.id, ...span, context: 'english-place-suffix' });
+        continue;
+      }
+      if (span.kind !== 'title-reference') continue;
+      const samePerson = spans.filter(other => other.person === span.person);
+      const ofPhrase = samePerson.some(name => name.language === 'en' && personalKinds.has(name.kind) &&
+        name.endCodePoint < span.startCodePoint && /^\s+of\s+$/iu.test(english.slice(name.endCodePoint, span.startCodePoint).join('')));
+      if (!ofPhrase) continue;
+      for (const prefix of samePerson.filter(other => other.language === 'zh' && other.kind === 'title-reference')) {
+        if (samePerson.some(name => name.language === 'zh' && personalKinds.has(name.kind) && prefix.endCodePoint === name.startCodePoint)) {
+          findings.push({ unit: unit.id, ...span, context: 'bilingual-origin-qualifier', pairedChinese: prefix });
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values: { book, chapter, source, extraction } } = parseArgs({ options: {
     book: { type: 'string' }, chapter: { type: 'string' }, source: { type: 'string' }, extraction: { type: 'string' },
@@ -91,5 +127,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const validate = raw.schemaVersion === 2 ? validateCompactPeopleExtraction : validatePeopleExtraction;
   const { normalized } = validate(raw, packet, { strictAliasDispositions: true });
   console.log(JSON.stringify({ scope: `${book}/${chapter}`, unitsChecked: packet.units.length,
-    requiresSourceReview: true, findings: screenBilingualNameLinks(packet.units, normalized.mentions) }, null, 2));
+    requiresSourceReview: true, findings: screenBilingualNameLinks(packet.units, normalized.mentions),
+    suspectExistingLinks: screenPlaceNameLinks(packet.units, normalized.mentions) }, null, 2));
 }

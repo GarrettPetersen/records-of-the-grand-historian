@@ -69,9 +69,11 @@ Before sealing the final chapter review, run
 `node scripts/screen-people-bilingual-name-links.mjs --book BOOK --chapter NNN`.
 For private candidates, also supply `--source FILE --extraction FILE`. The
 read-only screen lists unlinked exact names anchored by a link in the other
-language of the same unit. Verify the local source before adding spans, since
-place names and homonyms can match too. Consolidate confirmed hits into one
-scoped repair and preserve approvals for unaffected evidence.
+language of the same unit. It also flags existing links before an explicit
+English place suffix and paired source and translation origin qualifiers
+such as Gaoping in Xi Jian of Gaoping. Verify the local source before
+changing spans. Consolidate confirmed hits into one scoped repair and
+preserve approvals for unaffected evidence.
 
 ## One independent final reviewer, explicit native reports
 
