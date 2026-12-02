@@ -17,6 +17,21 @@ function linkRow(document,node,anchor){
 }
 const expectedRows=(marks,byId)=>marks.flatMap(({unitId,language,html})=>{
  const d=load(html);
+ const wang='per_CADBG3V10JZ8ZAB1CMQ1';
+ for(const unit of ['s0019','s0020','s0052','s0053']){
+  for(const [lang,label] of [['en','Wang Qianyu'],['zh','王虔裕']]){
+   const anchors=d('#'+lang+'-'+unit+' a[data-person-id="'+wang+'"]');
+   assert.equal(anchors.length,1);
+   assert.equal(text(d,anchors[0],lang),label);
+  }
+ }
+ const qian='per_56WGYTJ4JW9FDC5HVQQ2';
+ const retained=d('#zh-s0054 a[data-person-id="'+qian+'"]');
+ assert.equal(retained.length,1);
+ assert.equal(text(d,retained[0],'zh'),'遷');
+ d(retained[0]).prepend('【checked】');
+ assert(d('#zh-s0054').text().replace(/\s/gu,'').includes('以【checked】遷'));
+ d(retained[0]).text('遷');
  return d(selector).toArray().map(node=>{
   const row=linkRow(d,node,language+'-'+unitId);
   assert(byId.has(row.id));
@@ -86,6 +101,9 @@ if(mode==='archive'){
  const verified=read(input),byId=new Map(Object.entries(verified.profileIdsBySlug).map(([slug,id])=>[id,slug]));
  assert.equal(verified.revision,audit.revision); assert.equal(verified.chapterSha256,audit.chapterHtmlSha256);
  assert.equal(verified.profiles,92);
+ const redirect=await fetch(origin+profileRoute(audit.redirect.from),{redirect:'manual',signal:AbortSignal.timeout(25000)});
+ assert.equal(redirect.status,301);
+ assert.equal(new URL(redirect.headers.get('location'),origin).href,origin+profileRoute(audit.redirect.to));
  const [statusBytes,chapter,sitemap,searchIndex]=await Promise.all([statusRoute,route,'/sitemap.xml','/data/people/search/index.json'].map(network));
  const status=checkedStatus(statusBytes,audit);
  assert.equal(sha(chapter),audit.chapterHtmlSha256);
@@ -122,5 +140,5 @@ if(mode==='archive'){
  console.log(JSON.stringify({scope:'jiuwudaishi/062',revision:audit.revision,projection:audit.projection,links:actual.length,
   backlinks:reciprocal,profiles,searchEntries:profiles,sitemapEntries:profiles,siteStatusSha256:audit.siteStatusSha256,
   chapterHtmlSha256:audit.chapterHtmlSha256,nonemptyChapters:audit.nonemptyChapters,zeroPersonReviews:audit.zeroPersonReviews,
-  totalProfiles:routes.length,checkedAt:new Date().toISOString()}));
+  totalProfiles:routes.length,verifiedRedirect:audit.redirect,checkedAt:new Date().toISOString()}));
 }else throw Error('Expected archive or live verification mode');
