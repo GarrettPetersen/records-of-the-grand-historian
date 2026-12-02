@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T21:01:04.854136+00:00",
+  "observedAt": "2026-12-02T21:02:56.658029+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -862,6 +862,52 @@
       "datePeople": 16,
       "identityDecisions": 16,
       "identityUncertaintyRetained": 13
+    },
+    "historicalExtractionUsage": {
+      "sourceRevision": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+      "evidence": "Each of the two native extraction chunk run IDs matched exactly one entry in Cursor getUsage. Neither corresponding agent exposes another run. This does not establish that no attempt used a separate agent.",
+      "runs": [
+        {
+          "chunk": "001",
+          "agent": "bc-068fe9a1-8943-4eb4-ad15-4940bfcbdb21",
+          "run": "run-2e30c8c5-4301-40a0-a73d-83494c20932f",
+          "inputTokens": 189704,
+          "cacheReadTokens": 1261312,
+          "outputTokens": 42464,
+          "totalTokens": 1493480,
+          "rawCostCents": 126.4848,
+          "chargedCents": 0
+        },
+        {
+          "chunk": "002",
+          "agent": "bc-72b7f645-c2ee-4806-801f-3f20e6033450",
+          "run": "run-a52f3332-55f4-49fc-9a4e-d6bf49f16579",
+          "inputTokens": 136634,
+          "cacheReadTokens": 495232,
+          "outputTokens": 5577,
+          "totalTokens": 637443,
+          "rawCostCents": 55.4346,
+          "chargedCents": 0
+        }
+      ],
+      "total": {
+        "inputTokens": 326338,
+        "cacheReadTokens": 1756544,
+        "outputTokens": 48041,
+        "totalTokens": 2130923,
+        "rawCostCents": 181.9194,
+        "chargedCents": 0
+      }
+    },
+    "measuredRetainedChapterCostLowerBound": {
+      "finishedRuns": 11,
+      "totalTokens": 34151866,
+      "cacheReadTokens": 30220864,
+      "rawCostCents": 2830.6711,
+      "chargedCents": 0,
+      "includedAllowanceUsed": null,
+      "extractionFractionOfMeasuredTokens": 0.0624,
+      "limitations": "Original independent chronology is recorded as a manual Codex audit without provider run IDs. This total covers the two exact original extraction chunks and nine tracked continuation runs. Other traceable collateral/focused costs are reported separately until the complete run ID inventory can be deduplicated. Included allowance units are unavailable."
     }
   },
   "regression": {
