@@ -1,47 +1,47 @@
-name: Prepare Qingshigao 026 residual identity packets
+name: Render the bounded Qingshigao 026 identity reviewer starter
 on:
   workflow_dispatch:
+    inputs:
+      artifact:
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
-  prepare:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      NODE_OPTIONS: --max-old-space-size=4096
+      ARTIFACT: ${{ inputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 32
           sparse-checkout: |
             .github/people-preflight
-            data
-            functions
             scripts
-            research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202
+            functions
+            data/people/config.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify immutable inputs and build the conditional registry
+      - name: Render and validate three review cases
         run: |
           set -euo pipefail
-          test ! -e public
-          test "$(git rev-parse HEAD^)" = 707c20b1c967883ef6f21633e3970600dcf7e0af
+          [[ "$ARTIFACT" =~ ^[0-9]+$ ]]
+          item="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")"
+          jq -e '.name=="qingshigao026-exact-three-case-review" and .expired==false and .workflow_run.id==46962049236 and .workflow_run.head_sha=="28140dda68da1c249412650cae92478bcd45535e"' <<< "$item"
+          expected="$(jq -r '.digest | select(test("^sha256:[a-f0-9]{64}$"))|split(":")[1]' <<< "$item")"
+          test -n "$expected"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/prepared.zip"
+          test "$(sha256sum "$RUNNER_TEMP/prepared.zip" | cut -d ' ' -f 1)" = "$expected"
+          unzip -q "$RUNNER_TEMP/prepared.zip" -d "$RUNNER_TEMP/prepared"
           npm install --no-audit --no-fund
-          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15647711542/zip > "$RUNNER_TEMP/recovered.zip"
-          test "$(sha256sum "$RUNNER_TEMP/recovered.zip" | cut -d ' ' -f 1)" = 0417727d82a0c767f8c68b8fa55b947688531e90278aa66a10b912c147b54bf8
-          mkdir -p "$RUNNER_TEMP/recovered/hanshu-091"
-          unzip -p "$RUNNER_TEMP/recovered.zip" hanshu-091-source-review-packet.json > "$RUNNER_TEMP/recovered/hanshu-091/source-review-packet.json"
-          root="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
-          registry="$root/$GITHUB_SHA"
-          mkdir -p "$root"
-          node scripts/people-identity-registry-worker.mjs --out "$registry" --revision "$GITHUB_SHA"
-          node .github/people-preflight/qingshigao026-three-case-review.mjs "$RUNNER_TEMP/retained" "$RUNNER_TEMP/recovered" "$registry" "$RUNNER_TEMP/three-case-review"
+          node .github/people-preflight/qingshigao026-three-case-starter.mjs "$RUNNER_TEMP/prepared" "$RUNNER_TEMP/reviewer-starter.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: qingshigao026-exact-three-case-review
-          path: ${{ runner.temp }}/three-case-review/
+          name: qingshigao026-bounded-three-case-reviewer-starter
+          path: ${{ runner.temp }}/reviewer-starter.json
           if-no-files-found: error
           retention-days: 14
