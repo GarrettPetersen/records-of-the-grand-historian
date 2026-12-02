@@ -1,70 +1,60 @@
-name: Remote people registry
-
+name: Recover two exact historical identity source packets
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  recover-reviewed-packets:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      SOURCE: a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Recreate historical registry and check exact archived source hashes
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          root="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export REGISTRY="$root/$SOURCE"
+          mkdir -p "$root" "$RUNNER_TEMP/verified-packets"
+          node scripts/people-identity-registry-worker.mjs --out "$REGISTRY" --revision "$SOURCE"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { prepareChapterIdentityReview } from './scripts/prepare-people-chapter-identity.mjs';
+          const scopes = [
+            ['hanshu', '091', 'ab47b0709537f009006594e39c863a0293104381a351d0bfb5f9d2b8de13f1cb', 2393937],
+            ['shiji', '098', 'c82ccb6b3ab36bd04227bba0e2ebc56a5912c5481e8ddd8582dd6ee0cc8577d6', 1638143],
+          ];
+          for (const [book, chapter, sha256, size] of scopes) {
+            const scope = book + '-' + chapter;
+            const out = path.join(process.env.RUNNER_TEMP, scope);
+            const receipt = await prepareChapterIdentityReview({book, chapter, sourceRevision:process.env.SOURCE,
+              registry:process.env.REGISTRY, out, transportMaxBytes:384*1024});
+            const bytes = fs.readFileSync(path.join(out, 'source-review-packet.json'));
+            assert.equal(receipt.sourcePacketSha256, sha256, scope + ' differs from the historical review receipt');
+            assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256);
+            assert.equal(bytes.length, size);
+            const dest = path.join(process.env.RUNNER_TEMP, 'verified-packets', scope + '-source-review-packet.json');
+            fs.writeFileSync(dest, bytes, {flag:'wx'});
+            console.log(JSON.stringify({scope, sha256, bytes:size, sourceRevision:process.env.SOURCE}));
+          }
+          JS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
+        if: always()
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          name: exact-historical-identity-source-packets
+          path: ${{ runner.temp }}/verified-packets/
+          if-no-files-found: warn
+          retention-days: 14
