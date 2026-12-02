@@ -92,6 +92,13 @@ run the same command after dependency installation, before the bounded chapter
 replay and the full build. Keep the exact candidate replay and native release
 checks for chapter evidence and rendered outputs.
 
+Before requesting a full site build for a chapter with a certified identity
+review, run `node scripts/preflight-people-source-references.mjs --revision
+FULL_GIT_SHA --chapter BOOK/NNN` against the committed candidate. This fails when
+a canonical case has neither a direct mention in that chapter nor a renderable
+independently reviewed source reference there. The master gate checks added and
+modified identity reviews with `--base FULL_GIT_SHA` before building the site.
+
 For a chapter source or extraction repair, run
 `node scripts/check-people-identity-dependencies.mjs --chapter BOOK:NNN` on the
 candidate before requesting a full build. It lists other chapters whose legacy
