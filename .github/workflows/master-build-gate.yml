@@ -98,6 +98,8 @@ jobs:
           node scripts/apply-people-translation-repairs.mjs --self-test
 
       - name: Build and validate the full site
+        env:
+          PEOPLE_SITE_QUALIFICATION_TIMING: '1'
         run: npm run build
 
       - name: Verify changed people chapters using the protected build
