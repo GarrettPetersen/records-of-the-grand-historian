@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { load } from 'cheerio';
 import { hasPersonLinks } from './lib/people-html-link-detection.mjs';
-import { nestedChapterLinkErrors, reviewedSourceBacklinkErrors } from './verify-people-site.mjs';
+import { nestedChapterLinkErrors, profilePassageBacklinkErrors } from './verify-people-site.mjs';
 const cases = [
   '', '<p>無名。 A normal unannotated chapter.</p>',
   '<a href="/people/name.html">No person attribute</a>',
@@ -31,16 +31,37 @@ test('invalid chapter data fails loudly rather than being treated as absence', (
   for (const value of [null, undefined, 0, {}, []]) assert.throws(() => hasPersonLinks(value), TypeError);
 });
 
-test('reviewed source backlinks cannot be replaced with fact citations or a link to another chapter', () => {
-  const person = { slug: 'li-qianhui', references: [{
-    book: 'jiuwudaishi', chapter: '066', unitId: 's0019', reviewedCaseId: 'reviewed', mentionRefs: [], languages: ['zh', 'en'],
-  }] };
-  const previous = '<a class="person-reference-en" href="../jiuwudaishi/062.html#en-s0139">Old reference</a>' +
-    '<a href="../jiuwudaishi/066.html#en-s0019">Fact citation</a>';
-  assert.equal(reviewedSourceBacklinkErrors(previous, person).length, 2);
-  const updated = previous + ['en', 'zh'].map(language =>
-    `<a class="person-reference-${language}" href="../jiuwudaishi/066.html#${language}-s0019">Passage</a>`).join('');
-  assert.deepEqual(reviewedSourceBacklinkErrors(updated, person), []);
+const profile = { slug: 'li-qianhui', references: [{
+  book: 'jiuwudaishi', chapter: '066', unitId: 's0019', reviewedCaseId: 'reviewed', mentionRefs: [], languages: ['zh', 'en'],
+}, {
+  book: 'jiuwudaishi', chapter: '062', unitId: 's0139', mentionRefs: ['mention'], languages: ['zh'],
+}] };
+const passage = (language, chapter, unit) =>
+  `<a class="person-reference-${language}" href="../jiuwudaishi/${chapter}.html#${language}-${unit}">Passage</a>`;
+const reviewedEn = passage('en', '066', 's0019');
+const reviewedZh = passage('zh', '066', 's0019');
+const directZh = passage('zh', '062', 's0139');
+const factCitation = '<div class="person-fact-source"><a href="../jiuwudaishi/066.html#en-s0019">Fact citation</a></div>';
+
+test('profiles preserve required direct and inferred backlinks and may show other-language context', () => {
+  const html = reviewedEn + reviewedZh + directZh;
+  assert.deepEqual(profilePassageBacklinkErrors(html, profile), []);
+  assert.deepEqual(profilePassageBacklinkErrors(html + passage('en', '062', 's0139') + factCitation, profile), []);
+  assert.deepEqual(profilePassageBacklinkErrors(reviewedZh + factCitation, profile), [
+    'li-qianhui omits passage backlink ../jiuwudaishi/066.html#en-s0019',
+    'li-qianhui omits passage backlink ../jiuwudaishi/062.html#zh-s0139',
+  ]);
+});
+
+test('profiles reject duplicate, mistyped and unapproved passage backlinks', () => {
+  const html = reviewedEn + reviewedZh + directZh;
+  const wrongChapter = passage('en', '062', 's0019');
+  const wrongLanguageClass = reviewedEn.replace('person-reference-en', 'person-reference-zh');
+  assert.deepEqual(profilePassageBacklinkErrors(html + reviewedEn + wrongChapter + wrongLanguageClass, profile), [
+    'li-qianhui has a duplicate passage backlink ../jiuwudaishi/066.html#en-s0019',
+    'li-qianhui has an unexpected passage backlink ../jiuwudaishi/062.html#en-s0019',
+    'li-qianhui has an unexpected passage backlink ../jiuwudaishi/066.html#en-s0019',
+  ]);
 });
 
 test('a nested chapter link must have the qualified target in each exact language anchor', () => {
