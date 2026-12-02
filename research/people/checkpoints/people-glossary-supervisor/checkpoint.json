@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T19:08:23.333Z",
+  "observedAt": "2026-12-02T19:10:01.230Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -59,7 +59,18 @@
       "reviewedLiteralFields": 3,
       "reviewedIdiomaticFields": 4,
       "distinctUnitsReviewedInReturnedChain": 5,
-      "remainingUnitsWithoutCoverageInReturnedChain": 409
+      "remainingUnitsWithoutCoverageInReturnedChain": 409,
+      "unreviewedEnglishFields": 821,
+      "fullyReviewedUnits": [
+        "s0404",
+        "s0415"
+      ],
+      "partiallyReviewedUnits": {
+        "s0001": "literal outstanding",
+        "s0005": "idiomatic outstanding",
+        "s0063": "literal outstanding"
+      },
+      "sourceFieldDigest": "sha256:bda3e17a68ab9106aa23f14af0f86daaf0d57dcb5afe39010b25b62f70d72710"
     }
   },
   "regression": {
@@ -70,7 +81,8 @@
       "templatedFirstUnitWithNonemptyDateChecks": 49,
       "identityCertifiedScopes": 21,
       "requiresSourceReview": true
-    }
+    },
+    "protectedRunConclusion": "success"
   },
   "resourcePolicy": "Read-only local checks and GitHub-hosted mutations under the GitHub-only guard. No local builds or worktrees while below local reserve."
 }
