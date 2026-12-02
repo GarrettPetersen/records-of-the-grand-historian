@@ -27,7 +27,7 @@ const expectedRows=(marks,byId)=>marks.flatMap(({unitId,language,html})=>{
 function chapterLinks(bytes,profiles){
  const d=load(bytes.toString('utf8')); canonical(d,route);
  assert(d('#en-s0064').text().includes('claiming that none of Sun Wu, Wu Qi, Han Xin, or Bai Qi could match him.'));
- assert(d('#en-s0026').text().includes('Cheng Lin'));
+ assert(d('#en-s0026').text().includes('Cheng Lin returned to take control of Luzhou. The troops were furious, and Fangli led soldiers to attack and behead him.'));
  return d(selector).toArray().map(node=>{
   const row=linkRow(d,node,d(node).closest('[id^="zh-"],[id^="en-"]').attr('id'));
   const slug=profiles.get(row.id);
