@@ -12,7 +12,7 @@ function fixture(count=1) {
   for(const [i,name] of names.entries()){
     const localId=`fixture:001:p00${i+1}`,anchorId=`fixture:00${i+2}:p001`;
     const make=id=>({localId:id,book:'fixture',chapter:id.split(':')[1],promptVersion:7,preferredNameSuggestion:name,
-      claims:[{id:id+':c0001',subject:id,predicate:'name',value:{kind:'personal-name',...name},certainty:'explicit',evidence:[id.split(':').slice(0,2).join(':')+':s0001']}]});
+      claims:[{id:id.split(':').slice(0,2).join(':')+':c0002',subject:id,predicate:'name',value:{kind:'personal-name',...name},certainty:'explicit',evidence:[id.split(':').slice(0,2).join(':')+':s0001']}]});
     for(const person of [make(localId),make(anchorId)]){
       people.set(person.localId,person);const key='fixture:'+person.chapter;
       if(!sources.has(key))sources.set(key,{extraction:{book:'fixture',chapter:person.chapter,run:{agentId:'actual-extractor'}},localPeople:new Map(),packet:{units:[{id:'s0001',zh:person.chapter==='001'?chapterText:name.zh+'至。'}]}});
@@ -139,5 +139,48 @@ test('historical mention ID mappings reject redundant, malformed and unbound ent
     const value = ordinalFixture();
     change(value);
     assert.throws(() => validate(value.f), message);
+  }
+});
+
+function claimOrdinalFixture() {
+  const { f, person, source, pairing } = ordinalFixture();
+  person.mentions[0].id = pairing.original;
+  const localId = person.localId;
+  const claim = { current: 'fixture:002:c0001', original: 'fixture:002:c0002' };
+  person.claims[0].id = claim.original;
+  f.bundle.receipt.sourcePeople.find(row => row.localId === localId).fingerprint =
+    identitySourceEvidenceFingerprint(person, source.packet);
+  person.mentions[0].id = pairing.current;
+  person.claims[0].id = claim.current;
+  assert.throws(() => validate(f), /primary context or person evidence/);
+  f.bundle.historicalExternalClaimIds = [{ localId, ids: [claim] }];
+  return { f, person, source, pairing, claim };
+}
+
+test('combined claim and mention ordinal projection retains exact original identity evidence', () => {
+  const { f, person, pairing, claim } = claimOrdinalFixture();
+  const original = structuredClone(f.bundle);
+  assertReviewedIdentityCoverage(f.corpus, f.view, [validate(f)]);
+  assert.deepEqual(f.bundle, original);
+  assert.equal(person.claims[0].id, claim.current);
+  assert.equal(person.mentions[0].id, pairing.current);
+});
+
+test('claim-only projection accepts the exact dependency and rejects semantic or malformed changes', () => {
+  const clean = claimOrdinalFixture();
+  clean.person.mentions[0].id = clean.pairing.original;
+  delete clean.f.bundle.historicalExternalMentionIds;
+  assert.doesNotThrow(() => validate(clean.f));
+  for (const [change, error] of [
+    [({ person }) => { person.claims[0].value.zh = '王忠'; }, /primary context or person evidence/],
+    [({ person }) => { person.claims[0].evidence = []; }, /primary context or person evidence/],
+    [({ claim }) => { claim.original = 'fixture:003:c0002'; }, /Invalid historical claim/],
+    [({ claim }) => { claim.current = 'fixture:002:c0009'; }, /existing claims/],
+    [({ f }) => { f.bundle.historicalExternalClaimIds[0].localId = 'fixture:001:p001'; }, /Invalid, local/],
+    [({ f }) => { f.bundle.historicalExternalClaimIds[0].ids = []; }, /nonempty/],
+  ]) {
+    const value = claimOrdinalFixture();
+    change(value);
+    assert.throws(() => validate(value.f), error);
   }
 });
