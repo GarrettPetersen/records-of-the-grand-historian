@@ -12,7 +12,18 @@ const archiveRaw=(row,file)=>execFileSync('gh',['api','-H','Accept: application/
   {maxBuffer:4*1024*1024,timeout:30000});
 const historicalRoot=process.argv[3];
 assert(path.isAbsolute(historicalRoot));
-const scopeNames=['nanqishu/060','shiji/115'];
+const scopeNames=['hanshu/091','shiji/098','shiji/084'];
+
+
+// The archived Shiji 084 handoff preserved one complete native transport.
+// Replay the single transport with its archive-sized bound and exact byte digest.
+function shiji084ReplayPolicy(row) {
+  assert.equal(row.scope,'shiji/084');
+  const transport=archiveRaw(row,'transport-packet.json');
+  assert.equal(identityArtifactHash(transport),'4c3e03bb2a6a7e117158a078d96863b1cb3a0700a695046c99a0aaf91da89189');
+  return {sourcePacketSha256:'23fea89f137e19e97a60447cb00b073ba5b7456ba993667b3f4bc74cfc67c5e9',
+    transportSha256:identityArtifactHash(transport),transportPolicy:{schemaVersion:1,maxBytes:transport.length}};
+}
 
 function admittedHistorical(book,chapter,old) {
   const scope={book,chapter};
@@ -22,13 +33,44 @@ function admittedHistorical(book,chapter,old) {
   assert.equal(old.kind,'chapter-identity-review');
   assert.equal(sha256(raw('data/people/identity-reviews/'+book+'/'+chapter+'.json')),row.originalNativeProofSha256);
   assert.equal(old.receipt.actualReviewerAgentId,row.originalReviewer);
-  assert.equal(row.exactReportArtifacts.length,1);
   const original=raw(path.join(historicalRoot,key,'source-review-packet.json'));
   const packet=JSON.parse(original);
-  const transport=archiveRaw(row,'transport-packet.json');
-  const prep=JSON.parse(archiveRaw(row,'preparation-receipt.json'));
+  const prep=row.retainedFiles.includes('preparation-receipt.json') ?
+    JSON.parse(archiveRaw(row,'preparation-receipt.json')) : shiji084ReplayPolicy(row);
   assert.deepEqual(packet.plan,old.plan);
   assert.equal(identityArtifactHash(original),prep.sourcePacketSha256);
+  const priorParts=old.receipt.reviewParts;
+  if (priorParts) {
+    assert.equal(priorParts.length,row.exactReportArtifacts.length);
+    assert.equal(prep.reviewParts.length,priorParts.length);
+    const aggregate={schemaVersion:1,kind:'captured-independent-identity-review-parts',scope,
+      phase:'report-recorded',authorAgentIds:old.receipt.authorAgentIds,sourcePacketSha256:prep.sourcePacketSha256,
+      parts:priorParts};
+    const oldRows=new Map(old.report.reviews.map(review=>[review.caseId,review]));
+    const components=priorParts.map(part=>{
+      const reportEntry=row.exactReportArtifacts.find(entry=>entry.sha256==='sha256:'+part.reportSha256);
+      const transportEntry=prep.reviewParts.find(entry=>entry.sha256===part.transportSha256);
+      assert(reportEntry&&transportEntry);
+      assert.equal(part.agentId,row.originalReviewer);
+      assert.equal(part.runId,row.actualRun);
+      assert.equal(part.packetSha256,prep.sourcePacketSha256);
+      assert.deepEqual(part.caseIds,transportEntry.caseIds);
+      const report=archiveRaw(row,reportEntry.file);
+      const transport=archiveRaw(row,transportEntry.file);
+      assert.equal(report.length,reportEntry.bytes);
+      assert.equal(transport.length,transportEntry.bytes);
+      assert.equal(peopleDigest(part.caseIds.map(id=>oldRows.get(id))),part.reviewsFingerprint);
+      for(const review of JSON.parse(report).reviews)assert.deepEqual(review,oldRows.get(review.caseId));
+      return captureIdentityProofComponent(original,report,transport,{
+        schemaVersion:1,kind:'captured-independent-identity-review-part',scope,phase:'report-recorded',
+        agentId:part.agentId,runId:part.runId,authorAgentIds:old.receipt.authorAgentIds,
+        sourcePacketSha256:part.packetSha256,reportSha256:part.reportSha256,transportSha256:part.transportSha256,
+      },prep.transportPolicy,aggregate).component;
+    });
+    return {sourcePlan:packet.plan,components};
+  }
+  assert.equal(row.exactReportArtifacts.length,1);
+  const transport=archiveRaw(row,'transport-packet.json');
   assert.equal(identityArtifactHash(transport),prep.transportSha256);
   const [reportEntry]=row.exactReportArtifacts;
   const report=archiveRaw(row,reportEntry.file);
@@ -40,7 +82,7 @@ function admittedHistorical(book,chapter,old) {
     agentId:row.originalReviewer,runId:row.actualRun,authorAgentIds:old.receipt.authorAgentIds,
     sourcePacketSha256:prep.sourcePacketSha256,reportSha256:identityArtifactHash(report),transportSha256:prep.transportSha256,
   },prep.transportPolicy);
-  return {sourcePlan,component};
+  return {sourcePlan,components:[component]};
 }
 
 import {sha256} from '../../scripts/lib/people-content.mjs';
@@ -93,7 +135,7 @@ for(const [book,chapter] of scopeNames.map(scope=>scope.split('/'))){
  const prior=read('data/people/identity-reviews/'+book+'/'+chapter+'.json');
  const historical=admittedHistorical(book,chapter,prior);
  const sourcePlans=[historical.sourcePlan];
- const components=[historical.component,added];
+ const components=[...historical.components,added];
  const sourceChapters=new Map([[book+':'+chapter,readSource(book,chapter)]]);
  for(const component of components)for(const person of component.receipt.sourcePeople){
   const [b,c]=person.localId.split(':');sourceChapters.set(b+':'+c,readSource(b,c));
@@ -108,7 +150,7 @@ for(const [book,chapter] of scopeNames.map(scope=>scope.split('/'))){
  }
  const view={localPersonMap,canonicalByKnownId};
  const result=reconcileIdentityProofComposition(view,sourceChapters,plan,sourcePlans,components);
- const row={scope,historicalRunId:historical.component.receipt.runId,cases:plan.cases.length,eligible:result.eligible.size,
+ const row={scope,historicalRunId:historical.components[0].receipt.runId,cases:plan.cases.length,eligible:result.eligible.size,
   remaining:result.remainingCaseIds,invalidated:result.invalidated,holds:result.held};
  if(result.remainingCaseIds.length===0){
   const proof={schemaVersion:1,kind:'chapter-identity-review-composition',scope,plan,sourcePlans,components,selections:result.selections};
@@ -120,7 +162,7 @@ for(const [book,chapter] of scopeNames.map(scope=>scope.split('/'))){
  checks.push(row);
 }
 const receipt={kind:'qingshigao026-collateral-reuse-check',checks,acceptedRegistryReplayRequired:true,
- remainingLegacyPublishedScopes:['hanshu/091','shiji/084','shiji/098'],
+ remainingLegacyPublishedScopes:[],
  grantsPublication:false,canonicalWrites:0};
 fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify(receipt));
