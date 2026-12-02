@@ -1,54 +1,55 @@
-name: Prepare verified Pages deployment draft
-run-name: Prepare Pages deployment from a protected master build
+name: Verify exact Jinshu 056 Pages archive
 on:
   workflow_dispatch:
     inputs:
-      master_build_run:
-        description: Successful master-build workflow run ID
+      revision:
         required: true
         type: string
-
-concurrency:
-  group: pages-deployment-draft-${{ github.sha }}
-  cancel-in-progress: false
-
+      master_build_run:
+        required: true
+        type: string
 permissions:
   actions: read
-  contents: write
-
+  contents: read
 jobs:
-  draft:
-    if: ${{ github.ref == 'refs/heads/master' }}
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
-      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
+      TARGET: ${{ inputs.revision }}
+      RUN: ${{ inputs.master_build_run }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
-
-      - name: Verify the hosted artifact from the protected master push
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify protected archive and its exact Jinshu 056 profiles
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 .github/scripts/consume-verified-pages-output.py \
-            --revision "$GITHUB_SHA" --workflow-run "$MASTER_BUILD_RUN" \
-            --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
-      - name: Retain assets in one exact draft release for the coordinator
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/draft-verified-pages-archive.py \
-            --bundle "$RUNNER_TEMP/verified-pages" --transfer "$RUNNER_TEMP/transfer-receipt.json" \
-            > "$RUNNER_TEMP/pages-draft-receipt.json"
-          cat "$RUNNER_TEMP/pages-draft-receipt.json"
+          [[ "$TARGET" =~ ^[a-f0-9]{40}$ && "$RUN" =~ ^[1-9][0-9]*$ ]]
+          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$TARGET" --jq .tree.sha)"
+          test "$tree" = afa13577d5e14b10293e783cccd5739dcc4e4b42
+          task="$RUNNER_TEMP/jinshu056-audit"
+          mkdir "$task"
+          cp .github/people-preflight/jinshu056-pages-archive/* "$task"
+          cd "$task"
+          npm install --no-audit --no-fund --save-exact cheerio@1.1.2
+          curl --fail --silent --show-error --proto "=https" https://24histories.com/data/people/site-status.json > baseline.json
+          curl --fail --silent --show-error --proto "=https" https://24histories.com/sitemap.xml > baseline-sitemap.xml
+          python3 "$GITHUB_WORKSPACE/.github/scripts/consume-verified-pages-output.py" --revision "$TARGET" --workflow-run "$RUN" --out "$RUNNER_TEMP/verified" > transfer.json
+          python3 audit.py "$RUNNER_TEMP/verified" baseline.json baseline-sitemap.xml qualification.json built-product-proof.json "$task/sample" > archive-audit.json
+          node ./verify-archive-links.mjs archive-audit.json exact-link-input.json "$task/sample" > correction-audit.json
+          jq -e '.links == 598 and .backlinks == 543 and .profiles == 154' correction-audit.json
       - uses: actions/upload-artifact@v4
         with:
-          name: exact-pages-draft-receipt
+          name: jinshu056-exact-pages-archive-audit
           path: |
-            ${{ runner.temp }}/pages-draft-receipt.json
-            ${{ runner.temp }}/transfer-receipt.json
+            ${{ runner.temp }}/jinshu056-audit/transfer.json
+            ${{ runner.temp }}/jinshu056-audit/archive-audit.json
+            ${{ runner.temp }}/jinshu056-audit/correction-audit.json
           if-no-files-found: error
           retention-days: 14
