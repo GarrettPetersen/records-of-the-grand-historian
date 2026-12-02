@@ -79,7 +79,7 @@ export function screenBilingualNameLinks(units, mentions) {
   return results;
 }
 
-export function screenPlaceNameLinks(units, mentions) {
+export function screenNonPersonLinks(units, mentions) {
   const byUnit = new Map();
   for (const mention of mentions) {
     if (!personalKinds.has(mention.kind) && mention.kind !== 'title-reference') continue;
@@ -94,6 +94,7 @@ export function screenPlaceNameLinks(units, mentions) {
     const spans = byUnit.get(unit.id);
     if (!spans?.length) continue;
     const english = codePoints(unit.en);
+    const chinese = codePoints(unit.zh);
     for (const span of spans.filter(span => span.language === 'en')) {
       if (placeSuffix.test(english.slice(span.endCodePoint).join(''))) {
         findings.push({ unit: unit.id, ...span, context: 'english-place-suffix' });
@@ -101,12 +102,19 @@ export function screenPlaceNameLinks(units, mentions) {
       }
       if (span.kind !== 'title-reference') continue;
       const samePerson = spans.filter(other => other.person === span.person);
-      const ofPhrase = samePerson.some(name => name.language === 'en' && personalKinds.has(name.kind) &&
-        name.endCodePoint < span.startCodePoint && /^\s+of\s+$/iu.test(english.slice(name.endCodePoint, span.startCodePoint).join('')));
-      if (!ofPhrase) continue;
-      for (const prefix of samePerson.filter(other => other.language === 'zh' && other.kind === 'title-reference')) {
-        if (samePerson.some(name => name.language === 'zh' && personalKinds.has(name.kind) && prefix.endCodePoint === name.startCodePoint)) {
-          findings.push({ unit: unit.id, ...span, context: 'bilingual-origin-qualifier', pairedChinese: prefix });
+      const englishNames = samePerson.filter(name => name.language === 'en' && personalKinds.has(name.kind) && name.endCodePoint < span.startCodePoint);
+      const chineseNames = samePerson.filter(name => name.language === 'zh' && personalKinds.has(name.kind));
+      const between = (text, name, target) => text.slice(name.endCodePoint, target.startCodePoint).join('');
+      const ofPhrase = englishNames.some(name => /^\s+of\s+$/iu.test(between(english, name, span)));
+      const recommended = englishNames.some(name => /\brecommended\b[^,;.!?]*$/iu.test(english.slice(0, name.startCodePoint).join('')) &&
+        /^\s+(?:of\s+[\p{L}\p{M}\s'-]+\s+)?as\s+$/iu.test(between(english, name, span)));
+      for (const label of samePerson.filter(other => other.language === 'zh' && other.kind === 'title-reference')) {
+        if (ofPhrase && chineseNames.some(name => label.endCodePoint === name.startCodePoint)) {
+          findings.push({ unit: unit.id, ...span, context: 'bilingual-origin-qualifier', pairedChinese: label });
+        }
+        if (recommended && chineseNames.some(name => name.endCodePoint <= label.startCodePoint &&
+          /[舉薦][^，。；、：]*$/u.test(chinese.slice(0, name.startCodePoint).join('')) && between(chinese, name, label) === '為')) {
+          findings.push({ unit: unit.id, ...span, context: 'bilingual-recommendation-category', pairedChinese: label });
         }
       }
     }
@@ -128,5 +136,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { normalized } = validate(raw, packet, { strictAliasDispositions: true });
   console.log(JSON.stringify({ scope: `${book}/${chapter}`, unitsChecked: packet.units.length,
     requiresSourceReview: true, findings: screenBilingualNameLinks(packet.units, normalized.mentions),
-    suspectExistingLinks: screenPlaceNameLinks(packet.units, normalized.mentions) }, null, 2));
+    suspectExistingLinks: screenNonPersonLinks(packet.units, normalized.mentions) }, null, 2));
 }

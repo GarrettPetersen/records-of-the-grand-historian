@@ -70,8 +70,9 @@ Before sealing the final chapter review, run
 For private candidates, also supply `--source FILE --extraction FILE`. The
 read-only screen lists unlinked exact names anchored by a link in the other
 language of the same unit. It also flags existing links before an explicit
-English place suffix and paired source and translation origin qualifiers
-such as Gaoping in Xi Jian of Gaoping. Verify the local source before
+English place suffix, bilingual origin qualifiers such as Gaoping in Xi Jian
+of Gaoping, and recommendation categories such as Worthy and Excellent.
+Verify the local source before
 changing spans. Consolidate confirmed hits into one scoped repair and
 preserve approvals for unaffected evidence.
 
