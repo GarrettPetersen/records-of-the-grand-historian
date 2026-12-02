@@ -44,19 +44,34 @@ function assert(condition, message, errors) {
   if (!condition) errors.push(message);
 }
 
-export function reviewedSourceBacklinkErrors(html, person) {
+export function profilePassageBacklinkErrors(html, person) {
   const errors = [];
-  const references = person.references.filter(reference => reference.reviewedCaseId && !reference.mentionRefs.length);
-  if (!references.length) return errors;
   const document = loadHtml(html);
-  for (const reference of references) {
+  const allowed = new Map();
+  for (const reference of person.references) {
     const route = `../${reference.book}/${reference.chapter}.html`;
-    for (const language of reference.languages) {
+    for (const language of ['zh', 'en']) {
       const href = `${route}#${language}-${reference.unitId}`;
-      const links = document(`a.person-reference-${language}`).toArray();
-      assert(links.some(link => document(link).attr('href') === href),
-        `${person.slug} omits reviewed ${language} source backlink to ${reference.book}/${reference.chapter} ${reference.unitId}`, errors);
+      // The profile can show the other translation as context for the same passage.
+      allowed.set(href, { language, required: reference.languages.includes(language), seen: false });
     }
+  }
+  document('a.person-reference-zh, a.person-reference-en').each((_, node) => {
+    const link = document(node);
+    const href = link.attr('href');
+    const target = allowed.get(href);
+    const otherLanguage = target?.language === 'zh' ? 'en' : 'zh';
+    if (!target || !link.hasClass(`person-reference-${target.language}`) ||
+        link.hasClass(`person-reference-${otherLanguage}`)) {
+      errors.push(`${person.slug} has an unexpected passage backlink ${href}`);
+    } else if (target.seen) {
+      errors.push(`${person.slug} has a duplicate passage backlink ${href}`);
+    } else {
+      target.seen = true;
+    }
+  });
+  for (const [href, target] of allowed) {
+    if (target.required && !target.seen) errors.push(`${person.slug} omits passage backlink ${href}`);
   }
   return errors;
 }
@@ -230,7 +245,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
         `${slug} renders ${renderedAliasRows} alias rows for ${publicAliases.length} public aliases`, errors);
       assert((html.match(/class="person-reference"/gu) ?? []).length === person.references.length,
         `${slug} has the wrong number of reference snippets`, errors);
-      errors.push(...reviewedSourceBacklinkErrors(html, person));
+      errors.push(...profilePassageBacklinkErrors(html, person));
       if (person.references.length >= 8) {
         assert(html.includes('data-person-reference-tools'), `${slug} omits reference filters`, errors);
         assert(html.includes('../people-record.js'), `${slug} omits the person record runtime`, errors);
