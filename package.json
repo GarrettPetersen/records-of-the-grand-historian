@@ -24,6 +24,7 @@
     "people:hints:normalize": "node scripts/normalize-people-date-hints.mjs",
     "people:hints:self-test": "node --test scripts/test-people-date-hints.mjs scripts/test-people-date-hints-validator-cli.mjs",
     "people:packet": "node scripts/build-people-extraction-packet.mjs",
+    "people:preflight:self-test": "node --test scripts/test-people-preflight.mjs scripts/test-people-vocabulary.mjs scripts/test-people-date-hints.mjs scripts/test-people-product-inputs.mjs scripts/test-people-html-link-detection.mjs",
     "people:packet:self-test": "node scripts/build-people-extraction-packet.mjs --self-test",
     "people:chunks:self-test": "node scripts/test-people-extraction-chunks.mjs",
     "people:compile-extraction": "node scripts/compile-people-extraction.mjs",
@@ -280,6 +281,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.0.0"
+    "@modelcontextprotocol/client": "^2.0.0",
+    "eslint": "10.16.0"
   }
 }
