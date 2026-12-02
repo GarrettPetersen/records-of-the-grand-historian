@@ -31,14 +31,10 @@ jobs:
           npm install --no-audit --no-fund
           gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15647711542/zip > "$RUNNER_TEMP/recovered-pair.zip"
           test "$(sha256sum "$RUNNER_TEMP/recovered-pair.zip" | cut -d ' ' -f 1)" = 0417727d82a0c767f8c68b8fa55b947688531e90278aa66a10b912c147b54bf8
-          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15645239927/zip > "$RUNNER_TEMP/recovered-shiji084.zip"
-          test "$(sha256sum "$RUNNER_TEMP/recovered-shiji084.zip" | cut -d ' ' -f 1)" = 9d4668fff4da4d6043db7c55dcf8768e8974114b3e1e36eab6b3d1099ce6c1c7
           for scope in hanshu-091 shiji-098; do
             mkdir -p "$RUNNER_TEMP/recovered/$scope"
             unzip -p "$RUNNER_TEMP/recovered-pair.zip" "$scope-source-review-packet.json" > "$RUNNER_TEMP/recovered/$scope/source-review-packet.json"
           done
-          mkdir -p "$RUNNER_TEMP/recovered/shiji-084"
-          unzip -p "$RUNNER_TEMP/recovered-shiji084.zip" shiji-084-source-review-packet.json > "$RUNNER_TEMP/recovered/shiji-084/source-review-packet.json"
           mkdir "$RUNNER_TEMP/results"
           node .github/people-preflight/qingshigao026-recovered-legacy.mjs "$RUNNER_TEMP/results/proofs" "$RUNNER_TEMP/recovered"
       - uses: actions/upload-artifact@v4

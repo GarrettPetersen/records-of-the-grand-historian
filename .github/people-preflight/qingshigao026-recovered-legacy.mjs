@@ -15,16 +15,6 @@ assert(path.isAbsolute(historicalRoot));
 const scopeNames=['hanshu/091','shiji/098','shiji/084'];
 
 
-// The archived Shiji 084 handoff preserved one complete native transport.
-// Replay the single transport with its archive-sized bound and exact byte digest.
-function shiji084ReplayPolicy(row) {
-  assert.equal(row.scope,'shiji/084');
-  const transport=archiveRaw(row,'transport-packet.json');
-  assert.equal(identityArtifactHash(transport),'4c3e03bb2a6a7e117158a078d96863b1cb3a0700a695046c99a0aaf91da89189');
-  return {sourcePacketSha256:'23fea89f137e19e97a60447cb00b073ba5b7456ba993667b3f4bc74cfc67c5e9',
-    transportSha256:identityArtifactHash(transport),transportPolicy:{schemaVersion:1,maxBytes:transport.length}};
-}
-
 function admittedHistorical(book,chapter,old) {
   const scope={book,chapter};
   const key=book+'-'+chapter;
@@ -33,10 +23,24 @@ function admittedHistorical(book,chapter,old) {
   assert.equal(old.kind,'chapter-identity-review');
   assert.equal(sha256(raw('data/people/identity-reviews/'+book+'/'+chapter+'.json')),row.originalNativeProofSha256);
   assert.equal(old.receipt.actualReviewerAgentId,row.originalReviewer);
+  if (row.scope==='shiji/084') {
+    const componentPath='research/people/checkpoints/people-glossary-supervisor/recovered-identity-review-components/shiji-084.json';
+    const exact=archiveRaw({archiveDirectory:path.dirname(componentPath),
+      archiveCommit:'75104880f266b06728fb6f8622af82b0fef5e9c4'},path.basename(componentPath));
+    assert.equal(sha256(exact),'sha256:a4777da77036e810d1ec4914c134bfd31b114c1e14b855f588e5280a07061274');
+    const {sourcePlan,component}=JSON.parse(exact);
+    assert.equal(component.id,'sha256:86ebb64576ff2ee092cddd8f9498d6eb28362a7dc6a0c790a3b642d97febe2ef');
+    assert.deepEqual(sourcePlan,old.plan);
+    assert.equal(component.receipt.actualReviewerAgentId,row.originalReviewer);
+    assert.equal(component.receipt.runId,row.actualRun);
+    assert.equal(component.receipt.sourcePacketSha256,'23fea89f137e19e97a60447cb00b073ba5b7456ba993667b3f4bc74cfc67c5e9');
+    assert.equal(sha256(Buffer.from(component.reportText)),row.exactReportArtifacts[0].sha256);
+    assert.equal(peopleDigest(JSON.parse(component.reportText)),old.receipt.reportFingerprint);
+    return {sourcePlan,components:[component]};
+  }
   const original=raw(path.join(historicalRoot,key,'source-review-packet.json'));
   const packet=JSON.parse(original);
-  const prep=row.retainedFiles.includes('preparation-receipt.json') ?
-    JSON.parse(archiveRaw(row,'preparation-receipt.json')) : shiji084ReplayPolicy(row);
+  const prep=JSON.parse(archiveRaw(row,'preparation-receipt.json'));
   assert.deepEqual(packet.plan,old.plan);
   assert.equal(identityArtifactHash(original),prep.sourcePacketSha256);
   const priorParts=old.receipt.reviewParts;
