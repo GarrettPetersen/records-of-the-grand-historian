@@ -90,7 +90,7 @@ jobs:
           npm run people:generated-data:self-test
 
       - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
+        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs scripts/test-people-release-contributions.mjs
 
       - name: Test reviewed name spans and translation repairs
         run: |
@@ -99,6 +99,32 @@ jobs:
 
       - name: Build and validate the full site
         run: npm run build
+
+      - name: Verify changed people chapters using the protected build
+        id: changed-people-contributions
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          scopes="$RUNNER_TEMP/changed-people-scopes.json"
+          node scripts/plan-people-release-contributions.mjs --base "$APPROVAL_BASE" --head "$GITHUB_SHA" \
+            --status public/data/people/site-status.json > "$scopes"
+          if jq -e 'length > 0' "$scopes" > /dev/null; then
+            node scripts/verify-people-chapter-release.mjs --batch "$scopes" \
+              --out "$RUNNER_TEMP/changed-people-contributions" --website-root public
+            echo 'verified=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preserve changed chapter website and private KDP receipts
+        if: steps.changed-people-contributions.outputs.verified == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed-people-chapter-contributions
+          path: ${{ runner.temp }}/changed-people-contributions/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Verify real Jinshu 053 qualification and ebook contribution
         run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
