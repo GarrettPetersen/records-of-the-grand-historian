@@ -1,16 +1,16 @@
-name: Prepare complete Qingshigao 026 English review evidence
+name: Stage Qingshigao 026 English repair batch
 on:
   workflow_dispatch:
 permissions:
   contents: write
   actions: read
 jobs:
-  english-source-evidence:
+  english-repair-draft:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      OUTPUT_REF: refs/heads/codex/qingshigao026-english-coverage-evidence
-      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/english-coverage-evidence
+      OUTPUT_REF: refs/heads/codex/qingshigao026-final-english-review-evidence
+      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/final-english-review-evidence
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,15 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify prior review evidence and install native dependencies
+      - name: Verify the exact owner return and install dependencies
         run: |
-          test "$(git rev-parse HEAD^)" = 0c4c9bd76060997e9aaed61335dad376e5fd48ee
+          test "$(git rev-parse HEAD^)" = ab3289bfd2dd63646bf2482231dc5d59a3df7eb8
           test ! -e public
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Verify the approved reference correction and seal bounded source pages
+      - name: Replay the eight owner proposals through native dependencies
         run: |
-          node .github/people-preflight/qingshigao026-english-coverage-evidence.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
+          node .github/people-preflight/qingshigao026-eight-english-draft.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
           (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
           cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
           test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
@@ -40,7 +40,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$OUTPUT_DIR"
           git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
-          git commit -m 'Seal Qingshigao 026 source pages and date metadata replay'
+          git commit -m 'Seal Qingshigao 026 owner repairs and focused native review evidence'
           git push origin "HEAD:$OUTPUT_REF"
           git rev-parse HEAD
           sha256sum "$OUTPUT_DIR/manifest.json"
