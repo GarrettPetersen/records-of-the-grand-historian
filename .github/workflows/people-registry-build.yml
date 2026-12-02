@@ -23,11 +23,13 @@ jobs:
           node-version-file: .node-version
       - name: Replay exact generated claim and mention IDs
         run: |
-          test "$(git rev-parse HEAD^)" = 416b7aac85123ecdc9d299c80b06b0181f7eeb49
+          test "$(git rev-parse HEAD^)" = 09f353469efc6be9819bea3e10e27ea26abdf703
+          test "$(git rev-parse HEAD^^)" = 416b7aac85123ecdc9d299c80b06b0181f7eeb49
           test ! -e public
           npm install --no-audit --no-fund
           node --test scripts/test-people-chapter-identity.mjs scripts/test-people-identity-dependencies.mjs
-          node scripts/check-people-identity-dependencies.mjs --chapter qingshigao:026 --strict | tee "$RUNNER_TEMP/replay.json"
+          node scripts/check-people-identity-dependencies.mjs --chapter qingshigao:026 --strict > "$RUNNER_TEMP/replay.json"
+          cat "$RUNNER_TEMP/replay.json"
       - uses: actions/upload-artifact@v4
         with:
           name: qingshigao026-legacy-external-id-replay
