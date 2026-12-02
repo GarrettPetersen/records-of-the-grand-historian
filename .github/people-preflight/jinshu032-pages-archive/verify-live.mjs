@@ -76,10 +76,15 @@ if (mode === 'baseline') {
     assert.equal(profile.digest, htmlSha256, 'Live profile does not match its exact hosted HTML');
     const page = load(profile.text);
     assert.equal(page('link[rel="canonical"]').attr('href'), url);
-    const anchors = new Set(page('a[href]').toArray().map(a => new URL(page(a).attr('href'), url))
+    const anchors = new Set(page('a.person-reference-en[href], a.person-reference-zh[href]').toArray().map(a => new URL(page(a).attr('href'), url))
       .filter(h => h.origin === origin && h.pathname.replace(/\.html$/u, '') === pathName).map(h => h.hash));
     for (const language of ['zh', 'en']) assert(anchors.has('#' + language + '-' + unitId), 'Missing exact chapter backlink from ' + id + '/' + language);
-    if (id === empress) assert(!anchors.has('#zh-s0050') && !anchors.has('#en-s0050'), 'The corrected county still appears as a person backlink');
+    if (id === empress) {
+      assert(!anchors.has('#zh-s0050') && !anchors.has('#en-s0050'), 'The county still appears as a person mention backlink');
+      const supportedCitation = page('.person-fact-source a[title]').toArray().some(node =>
+        page(node).attr('title').split(', ').includes('jinshu:032:s0050'));
+      assert(supportedCitation, 'The reviewed namesake fact lost its source citation');
+    }
     return { id, url, htmlSha256, unitId };
   }));
   profiles.push(...profileResults);
