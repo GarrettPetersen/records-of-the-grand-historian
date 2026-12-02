@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as loadHtml } from 'cheerio';
 import { readJson, REPO_ROOT } from './lib/people-content.mjs';
+import { peopleSearchPartEntries } from './verify-people-release-search.mjs';
 import {
   PERSON_PAGE_SHARD_COUNT,
   personIdSlugSuffix,
@@ -154,9 +155,11 @@ function loadSearchEntries(outputRoot, errors) {
       continue;
     }
     shardBytes += fs.statSync(file).size;
-    const shard = readJson(file);
-    assert(shard.v === 4, `${part.file} is version ${shard.v}, expected version 4`, errors);
-    entries.push(...(shard.entries ?? []));
+    try {
+      entries.push(...peopleSearchPartEntries(readJson(file), part));
+    } catch (error) {
+      errors.push(error.message);
+    }
   }
   assert(entries.length === index.people, `Search index expected ${index.people} entries, found ${entries.length}`, errors);
   const bytesPerPerson = index.people ? shardBytes / index.people : 0;
@@ -341,11 +344,11 @@ export function verifyPeopleSite(options = parseArgs([])) {
   assert(indexDocument('link[rel="canonical"]').length === 1, 'People index has no canonical URL', errors);
 
   const { entries: searchEntries, index: searchIndex } = loadSearchEntries(options.outputRoot, errors);
+  assert(searchIndex?.generatedAt === status.generatedAt, 'People search index belongs to another build', errors);
   const searchSlugs = new Set(searchEntries.map((entry) => entry[0]));
   assert(searchSlugs.size === expectedSlugs.size, 'People search contains duplicate or missing slugs', errors);
   for (const slug of expectedSlugs) assert(searchSlugs.has(slug), `Search data omits ${slug}`, errors);
   for (const entry of searchEntries) {
-    assert(Array.isArray(entry) && entry.length >= 12, `Search entry ${entry?.[0] ?? '(unknown)'} is not version 4`, errors);
     assert(!/[a-z0-9_-]+:\d{3}:[cs]\d+/iu.test(entry[5]),
       `Search entry ${entry?.[0] ?? '(unknown)'} leaks evidence identifiers`, errors);
   }
