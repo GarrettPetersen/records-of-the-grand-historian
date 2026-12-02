@@ -1,70 +1,95 @@
-name: Remote people registry
-
+name: Replay retained Jinshu 109 identity cases on pinned master
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: people-jinshu109-current-proof
   cancel-in-progress: false
-
 jobs:
-  registry:
+  replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 22
     env:
+      SOURCE: 6045fd7af8d7fc711e51da285a26f7f27f0b9402
+      CAPTURE: c9ae653b7d13a02f98af90ed22f25033d09b1b33
       NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reuse the verified exact master registry
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          archive="$RUNNER_TEMP/master-registry.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15639800116/zip" > "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f 1)" = 386c9b56db3a3f19269a34e9553abc8a51b4e05a067f8000e11892b5aef7105a
+          mkdir "$RUNNER_TEMP/dossier-export" "$RUNNER_TEMP/dossiers"
+          unzip -q "$archive" -d "$RUNNER_TEMP/dossier-export"
+          cd "$RUNNER_TEMP/dossier-export"
+          sha256sum -c SHA256SUMS
+          cmp <(tar -xOzf registry.tar.gz "$SOURCE/manifest.json") manifest.json
+          tar -xzf registry.tar.gz -C "$RUNNER_TEMP/dossiers"
+      - name: Reconcile the five native components against current source and membership
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          capture="$RUNNER_TEMP/historical-capture.json"
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/research/people/checkpoints/people-glossary-supervisor/jinshu109-retained-native-components.json?ref=$CAPTURE" > "$capture"
+          test "$(sha256sum "$capture" | cut -d ' ' -f 1)" = ca1f5bbd7a9e22f0b2d9e57c93525da859dfe863549b1d0e6d328e37aac5a7c6
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { prepareChapterIdentityReview } from './scripts/prepare-people-chapter-identity.mjs';
+
+          const temp = process.env.RUNNER_TEMP;
+          const original = JSON.parse(fs.readFileSync(path.join(temp,'historical-capture.json'),'utf8'));
+          const {scope, sourcePlan:plan, components} = original;
+          assert.deepEqual(scope,{book:'jinshu',chapter:'109'});
+          assert.deepEqual(original.counts,{approvals:137,holds:4,cases:141});
+          assert.equal(original.grantsApproval,false);
+          assert.equal(components.length,5);
+          const retainedComposition = path.join(temp,'replay-input.json');
+          fs.writeFileSync(retainedComposition,JSON.stringify({
+            schemaVersion:1, kind:'chapter-identity-review-composition', scope, plan,
+            sourcePlans:[],components,selections:[],
+          })+'\n',{flag:'wx'});
+          const out=path.join(temp,'jinshu109-replay');
+          const receipt=await prepareChapterIdentityReview({
+            ...scope,sourceRevision:process.env.SOURCE,retainedComposition,out,
+            registry:path.join(temp,'dossiers',process.env.SOURCE),transportMaxBytes:384*1024,
+          });
+          assert.equal(receipt.dataQualified,false);
+          assert.equal(receipt.published,false);
+          assert.equal(receipt.independentReviewCompleted,false);
+          const packet=JSON.parse(fs.readFileSync(path.join(out,'source-review-packet.json'),'utf8'));
+          const holdIds=original.holds.map(item=>item.id).sort();
+          assert.deepEqual(packet.retainedHolds.map(item=>item.caseId).sort(),holdIds);
+          const remaining=packet.plan.cases.filter(item=>packet.reviewCaseIds.includes(item.id)).map(item=>({
+            caseId:item.id,localPeople:item.localPeople,anchorLocalId:item.canonicalMembership.anchorLocalId,
+          }));
+          const summary={scope,sourceRevision:process.env.SOURCE,reusedCases:receipt.reusedCases,
+            newReviewCases:receipt.newReviewCases,retainedHolds:packet.retainedHolds,remaining,
+            planFingerprint:receipt.planFingerprint,sourcePacketSha256:receipt.sourcePacketSha256,
+            dataQualified:false,published:false,canonicalWrites:0};
+          fs.writeFileSync(path.join(out,'reconciliation-summary.json'),JSON.stringify(summary,null,2)+'\n',{flag:'wx'});
+          console.log(JSON.stringify(summary));
+          JS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshu109-pinned-current-replay
+          path: |
+            ${{ runner.temp }}/jinshu109-replay/reconciliation-summary.json
+            ${{ runner.temp }}/jinshu109-replay/preparation-receipt.json
+            ${{ runner.temp }}/jinshu109-replay/transport-part-*.json
+            ${{ runner.temp }}/jinshu109-replay/source-review-packet.json
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 30
