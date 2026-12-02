@@ -17,6 +17,17 @@ function linkRow(document,node,anchor){
 }
 const expectedRows=(marks,byId)=>marks.flatMap(({unitId,language,html})=>{
  const d=load(html);
+ return d(selector).toArray().map(node=>{
+  const row=linkRow(d,node,language+'-'+unitId);
+  assert(byId.has(row.id));
+  assert.equal(d(node).attr('href'),'glossary-001.xhtml#person-'+row.id);
+  return row;
+ });
+});
+function chapterLinks(bytes,profiles){
+ const d=load(bytes.toString('utf8')); canonical(d,route);
+ assert(d('#en-s0064').text().includes('claiming that none of Sun Wu, Wu Qi, Han Xin, or Bai Qi could match him.'));
+ assert(d('#en-s0026').text().includes('Cheng Lin returned to take control of Luzhou. The troops were furious, and Fangli led soldiers to attack and behead him.'));
  const wang='per_CADBG3V10JZ8ZAB1CMQ1';
  for(const unit of ['s0019','s0020','s0052','s0053']){
   for(const [lang,label] of [['en','Wang Qianyu'],['zh','王虔裕']]){
@@ -32,17 +43,6 @@ const expectedRows=(marks,byId)=>marks.flatMap(({unitId,language,html})=>{
  d(retained[0]).prepend('【checked】');
  assert(d('#zh-s0054').text().replace(/\s/gu,'').includes('以【checked】遷'));
  d(retained[0]).text('遷');
- return d(selector).toArray().map(node=>{
-  const row=linkRow(d,node,language+'-'+unitId);
-  assert(byId.has(row.id));
-  assert.equal(d(node).attr('href'),'glossary-001.xhtml#person-'+row.id);
-  return row;
- });
-});
-function chapterLinks(bytes,profiles){
- const d=load(bytes.toString('utf8')); canonical(d,route);
- assert(d('#en-s0064').text().includes('claiming that none of Sun Wu, Wu Qi, Han Xin, or Bai Qi could match him.'));
- assert(d('#en-s0026').text().includes('Cheng Lin returned to take control of Luzhou. The troops were furious, and Fangli led soldiers to attack and behead him.'));
  return d(selector).toArray().map(node=>{
   const row=linkRow(d,node,d(node).closest('[id^="zh-"],[id^="en-"]').attr('id'));
   const slug=profiles.get(row.id);
