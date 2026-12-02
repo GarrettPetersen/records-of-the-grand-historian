@@ -111,6 +111,13 @@ checks each requested chapter against the private ebook display policy using
 its standalone release scope. Use the candidate's runtime for both checks.
 The protected publication workflow still verifies rendered links and outputs.
 
+For chapters with historical numerical tables, run
+`node scripts/check-classical-chinese-fractions.mjs PATH_TO_CHAPTER_JSON` during
+editorial preparation. It flags mismatched Arabic slash ratios in either
+English field when the corresponding Chinese unit has one explicit `A分之B`
+fraction. Review each finding against the primary text before applying a repair.
+The command reports how many fields it could compare.
+
 For a chapter source or extraction repair, run
 `node scripts/check-people-identity-dependencies.mjs --chapter BOOK:NNN` on the
 candidate before requesting a full build. It lists other chapters whose legacy
