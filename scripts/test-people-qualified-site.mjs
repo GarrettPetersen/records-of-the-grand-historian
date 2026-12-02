@@ -326,6 +326,26 @@ assert.deepEqual(fs.readFileSync(path.join(root,'data/people/date-audits/jinshu/
   assert.equal(contributionReceipt.people, 1);
   assert.equal(contributionReceipt.ebookContribution.wholeBookCertified, false);
   assert.equal(contributionReceipt.bilingualMentionLinks, 2);
+  // Mixed batch uses one sealed catalog but keeps each native scope independent.
+  const batchPath = path.join(root, 'contribution-scopes.json');
+  const batchDirectory = path.join(root, 'chapter-contribution-batch');
+  write(batchPath, [{ book: 'jinshu', chapter: '001' }, { book: 'shiji', chapter: '001' }, { book: 'jinshu', chapter: '002' }]);
+  const staleOutsideAudit = 'data/people/date-audits/shiji/001.json';
+  writeAt(staleOutsideAudit, { ...read('data/people/date-audits/jinshu/001.json'), book: 'shiji' });
+  const batchRun = spawnSync(process.execPath, [fileURLToPath(import.meta.resolve('./verify-people-chapter-release.mjs')),
+    '--batch', batchPath, '--out', batchDirectory], { env: process.env, encoding: 'utf8', timeout: 60_000 });
+  fs.unlinkSync(path.join(root, staleOutsideAudit));
+  assert.equal(batchRun.status, 1, batchRun.stdout + batchRun.stderr);
+  assert.match(read('chapter-contribution-batch/shiji-001.failure.json').message, /Independent date audit|Current independent date audit/iu);
+  assert(!fs.existsSync(path.join(batchDirectory, 'shiji-001/qualification-and-contribution.json')));
+  const batchFirst = read('chapter-contribution-batch/jinshu-001/qualification-and-contribution.json');
+  const batchSecond = read('chapter-contribution-batch/jinshu-002/qualification-and-contribution.json');
+  assert.deepEqual({ ...batchFirst, checkedAt: null }, { ...contributionReceipt, checkedAt: null });
+  assert.deepEqual(batchSecond.qualifiedGateEvidence.map(({ book, chapter }) => [book, chapter]), [['jinshu', '002']]);
+  assert.equal(batchSecond.bilingualMentionLinks, 2);
+  for (const file of ['glossary-001.xhtml', 'bilingual-mentions.json']) {
+    assert.deepEqual(fs.readFileSync(path.join(batchDirectory, 'jinshu-001', file)), fs.readFileSync(path.join(contributionDirectory, file)));
+  }
   const context = loadPeopleSiteContext();
   assert(context.active);
   assert(!context.preview);

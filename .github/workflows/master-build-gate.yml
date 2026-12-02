@@ -72,6 +72,9 @@ jobs:
       - name: Test chapter-owner isolation and combined publication
         run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
 
+      - name: Test focused chronology review and retained evidence
+        run: node --test scripts/test-people-held-chronology.mjs scripts/test-people-english-date-transition.mjs
+
       - name: Test shared-host master synchronization
         run: npm run people:master:self-test
 
@@ -90,7 +93,7 @@ jobs:
           npm run people:generated-data:self-test
 
       - name: Test certified website people publication
-        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs
+        run: node --test scripts/test-people-qualified-site.mjs scripts/test-people-site.mjs scripts/test-people-html-link-detection.mjs scripts/test-people-release-contributions.mjs
 
       - name: Test reviewed name spans and translation repairs
         run: |
@@ -98,10 +101,48 @@ jobs:
           node scripts/apply-people-translation-repairs.mjs --self-test
 
       - name: Build and validate the full site
+        env:
+          PEOPLE_SITE_QUALIFICATION_TIMING: '1'
         run: npm run build
 
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
+      - name: Verify changed people chapters using the protected build
+        id: changed-people-contributions
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          scopes="$RUNNER_TEMP/changed-people-scopes.json"
+          node scripts/plan-people-release-contributions.mjs --base "$APPROVAL_BASE" --head "$GITHUB_SHA" \
+            --status public/data/people/site-status.json > "$scopes"
+          if jq -e 'length > 0' "$scopes" > /dev/null; then
+            node scripts/verify-people-chapter-release.mjs --batch "$scopes" \
+              --out "$RUNNER_TEMP/changed-people-contributions" --website-root public
+            echo 'verified=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preserve changed chapter website and private KDP receipts
+        if: steps.changed-people-contributions.outputs.verified == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed-people-chapter-contributions
+          path: ${{ runner.temp }}/changed-people-contributions/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Verify the six historical Jinshu chapter contributions together
+        run: |
+          set -euo pipefail
+          scopes="$RUNNER_TEMP/historical-people-scopes.json"
+          batch="$RUNNER_TEMP/historical-people-contributions"
+          jq -n '$ARGS.positional | map({book:"jinshu", chapter:.})' --args 053 117 119 120 129 130 > "$scopes"
+          node scripts/verify-people-chapter-release.mjs --batch "$scopes" --out "$batch"
+          for chapter in 053 117 119 120 129 130; do
+            destination="data/people/generated/jinshu${chapter}-release-acceptance"
+            test ! -e "$destination"
+            mv "$batch/jinshu-$chapter" "$destination"
+          done
 
       - name: Preserve nonempty chapter acceptance evidence
         uses: actions/upload-artifact@v4
@@ -110,21 +151,12 @@ jobs:
           path: data/people/generated/jinshu053-release-acceptance/
           retention-days: 30
 
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
       - name: Preserve Jinshu 119 nonempty acceptance evidence
         uses: actions/upload-artifact@v4
         with:
           name: jinshu119-qualified-contribution
           path: data/people/generated/jinshu119-release-acceptance/
           retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
 
       - name: Preserve approved chapter nonempty acceptance evidence
         uses: actions/upload-artifact@v4
