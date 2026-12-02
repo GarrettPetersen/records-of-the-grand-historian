@@ -126,8 +126,18 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Verify real Jinshu 053 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 053 --out data/people/generated/jinshu053-release-acceptance
+      - name: Verify the six historical Jinshu chapter contributions together
+        run: |
+          set -euo pipefail
+          scopes="$RUNNER_TEMP/historical-people-scopes.json"
+          batch="$RUNNER_TEMP/historical-people-contributions"
+          jq -n '$ARGS.positional | map({book:"jinshu", chapter:.})' --args 053 117 119 120 129 130 > "$scopes"
+          node scripts/verify-people-chapter-release.mjs --batch "$scopes" --out "$batch"
+          for chapter in 053 117 119 120 129 130; do
+            destination="data/people/generated/jinshu${chapter}-release-acceptance"
+            test ! -e "$destination"
+            mv "$batch/jinshu-$chapter" "$destination"
+          done
 
       - name: Preserve nonempty chapter acceptance evidence
         uses: actions/upload-artifact@v4
@@ -136,21 +146,12 @@ jobs:
           path: data/people/generated/jinshu053-release-acceptance/
           retention-days: 30
 
-      - name: Verify real Jinshu 119 qualification and ebook contribution
-        run: node scripts/verify-people-chapter-release.mjs --book jinshu --chapter 119 --out data/people/generated/jinshu119-release-acceptance
-
       - name: Preserve Jinshu 119 nonempty acceptance evidence
         uses: actions/upload-artifact@v4
         with:
           name: jinshu119-qualified-contribution
           path: data/people/generated/jinshu119-release-acceptance/
           retention-days: 30
-
-      - name: Verify approved chapter qualification and ebook contributions
-        run: |
-          for chapter in 117 120 129 130; do
-            node scripts/verify-people-chapter-release.mjs --book jinshu --chapter "$chapter" --out "data/people/generated/jinshu${chapter}-release-acceptance"
-          done
 
       - name: Preserve approved chapter nonempty acceptance evidence
         uses: actions/upload-artifact@v4
