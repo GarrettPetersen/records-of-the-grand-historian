@@ -74,3 +74,10 @@ A draft, passing extraction validator, source-curation receipt or prepared ident
 packet is not completion. Release the independently reviewed source-backed record,
 person pages, chapter backlinks and ebook eligibility through normal CI/publication
 gates. Report the actual remaining blocker and published nonempty chapter count.
+
+The production build checks profile passage backlinks against the certified person
+records. Missing, duplicate, wrong-language and unexpected passage links fail the
+build. A fact citation cannot substitute for a passage backlink. Run the bounded
+regressions with `node --test scripts/test-people-html-link-detection.mjs` before
+changing the link renderer or verifier. The independent review still checks whether
+the underlying person identification and source attribution are correct.
