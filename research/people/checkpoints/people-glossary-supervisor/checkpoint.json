@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T21:30:35.858780+00:00",
+  "observedAt": "2026-12-02T21:32:44.465859+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1753,6 +1753,289 @@
           "modelRunsLaunched": 0,
           "canonicalWrites": 0,
           "outputPolicy": "Publish only the historical packet if all original transport and packet hashes exactly match; retain prior proof authority unchanged."
+        },
+        "providerAndTransportAudit": {
+          "transport": {
+            "scope": "jinshu/109",
+            "transportRevision": "1595d4bfa7d2cc1f155d8c4b15b201fe82f667b3",
+            "transportBytes": 1650299,
+            "nativeCaseCount": 141,
+            "parts": [
+              {
+                "caseCount": 17,
+                "bytes": 280687,
+                "distinctSourceUnits": 367,
+                "targetChapterUnits": 302
+              },
+              {
+                "caseCount": 18,
+                "bytes": 379062,
+                "distinctSourceUnits": 439,
+                "targetChapterUnits": 302
+              },
+              {
+                "caseCount": 35,
+                "bytes": 342916,
+                "distinctSourceUnits": 312,
+                "targetChapterUnits": 302
+              },
+              {
+                "caseCount": 35,
+                "bytes": 386421,
+                "distinctSourceUnits": 315,
+                "targetChapterUnits": 302
+              },
+              {
+                "caseCount": 36,
+                "bytes": 261213,
+                "distinctSourceUnits": 303,
+                "targetChapterUnits": 302
+              }
+            ],
+            "exactDuplicateStatistics": {
+              "units": {
+                "recordsSent": 1736,
+                "uniqueExactRecords": 516,
+                "sourceKeys": 516,
+                "keysWithDifferentProjections": 0,
+                "rowBytes": 668740,
+                "uniqueRowBytes": 198303
+              },
+              "people": {
+                "recordsSent": 218,
+                "uniqueExactRecords": 218,
+                "sourceKeys": 218,
+                "keysWithDifferentProjections": 0,
+                "rowBytes": 661436,
+                "uniqueRowBytes": 661436
+              },
+              "candidateDossiers": {
+                "recordsSent": 573,
+                "uniqueExactRecords": 572,
+                "sourceKeys": 572,
+                "keysWithDifferentProjections": 0,
+                "rowBytes": 156402,
+                "uniqueRowBytes": 156146
+              }
+            },
+            "duplicatePayloadRowBytes": 470693,
+            "duplicatePayloadShareOfNativeTransportBytes": 0.2852,
+            "interpretation": "All 302 target source units occur in every one of five transport parts. An accessible chapter-scoped source store can preserve the same text while avoiding transmission of byte-identical rows in each part. This is a byte measurement and does not establish realized model token savings."
+          },
+          "keepers": [
+            {
+              "role": "owner",
+              "agentId": "bc-041d7b54-ca95-4d7f-89c4-e108ff0bd368",
+              "runs": [
+                {
+                  "runId": "run-2534377e-db8d-4aeb-ab6b-772293b7fada",
+                  "usage": {
+                    "inputTokens": 138247,
+                    "outputTokens": 12483,
+                    "cacheWriteTokens": 0,
+                    "cacheReadTokens": 1114240,
+                    "totalTokens": 1264970
+                  },
+                  "cost": {
+                    "rawCostCents": 115.9106,
+                    "chargedCents": 0
+                  }
+                },
+                {
+                  "runId": "run-402fcbee-dde5-420a-b0ec-4647de8aa5dc",
+                  "usage": {
+                    "inputTokens": 316667,
+                    "outputTokens": 24688,
+                    "cacheWriteTokens": 0,
+                    "cacheReadTokens": 3913216,
+                    "totalTokens": 4254571
+                  },
+                  "cost": {
+                    "rawCostCents": 327.6929,
+                    "chargedCents": 0
+                  }
+                }
+              ]
+            },
+            {
+              "role": "independentReviewer",
+              "agentId": "bc-f9a9de7b-7cab-49b0-aa5a-c75b596a5295",
+              "runs": [
+                {
+                  "runId": "run-fab0acd2-4cac-4167-9e73-f972515bccd4",
+                  "usage": {
+                    "inputTokens": 514677,
+                    "outputTokens": 25832,
+                    "cacheWriteTokens": 0,
+                    "cacheReadTokens": 3880704,
+                    "totalTokens": 4421213
+                  },
+                  "cost": {
+                    "rawCostCents": 387.1863,
+                    "chargedCents": 0
+                  }
+                }
+              ]
+            }
+          ],
+          "extraction": [
+            {
+              "chunkId": "001",
+              "agentId": "bc-56cf2fbd-926a-48af-8188-4d8f247abc3c",
+              "expected": "run-ca3a4275-5445-4ffc-88df-908f1e53b451",
+              "exactRun": {
+                "runId": "run-ca3a4275-5445-4ffc-88df-908f1e53b451",
+                "usage": {
+                  "inputTokens": 185541,
+                  "outputTokens": 50396,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 2085504,
+                  "totalTokens": 2321441
+                },
+                "cost": {
+                  "rawCostCents": 171.621,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": [
+                {
+                  "runId": "run-80cbf40f-b4fa-42a9-97cb-34f5f164d4af",
+                  "usage": {
+                    "inputTokens": 133790,
+                    "outputTokens": 97075,
+                    "cacheWriteTokens": 0,
+                    "cacheReadTokens": 2174720,
+                    "totalTokens": 2405585
+                  },
+                  "cost": {
+                    "rawCostCents": 193.739,
+                    "chargedCents": 0
+                  }
+                }
+              ],
+              "otherRunsAttribution": "The extra run is finished. No provider conversation was retained to confirm exact chapter attribution, so it is excluded from totals."
+            },
+            {
+              "chunkId": "002",
+              "agentId": "bc-7638cb5d-23cc-4162-9c13-2313e5033995",
+              "expected": "run-e2d4e882-ab30-48a6-905c-32dd33580d20",
+              "exactRun": {
+                "runId": "run-e2d4e882-ab30-48a6-905c-32dd33580d20",
+                "usage": {
+                  "inputTokens": 86466,
+                  "outputTokens": 50238,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 185856,
+                  "totalTokens": 322560
+                },
+                "cost": {
+                  "rawCostCents": 56.7288,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": []
+            },
+            {
+              "chunkId": "003",
+              "agentId": "bc-5f430af3-dbe6-4629-a03c-c308b1e3015c",
+              "expected": "run-68fb84b9-d44f-4d17-b5a8-33c1e4e50811",
+              "exactRun": {
+                "runId": "run-68fb84b9-d44f-4d17-b5a8-33c1e4e50811",
+                "usage": {
+                  "inputTokens": 142860,
+                  "outputTokens": 58136,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 108672,
+                  "totalTokens": 309668
+                },
+                "cost": {
+                  "rawCostCents": 68.8872,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": []
+            },
+            {
+              "chunkId": "004",
+              "agentId": "bc-8ef1d8e3-3adc-496b-a2d7-097c79932837",
+              "expected": "run-acd4fa6a-7631-499a-88a4-dc8f32157f3c",
+              "exactRun": {
+                "runId": "run-acd4fa6a-7631-499a-88a4-dc8f32157f3c",
+                "usage": {
+                  "inputTokens": 144923,
+                  "outputTokens": 36556,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 37120,
+                  "totalTokens": 218599
+                },
+                "cost": {
+                  "rawCostCents": 52.7742,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": []
+            },
+            {
+              "chunkId": "005",
+              "agentId": "bc-e8b80636-25f4-4f69-922a-1a71f5a51f5b",
+              "expected": "run-ec521612-aa23-4db0-b2bb-c829c46b87ce",
+              "exactRun": {
+                "runId": "run-ec521612-aa23-4db0-b2bb-c829c46b87ce",
+                "usage": {
+                  "inputTokens": 167324,
+                  "outputTokens": 37951,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 1024,
+                  "totalTokens": 206299
+                },
+                "cost": {
+                  "rawCostCents": 56.2866,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": []
+            },
+            {
+              "chunkId": "006",
+              "agentId": "bc-1209e4a7-a627-4bf9-9435-b2aad93818cd",
+              "expected": "run-5373232e-18c8-4aff-bd8c-c5dbf05e1418",
+              "exactRun": {
+                "runId": "run-5373232e-18c8-4aff-bd8c-c5dbf05e1418",
+                "usage": {
+                  "inputTokens": 69760,
+                  "outputTokens": 46924,
+                  "cacheWriteTokens": 0,
+                  "cacheReadTokens": 188672,
+                  "totalTokens": 305356
+                },
+                "cost": {
+                  "rawCostCents": 51.54,
+                  "chargedCents": 0
+                }
+              },
+              "otherRuns": []
+            }
+          ],
+          "measuredCostLowerBound": {
+            "runs": 9,
+            "inputTokens": 1766465,
+            "outputTokens": 343204,
+            "cacheReadTokens": 11515008,
+            "totalTokens": 13624677,
+            "rawCostCents": 1288.6276,
+            "chargedCents": 0
+          },
+          "extractionTotals": {
+            "runs": 6,
+            "inputTokens": 796874,
+            "outputTokens": 280201,
+            "cacheReadTokens": 2606848,
+            "totalTokens": 3683923,
+            "rawCostCents": 457.8378,
+            "chargedCents": 0
+          },
+          "includedAllowanceUsed": null,
+          "notIncluded": "Unattributed earlier run on the first extraction agent, original independent date audit, and any additional actor usage not yet tied to the chapter. This chapter has not reached publication."
         }
       }
     }
