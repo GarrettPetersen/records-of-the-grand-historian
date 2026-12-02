@@ -84,3 +84,60 @@ test('full source revalidation accepts different independent part producers and 
  f.bundle.receipt.reviewParts[1].agentId='actual-extractor';assert.throws(()=>validate(f),/identity part provenance/);
  f.bundle.receipt.reviewParts[1].agentId='second-independent-reviewer';f.bundle.receipt.reviewParts[0].agentId='unrelated-reviewer';assert.throws(()=>validate(f),/did not contribute/);
 });
+
+function ordinalFixture() {
+  const f = fixture();
+  const localId = 'fixture:002:p001';
+  const source = f.sources.get('fixture:002');
+  const person = source.localPeople.get(localId);
+  person.mentions = [{
+    id: 'fixture:002:m0002', person: localId, unit: { id: 's0001' }, kind: 'personal-name',
+    spans: { zh: [{ exact: '王偉', occurrence: 0, startCodePoint: 0, endCodePoint: 2 }], en: [] },
+  }];
+  const dependency = f.bundle.receipt.sourcePeople.find(row => row.localId === localId);
+  dependency.fingerprint = identitySourceEvidenceFingerprint(person, source.packet);
+  assert.doesNotThrow(() => validate(f));
+  person.mentions[0].id = 'fixture:002:m0001';
+  assert.throws(() => validate(f), /primary context or person evidence/);
+  const pairing = { current: 'fixture:002:m0001', original: 'fixture:002:m0002' };
+  f.bundle.historicalExternalMentionIds = [{ localId, ids: [pairing] }];
+  return { f, person, source, pairing };
+}
+
+test('external mention ordinal rebinding preserves the captured plan, report and receipt', () => {
+  const { f, person } = ordinalFixture();
+  const original = structuredClone(f.bundle);
+  const result = validate(f);
+  assertReviewedIdentityCoverage(f.corpus, f.view, [result]);
+  assert.deepEqual(f.bundle, original);
+  assert.equal(person.mentions[0].id, 'fixture:002:m0001');
+});
+
+test('external mention ordinal rebinding cannot conceal evidence changes', () => {
+  for (const change of [
+    ({ person }) => { person.mentions[0].spans.zh[0].endCodePoint++; },
+    ({ person }) => { person.claims[0].value.zh = '王忠'; },
+    ({ source }) => { source.packet.units[0].zh = '王偉不至。'; },
+    ({ pairing }) => { pairing.original = 'fixture:002:m0003'; },
+  ]) {
+    const value = ordinalFixture();
+    change(value);
+    assert.throws(() => validate(value.f), /primary context or person evidence/);
+  }
+});
+
+test('historical mention ID mappings reject redundant, malformed and unbound entries', () => {
+  for (const [change, message] of [
+    [({ person }) => { person.mentions[0].id = 'fixture:002:m0002'; }, /necessary/],
+    [({ pairing }) => { pairing.original = 'fixture:003:m0002'; }, /Invalid historical/],
+    [({ pairing }) => { pairing.current = 'fixture:002:m0008'; }, /existing mentions/],
+    [({ f }) => { f.bundle.historicalExternalMentionIds[0].localId = 'fixture:001:p001'; }, /Invalid, local/],
+    [({ f, pairing }) => { f.bundle.historicalExternalMentionIds.push({ localId: 'fixture:002:p099', ids: [pairing] }); }, /Unexpected historical/],
+    [({ f, pairing }) => { f.bundle.historicalExternalMentionIds[0].ids.push(pairing); }, /Invalid historical/],
+    [({ f }) => { delete f.bundle.historicalExternalMentionIds[0].ids; }, /Invalid, local/],
+  ]) {
+    const value = ordinalFixture();
+    change(value);
+    assert.throws(() => validate(value.f), message);
+  }
+});

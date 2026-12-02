@@ -58,7 +58,10 @@ export function validateChapterIdentityBundle(view, sourceChapters, scope, bundl
       validatedCertificates.add(certificate); return certificate;
     } catch (error) { throw new ChapterIdentityReviewError(error.message, { cause: error }); }
   }
-  need(only(bundle, ['schemaVersion', 'kind', 'scope', 'plan', 'report', 'receipt']) &&
+  const ordinalRows = bundle?.historicalExternalMentionIds;
+  const bundleKeys = ['schemaVersion', 'kind', 'scope', 'plan', 'report', 'receipt'];
+  if (ordinalRows !== undefined) bundleKeys.push('historicalExternalMentionIds');
+  need(only(bundle, bundleKeys) &&
     bundle.schemaVersion === 1 && bundle.kind === 'chapter-identity-review' &&
     peopleDigest(bundle.scope) === peopleDigest(scope) && peopleDigest(bundle.plan.scope) === peopleDigest(scope), 'Malformed or wrong-scope chapter identity proof');
   need(only(bundle.receipt, ['actualReviewerAgentId', 'authorAgentIds', 'planFingerprint', 'reportFingerprint', 'sourcePeople', 'chapterChinese', ...(bundle.receipt?.reviewParts !== undefined ? ['reviewParts'] : [])]) &&
@@ -91,14 +94,28 @@ export function validateChapterIdentityBundle(view, sourceChapters, scope, bundl
   }
   need(Array.isArray(bundle.receipt.sourcePeople) && new Set(bundle.receipt.sourcePeople.map(row => row.localId)).size === bundle.receipt.sourcePeople.length,
     'Complete original reviewer source dependencies required');
+  const historicalOrdinals = new Map();
+  if (ordinalRows !== undefined) {
+    need(Array.isArray(ordinalRows) && ordinalRows.length > 0, 'Expected external historical mention ID rows');
+    for (const row of ordinalRows) {
+      need(only(row, ['localId', 'ids']) && typeof row.localId === 'string' &&
+        !row.localId.startsWith(chapterKey + ':') && !historicalOrdinals.has(row.localId) && Array.isArray(row.ids),
+      'Invalid, local or duplicate historical mention ID row');
+      historicalOrdinals.set(row.localId, row.ids);
+    }
+  }
   const dependencies = new Map();
   for (const row of bundle.receipt.sourcePeople) {
     need(only(row, ['localId', 'fingerprint']), 'Unexpected reviewer source dependency fields');
     const person = localPeople.get(row.localId), source = person && sourceChapters.get(`${person.book}:${person.chapter}`);
-    need(source && identitySourceEvidenceFingerprint(person, source.packet) === row.fingerprint,
-      `Reviewed primary context or person evidence changed: ${row.localId}`);
+    const alteredIds = historicalOrdinals.get(row.localId);
+    const failed = `Reviewed primary context or person evidence changed: ${row.localId}`;
+    need(source, failed);
+    need(legacyIdentitySourceDependencyMatches(person, source.packet, row.fingerprint, alteredIds), failed);
+    historicalOrdinals.delete(row.localId);
     dependencies.set(row.localId, row.fingerprint);
   }
+  need(historicalOrdinals.size === 0, 'Unexpected historical mention ID source dependency');
   const required = new Set(bundle.plan.cases.flatMap(item => [...item.localPeople, item.canonicalMembership.anchorLocalId]));
   for (const review of bundle.report.reviews) for (const witness of review.sourceWitnesses) required.add(witness.localId);
   need(required.size === dependencies.size && [...required].every(id => dependencies.has(id)), 'Missing or extraneous original source-person review dependencies');
@@ -228,6 +245,34 @@ export function identitySourceEvidenceFingerprint(person, packet) {
   return peopleDigest({ localId: person.localId, promptVersion: person.promptVersion,
     preferredNameSuggestion: person.preferredNameSuggestion, identityHints: person.identityHints ?? null,
     claims: person.claims, mentions: person.mentions ?? [], primary });
+}
+
+// Reconstruct the captured digest by changing only generated external mention
+// IDs on a temporary projection. The native current person still drives all
+// membership and primary witness validation.
+export function legacyIdentitySourceDependencyMatches(person, packet, capturedFingerprint, ids) {
+  const direct = identitySourceEvidenceFingerprint(person, packet);
+  if (ids === undefined) return direct === capturedFingerprint;
+  need(direct !== capturedFingerprint && Array.isArray(ids) && ids.length > 0,
+    'Historical mention ID mapping must be necessary and nonempty');
+  const localScope = person.localId.split(':').slice(0, 2).join(':') + ':';
+  const mentionId = value => typeof value === 'string' && value.startsWith(localScope) &&
+    /^m[0-9]{4,}$/u.test(value.slice(localScope.length));
+  const replacements = new Map();
+  for (const row of ids) {
+    need(only(row, ['current', 'original']) && mentionId(row.current) && mentionId(row.original) &&
+      row.current !== row.original && !replacements.has(row.current), 'Invalid historical mention ID mapping');
+    replacements.set(row.current, row.original);
+  }
+  const mentions = (person.mentions ?? []).map(mention => {
+    if (!replacements.has(mention.id)) return mention;
+    const id = replacements.get(mention.id);
+    replacements.delete(mention.id);
+    return { ...mention, id };
+  });
+  need(replacements.size === 0 && new Set(mentions.map(mention => mention.id)).size === mentions.length,
+    'Historical mention ID mapping must pair existing mentions with unique historical IDs');
+  return identitySourceEvidenceFingerprint({ ...person, mentions }, packet) === capturedFingerprint;
 }
 
 // Full target-chapter Chinese is part of the independent coverage proof, including
