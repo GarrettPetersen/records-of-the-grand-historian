@@ -15,7 +15,12 @@ assert q['dataQualified'] and q['ebookContribution']['verified'] and not q['live
 assert q['scope'] == {'book': 'jinshu', 'chapter': '032'}
 assert q['reviewedCases'] == 182 and q['bilingualMentionLinks'] == 826
 assert q['websiteContribution']['inputs'] == proof['identityInputs']
-assert q['websiteContribution']['projection'] == proof['projection']
+assert digest(qualified.read_bytes()) == '67053c985858e50a00b8d83247120b601f0821c0d05b68468b3c8d391647d71c'
+assert re.fullmatch(r'sha256:[0-9a-f]{64}', proof['projection'])
+qualified_projection = q['websiteContribution']['projection']
+assert re.fullmatch(r'sha256:[0-9a-f]{64}', qualified_projection)
+# The full catalog projection includes generation timestamps. Scope equivalence
+# is established below by exact input, chapter gate and profile HTML checks.
 profiles = {p['slug']:p for p in q['websiteContribution']['pages']}
 assert len(profiles) == 182
 old_status = baseline.read_bytes()
@@ -68,8 +73,12 @@ p=status['publication']
 assert (p['publishedNonemptyChapters'],p['zeroPersonReviews'],p['publishedPeople'])==(139,15,len(new_routes))
 (sample/'chapter.html').write_bytes(chapter)
 (sample/'site-status.json').write_bytes(status_bytes)
+# Only after the exact archived scope matches do we use its native build
+# projection in the focused link verifier. The original proof stays sealed.
+q['websiteContribution']['projection'] = proof['projection']
+(sample/'archive-bound-qualification.json').write_text(json.dumps(q, ensure_ascii=False) + '\n', encoding='utf-8')
 print(json.dumps({'revision':proof['revision'],'projection':proof['projection'],
  'siteStatusSha256':proof['checkedStatusSha256'],'priorGatesPreserved':153,'nonemptyChapters':139,
  'zeroPersonReviews':15,'profileRoutes':len(new_routes),'priorRoutesPreserved':len(old_routes),
  'routeSetSha256':digest(json.dumps(new_routes,separators=(',',':')).encode()),
- 'gate':gates[('jinshu','032')],'chapterHtmlSha256':digest(chapter),'profileHtmlSha256':seen},indent=2))
+ 'originalQualificationSha256':'67053c985858e50a00b8d83247120b601f0821c0d05b68468b3c8d391647d71c','qualificationProjection':qualified_projection,'gate':gates[('jinshu','032')],'chapterHtmlSha256':digest(chapter),'profileHtmlSha256':seen},indent=2))

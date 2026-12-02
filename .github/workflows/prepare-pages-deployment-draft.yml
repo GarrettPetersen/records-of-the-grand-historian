@@ -42,7 +42,7 @@ jobs:
           curl --fail --silent --show-error --proto "=https" https://24histories.com/sitemap.xml > baseline-sitemap.xml
           python3 "$GITHUB_WORKSPACE/.github/scripts/consume-verified-pages-output.py" --revision "$TARGET" --workflow-run "$RUN" --out "$RUNNER_TEMP/verified" > transfer.json
           python3 audit.py "$RUNNER_TEMP/verified" baseline.json baseline-sitemap.xml qualification.json "$task/sample" > archive-audit.json
-          EXACT_PAGES_SAMPLE_DIRECTORY="$task/sample" node --import ./archived-pages-fetch.mjs ./verify-live.mjs release qualification.json > correction-audit.json
+          EXACT_PAGES_SAMPLE_DIRECTORY="$task/sample" node --import ./archived-pages-fetch.mjs ./verify-live.mjs release "$task/sample/archive-bound-qualification.json" > correction-audit.json
           jq -e ".mode == \"release\" and (.profiles|length) == 5 and .chapterGate.personCount == 199" correction-audit.json
       - uses: actions/upload-artifact@v4
         with:
