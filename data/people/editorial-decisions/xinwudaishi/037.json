@@ -1,75 +1,542 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "xinwudaishi",
   "chapter": "037",
-  "input": {
-    "chapterFingerprint": "sha256:34b0b315a338eea08988d04cc3d4c4569964950a5385b3b0fa60faf988aa5f34",
-    "proposalsFingerprint": "sha256:46576b9bc3d56e343334e1abd1ab45ddb68bf4b5ca7f6ffe45a28d814bf3ce61"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-3968b4de-5b50-47f8-8678-fd1931caa78e",
-    "runId": "run-b2b59313-887b-47c7-aabe-df970014bba5",
-    "completedAt": "2026-08-12T04:14:10.652Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "xinwudaishi:037:r0001",
-      "unit": {
-        "id": "s0082",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 4
+      "input": {
+        "chapterFingerprint": "sha256:34b0b315a338eea08988d04cc3d4c4569964950a5385b3b0fa60faf988aa5f34",
+        "proposalsFingerprint": "sha256:46576b9bc3d56e343334e1abd1ab45ddb68bf4b5ca7f6ffe45a28d814bf3ce61"
       },
-      "field": "idiomatic",
-      "before": "Youqian’s son Jianhui governed Cizhou; orders came for Yanqiong to kill him; Yanqiong hid the command and fled the city at midnight.",
-      "after": "Youqian’s son Jianhui governed Chanzhou; orders came for Yanqiong to kill him; Yanqiong hid the command and fled the city at midnight.",
-      "reason": "澶州 is Chanzhou (not Cizhou); the idiomatic place name is wrong.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-3968b4de-5b50-47f8-8678-fd1931caa78e",
+        "runId": "run-b2b59313-887b-47c7-aabe-df970014bba5",
+        "completedAt": "2026-08-12T04:14:10.652Z"
+      },
+      "proposals": [
+        {
+          "id": "xinwudaishi:037:r0001",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Youqian’s son Jianhui governed Cizhou; orders came for Yanqiong to kill him; Yanqiong hid the command and fled the city at midnight.",
+          "after": "Youqian’s son Jianhui governed Chanzhou; orders came for Yanqiong to kill him; Yanqiong hid the command and fled the city at midnight.",
+          "reason": "澶州 is Chanzhou (not Cizhou); the idiomatic place name is wrong.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0002",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "Jin then slandered Youqian: “Chongtao is about to be executed; Youqian is ill at ease and will surely rebel—he should be executed together.”",
+          "after": "Jin then slandered Youqian: “Chongtao has been executed; Youqian is ill at ease and will surely rebel—he should be executed together.”",
+          "reason": "In narrative sequence Chongtao is already dead; 且誅 here means the execution has occurred, not that it is still impending.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "xinwudaishi:037:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Focus unit has 澶州刺史; 澶州 is Chanzhou, not Cizhou (磁/慈). The proposed place-name fix is accurate and leaves the rest of the sentence unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "友謙子建徽為澶州刺史"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "Prior unit already narrates Chongtao’s imprisonment and death (乃囚而殺之); Jin’s next speech premises Youqian’s fear on that purge. Reading 崇韜且誅 as an impending execution contradicts the sequence and the idiomatic ‘With Chongtao gone’; ‘has been executed’ restores the correct temporal force.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0075",
+            "excerpt": "崇韜且誅，友謙不自安"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "xinwudaishi:037:r0002",
-      "unit": {
-        "id": "s0075",
-        "kind": "paragraph-sentence",
-        "blockIndex": 5,
-        "collection": "sentences",
-        "itemIndex": 14
+      "input": {
+        "chapterFingerprint": "sha256:947334105beccc5bf50e979c8c89c36c5dc098641f8605617411eca466ba4112",
+        "proposalsFingerprint": "sha256:e7104f9ab60f7ce1ef4b3b577654fadea990360559c60bb5fee2cc69f6566895"
       },
-      "field": "literal",
-      "before": "Jin then slandered Youqian: “Chongtao is about to be executed; Youqian is ill at ease and will surely rebel—he should be executed together.”",
-      "after": "Jin then slandered Youqian: “Chongtao has been executed; Youqian is ill at ease and will surely rebel—he should be executed together.”",
-      "reason": "In narrative sequence Chongtao is already dead; 且誅 here means the execution has occurred, not that it is still impending.",
-      "confidence": "medium"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "agentId": "bc-bdc60850-9367-4592-a2fd-98da9227f080",
+        "name": "Retained independent Xinwudaishi 037 reviewer",
+        "model": "composer-2.5",
+        "runId": "run-73a12812-f4b2-47d5-a497-f2e80bb89e75",
+        "completedAt": "2026-12-02T14:11:45.158Z"
+      },
+      "proposals": [
+        {
+          "id": "xinwudaishi:037:r0003",
+          "unit": {
+            "id": "s0070",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "Prince of Wei Jiji had taken Shu; the empress, swayed by eunuchs, ordered Jiji to murder Guo Chongtao.",
+          "after": "Prince Jiji of Wei had already conquered Shu. Empress Liu listened to slander from the eunuchs and sent Jiji to murder Guo Chongtao.",
+          "reason": "劉皇后、宦者讒言、已破蜀 须在译文中显式。",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0004",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "The imperial younger brother Cunyi was Chongtao’s son-in-law; Jin slandered him to Zhuangzong: “Cunyi is about to rebel, to avenge his father-in-law.”",
+          "after": "The emperor’s younger brother Cunyi was Chongtao’s son-in-law. Jing Jin presented slander to Zhuangzong, saying, “Cunyi is about to rebel, to avenge his father-in-law.”",
+          "reason": "進讒於莊宗 是向庄宗进谗，非「诋毁存乂」；皇弟、景進 须分清。",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0005",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Imperial brother Cunyi was Chongtao’s son-in-law; Jin whispered to Zhuangzong: “Cunyi will rise to avenge his wife’s father.”",
+          "after": "The emperor’s younger brother Cunyi was Chongtao’s son-in-law. Jin slandered him to Zhuangzong, saying, “Cunyi is about to rebel to avenge his wife’s father.”",
+          "reason": "皇弟、进谗、且反、妇翁 与原文语气一致（packet idiomatic 微调：进谗对象修辞以 host 统稿为准）。",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0006",
+          "unit": {
+            "id": "s0073",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "They seized him and put him to death.",
+          "after": "Cunyi was then imprisoned and killed.",
+          "reason": "囚=监禁；上句主语为存乂。",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0007",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Youqian’s son Jianhui was prefect of Cizhou; an edict ordered Yanqiong to kill him; Yanqiong kept the matter secret and at midnight galloped out of the city.",
+          "after": "Youqian’s son Jianhui was prefect of Chanzhou; an edict ordered Yanqiong to kill him; Yanqiong kept the matter secret and at midnight galloped out of the city.",
+          "reason": "澶州=Chanzhou（idiomatic 已改；literal 仍为 Cizhou，属确定误译）。与已接受 editorial r0001 一致。",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0008",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Seeing Yanqiong bolt at midnight without cause, Ye took fright and whispered: “The empress, enraged that Chongtao killed her son, has slain the emperor and seized the throne—she has called Yanqiong in haste to plot.”",
+          "after": "Seeing Yanqiong bolt at midnight without cause, the people of Ye took fright and spread a rumor: “Empress Liu, angry that Chongtao killed Jiji, has murdered the emperor and set herself up—she urgently summoned Yanqiong to plan.”",
+          "reason": "劉皇后、繼岌 须在 idiomatic 中具名；惊传非私「耳语」。 惊传曰 + quoted speech must read as Ye-citizen rumor, not Ouyang’s factual narration; literal already uses “spread the word.”",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0009",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Reporting to the throne one day, Xinmo was set upon by the palace dogs. He clung to a pillar and yelled: “Your Majesty—control your children! They bite!”",
+          "after": "Xinmo once made a report in the palace hall, where there were many fierce dogs. As Xinmo was leaving, one dog sprang up and chased him. Xinmo leaned against a pillar and called out, “Your Majesty, don’t let your children bite people!”",
+          "reason": "新磨去，一犬起逐之 identifies one pursuer as Xinmo was leaving. The repeated name and 倚柱 are explicit.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0010",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Youqian’s son Jianhui governed Chanzhou; orders came for Yanqiong to kill him; Yanqiong hid the command and fled the city at midnight.",
+          "after": "Youqian’s son Jianhui was prefect of Chanzhou. An imperial edict ordered Yanqiong to kill him. Yanqiong kept the matter secret and galloped out of the city at midnight.",
+          "reason": "為澶州刺史 gives the exact office, and 夜半馳出城 describes a ride out of the city without asserting flight.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0011",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "Zaili had already reached Guantao; Ye’s patrol commissioner Sun Duo saw Yanqiong and begged troops to resist the rebels; Yanqiong refused, saying: “The rebels have not arrived—when they come, will it be too late to issue arms?”",
+          "after": "Zaili had already reached Guantao. Sun Duo, patrol commissioner of Ye, went to Yanqiong and asked for troops to resist the rebels. Yanqiong refused, saying, “The rebels have not arrived. Would it be too late to send troops when they get here?”",
+          "reason": "求兵 and 給兵 both concern supplying troops. The second phrase does not refer to issuing arms.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0012",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "The rebels came; Yanqiong manned the North Gate, heard their battle cries, panicked, threw down his men, and rode alone to the capital.",
+          "after": "When the rebels arrived, Yanqiong took his troops up to the North Gate. He heard the rebels shouting, panicked, abandoned his soldiers, and rode alone back to the capital.",
+          "reason": "棄其兵而走 says he abandoned his troops and fled, while 單騎 and 歸 mark that he rode back alone.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0013",
+          "unit": {
+            "id": "s0093",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Congqian bore the surname Guo and acknowledged Chongtao as uncle; the imperial younger brother Cunyi had also taken Congqian as adopted son.",
+          "after": "Because Congqian bore the Guo surname, he acknowledged Chongtao as his paternal uncle. The emperor’s younger brother Cunyi also took Congqian as his adopted son.",
+          "reason": "以姓郭 supplies the reason for acknowledged kinship, 叔父 specifies a paternal uncle, and 又以從謙為養子 repeats the adoptee’s name.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0014",
+          "unit": {
+            "id": "s0093",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Congqian was a Guo by birth and called Chongtao uncle; imperial brother Cunyi had adopted him as a son.",
+          "after": "Congqian shared the Guo surname and so acknowledged Chongtao as his paternal uncle. The emperor’s younger brother Cunyi also adopted Congqian as his son.",
+          "reason": "以姓郭 grounds the acknowledged kinship in a shared surname, with no birth claim.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0015",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Those who ruined government and threw the state into chaos were foremost Jing Jin, Shi Yanqiong, and Men Gao—three men.",
+          "after": "Those who ruined government and threw the state into disorder were, above all, three men: Jing Jin, Shi Yanqiong, and Guo Men Gao.",
+          "reason": "Restores the surname 郭 and keeps 三人為最.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0016",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "The men who wrecked the realm were three: Jing Jin, Shi Yanqiong, and Men Gao.",
+          "after": "Three men did the most to ruin the government and throw the state into disorder: Jing Jin, Shi Yanqiong, and Guo Men Gao.",
+          "reason": "Preserves 郭, 三人為最, and both 敗政 and 亂國.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0017",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Zaili walked into Ye and made good his revolt—because Yanqiong opened the gate and let him pass.",
+          "after": "Zaili was thus able to enter Ye and carry through his rebellion. It was Yanqiong who gave him the opening and let him proceed.",
+          "reason": "啓而縱之 describes enabling the rebellion. Yanqiong fled in s0088 and no opening of a literal gate is stated.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0018",
+          "unit": {
+            "id": "s0090",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Men Gao—his name was Congqian; Men Gao was his actor’s name.",
+          "after": "Guo Men Gao was named Congqian. Men Gao was his name as an actor.",
+          "reason": "Preserves 郭 and distinguishes the stated name 從謙 from 優名.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:037:r0019",
+          "unit": {
+            "id": "s0090",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Men Gao was really named Congqian; Men Gao was his stage name.",
+          "after": "Guo Men Gao’s given name was Congqian. Men Gao was his stage name.",
+          "reason": "Restores 郭 and explicitly distinguishes 名 from 優名.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "xinwudaishi:037:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0070 states 已破蜀 before 劉皇后 listens to 宦者讒言 and sends 繼岌 to kill 郭崇韜.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0070",
+            "excerpt": "魏王繼岌已破蜀，劉皇后聽宦者讒言，遣繼岌賊殺郭崇韜。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0072 進讒於莊宗 is Jing Jin reporting to Zhuangzong about 皇弟存乂, 崇韜之壻.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0072",
+            "excerpt": "皇弟存乂，崇韜之壻也，進讒於莊宗曰：「存乂且反，為婦翁報仇。」"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "皇弟、进谗、且反、妇翁 与原文语气一致（packet idiomatic 微调：进谗对象修辞以 host 统稿为准）。",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0072",
+            "excerpt": "皇弟存乂，崇韜之壻也，進讒於莊宗曰：「存乂且反，為婦翁報仇。」"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "囚=监禁；上句主语为存乂。",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0073",
+            "excerpt": "乃囚而殺之。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "澶州=Chanzhou（idiomatic 已改；literal 仍为 Cizhou，属确定误译）。与已接受 editorial r0001 一致。",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "友謙子建徽為澶州刺史，有詔彦瓊使殺之，彦瓊秘其事，夜半馳出城。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0083 惊传曰 frames Ye rumor naming 劉皇后 and 繼岌; after must not read as factual narration.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "鄴人見彦瓊無故夜馳出，因驚傳曰：「劉皇后怒崇韜之殺繼岌也，已弑帝而自立，急召彦瓊計事。」"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "新磨去，一犬起逐之 identifies one pursuer as Xinmo was leaving. The repeated name and 倚柱 are explicit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0052",
+            "excerpt": "新磨嘗奏事殿中，殿中多惡犬，新磨去，一犬起逐之，新磨倚柱而呼曰：「陛下毋縱兒女嚙人！」"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "為澶州刺史 gives the exact office, and 夜半馳出城 describes a ride out of the city without asserting flight.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "友謙子建徽為澶州刺史，有詔彦瓊使殺之，彦瓊秘其事，夜半馳出城。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "求兵 and 給兵 both concern supplying troops. The second phrase does not refer to issuing arms.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0087",
+            "excerpt": "在禮已至館陶，鄴都巡檢使孫鐸，見彦瓊求兵禦賊，彦瓊不肯與，曰：「賊未至，至而給兵豈晚邪？」"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "棄其兵而走 says he abandoned his troops and fled, while 單騎 and 歸 mark that he rode back alone.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0088",
+            "excerpt": "已而賊至，彦瓊以兵登北門，聞賊呼聲，大恐，棄其兵而走，單騎歸於京師。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "以姓郭 supplies the reason for acknowledged kinship, 叔父 specifies a paternal uncle, and 又以從謙為養子 repeats the adoptee’s name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0093",
+            "excerpt": "從謙以姓郭，拜崇韜為叔父，而皇弟存乂又以從謙為養子。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "以姓郭 grounds the acknowledged kinship in a shared surname, with no birth claim.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0093",
+            "excerpt": "從謙以姓郭，拜崇韜為叔父，而皇弟存乂又以從謙為養子。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Restores the surname 郭 and keeps 三人為最.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "其敗政亂國者，有景進、史彦瓊、郭門高三人為最。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "Preserves 郭, 三人為最, and both 敗政 and 亂國.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "其敗政亂國者，有景進、史彦瓊、郭門高三人為最。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "啓而縱之 describes enabling the rebellion. Yanqiong fled in s0088 and no opening of a literal gate is stated.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0089",
+            "excerpt": "在禮由是得入於鄴以成其叛亂者，由彦瓊啓而縱之也。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "Preserves 郭 and distinguishes the stated name 從謙 from 優名.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0090",
+            "excerpt": "郭門高者，名從謙，門高其優名也。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:037:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "Restores 郭 and explicitly distinguishes 名 from 優名.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0090",
+            "excerpt": "郭門高者，名從謙，門高其優名也。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "xinwudaishi:037:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Focus unit has 澶州刺史; 澶州 is Chanzhou, not Cizhou (磁/慈). The proposed place-name fix is accurate and leaves the rest of the sentence unchanged.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0082",
-        "excerpt": "友謙子建徽為澶州刺史"
-      }
-    },
-    {
-      "repairId": "xinwudaishi:037:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "Prior unit already narrates Chongtao’s imprisonment and death (乃囚而殺之); Jin’s next speech premises Youqian’s fear on that purge. Reading 崇韜且誅 as an impending execution contradicts the sequence and the idiomatic ‘With Chongtao gone’; ‘has been executed’ restores the correct temporal force.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0075",
-        "excerpt": "崇韜且誅，友謙不自安"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }

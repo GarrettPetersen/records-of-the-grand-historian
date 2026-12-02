@@ -1,5 +1,5 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿). The person is
+// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
@@ -170,7 +170,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
     if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
-    if (zh === '婿' && sonInLaw(subject, e, normalize(zh))) return true;
+    if (['婿', '壻'].includes(zh) && sonInLaw(subject, e, normalize(zh))) return true;
   }
   return false;
 }
