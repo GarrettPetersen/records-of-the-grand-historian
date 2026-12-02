@@ -227,6 +227,13 @@ avoid an all-empty-header sample but do not replace operator judgment.
 
 ## Rules for Every Lane
 
+The chronology preflight warns when a supported Western-dated claim and its
+independent review cite entirely different chapter units. Read the quoted
+evidence and the event in context. An alternative witness may be valid. If the
+review quotes unrelated text, retain the report and obtain a focused
+source-backed correction. To inspect saved reports without writing anything,
+run `node scripts/screen-people-date-witness-overlap.mjs --chapter BOOK/NNN`.
+
 The protected build checks every new or changed approved date report for one
 Chinese unit used as the sole witness for inferred deaths of three or more
 distinct people without an indexed Chinese mention of those people in that unit.
