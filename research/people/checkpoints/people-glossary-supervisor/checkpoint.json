@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T20:10:35.505Z",
+  "observedAt": "2026-12-02T20:12:51.831Z",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
-    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:800"
+    "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:801"
   },
   "live": {
     "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -29,6 +29,44 @@
       "conclusion": "success",
       "artifactId": 15647907077,
       "merged": false
+    },
+    "syncReadiness": {
+      "base": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+      "head": "0214cec8b6793644e4fca09a1f29ad2eb311c139",
+      "changedPaths": 22,
+      "localOverlaps": [
+        {
+          "path": "ebooks/people-preferred-names.json",
+          "same": true,
+          "worktree": "a00e55b47de87f055ebea61f42927ffadba3eee104d4747658af8c2bdec1c236",
+          "incoming": "a00e55b47de87f055ebea61f42927ffadba3eee104d4747658af8c2bdec1c236",
+          "base": "8402c3871bedcc8f1f9e822c89c573b10bdcd51473f191a46a777323a1909f57"
+        },
+        {
+          "path": "scripts/lib/people-product-inputs.mjs",
+          "same": true,
+          "worktree": "95f49f825cdb14ed26842a1a68e5978453985fb240928e242b55164283edcef4",
+          "incoming": "95f49f825cdb14ed26842a1a68e5978453985fb240928e242b55164283edcef4",
+          "base": "4cba5d03294fa794bba303aba633ac3645bea6b412d9d400e4866c7d00c6fc85"
+        },
+        {
+          "path": "scripts/test-people-product-inputs.mjs",
+          "same": true,
+          "worktree": "35d32776118c3198f0e0994aa390cc9d31262cb822201009e471520ed2f3e787",
+          "incoming": "35d32776118c3198f0e0994aa390cc9d31262cb822201009e471520ed2f3e787",
+          "base": "f5aed9cfef927947538db6f20e3d1ac9349ab4933b33c8b046aa8b609e19897e"
+        }
+      ],
+      "measuredFreeGiB": 8.3408203125,
+      "requiredFreeGiB": 10,
+      "hold": "Default local synchronization preflight is below reserve. Both small sparse worktrees contain unpublished edits, reproducible npm and public entries are too small, and no loose Git objects can be compacted."
+    },
+    "qualification": {
+      "people": 62,
+      "bilingualMentionLinks": 323,
+      "ebookVerified": true,
+      "artifactId": 15647907077,
+      "liveVerified": false
     }
   },
   "qingshigao026": {
@@ -514,6 +552,12 @@
           "contextAuditCommit": "ad5bc05f85b2f945dff43cb3a976583f024a7126",
           "grantsApproval": false
         }
+      },
+      "currentReplay": {
+        "run": 46960555626,
+        "head": "707c20b1c967883ef6f21633e3970600dcf7e0af",
+        "status": "in_progress",
+        "conclusion": null
       }
     }
   },
