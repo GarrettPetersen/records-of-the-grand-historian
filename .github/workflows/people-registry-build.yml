@@ -7,64 +7,79 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  measure-chapter-registry-batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      ACCEPTED: a0fa20e84f189b3672170f6106e68c9dc4242896
+      REGISTRY_RUN: 46892693882
+      REGISTRY_ARTIFACT: 15610086729
+      REGISTRY_SHA256: da32d2b231563179490e9e52e8339afe40b23a67166baf51c7cc66f5ff802e99
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .github/people-preflight
+            data
+            functions
+            scripts
+            test
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify exact source and test the batch projector
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$ACCEPTED"
+          test ! -e public && test ! -e research
+          npm install --no-audit --no-fund
+          node --test test/people-accepted-registry-projection.test.mjs
+      - name: Restore the trusted registry and measure five chapter projections
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REGISTRY_RUN")
+          jq -e --arg sha "$ACCEPTED" --arg repo "$GITHUB_REPOSITORY" '.status == "completed" and .conclusion == "success" and .head_sha == $sha and .head_branch == "master" and .head_repository.full_name == $repo and .path == ".github/workflows/people-registry-build.yml"' <<< "$run" >/dev/null
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$REGISTRY_ARTIFACT")
+          jq -e --arg rev "$ACCEPTED" --arg digest "sha256:$REGISTRY_SHA256" --argjson run "$REGISTRY_RUN" '.expired == false and .digest == $digest and .size_in_bytes == 140822156 and .name == "people-registry-\($rev)" and .workflow_run.id == $run' <<< "$artifact" >/dev/null
+          proof="$RUNNER_TEMP/registry-proof"
+          mkdir "$proof" "$RUNNER_TEMP/registry-source" "$RUNNER_TEMP/serial" "$RUNNER_TEMP/checked"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$REGISTRY_ARTIFACT/zip" > "$RUNNER_TEMP/registry.zip"
+          printf '%s  %s\n' "$REGISTRY_SHA256" "$RUNNER_TEMP/registry.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/registry.zip" -d "$proof"
+          (cd "$proof" && sha256sum -c SHA256SUMS)
+          tar -xzf "$proof/registry.tar.gz" -C "$RUNNER_TEMP/registry-source"
+          registry="$RUNNER_TEMP/registry-source/$ACCEPTED"
+          cmp "$proof/manifest.json" "$registry/manifest.json"
+          tool=.github/people-preflight/project-accepted-registry.mjs
+          query=(.github/people-preflight/batch-registry-query/beiqishu-{029,035,036,040,048}.json)
+          batch="$RUNNER_TEMP/checked/projections"
+          output="$RUNNER_TEMP/checked"
+          timed_begin=$(date +%s%N)
+          node "$tool" --batch "$ACCEPTED" "$registry" "$batch" "${query[@]}" > "$output/batch.json"
+          batch_ms=$(( ($(date +%s%N) - timed_begin) / 1000000 ))
+          timed_begin=$(date +%s%N)
+          for file in "${query[@]}"; do
+            node "$tool" "$ACCEPTED" "$file" "$registry" "$RUNNER_TEMP/serial/$(basename "$file")" > /dev/null
+          done
+          serial_ms=$(( ($(date +%s%N) - timed_begin) / 1000000 ))
+          for file in "${query[@]}"; do
+            name=$(basename "$file")
+            cmp "$batch/$name" "$RUNNER_TEMP/serial/$name"
+          done
+          jq -e '.chapters | length == 5' "$output/batch.json" >/dev/null
+          jq -n --argjson serial "$serial_ms" --argjson batch "$batch_ms" --argjson artifact "$REGISTRY_ARTIFACT" \
+            '{chapterProjections:5, serialMilliseconds:$serial, batchMilliseconds:$batch, sourceArtifact:$artifact, verifiedIdenticalBytes:true, publishesNothing:true}' > "$output/timing.json"
+          (cd "$output" && sha256sum batch.json timing.json projections/*.json > SHA256SUMS)
+          cat "$output/timing.json"
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: benchmark-beiqishu-batched-registry-evidence
+          path: ${{ runner.temp }}/checked/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 3
