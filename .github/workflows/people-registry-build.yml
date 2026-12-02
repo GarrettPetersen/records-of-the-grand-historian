@@ -41,6 +41,9 @@ jobs:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
         if: steps.existing.outputs.exists != 'true'
+      - name: Check bounded people preflight regressions
+        if: steps.existing.outputs.exists != 'true'
+        run: npm run people:preflight:self-test
       - name: Build one source-pinned shared registry remotely
         if: steps.existing.outputs.exists != 'true'
         run: |

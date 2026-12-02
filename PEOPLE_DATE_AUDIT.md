@@ -20,6 +20,12 @@ glossaries. Public people pages remain available as work in progress; migration
 does not certify their unaudited dates or discard prior work. The existing progress
 layout gains a date-review state without changing the extraction queue.
 
+Protected release CI checks added or modified date approvals and rechecks the
+current date approval when a chapter receives its first canonical identity report.
+Run `node scripts/check-new-people-date-approvals.mjs --base BASE_COMMIT` against
+the proposed release before submitting it. If an inherited report fails, preserve
+its review evidence and recover source-specific chronology before publication.
+
 ## Rollout Plan
 
 1. Calibrate on a small cohort spanning biography, annals, genealogies, tables and

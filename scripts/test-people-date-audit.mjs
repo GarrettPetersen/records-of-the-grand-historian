@@ -1,3 +1,5 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -318,4 +320,41 @@ test('shared contextual citations with distinct reasons do not trigger boilerpla
     check.reason = 'The inference here has an independently supplied rationale for ' + check.id;
   }
   assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+});
+
+test('installing the first identity report rechecks unchanged inherited chronology', t => {
+  const fixture = recurringWitnessFixture(t);
+  const root = path.dirname(fixture.options.dataDir);
+  const audit = path.join(root, 'data/people/date-audits/fixture/001.json');
+  const identity = path.join(root, 'data/people/identity-reviews/fixture/001.json');
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture',
+    '-c', 'user.email=fixture@example.test', '-c', 'commit.gpgsign=false', ...args],
+  { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const commit = message => { git('add', 'data'); git('commit', '-qm', message); };
+  writeJsonAtomic(path.join(root, 'data/people/extractions/fixture/001.json'),
+    JSON.parse(fs.readFileSync(fixture.extractionFile, 'utf8')));
+  writeJsonAtomic(audit, fixture.report);
+  git('init', '-q');
+  commit('Inherited date approval');
+  const base = git('rev-parse', 'HEAD');
+  const run = () => spawnSync(process.execPath, [
+    fileURLToPath(new URL('./check-new-people-date-approvals.mjs', import.meta.url)), '--base', base,
+  ], { cwd: root, encoding: 'utf8', env: { ...process.env, PEOPLE_REPO_ROOT: root } });
+
+  assert.doesNotThrow(() => validateDateAuditReport(fixture.report, fixture.packet));
+  assert.equal(run().status, 0);
+  writeJsonAtomic(identity, {});
+  commit('First identity report');
+  const rejected = run();
+  assert.equal(rejected.status, 1);
+  assert.match(rejected.stderr, /fixture\/001: Date approval repeats one justification/u);
+
+  fixture.report.personChecks.forEach((check, index) => {
+    if (index !== 0 && index !== 5) check.evidence.push(fixture.cite(index));
+  });
+  writeJsonAtomic(audit, fixture.report);
+  commit('Add source-specific witnesses');
+  const accepted = run();
+  assert.equal(accepted.status, 0, accepted.stderr);
+  assert.match(accepted.stdout, /Validated 1 release chronology approvals/u);
 });

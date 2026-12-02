@@ -167,7 +167,7 @@ console.log(JSON.stringify(report));`;
  }
  need(Number.isSafeInteger(args.revision)&&args.revision===job.revision,'Stale draft revision; get manifest and reconcile');
  const journal=path.join(dir,'operations.jsonl');
- need(Buffer.byteLength(JSON.stringify(args))<=64000,'Submit one bounded record per tool call');
+ need(Buffer.byteLength(JSON.stringify(args))<=64000,'Chapter mutation exceeds 64,000 bytes. For array edits, split the batch and use the updated revision for each call.');
  need(!fs.existsSync(journal)||fs.statSync(journal).size<16*1024*1024,'Chapter mutation journal reached 16 MiB; host inspection required');
  need(!(role==='owner'&&['ready-for-review','reviewing'].includes(job.status)),'Finished owner candidate is frozen pending host reconciliation');
  need(!(role==='reviewer'&&job.status!=='reviewing'),'Reviewer writes require an active independent review phase');

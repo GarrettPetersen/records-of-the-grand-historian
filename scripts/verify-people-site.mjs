@@ -44,19 +44,34 @@ function assert(condition, message, errors) {
   if (!condition) errors.push(message);
 }
 
-export function reviewedSourceBacklinkErrors(html, person) {
+export function profilePassageBacklinkErrors(html, person) {
   const errors = [];
-  const references = person.references.filter(reference => reference.reviewedCaseId && !reference.mentionRefs.length);
-  if (!references.length) return errors;
   const document = loadHtml(html);
-  for (const reference of references) {
+  const allowed = new Map();
+  for (const reference of person.references) {
     const route = `../${reference.book}/${reference.chapter}.html`;
-    for (const language of reference.languages) {
+    for (const language of ['zh', 'en']) {
       const href = `${route}#${language}-${reference.unitId}`;
-      const links = document(`a.person-reference-${language}`).toArray();
-      assert(links.some(link => document(link).attr('href') === href),
-        `${person.slug} omits reviewed ${language} source backlink to ${reference.book}/${reference.chapter} ${reference.unitId}`, errors);
+      // The profile can show the other translation as context for the same passage.
+      allowed.set(href, { language, required: reference.languages.includes(language), seen: false });
     }
+  }
+  document('a.person-reference-zh, a.person-reference-en').each((_, node) => {
+    const link = document(node);
+    const href = link.attr('href');
+    const target = allowed.get(href);
+    const otherLanguage = target?.language === 'zh' ? 'en' : 'zh';
+    if (!target || !link.hasClass(`person-reference-${target.language}`) ||
+        link.hasClass(`person-reference-${otherLanguage}`)) {
+      errors.push(`${person.slug} has an unexpected passage backlink ${href}`);
+    } else if (target.seen) {
+      errors.push(`${person.slug} has a duplicate passage backlink ${href}`);
+    } else {
+      target.seen = true;
+    }
+  });
+  for (const [href, target] of allowed) {
+    if (target.required && !target.seen) errors.push(`${person.slug} omits passage backlink ${href}`);
   }
   return errors;
 }
@@ -85,6 +100,37 @@ export function nestedChapterLinkErrors(document, chapter, namesByUnit) {
     expected.delete(key);
   });
   for (const key of expected.keys()) errors.push(`${scope} omits nested name link ${key}`);
+  return errors;
+}
+
+export function directChapterLinkErrors(document, chapter) {
+  const scope = `${chapter.book}/${chapter.chapter}`;
+  const expected = new Map();
+  const seenSpans = new Set();
+  const displayedText = (anchor, text) => anchor?.startsWith('zh-') ? text.replace(/\s/gu, '') : text.replace(/\r\n?/gu, '\n');
+  const linkKey = (anchor, personId, href, text) => JSON.stringify([anchor, personId, href, displayedText(anchor, text)]);
+  for (const { unit, personId, slug, spans } of chapter.mentions) {
+    for (const language of ['zh', 'en']) for (const { exact, occurrence } of spans[language] ?? []) {
+      const anchor = `${language}-${unit.id}`;
+      const span = JSON.stringify([anchor, personId, exact, occurrence]);
+      if (seenSpans.has(span)) continue;
+      seenSpans.add(span);
+      const key = linkKey(anchor, personId, `../people/${slug}.html`, exact);
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+    }
+  }
+
+  const errors = [];
+  document('a[data-person-id]').each((_, node) => {
+    const link = document(node);
+    const anchor = link.closest('[id^="zh-"], [id^="en-"]').attr('id');
+    const key = linkKey(anchor, link.attr('data-person-id'), link.attr('href'), link.text());
+    const remaining = expected.get(key) ?? 0;
+    if (remaining === 0) errors.push(`${scope} has an unexpected direct person link ${key}`);
+    else if (remaining === 1) expected.delete(key);
+    else expected.set(key, remaining - 1);
+  });
+  for (const [key, count] of expected) errors.push(`${scope} omits ${count} direct person link(s) ${key}`);
   return errors;
 }
 
@@ -199,7 +245,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
         `${slug} renders ${renderedAliasRows} alias rows for ${publicAliases.length} public aliases`, errors);
       assert((html.match(/class="person-reference"/gu) ?? []).length === person.references.length,
         `${slug} has the wrong number of reference snippets`, errors);
-      errors.push(...reviewedSourceBacklinkErrors(html, person));
+      errors.push(...profilePassageBacklinkErrors(html, person));
       if (person.references.length >= 8) {
         assert(html.includes('data-person-reference-tools'), `${slug} omits reference filters`, errors);
         assert(html.includes('../people-record.js'), `${slug} omits the person record runtime`, errors);
@@ -317,19 +363,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
         continue;
       }
       const document = loadHtml(fs.readFileSync(chapterFile, 'utf8'));
-      const renderedLinks = new Set();
-      document('a[data-person-id]').each((_, link) => {
-        const personId = document(link).attr('data-person-id');
-        const sentenceId = document(link).closest('[id^="zh-"], [id^="en-"]').attr('id');
-        if (personId && sentenceId) renderedLinks.add(`${sentenceId}:${personId}`);
-      });
-      for (const mention of chapter.mentions) {
-        for (const language of ['zh', 'en']) {
-          if (!(mention.spans[language] ?? []).length) continue;
-          assert(renderedLinks.has(`${language}-${mention.unit.id}:${mention.personId}`),
-            `${chapter.book}/${chapter.chapter} omits ${language} link ${mention.mentionId}`, errors);
-        }
-      }
+      errors.push(...directChapterLinkErrors(document, chapter));
       errors.push(...nestedChapterLinkErrors(document, chapter, nestedNameLinks.get(`${chapter.book}:${chapter.chapter}`)));
     }
   }
