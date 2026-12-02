@@ -38,10 +38,7 @@ export function assertChapterGates(extraction, currentPromptVersion, dateStatus,
 
 export const assertScopedIdentity = assertReviewedIdentityCoverage;
 
-// Shared qualification reconstructs facts only from current, strictly validated members.
-// Ebook callers assert the authoritative product contract before entering here.
-export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
-  expectedInputs = null } = {}) {
+function loadQualificationContext() {
   const catalogPath = path.join(PEOPLE_DIR, 'generated', 'catalog.json');
   const catalog = readPeopleCatalog(catalogPath);
   const siteIndex = readPeopleSiteIndex(path.join(PEOPLE_DIR, 'generated', 'site-index.json'));
@@ -55,12 +52,18 @@ export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
   const config = readJson(path.join(PEOPLE_DIR, 'config.json'));
   if (catalog.currentPromptVersion !== config.promptVersion || siteIndex.currentPromptVersion !== config.promptVersion ||
       catalog.generatedAt !== siteIndex.generatedAt) throw new Error('Sealed identity generation does not match current configuration');
-  const matcher = loadProperNounMatcher();
+  return { catalog, siteIndex, inputs, identity: peopleDigest(seal), config,
+    matcher: loadProperNounMatcher(), identityView: acceptedCatalogIdentityView(catalog), sourceCache: new Map() };
+}
+
+// Each scope reconstructs facts only from its own current, strictly validated members.
+function qualifyPeopleScope(scopes, context, { skipUnqualified = false } = {}) {
+  const { catalog, siteIndex, inputs, identity, config, matcher, identityView, sourceCache } = context;
   const corpus = { chapters: [], localPeople: new Map() };
   const gateEvidence = [];
   const holds = [];
   const workload = { scopeChapters: scopes.length, candidateChapters: 0, validatedChapters: 0 };
-  const identityView = acceptedCatalogIdentityView(catalog), identityCertificates = [], sourceCache = new Map();
+  const identityCertificates = [];
   for (const { book, chapter } of scopes) {
     if (!fs.existsSync(extractionPath(book, chapter))) {
       if (!skipUnqualified) throw new Error(`Missing scoped extraction: ${book}:${chapter}`);
@@ -127,8 +130,12 @@ export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
   const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates);
   applyReviewedIdentityUncertainty(projected.catalog, identityCertificates);
   if (!skipUnqualified && projected.catalog.people.length === 0) throw new Error('Certified product contains no people');
+  return { ...projected, globalCatalog: catalog, holds, workload, gateEvidence, identityCertificates, identity, inputs };
+}
+
+function assertCurrentQualification(qualifiedScopes, inputs) {
   if (identityInputSeal() !== inputs) throw new Error('Identity inputs changed while qualifying product');
-  for (const evidence of gateEvidence) {
+  for (const { gateEvidence, identityCertificates } of qualifiedScopes) for (const evidence of gateEvidence) {
     const { book, chapter } = evidence;
     const editorialFile = editorialDecisionPath(book, chapter);
     const currentEditorial = fs.existsSync(editorialFile) ? readJson(editorialFile) : null;
@@ -142,6 +149,32 @@ export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false,
       throw new Error(`Editorial/date evidence changed while qualifying ${book}:${chapter}`);
     }
   }
-  if (expectedInputs !== null && expectedInputs !== inputs) throw new Error('Qualified scope expected input pin is stale');
-  return { ...projected, globalCatalog: catalog, holds, workload, gateEvidence, identityCertificates, identity: peopleDigest(seal), inputs };
+}
+
+export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false, expectedInputs = null } = {}) {
+  const context = loadQualificationContext();
+  const qualified = qualifyPeopleScope(scopes, context, { skipUnqualified });
+  assertCurrentQualification([qualified], context.inputs);
+  if (expectedInputs !== null && expectedInputs !== context.inputs) throw new Error('Qualified scope expected input pin is stale');
+  return qualified;
+}
+
+// Contributions remain standalone projections. Only the verified accepted
+// catalog, matcher and exact historical source reads are shared.
+export function loadQualifiedPeopleChapterContributions(scopes) {
+  if (!Array.isArray(scopes) || !scopes.length) throw new Error('Explicit contribution scopes required');
+  const context = loadQualificationContext();
+  const results = [];
+  const accepted = [];
+  for (const scope of scopes) {
+    try {
+      const qualified = qualifyPeopleScope([scope], context);
+      accepted.push(qualified);
+      results.push({ scope, qualified });
+    } catch (error) {
+      results.push({ scope, error });
+    }
+  }
+  assertCurrentQualification(accepted, context.inputs);
+  return results;
 }

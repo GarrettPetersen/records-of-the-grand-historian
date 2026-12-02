@@ -184,31 +184,52 @@ function repeatsChronologyReason(checks) {
   return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
 }
 
-// Detect concentrated reuse of weak source citations in otherwise complete
-// reports. An indexed mention is a screen, not a claim of historical identity.
-// Existing certificates can still be opened for targeted source-based recovery.
-export function validateNewDateAuditReport(report, packet) {
-  validateDateAuditReport(report, packet);
-  const { personChecks, itemChecks } = report;
-  if (report.status !== 'audited' || personChecks.length < 10 ||
-      (!repeatsChronologyReason(personChecks) && !repeatsChronologyReason(itemChecks))) return report;
-
+function assertNoSharedWeakChronologyWitness(checks, unitPeople, personId, subject) {
   const weakCitationsByUnit = new Map();
-  for (const { id, evidence } of personChecks) {
-    if (evidence.some(({ unit }) => packet.unitPeople[unit]?.includes(id))) continue;
+  for (const check of checks) {
+    const id = personId(check);
+    const { evidence } = check;
+    if (evidence.some(({ unit }) => unitPeople[unit]?.includes(id))) continue;
     for (const unit of new Set(evidence.map(citation => citation.unit))) {
       if (!weakCitationsByUnit.has(unit)) weakCitationsByUnit.set(unit, []);
       weakCitationsByUnit.get(unit).push(id);
     }
   }
   const rankedUnits = [...weakCitationsByUnit].sort((left, right) => right[1].length - left[1].length);
-  const likelyShared = rankedUnits[0]?.[1].length > personChecks.length / 2 ? rankedUnits.slice(0, 1) : rankedUnits.slice(0, 2);
+  const likelyShared = rankedUnits[0]?.[1].length > checks.length / 2 ? rankedUnits.slice(0, 1) : rankedUnits.slice(0, 2);
   const unmentioned = new Set(likelyShared.flatMap(([, people]) => people)).size;
-  if (unmentioned > personChecks.length / 2) {
+  if (unmentioned > checks.length / 2) {
     const witnesses = likelyShared.map(([unit]) => unit).join(' and ');
-    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${unmentioned} people absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
+    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${unmentioned} ${subject} absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
+  }
+}
+
+// Detect concentrated reuse of weak source citations in otherwise complete
+// reports. An indexed mention is a screen, not a claim of historical identity.
+// Existing certificates can still be opened for targeted source-based recovery.
+export function validateNewDateAuditReport(report, packet) {
+  validateDateAuditReport(report, packet);
+  if (report.status !== 'audited') return report;
+  const { personChecks, itemChecks } = report;
+  if (personChecks.length >= 10 && (repeatsChronologyReason(personChecks) || repeatsChronologyReason(itemChecks))) {
+    assertNoSharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
+  }
+  const peopleByHint = new Map(packet.items.filter(row => row.predicate === 'active-date-hints' && row.value.length)
+    .map(row => [row.id, row.personId]));
+  const activeHints = itemChecks.filter(check => peopleByHint.has(check.id));
+  if (activeHints.length >= 10 && repeatsChronologyReason(activeHints)) {
+    assertNoSharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
   }
   return report;
+}
+
+function dateAuditReferencesMatch(report, loadChapter) {
+  return report.references.every(reference => {
+    if (reference.kind === 'external') return sha256(reference.quote) === reference.sourceHash;
+    const source = loadChapter(reference.book, reference.chapter);
+    const unit = source && contentUnits(source).find(candidate => candidate.id === reference.unit);
+    return unit && sha256(unit.zh) === reference.sourceHash && unit.zh.includes(reference.quote);
+  });
 }
 
 export function dateAuditReferencesCurrent(report, { dataDir = DATA_DIR } = {}) {

@@ -308,6 +308,21 @@ test('a shared heading plus a cited mention for each person passes recording', t
   assert.equal(recordDateAudit(report, options).status, 'audited');
 });
 
+test('active-date hint owners need relevant witnesses even when person checks cite the right units', t => {
+  const { packet, report, cite } = recurringWitnessFixture(t);
+  const hints = report.itemChecks.filter(check => check.id.startsWith('hints-'));
+  report.personChecks.forEach((check, index) => { check.evidence = [cite(index)]; });
+  hints.forEach(check => { check.evidence = [cite(0)]; });
+  // An empty hint is an explicit lack of an assertion, not a dated claim.
+  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+  packet.items.filter(item => item.predicate === 'active-date-hints').forEach(item => {
+    item.value = ['AD 250 or later (inferred)'];
+  });
+  assert.throws(() => validateNewDateAuditReport(report, packet), /s0001 for 9 active-date hint owners absent/u);
+  for (const [index, check] of hints.entries()) check.evidence.push(cite(index));
+  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+});
+
 test('widely distributed citations are not rejected on boilerplate alone', t => {
   const { packet, report, cite } = recurringWitnessFixture(t);
   report.personChecks.forEach((check, index) => { check.evidence = [cite((index + 1) % report.personChecks.length)]; });

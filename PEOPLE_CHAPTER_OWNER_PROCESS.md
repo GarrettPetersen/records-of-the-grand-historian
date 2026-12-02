@@ -49,6 +49,31 @@ proofs. Preserve native loop limits and held evidence. Do not rereview the entir
 chapter for formatting, file locators or a host code/state defect. Diagnose and fix
 the shared applier once, with required code review, without changing content approval.
 
+For a held chronology report, `prepareHeldChronologyReview` in
+`scripts/lib/people-held-chronology.mjs` computes the changed item and person
+checks from the sealed before and after packets and compact extractions. It
+also includes changed mention occurrences, even when a unit's set of people
+stays the same. Give the retained reviewer the exact preflight digest, the
+changed Chinese and English evidence, any needed context, and the unchanged
+historical checks. Supply the exact current check rows, retired IDs and explicit
+affirmation of the unchanged supported checks in the captured review.
+`composeHeldChronologyReview` stages a report only after binding that actual
+return to the retained reviewer, checking scope and independence, and passing
+native date-approval validation. Keep the previous report in history. The
+normal editorial, canonical identity, and release validation still apply.
+Exercise the focused cases with `node --test scripts/test-people-held-chronology.mjs`.
+
+When a current independently approved date report precedes an occurrence-only
+addition, the same chronology composer can carry forward unaffected checks.
+Native preflight requires exact source units, unchanged facts and unit-to-person
+membership, and retention of every previous occurrence. It yields only the
+changed-unit dependency scope. Capture the actual independent reviewer’s return
+using the `mention-occurrence-chronology-independent-review` form and the
+`verified-mention-occurrence-chronology-review-capture` receipt. Keep the original
+audit and native validation. The older report may name its reviewer without a
+provider ID; the new review must supply its verified author, run and evidence.
+This path does not compose source edits, deletions, or changed chronology.
+
 After current independent approval and deterministic checks, the host publishes the
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
