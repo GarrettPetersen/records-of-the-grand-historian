@@ -322,8 +322,7 @@ test('actual loaded chapter objects must match full certified source and product
     [...h.data].map(([chapter, data]) => ({ chapter, data }))), /Actual ebook source differs/);
 });
 
-function renderedFixture() {
-  const f = fixture();
+function renderedFixture(f = fixture()) {
   const state = buildEbookPeople(f.context, product);
   const layout = planEbookContentDocuments(product.chapters, { hasAbout: false, peopleActive: true, peopleShards: state.shards.length });
   const files = new Map([['EPUB/people/certificate.json', JSON.stringify(f.context.certificate)],
@@ -332,14 +331,35 @@ function renderedFixture() {
   for (const shard of state.shards) files.set(`EPUB/people/${shard.file}`, renderEbookGlossaryShard(shard, state, titles, layout, f.data));
   for (const chapter of product.chapters) {
     const entry = `EPUB/text/${layout.documentByChapter.get(chapter).file}`;
-    const unit = f.data.get(chapter).content[0].sentences[0];
-    const html = renderUnitWithPeople({ unitId: unit.id, text: unit.idiomatic, language: 'en', chineseWordSpans: false,
-      chapterContext: state.chapterContexts.get(chapter), hrefForPerson: ({ personId }) => ebookPersonHref(state, personId) });
-    files.set(entry, (files.get(entry) ?? '') + html);
+    for (const unit of f.data.get(chapter).content[0].sentences) {
+      const html = renderUnitWithPeople({ unitId: unit.id, text: unit.idiomatic, language: 'en', chineseWordSpans: false,
+        chapterContext: state.chapterContexts.get(chapter), hrefForPerson: ({ personId }) => ebookPersonHref(state, personId) });
+      files.set(entry, (files.get(entry) ?? '') + html);
+    }
   }
   return { ...f, state, files, verify: () => verifyCertifiedEbookPeople({ product, context: f.context, chapterData: f.data,
     entries: [...files.keys()], readEntry: entry => { if (!files.has(entry)) throw new Error(`Missing ${entry}`); return files.get(entry); }, hasAbout: false }) };
 }
+
+test('certified ebook verifies a reviewed embedded link in a unit without a direct mention', () => {
+  const f = fixture();
+  const chapter = f.data.get('001');
+  chapter.content[0].sentences.push({ id: 's0002', zh: '晉父之女至。', idiomatic: 'The daughter of Jin Father arrived.' });
+  const input = buildInputFingerprint(contentUnits(chapter));
+  Object.assign(f.context.certificate.gates[0], { source: peopleDigest(chapter),
+    inputFingerprint: input.chapterFingerprint, inputUnitCount: input.unitCount });
+  f.context.peopleById.get(f.aid).references.push({
+    book: 'jinshu', chapter: '001', unitId: 's0002', blockIndex: 0, collection: 'sentences',
+    itemIndex: 1, unitKind: 'paragraph-sentence', kinds: ['inferred-kinship'], languages: ['zh', 'en'],
+    mentionRefs: [], claimRefs: [], reviewedCaseId: 'reviewed', nestedName: { en: 'Jin Father', zh: '晉父' },
+  });
+  const rendered = renderedFixture(f);
+  assert.equal(rendered.verify().expectedMentionLinks, 3);
+  assert.equal(rendered.state.expectedBacklinks, 3);
+  const [entry, html] = [...rendered.files].find(([, markup]) => markup.includes('data-nested-person-id'));
+  rendered.files.set(entry, html.replace(/<sup class="person-nested-link">.*?<\/sup>/u, ''));
+  assert.throws(() => rendered.verify(), /English person links differ/u);
+});
 
 test('actual shared ebook renderer emits only scoped facts, scoped inverse family, bilingual snippets and links', () => {
   const f = renderedFixture();

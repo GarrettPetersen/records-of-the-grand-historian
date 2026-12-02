@@ -17,6 +17,7 @@ import {
 } from './lib/table-structure.mjs';
 import {
   loadPeopleSiteContext,
+  nestedPersonLinksForUnit,
   renderUnitWithPeople,
 } from './lib/people-site.mjs';
 import {
@@ -788,7 +789,8 @@ function renderEbookUnit(item, main, chapterContext, ebookPeople) {
 function hasEbookEnglishPersonMention(item, chapterContext) {
   if (!item?.id || !chapterContext) return false;
   return (chapterContext.mentionsByUnit.get(item.id) ?? [])
-    .some((mention) => (mention.spans?.en ?? []).length > 0);
+    .some((mention) => (mention.spans?.en ?? []).length > 0) ||
+    nestedPersonLinksForUnit(chapterContext, item.id, 'en').length > 0;
 }
 
 function wrapEbookUnitAnchor(chapterId, item, rendered) {
