@@ -73,8 +73,9 @@ language of the same unit. It also flags existing links before an explicit
 English place suffix, bilingual origin qualifiers such as Gaoping in Xi Jian
 of Gaoping, recommendation categories such as Worthy and Excellent, and a
 Chinese name span that includes a manner suffix when both the exact name
-and the bilingual kinship context support narrowing it. Verify the local
-source before
+and the bilingual kinship context support narrowing it. The screen also
+finds when both linked title spans are fragments of an exact bilingual
+office claim attested in the same unit. Verify the local source before
 changing spans. Consolidate confirmed hits into one scoped repair and
 preserve approvals for unaffected evidence.
 

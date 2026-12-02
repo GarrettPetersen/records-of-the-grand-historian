@@ -89,3 +89,16 @@ test('suggests the attested name before the manner suffix in a bilingual kinship
   assert.deepEqual(screenNonPersonLinks([bio, unit], tags.slice(0, 2)), []);
   assert.deepEqual(screenNonPersonLinks([bio, unit], [tags[0], mention(unit, 'p017', 'zh', '綽'), tags[2]]), []);
 });
+
+test('flags place-only title links when an exact bilingual office claim supplies both full titles', () => {
+  const unit = { id: 's0278', zh: '惠帝初，為馮翊太守。', en: 'Early in Emperor Hui’s reign he became governor of Fengyi.' };
+  const claim = { subject: 'jinshu:056:p010', predicate: 'office', certainty: 'explicit',
+    value: { label: { zh: '馮翊太守', en: 'governor of Fengyi' } }, evidence: ['jinshu:056:s0278'] };
+  const partial = [mention(unit, 'p010', 'zh', '馮翊', 0, 'title-reference'), mention(unit, 'p010', 'en', 'Fengyi', 0, 'title-reference')];
+  const findings = screenNonPersonLinks([unit], partial, [claim]);
+  assert.deepEqual(findings.map(({ exact, suggestedExact, pairedChinese }) => [exact, suggestedExact, pairedChinese.suggestedExact]),
+    [['Fengyi', 'governor of Fengyi', '馮翊太守']]);
+  assert.deepEqual(screenNonPersonLinks([unit], partial, [{ ...claim, subject: 'jinshu:056:p011' }]), []);
+  const full = [mention(unit, 'p010', 'zh', '馮翊太守', 0, 'title-reference'), mention(unit, 'p010', 'en', 'governor of Fengyi', 0, 'title-reference')];
+  assert.deepEqual(screenNonPersonLinks([unit], full, [claim]), []);
+});

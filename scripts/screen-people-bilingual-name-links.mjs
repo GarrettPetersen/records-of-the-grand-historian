@@ -79,9 +79,20 @@ export function screenBilingualNameLinks(units, mentions) {
   return results;
 }
 
-export function screenNonPersonLinks(units, mentions) {
+export function screenNonPersonLinks(units, mentions, claims = []) {
   const byUnit = new Map();
   const chineseNamesByPerson = new Map();
+  const officesByUnit = new Map();
+  for (const claim of claims) {
+    const label = claim.value?.label;
+    if (claim.predicate !== 'office' || claim.certainty !== 'explicit' ||
+        typeof label?.zh !== 'string' || !label.zh || typeof label.en !== 'string' || !label.en) continue;
+    for (const evidence of claim.evidence) {
+      const id = evidence.split(':').at(-1);
+      if (!officesByUnit.has(id)) officesByUnit.set(id, []);
+      officesByUnit.get(id).push({ person: claim.subject.split(':').at(-1), label });
+    }
+  }
   for (const mention of mentions) {
     const personal = personalKinds.has(mention.kind);
     if (!personal && !['title-reference', 'kinship-reference'].includes(mention.kind)) continue;
@@ -101,6 +112,18 @@ export function screenNonPersonLinks(units, mentions) {
     if (!spans?.length) continue;
     const english = codePoints(unit.en);
     const chinese = codePoints(unit.zh);
+    for (const { person, label } of officesByUnit.get(unit.id) ?? []) {
+      const truncated = languages.map(language => {
+        const full = occurrences(unit[language], label[language], language);
+        if (full.length !== 1) return null;
+        const [office] = full;
+        return spans.find(span => span.language === language && span.kind === 'title-reference' && span.person.split(':').at(-1) === person &&
+          span.exact !== office.exact && span.startCodePoint >= office.startCodePoint && span.endCodePoint <= office.endCodePoint);
+      });
+      const [zh, en] = truncated;
+      if (zh && en) findings.push({ unit: unit.id, ...en, context: 'truncated-bilingual-office', suggestedExact: label.en,
+        pairedChinese: { ...zh, suggestedExact: label.zh } });
+    }
     for (const span of spans.filter(span => span.language === 'zh' && personalKinds.has(span.kind))) {
       const name = span.exact.match(/^([\p{Script=Han}]+)[風风]$/u)?.[1];
       if (name && chinese[span.startCodePoint - 1] === '有' && chineseNamesByPerson.get(span.person)?.has(name) &&
@@ -149,5 +172,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { normalized } = validate(raw, packet, { strictAliasDispositions: true });
   console.log(JSON.stringify({ scope: `${book}/${chapter}`, unitsChecked: packet.units.length,
     requiresSourceReview: true, findings: screenBilingualNameLinks(packet.units, normalized.mentions),
-    suspectExistingLinks: screenNonPersonLinks(packet.units, normalized.mentions) }, null, 2));
+    suspectExistingLinks: screenNonPersonLinks(packet.units, normalized.mentions, normalized.claims) }, null, 2));
 }
