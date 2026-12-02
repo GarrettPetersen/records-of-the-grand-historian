@@ -766,6 +766,24 @@ The sitemap generator reads the compact People search index and includes every
 person URL without needing physical person HTML files. It automatically writes a
 sitemap index when the URL count exceeds one sitemap's configured threshold.
 
+`npm run people:preflight:self-test` runs the glossary regression suite used by
+the protected build. It checks approved labels, date-hint formatting, suspicious
+shared chronology evidence, product inputs, HTML links, and the release search
+format.
+
+For an archived or live release, check the exact projection and the expected
+person slugs from the reviewed release receipt:
+
+```bash
+node scripts/verify-people-release-search.mjs \
+  --origin https://24histories.com --projection "$PROJECTION" --slug "$PERSON_SLUG"
+```
+
+Repeat `--slug` for each expected profile. Use `--root DIRECTORY` instead of
+`--origin` to check an already-extracted hosted build. Run the check as part of
+chapter release verification alongside the chapter links, backlinks, and ebook
+checks.
+
 For work planning, `npm run people:maintenance` rebuilds the catalog and writes
 ignored JSON and Markdown reports under `data/people/generated/`. The report
 ranks connected identity-resolution work and weak chronology by cited-passage
