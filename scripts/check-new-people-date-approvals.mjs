@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+import { PEOPLE_DIR, REPO_ROOT, readJson } from './lib/people-content.mjs';
 import { buildDateAuditPacket, dateAuditReferencesCurrent, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
+import { validateSharedDeathWitnesses } from './screen-people-shared-death-witnesses.mjs';
 
 function chapterDateApprovalTargets(changedReports, installedIdentityReviews) {
   const targets = new Map();
@@ -30,8 +31,10 @@ function checkChapterDateApprovals(targets) {
         if (requireApproval) throw new Error('A new identity review requires a current independent date approval');
         continue;
       }
-      validateNewDateAuditReport(report, buildDateAuditPacket(book, chapter));
+      const extraction = readJson(path.join(PEOPLE_DIR, 'extractions', book, chapter + '.json'));
+      validateNewDateAuditReport(report, buildDateAuditPacket(book, chapter, { extraction }));
       if (!dateAuditReferencesCurrent(report)) throw new Error('Independent date reference changed or quotation is unsupported');
+      validateSharedDeathWitnesses(extraction, report);
       checked++;
     } catch (error) {
       errors.push(book + '/' + chapter + ': ' + error.message);
