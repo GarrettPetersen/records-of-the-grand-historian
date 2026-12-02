@@ -55,12 +55,12 @@ test('p094: inverse mother edge (parent-of from the mother, daughter role) also 
 test('son-in-law evidence requires both named endpoints and the sealed marriage and parent links', () => {
   const scope = 'beiqishu:032:';
   const sourceId = scope + 's0195';
-  const passage = '陳合州刺史裴景暉，琳兄珉之婿也，請以私屬導引齊師。';
-  const witness = (quote, mutate = () => {}) => {
+  const witness = (quote, mutate = () => {}, term = '婿') => {
+    const passage = `陳合州刺史裴景暉，琳兄珉之${term}也，請以私屬導引齊師。`;
     const [husband, father, woman] = ['p071', 'p072', 'p073'].map(id => ({ localId: scope + id, claims: [], mentions: [] }));
     const claim = (person, predicate, value, certainty) => ({ subject: person.localId, predicate, value, certainty, evidence: [sourceId] });
     const kin = claim(husband, 'family-relationship', { relation: 'kin-of', personId: father.localId,
-      kinshipTerm: { zh: '婿' }, subjectRole: 'son-in-law', objectRole: 'father-in-law', intermediaryPersonIds: [woman.localId] }, 'explicit');
+      kinshipTerm: { zh: term }, subjectRole: 'son-in-law', objectRole: 'father-in-law', intermediaryPersonIds: [woman.localId] }, 'explicit');
     const marriage = claim(husband, 'family-relationship', { relation: 'spouse-of', personId: woman.localId,
       unionCategory: 'marriage', subjectRole: 'husband', objectRole: 'wife' }, 'strongly-inferred');
     const parent = claim(father, 'family-relationship', { relation: 'parent-of', personId: woman.localId,
@@ -76,6 +76,9 @@ test('son-in-law evidence requires both named endpoints and the sealed marriage 
   };
   const exact = '裴景暉，琳兄珉之婿';
   assert.equal(witness(exact), true);
+  assert.equal(witness('裴景暉，琳兄珉之壻', undefined, '壻'), true);
+  assert.equal(witness('珉之壻', undefined, '壻'), false);
+  assert.equal(witness('裴景暉，琳兄珉之侄', undefined, '侄'), false);
   assert.equal(witness('珉之婿'), false);
   assert.equal(witness('裴景暉，琳兄珉'), false);
   assert.equal(witness(exact, ({ kin }) => { kin.certainty = 'strongly-inferred'; }), false);
