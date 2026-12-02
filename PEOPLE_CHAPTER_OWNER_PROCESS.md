@@ -92,6 +92,23 @@ run the same command after dependency installation, before the bounded chapter
 replay and the full build. Keep the exact candidate replay and native release
 checks for chapter evidence and rendered outputs.
 
+For a release candidate whose changed identity reviews include people with
+website curation overrides, run the bounded display preflight before building.
+Provide the exact candidate revision, every affected chapter scope, and a
+published `data/people/site-status.json` from the intended baseline. For example,
+in Bash or Zsh:
+
+```sh
+node scripts/preflight-people-website-display.mjs --revision FULL_GIT_SHA \
+  --baseline <(curl -fsS https://24histories.com/data/people/site-status.json) \
+  --chapter BOOK/NNN
+```
+
+The check applies the website's name and description rules to the changed
+members and their unchanged live identity peers. It verifies live source,
+extraction and review digests before using those peers. Private ebook display
+rules and the full protected publication check still run separately.
+
 For a chapter source or extraction repair, run
 `node scripts/check-people-identity-dependencies.mjs --chapter BOOK:NNN` on the
 candidate before requesting a full build. It lists other chapters whose legacy

@@ -1012,6 +1012,19 @@ export function compilePeopleCatalog(corpus, resolutionDocuments = [], curationO
   };
 }
 
+export function scopedPreferredDisplayErrors(id, members, override) {
+  const errors = [];
+  if (override.preferredDescription && !members.some(member => member.descriptorSuggestion === override.preferredDescription)) {
+    errors.push(`Preferred description for ${id} lacks scoped source support`);
+  }
+  if (override.preferredName && !members.flatMap(member => member.claims).some(claim =>
+    claim.predicate === 'name' && ['en', 'zh', 'pinyin'].every(key =>
+      !override.preferredName[key] || claim.value?.[key] === override.preferredName[key]))) {
+    errors.push(`Preferred name for ${id} lacks scoped source support`);
+  }
+  return errors;
+}
+
 // Reconstruct every public fact from freshly qualified source members. The
 // globally compiled mapping supplies identity and URL stability, never facts.
 export function projectPeopleProduct(corpus, globalCatalog, roleLabels, overrides = {}, getDateStatus = dateAuditStatus, identityCertificates = []) {
@@ -1035,14 +1048,8 @@ export function projectPeopleProduct(corpus, globalCatalog, roleLabels, override
     if (overrideEntries.length > 1) throw new Error(`Multiple scoped curation overrides for ${id}`);
     const override = overrideEntries.length ? structuredClone(overrides[overrideEntries[0]]) : {};
     const members = localPeople.map(localId => corpus.localPeople.get(localId));
-    if (override.preferredDescription && !members.some(member => member.descriptorSuggestion === override.preferredDescription)) {
-      throw new Error(`Preferred description for ${id} lacks scoped source support`);
-    }
-    if (override.preferredName && !members.flatMap(member => member.claims).some(claim =>
-      claim.predicate === 'name' && ['en', 'zh', 'pinyin'].every(key =>
-        !override.preferredName[key] || claim.value?.[key] === override.preferredName[key]))) {
-      throw new Error(`Preferred name for ${id} lacks scoped source support`);
-    }
+    const displayErrors = scopedPreferredDisplayErrors(id, members, override);
+    if (displayErrors.length) throw new Error(displayErrors[0]);
     const person = canonicalRecord(cluster, members, localMap, roleLabels, new Set(),
       globalCatalog.currentPromptVersion, override);
     const inferred = reviewedInferredSourceReferences(members, corpus, id, identityCertificates);
