@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T21:05:05.774051+00:00",
+  "observedAt": "2026-12-02T21:07:00.977381+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1201,5 +1201,169 @@
     ],
     "sourceTextPages": 29,
     "maximumPageBytes": 8187
+  },
+  "protectedBuildTiming": {
+    "samples": [
+      {
+        "run": 46941420729,
+        "protectedJobSeconds": 2188,
+        "websiteBuildSeconds": 1451,
+        "boundedPreflightSeconds": 1,
+        "websiteQualificationPasses": [
+          {
+            "caller": "generate-static-pages.js",
+            "use": "load",
+            "qualificationMs": 85759,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-static-pages.js",
+            "use": "recheck",
+            "qualificationMs": 81510,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "load",
+            "qualificationMs": 85848,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "recheck",
+            "qualificationMs": 91630,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "verify-people-site.mjs",
+            "use": "recheck",
+            "qualificationMs": 98950,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-sitemap.mjs",
+            "use": "recheck",
+            "qualificationMs": 95054,
+            "scopes": 4099,
+            "qualified": 157
+          }
+        ],
+        "websiteQualificationSeconds": 538.751,
+        "websiteQualificationShare": 0.3713
+      },
+      {
+        "run": 46948691196,
+        "protectedJobSeconds": 3416,
+        "websiteBuildSeconds": 2662,
+        "boundedPreflightSeconds": 1,
+        "websiteQualificationPasses": [
+          {
+            "caller": "generate-static-pages.js",
+            "use": "load",
+            "qualificationMs": 167172,
+            "scopes": 4099,
+            "qualified": 158
+          },
+          {
+            "caller": "generate-static-pages.js",
+            "use": "recheck",
+            "qualificationMs": 171169,
+            "scopes": 4099,
+            "qualified": 158
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "load",
+            "qualificationMs": 168770,
+            "scopes": 4099,
+            "qualified": 158
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "recheck",
+            "qualificationMs": 173388,
+            "scopes": 4099,
+            "qualified": 158
+          },
+          {
+            "caller": "verify-people-site.mjs",
+            "use": "recheck",
+            "qualificationMs": 169398,
+            "scopes": 4099,
+            "qualified": 158
+          },
+          {
+            "caller": "generate-sitemap.mjs",
+            "use": "recheck",
+            "qualificationMs": 171185,
+            "scopes": 4099,
+            "qualified": 158
+          }
+        ],
+        "websiteQualificationSeconds": 1021.082,
+        "websiteQualificationShare": 0.3836
+      },
+      {
+        "run": 46953580664,
+        "protectedJobSeconds": 2884,
+        "websiteBuildSeconds": 2268,
+        "boundedPreflightSeconds": 1,
+        "websiteQualificationPasses": [
+          {
+            "caller": "generate-static-pages.js",
+            "use": "load",
+            "qualificationMs": 153070,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-static-pages.js",
+            "use": "recheck",
+            "qualificationMs": 149234,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "load",
+            "qualificationMs": 143874,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-people-pages.mjs",
+            "use": "recheck",
+            "qualificationMs": 145831,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "verify-people-site.mjs",
+            "use": "recheck",
+            "qualificationMs": 146938,
+            "scopes": 4099,
+            "qualified": 157
+          },
+          {
+            "caller": "generate-sitemap.mjs",
+            "use": "recheck",
+            "qualificationMs": 143893,
+            "scopes": 4099,
+            "qualified": 157
+          }
+        ],
+        "websiteQualificationSeconds": 882.84,
+        "websiteQualificationShare": 0.3893
+      }
+    ],
+    "medianWebsiteBuildSeconds": 2268,
+    "medianWebsiteQualificationSeconds": 882.84,
+    "findings": "Each measured full site build performs six complete qualifications of one candidate, while the bounded preflight is one second. The full qualification path rechecks source, date, editorial and identity evidence and projects site content. These are GitHub timings, not Cloudflare deployment measurements.",
+    "candidateOptimization": "Benchmark within one immutable hosted build only. Produce one native context, bind any reused output to the exact source, dependency and generated-catalog seals, and verify the rendered website and inputs at build completion. A dirty, changed or missing input must fail. Preserve strict standalone validators outside that invocation and ebook/private contribution checks. No reuse across candidate revisions."
   }
 }
