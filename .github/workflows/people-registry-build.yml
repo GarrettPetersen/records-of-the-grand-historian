@@ -1,17 +1,20 @@
-name: Validate Qingshigao 026 independent return
+name: Prepare complete Qingshigao 026 English review evidence
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  native-return-replay:
+  english-source-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      OUTPUT_REF: refs/heads/codex/qingshigao026-english-coverage-evidence
+      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/english-coverage-evidence
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 10
+          fetch-depth: 12
           sparse-checkout: |
             .github/people-preflight
             data
@@ -21,19 +24,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify the exact reviewed commit and install dependencies
+      - name: Verify prior review evidence and install native dependencies
         run: |
-          test "$(git rev-parse HEAD^)" = be8b330376447acbd2e7c3c55f28e17b25167a38
+          test "$(git rev-parse HEAD^)" = 0c4c9bd76060997e9aaed61335dad376e5fd48ee
           test ! -e public
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Replay the captured review through native validators
+      - name: Verify the approved reference correction and seal bounded source pages
         run: |
-          node .github/people-preflight/qingshigao026-validate-review-return.mjs "$RUNNER_TEMP/qingshigao026-review-replay.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: qingshigao026-native-review-replay
-          path: ${{ runner.temp }}/qingshigao026-review-replay.json
-          if-no-files-found: error
-          retention-days: 3
+          node .github/people-preflight/qingshigao026-english-coverage-evidence.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
+          (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
+          cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
+          test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$OUTPUT_DIR"
+          git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
+          git commit -m 'Seal Qingshigao 026 source pages and date metadata replay'
+          git push origin "HEAD:$OUTPUT_REF"
+          git rev-parse HEAD
+          sha256sum "$OUTPUT_DIR/manifest.json"
