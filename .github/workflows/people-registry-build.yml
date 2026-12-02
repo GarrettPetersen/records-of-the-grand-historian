@@ -1,70 +1,66 @@
-name: Remote people registry
-
+name: Qingshigao 026 hosted review preflight
 on:
   workflow_dispatch:
-
+    inputs:
+      before_artifact:
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  closure-preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      BEFORE_ARTIFACT: ${{ inputs.before_artifact }}
+      EXPECTED_PARENT: 1c7888a9a40197080d1af24ea974eece6d88c515
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/people-preflight
+            data
+            functions
+            scripts
+            research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify the conditional candidate and install exact runtime
+        run: |
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test ! -e public
+          npm install --no-audit --no-fund
+          npm run people:preflight:self-test
+      - name: Authenticate exact hosted baseline
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          [[ "$BEFORE_ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+          baseline=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BEFORE_ARTIFACT")
+          jq -e '.name == "qingshigao026-scoped-accepted-registry" and .expired == false and .workflow_run.id == 46937729086 and .workflow_run.head_sha == "6746d21e858a3d1c69c027202c424a481978108e"' <<< "$baseline"
+          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$baseline")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BEFORE_ARTIFACT/zip" > "$RUNNER_TEMP/baseline.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/baseline.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/baseline"
+          unzip -q "$RUNNER_TEMP/baseline.zip" -d "$RUNNER_TEMP/baseline"
+          (cd "$RUNNER_TEMP/baseline" && sha256sum -c SHA256SUMS)
+      - name: Compile one provisional registry on GitHub
         run: |
           mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          node scripts/people-identity-registry-worker.mjs --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" --revision "$GITHUB_SHA"
+      - name: Replay source, date-row and membership closure
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          node .github/people-preflight/qingshigao026-review-preflight.mjs "$GITHUB_SHA" \
+            "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" "$RUNNER_TEMP/selected" "$RUNNER_TEMP/baseline/projection.json"
+          (cd "$RUNNER_TEMP/selected" && sha256sum ./*.json > SHA256SUMS)
+          cat "$RUNNER_TEMP/selected/candidate-preflight.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: qingshigao026-provisional-review-evidence
+          path: ${{ runner.temp }}/selected/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 3
