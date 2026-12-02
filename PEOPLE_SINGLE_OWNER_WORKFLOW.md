@@ -80,6 +80,17 @@ require their exact coverage, fingerprints and provenance. If a specific native
 recorder cannot accept that capture, preserve the review and report the adapter gap;
 do not relabel it as approved or buy a redundant review without diagnosing the gap.
 
+For a captured Cursor reviewer result with a version 1 receipt, run
+`node scripts/check-people-review-return.mjs PROVIDER_RESULT PROVIDER_RECEIPT`
+before constructing native reports. Hosted replay scripts can call
+`readCapturedPeopleReview` from the same module. The check verifies the exact raw
+provider bytes and the final-response hash before parsing a bare JSON object or
+an object inside a single Markdown JSON fence. Preserve the original result and
+receipt. Pass the decoded object through the existing dispatch, case-coverage,
+reviewer independence and native report checks. The bounded
+`npm run people:preflight:self-test` suite exercises the capture check in the
+protected master gate and on new hosted registry builds.
+
 Screen the candidate chronology before asking the reviewer to make another pass.
 Run `node scripts/inspect-people-date-witnesses.mjs --packet PACKET --extraction CANDIDATE --report DATE_REPORT`.
 It reports quotations naming a neighboring person, a single quotation reused as
