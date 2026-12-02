@@ -57,7 +57,7 @@ function loadQualificationContext() {
 }
 
 // Each scope reconstructs facts only from its own current, strictly validated members.
-function qualifyPeopleScope(scopes, context, { skipUnqualified = false } = {}) {
+function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBook = null } = {}) {
   const { catalog, siteIndex, inputs, identity, config, matcher, identityView, sourceCache } = context;
   const corpus = { chapters: [], localPeople: new Map() };
   const gateEvidence = [];
@@ -127,7 +127,7 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false } = {}) {
     }
   }
   assertScopedIdentity(corpus, identityView, identityCertificates);
-  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates);
+  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates, { ebookBook });
   applyReviewedIdentityUncertainty(projected.catalog, identityCertificates);
   if (!skipUnqualified && projected.catalog.people.length === 0) throw new Error('Certified product contains no people');
   return { ...projected, globalCatalog: catalog, holds, workload, gateEvidence, identityCertificates, identity, inputs };
@@ -151,9 +151,9 @@ function assertCurrentQualification(qualifiedScopes, inputs) {
   }
 }
 
-export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false, expectedInputs = null } = {}) {
+export function loadQualifiedPeopleScope(scopes, { skipUnqualified = false, expectedInputs = null, ebookBook = null } = {}) {
   const context = loadQualificationContext();
-  const qualified = qualifyPeopleScope(scopes, context, { skipUnqualified });
+  const qualified = qualifyPeopleScope(scopes, context, { skipUnqualified, ebookBook });
   assertCurrentQualification([qualified], context.inputs);
   if (expectedInputs !== null && expectedInputs !== context.inputs) throw new Error('Qualified scope expected input pin is stale');
   return qualified;
@@ -168,7 +168,7 @@ export function loadQualifiedPeopleChapterContributions(scopes) {
   const accepted = [];
   for (const scope of scopes) {
     try {
-      const qualified = qualifyPeopleScope([scope], context);
+      const qualified = qualifyPeopleScope([scope], context, { ebookBook: scope.book });
       accepted.push(qualified);
       results.push({ scope, qualified });
     } catch (error) {
