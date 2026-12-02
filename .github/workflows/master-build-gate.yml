@@ -49,6 +49,7 @@ jobs:
           git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
           node scripts/check-people-identity-dependencies.mjs --base "$APPROVAL_BASE"
           node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
+          node scripts/inspect-people-date-witnesses.mjs --base "$APPROVAL_BASE"
 
       - name: Test people date-hint normalization
         run: npm run people:hints:self-test
@@ -74,7 +75,7 @@ jobs:
         run: node --test --test-concurrency=1 scripts/test-people-chapter-owner.mjs scripts/test-people-chapter-editorial-preparation.mjs scripts/test-people-chapter-repair-reasons.mjs scripts/test-people-remote-admission.mjs scripts/test-people-combined-curation.mjs scripts/test-people-footnote-preparation.mjs scripts/test-people-private-identity-inputs.mjs scripts/test-people-source-only-chronology.mjs scripts/test-people-current-curation-provenance.mjs scripts/test-people-identity-proof-composition.mjs test/people-name-claim-correction.test.mjs scripts/people-owner-repair-chain.test.mjs
 
       - name: Test focused chronology review and retained evidence
-        run: node --test scripts/test-people-held-chronology.mjs scripts/test-people-english-date-transition.mjs
+        run: node --test scripts/test-people-held-chronology.mjs scripts/test-people-english-date-transition.mjs scripts/test-people-date-witnesses.mjs
 
       - name: Test shared-host master synchronization
         run: npm run people:master:self-test

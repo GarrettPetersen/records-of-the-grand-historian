@@ -9,6 +9,8 @@ export const IDENTITY_REVIEW_LIMITS = Object.freeze({ maxDossiersPerCase: 8, max
 
 const digestPattern = /^sha256:[a-f0-9]{64}$/u;
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
+class DossierWitnessError extends Error {}
+const requireWitness = (condition, message) => { if (!condition) throw new DossierWitnessError(message); };
 const compare = (a, b) => a.localeCompare(b, 'en');
 const hasOnlyKeys = (object, keys) => object && Object.keys(object).sort().join('\0') === [...keys].sort().join('\0');
 const normalizeKey = key => key.startsWith('zh:') ? chineseVariantComparisonKey(key) : key;
@@ -195,6 +197,7 @@ export function validateDossierIdentityEvidence(index, plan, report, sourceUnits
   const plannedMembers = plan.cases.flatMap(item => item.localPeople).sort(compare);
   requireValue(peopleDigest(currentMembers) === peopleDigest(plannedMembers), 'Chapter person coverage changed');
   const cases = new Map(plan.cases.map(item => [item.id, item])), retained = [], ambiguity = [], nameEvidence = new Map();
+  const witnessErrors = [];
   for (const row of report.reviews) {
     requireValue(hasOnlyKeys(row, ['caseId', 'verdict', 'canonicalPersonId', 'membershipReviewed', 'membershipFingerprint', 'ambiguityReviewed', 'unresolvedIdentity', 'reason', 'sourceWitnesses']), 'Unexpected person review fields');
     const item = cases.get(row.caseId);
@@ -220,25 +223,43 @@ export function validateDossierIdentityEvidence(index, plan, report, sourceUnits
     if (item.proposal.unresolvedIdentity) requireValue(row.unresolvedIdentity, 'Candidate or overflow ambiguity cannot become unreviewed identity certainty');
     if (!row.unresolvedIdentity) requireValue(!item.retrieval.overflow && !item.retrieval.missingBlockingName,
       'A capped or missing-name search cannot establish cross-record identity certainty');
-    requireValue(Array.isArray(row.sourceWitnesses) && row.sourceWitnesses.length, 'Primary Chinese witnesses are required');
+    if (!Array.isArray(row.sourceWitnesses) || !row.sourceWitnesses.length) {
+      witnessErrors.push(`${item.id}: Primary Chinese witnesses are required`);
+      continue;
+    }
+    const errorCount = witnessErrors.length;
     const caseMembers = new Set(item.localPeople), witnessedMembers = new Set(), witnessedCandidates = new Set();
     for (const witness of row.sourceWitnesses) {
-      requireValue(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
-      const person = index.localPeople.get(witness.localId), sourceId = `${witness.book}:${witness.chapter}:${witness.unitId}`;
-      requireValue(person && (caseMembers.has(witness.localId) || witness.localId === item.canonicalMembership.anchorLocalId || item.candidateDossiers.some(dossier =>
-        index.localPersonMap.get(witness.localId) === index.canonicalByKnownId.get(dossier.id))), 'Witness person is outside this case');
-      assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence,index.localPeople,index.localPersonMap);
+      try {
+        requireWitness(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
+        const person = index.localPeople.get(witness.localId);
+        requireWitness(person && (caseMembers.has(witness.localId) || witness.localId === item.canonicalMembership.anchorLocalId || item.candidateDossiers.some(dossier =>
+          index.localPersonMap.get(witness.localId) === index.canonicalByKnownId.get(dossier.id))), 'Witness person is outside this case');
+        assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
+      } catch (error) {
+        if (!(error instanceof DossierWitnessError)) throw error;
+        witnessErrors.push(`${item.id}: ${error.message}`);
+        continue;
+      }
       witnessedMembers.add(witness.localId); witnessedCandidates.add(index.localPersonMap.get(witness.localId));
     }
-    requireValue(witnessedMembers.has(item.canonicalMembership.anchorLocalId), 'The accepted canonical dossier requires a primary identity-anchor witness');
-    requireValue(item.localPeople.every(id => witnessedMembers.has(id)), 'A chapter-local person lacks independent primary identity coverage');
-    if (!row.unresolvedIdentity) requireValue(item.candidateDossiers.every(candidate => witnessedCandidates.has(index.canonicalByKnownId.get(candidate.id))),
-      'Claimed certainty requires primary evidence for every bounded candidate dossier');
+    if (witnessErrors.length !== errorCount) continue;
+    if (!witnessedMembers.has(item.canonicalMembership.anchorLocalId)) {
+      witnessErrors.push(`${item.id}: The accepted canonical dossier requires a primary identity-anchor witness`);
+    }
+    if (!item.localPeople.every(id => witnessedMembers.has(id))) {
+      witnessErrors.push(`${item.id}: A chapter-local person lacks independent primary identity coverage`);
+    }
+    if (!row.unresolvedIdentity && !item.candidateDossiers.every(candidate => witnessedCandidates.has(index.canonicalByKnownId.get(candidate.id)))) {
+      witnessErrors.push(`${item.id}: Claimed certainty requires primary evidence for every bounded candidate dossier`);
+    }
+    if (witnessErrors.length !== errorCount) continue;
     retained.push({ caseId: item.id, canonicalPersonId: currentCanonical, reviewedCanonicalPersonId: item.canonicalPersonId, localPeople: item.localPeople,
       dossierVersion: item.dossierVersion, canonicalMembership: item.canonicalMembership, unresolvedIdentity: row.unresolvedIdentity, reason: row.reason, sourceWitnesses: row.sourceWitnesses });
     if (row.unresolvedIdentity) ambiguity.push({ caseId: item.id, canonicalPersonId: item.canonicalPersonId,
       candidateDossiers: item.candidateDossiers, retrieval: item.retrieval });
   }
+  requireWitness(witnessErrors.length === 0, `Invalid primary Chinese identity evidence:\n${witnessErrors.join('\n')}`);
   return { schemaVersion: 1, kind: 'reviewed-chapter-identity-dossiers', scope: plan.scope, inputs: plan.inputs,
     planFingerprint: fingerprint, reviewer: report.reviewer, reportFingerprint: peopleDigest(report), retained, ambiguity,
     grantsNewMerges: false, grantsNewSeparations: false, chronologyApproval: false, sourceEditorialApproval: false, publicationApproval: false };
@@ -342,11 +363,11 @@ function primaryWitnessNameEvidence(person,nameKeysForPerson){
 }
 
 export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence = new Map(),sourcePeople=null,acceptedCanonical=null) {
-  requireValue(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
-  requireValue(person && person.localId === witness.localId, `Missing current primary witness person ${witness.localId}`);
+  requireWitness(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
+  requireWitness(person && person.localId === witness.localId, `Missing current primary witness person ${witness.localId}`);
   const sourceId = `${witness.book}:${witness.chapter}:${witness.unitId}`, quote = witness.quote, text = sourceUnits.get(sourceId);
       if (!nameEvidence.has(witness.localId))nameEvidence.set(witness.localId,primaryWitnessNameEvidence(person,nameKeysForPerson));
-      requireValue(typeof text === 'string' && typeof quote === 'string' && /\p{Script=Han}/u.test(quote) && text.includes(quote) &&
+      requireWitness(typeof text === 'string' && typeof quote === 'string' && /\p{Script=Han}/u.test(quote) && text.includes(quote) &&
         ([...(nameEvidence.get(witness.localId).get(sourceId) ?? [])].some(name => name && normalizeKey('zh:' + quote).slice(3).includes(name))||
           inferredElderBrotherFatherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||

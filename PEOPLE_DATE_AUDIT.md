@@ -227,6 +227,22 @@ avoid an all-empty-header sample but do not replace operator judgment.
 
 ## Rules for Every Lane
 
+The protected build checks every new or changed approved date report for one
+Chinese unit used as the sole witness for inferred deaths of three or more
+distinct people without an indexed Chinese mention of those people in that unit.
+It reports the unit, claims, and person IDs. For collective wording such as
+“and his faction,” verify the connection for each person using the surrounding
+Chinese or another pinned source. Preserve the supported deaths and correct,
+qualify, or remove the unsupported ones through independent review. Additional
+citations must actually corroborate the attribution.
+
+To screen a committed candidate before submitting it, run
+`node scripts/screen-people-shared-death-witnesses.mjs --revision COMMIT_SHA --chapter BOOK/NNN --fail-on-findings`.
+Omit `--chapter` for a read-only survey of identity-reviewed chapters and omit
+`--fail-on-findings` for JSON findings with a successful exit. The screen catches
+this recurring pattern; independent chronology review still decides what the
+sources support. Run `npm run people:preflight:self-test` for the offline regressions. The protected build and hosted registry workflow run the same suite.
+
 - Identify **whose event** is dated. A child's appointment is not the father's
   activity; later editions, allusions and commemorations are not evidence that
   their subjects were alive. Keep posthumous reception separate from life events.

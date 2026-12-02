@@ -152,6 +152,22 @@ test('stale chapter inputs, altered case assignments and invented witnesses fail
   const h = fixture(); h.report.reviews[0].sourceWitnesses[0].quote = '不存在'; assert.throws(() => validate(h), /current primary source/);
 });
 
+test('reports every invalid primary quotation in a review without granting a certificate', () => {
+  const f = fixture(3);
+  const [first, second] = f.report.reviews;
+  first.sourceWitnesses[0].quote = '王偉瓲';
+  first.sourceWitnesses.push({ ...first.sourceWitnesses[0], quote: '王偉瓗' });
+  second.sourceWitnesses[0].quote = '無此人';
+  assert.throws(() => validate(f), error => {
+    const lines = error.message.split('\n');
+    assert.equal(lines.length, 4);
+    assert(lines[1].includes(first.caseId) && lines[1].includes('王偉瓲'));
+    assert(lines[2].includes(first.caseId) && lines[2].includes('王偉瓗'));
+    assert(lines[3].includes(second.caseId) && lines[3].includes('無此人'));
+    return true;
+  });
+});
+
 test('a certificate cannot smuggle a new merge through extra fields', () => {
   const f = fixture(); f.report.reviews[0].decision = 'merge'; assert.throws(() => validate(f), /Unexpected person review fields/);
 });
