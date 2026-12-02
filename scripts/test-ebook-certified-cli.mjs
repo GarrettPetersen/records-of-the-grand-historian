@@ -48,6 +48,7 @@ test('required CLI binds the full publication to one certified root; split-root 
         aiGeneratedContent: 'Yes', categories: ['History'], keywords: ['river crossings', 'autumn gardens', 'northern mountains',
           'southern orchards', 'western villages', 'eastern valleys', 'winter journeys'] } };
     write(a, 'ebooks/manifest.json', { schemaVersion: 1, products: [product] });
+    write(a, 'ebooks/people-preferred-names.json', { schemaVersion: 1, names: [] });
     const source = { meta: { book: 'jinshu', chapter: '001', sentenceCount: 1, translatedCount: 1,
       title: { en: 'Synthetic chapter', zh: '測試' } },
     content: [{ type: 'paragraph', sentences: [{ id: 's0001', zh: '甲至。', literal: 'Jia arrived.', idiomatic: 'Jia arrived.' }] }] };

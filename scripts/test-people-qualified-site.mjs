@@ -66,6 +66,7 @@ if (!['--fixture-child', '--preview-fixture-child', '--reuse-fixture-child'].inc
   const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
   writeAt('package.json', { type: 'module' });
   writeAt('data/glossary.json', {});
+  writeAt('ebooks/people-preferred-names.json', { schemaVersion: 1, names: [] });
   writeAt('data/people/curation/overrides.json', { schemaVersion: 1, people: {} });
   fs.mkdirSync(path.join(root, 'scripts'));
   const sources = new Map();
