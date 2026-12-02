@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T21:07:00.977381+00:00",
+  "observedAt": "2026-12-02T21:09:15.240259+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1365,5 +1365,90 @@
     "medianWebsiteQualificationSeconds": 882.84,
     "findings": "Each measured full site build performs six complete qualifications of one candidate, while the bounded preflight is one second. The full qualification path rechecks source, date, editorial and identity evidence and projects site content. These are GitHub timings, not Cloudflare deployment measurements.",
     "candidateOptimization": "Benchmark within one immutable hosted build only. Produce one native context, bind any reused output to the exact source, dependency and generated-catalog seals, and verify the rendered website and inputs at build completion. A dirty, changed or missing input must fail. Preserve strict standalone validators outside that invocation and ebook/private contribution checks. No reuse across candidate revisions."
+  },
+  "pagesProductionTiming": {
+    "project": "records-of-the-grand-historian",
+    "deployment": "40a4f2cc-1528-4e71-8818-8c1bb0b3c8a0",
+    "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+    "masterPushProtectedRun": 46921702888,
+    "preparedDraftWorkflowRun": 46927698192,
+    "artifactReleaseTag": "pages-archive-6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+    "verifiedArchiveSha256": "7701ac255f34ccf62216e64b23a100a52807889ea75e6e54c1a16a8e310c4049",
+    "artifactPublishedAt": "2026-12-02T16:43:31Z",
+    "hostedArchiveBytes": 1504124133,
+    "stages": [
+      {
+        "name": "queued",
+        "status": "success",
+        "startedOn": "2026-12-02T16:43:37.942429Z",
+        "endedOn": "2026-12-02T16:43:37.946067Z"
+      },
+      {
+        "name": "initialize",
+        "status": "success",
+        "startedOn": "2026-12-02T16:43:37.946067Z",
+        "endedOn": "2026-12-02T16:43:40.662747Z"
+      },
+      {
+        "name": "clone_repo",
+        "status": "success",
+        "startedOn": "2026-12-02T16:43:40.662747Z",
+        "endedOn": "2026-12-02T16:47:49.685427Z"
+      },
+      {
+        "name": "build",
+        "status": "success",
+        "startedOn": "2026-12-02T16:47:49.685427Z",
+        "endedOn": "2026-12-02T16:49:45.772634Z"
+      },
+      {
+        "name": "deploy",
+        "status": "success",
+        "startedOn": "2026-12-02T16:49:45.772634Z",
+        "endedOn": "2026-12-02T16:50:40.652479Z"
+      }
+    ],
+    "pagesBuildSeconds": 116.087,
+    "pagesTriggerToLiveSeconds": 422.71,
+    "masterPushRunStartToLiveSeconds": 2947.652,
+    "sameCommitEarlierAttempt": {
+      "id": "4d6751c2-fbd6-4bd3-9ffc-339b1b56bead",
+      "environment": "production",
+      "commit": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+      "stages": [
+        {
+          "name": "queued",
+          "status": "success",
+          "startedOn": "2026-12-02T16:01:32.304328Z",
+          "endedOn": "2026-12-02T16:01:32.308291Z"
+        },
+        {
+          "name": "initialize",
+          "status": "success",
+          "startedOn": "2026-12-02T16:01:32.308291Z",
+          "endedOn": "2026-12-02T16:01:34.253847Z"
+        },
+        {
+          "name": "clone_repo",
+          "status": "success",
+          "startedOn": "2026-12-02T16:01:34.253847Z",
+          "endedOn": "2026-12-02T16:06:46.911778Z"
+        },
+        {
+          "name": "build",
+          "status": "failure",
+          "startedOn": "2026-12-02T16:06:46.911778Z",
+          "endedOn": "2026-12-02T16:06:57.865876Z"
+        },
+        {
+          "name": "deploy",
+          "status": "idle",
+          "startedOn": null,
+          "endedOn": null
+        }
+      ]
+    },
+    "configurationObserved": "Cloudflare production command currently pins the exact master commit and SHA-256 of the protected GitHub website archive, checks both, then extracts it. Later production commits require the corresponding verified archive and coordinator-owned configuration update before retry. No provider configuration was modified.",
+    "liveProjection": "sha256:8f344474190ec782ca18fd2bf11e05f4691b6642d02238946065109c4c71b347"
   }
 }
