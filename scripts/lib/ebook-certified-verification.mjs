@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { DATA_DIR, readJson, sourceUnitAt } from './people-content.mjs';
+import { DATA_DIR, contentUnits, readJson } from './people-content.mjs';
 import { loadCertifiedEbookPeople, assertEbookPeopleCertificate } from './ebook-certified-people.mjs';
 import { buildEbookPeople, ebookPersonHref, renderEbookPeopleIndex, renderEbookGlossaryShard } from './ebook-people-render.mjs';
 import { planEbookContentDocuments } from './ebook-content-layout.mjs';
-import { renderUnitWithPeople } from './people-site.mjs';
+import { chapterPeopleLinkUnitIds, renderUnitWithPeople } from './people-site.mjs';
 import { getMainText } from './ebook-text.mjs';
 import { assertCertifiedEbookSources } from './ebook-certified-source.mjs';
 
@@ -36,8 +36,10 @@ export function verifyCertifiedEbookPeople({ product, entries, readEntry, hasAbo
     const chapterContext = state.chapterContexts.get(chapter);
     const entry = `EPUB/text/${contentLayout.documentByChapter.get(chapter).file}`;
     if (!expectedLinksByDocument.has(entry)) expectedLinksByDocument.set(entry, []);
-    for (const [unitId, mentions] of chapterContext.mentionsByUnit) {
-      const unit = sourceUnitAt(data, mentions[0].unit);
+    const sourceUnits = new Map(contentUnits(data).map(unit => [unit.id, unit.source]));
+    for (const unitId of chapterPeopleLinkUnitIds(chapterContext)) {
+      const unit = sourceUnits.get(unitId);
+      if (!unit) throw new Error(`Missing linked ebook source unit ${chapter}:${unitId}`);
       const html = renderUnitWithPeople({ unitId, text: getMainText(unit), language: 'en',
         chapterContext, chineseWordSpans: false,
         hrefForPerson: ({ personId }) => ebookPersonHref(state, personId, 'chapter') });
