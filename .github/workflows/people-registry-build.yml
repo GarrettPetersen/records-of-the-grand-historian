@@ -1,17 +1,20 @@
-name: Replay Qingshigao 026 legacy external IDs
+name: Reconcile two recovered Qingshigao collateral proofs
 on:
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  legacy-external-id-replay:
+  replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 4
+          fetch-depth: 32
           sparse-checkout: |
             .github/people-preflight
             data
@@ -21,19 +24,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Replay exact generated claim and mention IDs
+      - name: Verify original source archive and reconcile retained proof components
         run: |
-          test "$(git rev-parse HEAD^)" = 96d6c5411f9df09922b1713747d0649ad00bc83c
-          test "$(git rev-parse HEAD^^)" = 09f353469efc6be9819bea3e10e27ea26abdf703
-          test "$(git rev-parse HEAD^^^)" = 416b7aac85123ecdc9d299c80b06b0181f7eeb49
+          set -euo pipefail
           test ! -e public
           npm install --no-audit --no-fund
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/15647566132/zip > "$RUNNER_TEMP/recovered.zip"
+          test "$(sha256sum "$RUNNER_TEMP/recovered.zip" | cut -d ' ' -f 1)" = 3209e59a41a8592efa87f1f6da3506f15a88a4bf96945f048aff50ea7d7302b7
+          for scope in nanqishu-060 shiji-115; do
+            mkdir -p "$RUNNER_TEMP/recovered/$scope"
+            unzip -p "$RUNNER_TEMP/recovered.zip" "$scope/source-review-packet.json" > "$RUNNER_TEMP/recovered/$scope/source-review-packet.json"
+          done
+          mkdir "$RUNNER_TEMP/results"
           node --test scripts/test-people-chapter-identity.mjs scripts/test-people-identity-dependencies.mjs
-          node scripts/check-people-identity-dependencies.mjs --chapter qingshigao:026 --strict > "$RUNNER_TEMP/replay.txt"
-          cat "$RUNNER_TEMP/replay.txt"
+          node scripts/check-people-identity-dependencies.mjs --chapter qingshigao:026 --strict > "$RUNNER_TEMP/results/historical-external-id-replay.txt"
+          cat "$RUNNER_TEMP/results/historical-external-id-replay.txt"
+          node .github/people-preflight/qingshigao026-recovered-legacy.mjs "$RUNNER_TEMP/results/proofs" "$RUNNER_TEMP/recovered"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: qingshigao026-legacy-external-id-replay
-          path: ${{ runner.temp }}/replay.json
+          name: qingshigao026-recovered-legacy-proof-results
+          path: ${{ runner.temp }}/results/
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
