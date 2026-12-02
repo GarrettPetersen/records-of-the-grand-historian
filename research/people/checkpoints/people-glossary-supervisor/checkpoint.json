@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-02T21:09:15.240259+00:00",
+  "observedAt": "2026-12-02T21:11:22.354188+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1450,5 +1450,82 @@
     },
     "configurationObserved": "Cloudflare production command currently pins the exact master commit and SHA-256 of the protected GitHub website archive, checks both, then extracts it. Later production commits require the corresponding verified archive and coordinator-owned configuration update before retry. No provider configuration was modified.",
     "liveProjection": "sha256:8f344474190ec782ca18fd2bf11e05f4691b6642d02238946065109c4c71b347"
+  },
+  "retainedChronologyShortlist": {
+    "revision": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
+    "extractedWithDateFileAndMissingIdentity": 536,
+    "savedStatusCounts": {
+      "research-blocked": 316,
+      "audited": 202,
+      "needs-revision": 18
+    },
+    "nonemptySavedApprovalMissingIdentity": 187,
+    "books": {
+      "beiqishu": 15,
+      "beishi": 3,
+      "chenshu": 1,
+      "hanshu": 6,
+      "houhanshu": 12,
+      "jinshi": 6,
+      "jinshu": 3,
+      "jiutangshu": 17,
+      "jiuwudaishi": 73,
+      "liangshu": 15,
+      "liaoshi": 8,
+      "mingshi": 1,
+      "qingshigao": 2,
+      "sanguozhi": 1,
+      "shiji": 5,
+      "songshi": 1,
+      "songshu": 8,
+      "suishu": 1,
+      "xintangshu": 5,
+      "xinwudaishi": 1,
+      "yuanshi": 3
+    },
+    "jinshuShortlist": [
+      {
+        "scope": "jinshu/093",
+        "savedStatus": "audited",
+        "version": 1,
+        "personChecks": 171,
+        "unitChecks": 300,
+        "findings": 0,
+        "editorialFileExists": true,
+        "dateAuditBlob": "4bfb6659c8ccf5ff55417dc6365bc87b9481820d",
+        "extractionBlob": "304c3c456565a946c46ce60cf16e80ae7a94886a"
+      },
+      {
+        "scope": "jinshu/109",
+        "savedStatus": "audited",
+        "version": 1,
+        "personChecks": 181,
+        "unitChecks": 302,
+        "findings": 0,
+        "editorialFileExists": true,
+        "dateAuditBlob": "681fe9d9ad95ba6b821f400f1043ceb42cc323f6",
+        "extractionBlob": "f2bfbf8e336fc942631003452dd36c93fd62ca69"
+      },
+      {
+        "scope": "jinshu/072",
+        "savedStatus": "audited",
+        "version": 1,
+        "personChecks": 106,
+        "unitChecks": 375,
+        "findings": 0,
+        "editorialFileExists": true,
+        "dateAuditBlob": "9ee162d7fbd0bd1a2e6a15185c8ec1db0ca594f6",
+        "extractionBlob": "cc9398225f4e20b0feb83c760747ac8d1e3b5df4"
+      }
+    ],
+    "nativeWorkingReaderAuditPassedFor": [
+      "jinshu/072",
+      "jinshu/093",
+      "jinshu/109"
+    ],
+    "existingOpenStagingPr": {
+      "jinshu/109": 5733
+    },
+    "releaseQualification": "No chapter is newly certified or published by this audit. The broad 187 count uses saved metadata. Three Jinshu scopes also passed a read-only runtime audit on byte-matching chapter inputs in the shared checkout. Reconcile hosted claims/partial work, editorial native gates and canonical identity before dispatch. No new claims made."
   }
 }
