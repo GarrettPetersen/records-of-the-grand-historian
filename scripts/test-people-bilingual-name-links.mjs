@@ -77,3 +77,15 @@ test('keeps titles in ordinary appointments outside the recommendation screen', 
     mention(unit, 'p073', 'zh', '司空', 0, 'title-reference'), mention(unit, 'p073', 'en', 'Minister of Works', 0, 'title-reference')];
   assert.deepEqual(screenNonPersonLinks([unit], tags), []);
 });
+
+test('suggests the attested name before the manner suffix in a bilingual kinship reference', () => {
+  const bio = { id: 's0301', zh: '綽字興公。', en: 'Chuo’s courtesy name was Xinggong.' };
+  const unit = { id: 's0369', zh: '子嗣，有綽風，文章相亞。', en: 'His son Sun Si resembled his father in manner and ran him close as a writer.' };
+  const tags = [mention(bio, 'p017', 'zh', '綽'), mention(unit, 'p017', 'zh', '綽風'),
+    mention(unit, 'p017', 'en', 'his father', 0, 'kinship-reference')];
+  const findings = screenNonPersonLinks([bio, unit], tags);
+  assert.deepEqual(findings.map(({ unit: id, exact, suggestedExact }) => [id, exact, suggestedExact]), [['s0369', '綽風', '綽']]);
+  assert.deepEqual(screenNonPersonLinks([bio, unit], tags.slice(1)), []);
+  assert.deepEqual(screenNonPersonLinks([bio, unit], tags.slice(0, 2)), []);
+  assert.deepEqual(screenNonPersonLinks([bio, unit], [tags[0], mention(unit, 'p017', 'zh', '綽'), tags[2]]), []);
+});

@@ -71,8 +71,10 @@ For private candidates, also supply `--source FILE --extraction FILE`. The
 read-only screen lists unlinked exact names anchored by a link in the other
 language of the same unit. It also flags existing links before an explicit
 English place suffix, bilingual origin qualifiers such as Gaoping in Xi Jian
-of Gaoping, and recommendation categories such as Worthy and Excellent.
-Verify the local source before
+of Gaoping, recommendation categories such as Worthy and Excellent, and a
+Chinese name span that includes a manner suffix when both the exact name
+and the bilingual kinship context support narrowing it. Verify the local
+source before
 changing spans. Consolidate confirmed hits into one scoped repair and
 preserve approvals for unaffected evidence.
 

@@ -81,10 +81,16 @@ export function screenBilingualNameLinks(units, mentions) {
 
 export function screenNonPersonLinks(units, mentions) {
   const byUnit = new Map();
+  const chineseNamesByPerson = new Map();
   for (const mention of mentions) {
-    if (!personalKinds.has(mention.kind) && mention.kind !== 'title-reference') continue;
+    const personal = personalKinds.has(mention.kind);
+    if (!personal && !['title-reference', 'kinship-reference'].includes(mention.kind)) continue;
     const unitId = mention.unit.id;
     if (!byUnit.has(unitId)) byUnit.set(unitId, []);
+    if (personal && mention.spans.zh.length) {
+      if (!chineseNamesByPerson.has(mention.person)) chineseNamesByPerson.set(mention.person, new Set());
+      for (const span of mention.spans.zh) chineseNamesByPerson.get(mention.person).add(span.exact);
+    }
     for (const language of languages) for (const span of mention.spans[language]) {
       byUnit.get(unitId).push({ person: mention.person, kind: mention.kind, language, ...span });
     }
@@ -95,7 +101,14 @@ export function screenNonPersonLinks(units, mentions) {
     if (!spans?.length) continue;
     const english = codePoints(unit.en);
     const chinese = codePoints(unit.zh);
-    for (const span of spans.filter(span => span.language === 'en')) {
+    for (const span of spans.filter(span => span.language === 'zh' && personalKinds.has(span.kind))) {
+      const name = span.exact.match(/^([\p{Script=Han}]+)[風风]$/u)?.[1];
+      if (name && chinese[span.startCodePoint - 1] === '有' && chineseNamesByPerson.get(span.person)?.has(name) &&
+          /\b(?:manner|style)\b/iu.test(unit.en) && spans.some(ref => ref.language === 'en' && ref.kind === 'kinship-reference' && ref.person === span.person)) {
+        findings.push({ unit: unit.id, ...span, context: 'bilingual-name-with-manner-suffix', suggestedExact: name });
+      }
+    }
+    for (const span of spans.filter(span => span.language === 'en' && span.kind !== 'kinship-reference')) {
       if (placeSuffix.test(english.slice(span.endCodePoint).join(''))) {
         findings.push({ unit: unit.id, ...span, context: 'english-place-suffix' });
         continue;
