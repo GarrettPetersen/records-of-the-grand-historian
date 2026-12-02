@@ -1,20 +1,20 @@
-name: Stage Qingshigao 026 English repair batch
+name: Bind Qingshigao 026 final native chapter evidence
 on:
   workflow_dispatch:
 permissions:
   contents: write
   actions: read
 jobs:
-  english-repair-draft:
+  native-chapter-draft:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      OUTPUT_REF: refs/heads/codex/qingshigao026-final-english-review-evidence
-      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/final-english-review-evidence
+      OUTPUT_REF: refs/heads/codex/qingshigao026-reviewed-native-draft
+      OUTPUT_DIR: research/people/checkpoints/qingshigao026-retained-owner-continuation-20261202/reviewed-native-draft
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 12
+          fetch-depth: 18
           sparse-checkout: |
             .github/people-preflight
             data
@@ -24,15 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Verify the exact owner return and install dependencies
+      - name: Verify final reviewed evidence and install dependencies
         run: |
-          test "$(git rev-parse HEAD^)" = ab3289bfd2dd63646bf2482231dc5d59a3df7eb8
+          test "$(git rev-parse HEAD^)" = 7be59bbfb8310a0cd39ae0c1c5b4cf5fe816d442
           test ! -e public
           npm install --no-audit --no-fund
           npm run people:preflight:self-test
-      - name: Replay the eight owner proposals through native dependencies
+      - name: Compose actual final editorial, date and identity evidence
         run: |
-          node .github/people-preflight/qingshigao026-eight-english-draft.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
+          node .github/people-preflight/qingshigao026-final-native-draft.mjs "$GITHUB_WORKSPACE/$OUTPUT_DIR"
           (cd "$OUTPUT_DIR" && find . -type f | sort | xargs sha256sum > "$RUNNER_TEMP/output-sums")
           cp "$RUNNER_TEMP/output-sums" "$OUTPUT_DIR/SHA256SUMS"
           test -z "$(git ls-remote --refs origin "$OUTPUT_REF")"
@@ -40,7 +40,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$OUTPUT_DIR"
           git diff --cached --name-only | awk -v prefix="$OUTPUT_DIR/" 'index($0,prefix)!=1 { bad=1 } END { exit bad }'
-          git commit -m 'Seal Qingshigao 026 owner repairs and focused native review evidence'
+          git commit -m 'Seal Qingshigao 026 final native chapter draft'
           git push origin "HEAD:$OUTPUT_REF"
           git rev-parse HEAD
-          sha256sum "$OUTPUT_DIR/manifest.json"
+          sha256sum "$OUTPUT_DIR/receipt.json"
