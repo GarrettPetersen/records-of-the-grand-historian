@@ -1,3 +1,4 @@
+import { dateAuditItems } from './lib/people-date-audit.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sha256 } from './lib/people-content.mjs';
@@ -108,4 +109,64 @@ test('fails closed for omitted or extra work, altered source, forged evidence an
   assert.throws(() => compose({ ...input, authorAgentIds: [reviewer] },review), /independent of all candidate authors/u);
   const current = { ...input.current, units: input.current.units.map(unit => ({ ...unit, zh: '偽' })) };
   assert.throws(() => prepareHeldChronologyReview({ ...input, current }), /exact Chinese chapter/u);
+});
+
+function occurrenceFixture() {
+  const { historical, input } = fixture();
+  const units = input.previous.units;
+  const previousExtraction = { ...input.previousExtraction, claims: [], people: [
+    ['p001', ['Jia', '甲'], 'historical', 'Official'],
+    ['p002', ['Yi', '乙'], 'historical', 'Official'],
+    ['p003', ['Bing', '丙'], 'historical', 'Official'],
+  ] };
+  const currentExtraction = structuredClone(previousExtraction);
+  currentExtraction.surfaces[0][4][0][1].push(1);
+  const packet = { ...input.previous, ...dateAuditItems(previousExtraction) };
+  const previous = { ...packet, extractionHash: sha256(JSON.stringify(previousExtraction)) };
+  const current = { ...packet, extractionHash: sha256(JSON.stringify(currentExtraction)) };
+  const approved = {
+    ...historical, status: 'audited', extractionHash: previous.extractionHash, findings: [],
+    reviewer: { name: 'Historical independent reviewer', independentOfExtractor: true },
+    personChecks: [check('p001','s0001','甲'), check('p002','s0002','乙'), check('p003','s0003','丙')],
+    itemChecks: [check('hints-p001','s0001','甲'), check('hints-p002','s0002','乙'), check('hints-p003','s0003','丙')],
+    reviewedUnits: units.map(unit => unit.id),
+  };
+  return { ...input, previous, current, previousExtraction, currentExtraction,
+    historicalReportBytes: Buffer.from(encode(approved)) };
+}
+
+test('approved chronology without an old provider ID can retain unchanged checks after occurrence-only edits', () => {
+  const input = occurrenceFixture();
+  const preflight = prepareHeldChronologyReview(input);
+  assert.equal(preflight.kind, 'mention-occurrence-chronology-review-preflight');
+  assert.deepEqual(preflight.unitsToReview, ['s0001']);
+  assert.deepEqual(preflight.items, { retained: ['hints-p002','hints-p003'], review: ['hints-p001'], retired: [] });
+  assert.deepEqual(preflight.people, { retained: ['p002','p003'], review: ['p001'], retired: [] });
+  const review = { kind: 'mention-occurrence-chronology-independent-review', schemaVersion: 1,
+    verdict: 'approved', preflightSha256: heldChronologyPreflightHash(preflight), reaffirmUnchangedSupportedChecks: true,
+    reviewedUnitIds: preflight.unitsToReview, retiredItemIds: [], retiredPersonIds: [],
+    summary: 'Fixture review explicitly verifies both occurrences for the focused person.',
+    personChecks: [check('p001','s0001','甲')], itemChecks: [check('hints-p001','s0001','甲')] };
+  const capture = { kind: 'verified-mention-occurrence-chronology-review-capture', reviewerName: 'Actual new reviewer' };
+  assert.throws(() => compose(input, review), /kind|verified-mention-occurrence/);
+  assert.throws(() => compose(input, review, { ...capture, agentId: 'original-owner' }), /independent/);
+  const { report, receipt } = compose(input, review, capture);
+  assert.equal(report.extractionHash, input.current.extractionHash);
+  assert.equal(report.reviewer.name, capture.reviewerName);
+  assert.deepEqual(report.itemChecks.slice(1), JSON.parse(input.historicalReportBytes).itemChecks.slice(1));
+  assert.equal(receipt.publicationApproval, false);
+});
+
+test('approved chronology rejects source edits, altered claims and deleted occurrences', () => {
+  const input = occurrenceFixture();
+  const source = { ...input.current, units: input.current.units.map(unit => ({ ...unit, en: 'changed' })) };
+  assert.throws(() => prepareHeldChronologyReview({ ...input, current: source }), /exact source units/);
+  const currentExtraction = structuredClone(input.currentExtraction);
+  currentExtraction.claims.push(['p001', 'attestation', {}, 'explicit', ['s0001']]);
+  const current = { ...input.current, extractionHash: sha256(JSON.stringify(currentExtraction)) };
+  assert.throws(() => prepareHeldChronologyReview({ ...input, current, currentExtraction }), /Only compact mention surfaces/);
+  currentExtraction.claims.pop();
+  currentExtraction.surfaces[0][4][0][1] = [1];
+  current.extractionHash = sha256(JSON.stringify(currentExtraction));
+  assert.throws(() => prepareHeldChronologyReview({ ...input, current, currentExtraction }), /occurrence additions/);
 });

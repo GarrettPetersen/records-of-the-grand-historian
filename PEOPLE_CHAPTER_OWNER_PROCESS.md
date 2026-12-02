@@ -83,6 +83,17 @@ native date-approval validation. Keep the previous report in history. The
 normal editorial, canonical identity, and release validation still apply.
 Exercise the focused cases with `node --test scripts/test-people-held-chronology.mjs`.
 
+When a current independently approved date report precedes an occurrence-only
+addition, the same chronology composer can carry forward unaffected checks.
+Native preflight requires exact source units, unchanged facts and unit-to-person
+membership, and retention of every previous occurrence. It yields only the
+changed-unit dependency scope. Capture the actual independent reviewer’s return
+using the `mention-occurrence-chronology-independent-review` form and the
+`verified-mention-occurrence-chronology-review-capture` receipt. Keep the original
+audit and native validation. The older report may name its reviewer without a
+provider ID; the new review must supply its verified author, run and evidence.
+This path does not compose source edits, deletions, or changed chronology.
+
 After current independent approval and deterministic checks, the host publishes the
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
