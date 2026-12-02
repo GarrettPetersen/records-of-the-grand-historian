@@ -15,7 +15,7 @@ import { editorialDecisionPath } from './people-editorial-decisions.mjs';
 import { assertChapterGates } from './people-qualified-scope.mjs';
 import { acquireProcessRunLock } from './process-run-lock.mjs';
 import { pinnedIdentityChapterContext, provePinnedDossierReuse, assertPinnedIdentityRuntime, pinnedIdentityHostGeneratedDirectory } from './people-pinned-identity-source.mjs';
-import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
+import { replaySealedChapterIdentityReviewTransport, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
 import { planChapterIdentityReview } from './people-identity-dossiers.mjs';
 import { captureIdentityProofComponent, reconcileIdentityProofComposition, identityCompositionSourcePlans } from './people-identity-proof-composition.mjs';
 import { assertIdentityUncertaintyPreserved } from './people-identity-uncertainty.mjs';
@@ -33,7 +33,7 @@ export function createIdentityReviewBundle(packetBytes, reportBytes, job, supple
   need(original.reviewer?.agentId === job.agentId && original.planFingerprint === packet.plan.fingerprint, 'Report is not from the actual assigned independent reviewer');
   let partReceipts = null;
   if (job.kind === 'captured-independent-identity-review-parts') {
-    const expected = splitChapterIdentityReviewTransport(compactChapterIdentityReviewPacket(packet), identityReviewTransportMaxBytes(job.transportPolicy));
+    const expected = splitChapterIdentityReviewTransport(replaySealedChapterIdentityReviewTransport(packet), identityReviewTransportMaxBytes(job.transportPolicy));
     need(Array.isArray(job.parts) && job.parts.length === expected.length && partArtifacts.length === expected.length, 'All captured independent review parts are required');
     const transports = [], reports = [];
     for (const [i, capture] of job.parts.entries()) {

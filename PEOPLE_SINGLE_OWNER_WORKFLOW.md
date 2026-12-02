@@ -107,6 +107,12 @@ that continuation, that is an adapter gap, not permission for a synthetic approv
 
 ## Preserve work with explicit dependency-scoped review
 
+Build the sealed identity source packet from native chapter units with their
+kind, block index, collection, and item index. The compact reviewer transport
+can omit those fields because it binds to the complete source packet. Run the
+native compaction preflight before dispatch so missing source locations fail
+before reviewer capacity is spent.
+
 Never overwrite old reports or change their hashes to make them current. Each review
 component needs exact source units/fields, person/claim/mention IDs, date evidence,
 canonical dossier/member versions, approved schema version and actual reviewer

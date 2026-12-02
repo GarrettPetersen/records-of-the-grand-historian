@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, compactChapterIdentityReviewPacket,
-  identityReviewTransportPolicy, DEFAULT_IDENTITY_REVIEW_PART_BYTES, MAX_IDENTITY_REVIEW_TRANSPORT_BYTES } from './lib/people-identity-review-transport.mjs';
+  replaySealedChapterIdentityReviewTransport, identityReviewTransportPolicy, DEFAULT_IDENTITY_REVIEW_PART_BYTES,
+  MAX_IDENTITY_REVIEW_TRANSPORT_BYTES } from './lib/people-identity-review-transport.mjs';
 import { extractionAuthorAgentIds } from './lib/people-extraction-authorship.mjs';
 import { createIdentityReviewBundle } from './lib/people-identity-review-record.mjs';
 import { identityArtifactHash } from './lib/people-identity-artifacts.mjs';
@@ -47,12 +48,13 @@ test('separate independent conversations assemble exact case ownership without a
 });
 
 function largeCapturedFixture(maxBytes) {
- const scope={book:'fixture',chapter:'001'},cases=[],people=[],units=[{...scope,id:'s0001',zh:'王偉至。',en:'Wang Wei arrived.',literal:'Wang Wei arrived.'}];
+ const location={kind:'paragraph-sentence',collection:'sentences',blockIndex:0,itemIndex:0};
+ const scope={book:'fixture',chapter:'001'},cases=[],people=[],units=[{...scope,...location,id:'s0001',zh:'王偉至。',en:'Wang Wei arrived.',literal:'Wang Wei arrived.'}];
  for(let i=0;i<9;i++){
   const localId=`fixture:001:p${i+1}`,chapter=String(i+2).padStart(3,'0'),anchor=`fixture:${chapter}:p1`;
   cases.push({id:`case-${i}`,canonicalPersonId:`person-${i}`,localPeople:[localId],canonicalMembership:{anchorLocalId:anchor},candidateDossiers:[],retrieval:{queries:[]},proposal:{}});
   for(const id of [localId,anchor]){const ch=id.split(':')[1];people.push({localId:id,book:'fixture',chapter:ch,claims:[{id:id+':c1',predicate:'name',value:{kind:'personal-name',zh:'王偉',en:'Wang Wei'},certainty:'explicit',evidence:[`fixture:${ch}:s0001`]}],mentions:[]});}
-  units.push({book:'fixture',chapter,id:'s0001',zh:'王偉至。',en:'x'.repeat(150*1024),literal:'Wang Wei arrived.'});
+  units.push({book:'fixture',chapter,...location,id:'s0001',zh:'王偉至。',en:'x'.repeat(150*1024),literal:'Wang Wei arrived.'});
  }
  const packet={schemaVersion:1,kind:'source-chapter-dossier-review-packet',scope,plan:{scope,fingerprint:'plan',cases},people,units,candidateDossiers:[],authorAgentIds:['extractor']};
  const packetBytes=Buffer.from(JSON.stringify(packet,null,2)+'\n'),sourceHash=identityArtifactHash(packetBytes),transports=splitChapterIdentityReviewTransport(compactChapterIdentityReviewPacket(packet),maxBytes);
@@ -63,6 +65,21 @@ function largeCapturedFixture(maxBytes) {
  const job={schemaVersion:1,kind:'captured-independent-identity-review-parts',phase:'report-recorded',scope,agentId:producers[0],runId:parts[0].runId,sourcePacketSha256:sourceHash,reportSha256:identityArtifactHash(reportBytes),transportPolicy:identityReviewTransportPolicy(maxBytes),parts};
  return {packetBytes,reportBytes,job,artifacts,transports,packet};
 }
+
+test('new identity transport rejects lost source locations before dispatch and preserves historical replay', () => {
+  const unit = { book: 'fixture', chapter: '001', id: 's0001', zh: '王偉至。', en: 'Wang Wei arrived.', literal: 'Wang Wei arrived.',
+    kind: 'paragraph-sentence', collection: 'sentences', blockIndex: 0, itemIndex: 0 };
+  const packet = { plan: { cases: [] }, people: [], units: [unit], candidateDossiers: [] };
+  const compact = compactChapterIdentityReviewPacket(packet);
+  assert.deepEqual(Object.keys(compact.units[0]).sort(), ['book', 'chapter', 'en', 'id', 'literal', 'zh']);
+  for (const key of ['kind', 'collection', 'blockIndex', 'itemIndex']) {
+    const historical = structuredClone(packet);
+    delete historical.units[0][key];
+    assert.throws(() => compactChapterIdentityReviewPacket(historical), /native primary source location: fixture\/001\/s0001/u);
+    const replay = replaySealedChapterIdentityReviewTransport(historical);
+    assert.equal(replay.sourcePacketSha256, identityArtifactHash(Buffer.from(JSON.stringify(historical, null, 2) + '\n')));
+  }
+});
 test('native capture reproduces nine default parts, preserves all producers, and retains an explicitly pinned larger layout',()=>{
  for(const [bound,count] of [[DEFAULT_IDENTITY_REVIEW_PART_BYTES,9],[MAX_IDENTITY_REVIEW_TRANSPORT_BYTES,2]]){
   const f=largeCapturedFixture(bound),record=()=>createIdentityReviewBundle(f.packetBytes,f.reportBytes,f.job,null,f.artifacts);

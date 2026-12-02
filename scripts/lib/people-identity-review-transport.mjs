@@ -18,7 +18,28 @@ export function identityReviewTransportMaxBytes(policy) {
   return policy.maxBytes;
 }
 
-export function compactChapterIdentityReviewPacket(p) {
+const unitCollections = new Map([
+  ['paragraph-sentence', 'sentences'],
+  ['table-header-cell', 'sentences'],
+  ['table-body-cell', 'cells'],
+]);
+
+export function compactChapterIdentityReviewPacket(packet) {
+  if (!Array.isArray(packet.units) || !packet.units.length) throw new Error('Native primary source units are required');
+  for (const unit of packet.units) {
+    if (!unit || typeof unit.id !== 'string') throw new Error('Native primary source unit ID is required');
+    if (!unitCollections.has(unit.kind) || unit.collection !== unitCollections.get(unit.kind) ||
+        !Number.isSafeInteger(unit.blockIndex) || unit.blockIndex < 0 ||
+        !Number.isSafeInteger(unit.itemIndex) || unit.itemIndex < 0) {
+      throw new Error(`Missing or invalid native primary source location: ${unit.book}/${unit.chapter}/${unit.id}`);
+    }
+  }
+  return replaySealedChapterIdentityReviewTransport(packet);
+}
+
+// Reproduce existing sealed bytes during recovery. Native reconciliation still
+// compares each proof's source fingerprints against the current chapter.
+export function replaySealedChapterIdentityReviewTransport(p) {
   let cases = p.plan.cases;
   if (p.reviewCaseIds !== undefined) {
     const known = new Set(cases.map(c => c.id));
