@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:20:49.913549+00:00",
+  "observedAt": "2026-12-06T22:23:09.433757+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -17720,6 +17720,39 @@
       "knownNativePlusCanonicalTokens": 481757241,
       "allCanonicalDecisionsApproved": true,
       "fullProtectedQualificationOrPublicationVerified": false
+    },
+    "r1405LiveDirectAndReciprocalLinkVerificationReady": {
+      "observedAt": "2026-12-06T22:23:09.433757+00:00",
+      "exactCandidateCommit": "8724fcbc561cc9e5c3760080cce230a61ba9d6f7",
+      "readOnlyVerificationCommand": "node --input-type=module <<'JS'\nimport {execFileSync} from 'node:child_process';\nimport {load} from 'cheerio';\nimport {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';\nimport {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';\nimport {validateCompactPeopleExtraction,validatePeopleExtraction} from './scripts/validate-people-extraction.mjs';\nimport {directChapterLinkErrors} from './scripts/verify-people-site.mjs';\nimport {personPageSlugSuffix,personIdSlugSuffix} from './functions/lib/people-shards.js';\nconst {book,chapter,revision}={book:'qingshigao',chapter:'026',revision:'9048e9f9d5d056910c1be1e598926a7b65374837'};\nconst origin='https://24histories.com';\nconst scope=book+'/'+chapter, chapterUrl=origin+'/'+scope+'.html';\nconst read=file=>JSON.parse(execFileSync('git',['show',revision+':'+file],{maxBuffer:8*1024*1024}));\nconst get=async (url,accept)=>{\n const options={signal:AbortSignal.timeout(10000),redirect:'manual',headers:{accept}};\n let response=await fetch(url,options);\n if([301,302,307,308].includes(response.status)){\n  const location=response.headers.get('location');\n  if(!location)throw Error('Redirect missing location '+url);\n  const target=new URL(location,url), source=new URL(url);\n  if(target.origin!==source.origin||target.pathname!==source.pathname.replace(/\\.html$/u,''))throw Error('Unexpected redirect '+url);\n  response=await fetch(target,options);\n }\n if(!response.ok)throw Error('HTTP '+response.status+' '+url);\n return response;};\nconst status=async()=>await (await get(origin+'/data/people/site-status.json','application/json')).json();\nconst initial=await status();\nif(!initial.published||initial.preview||!initial.certificate?.projection||initial.publication?.holds?.some(x=>x.book===book&&x.chapter===chapter)){\n console.log(JSON.stringify({scope,ready:false,hold:initial.publication?.holds?.find(x=>x.book===book&&x.chapter===chapter)?.reason??null}));process.exit(0);\n}\nconst proof=read('data/people/identity-reviews/'+scope+'.json');\nconst source=read('data/'+scope+'.json'), raw=read('data/people/extractions/'+scope+'.json');\nconst packet=buildPeopleExtractionPacket(book,chapter,{chapterData:source,properNounMatcher:loadProperNounMatcher()});\nconst e=(raw.schemaVersion===2?validateCompactPeopleExtraction(raw,packet,{strictAliasDispositions:true}):validatePeopleExtraction(raw,packet,{strictAliasDispositions:true})).normalized;\nconst roster=new Map((proof.plan?.cases??[]).flatMap(c=>c.localPeople.map(p=>[p,c.canonicalPersonId])));\nif(e.people.some(p=>!roster.has(p.localId)))throw Error('Certificate omits a local record');\nconst html=load(await (await get(chapterUrl,'text/html')).text());\nconst slugs=new Map(), errors=[], expectedAnchors=new Map();\nfor(const element of html('a[data-person-id]')){\n const link=html(element), href=link.attr('href'), person=link.attr('data-person-id');\n const match=/^\\.\\.\\/people\\/([a-z0-9-]+)\\.html$/u.exec(href??'');\n if(!match||personPageSlugSuffix(match[1])!==personIdSlugSuffix(person)||slugs.has(person)&&slugs.get(person)!==match[1]){errors.push('Invalid canonical URL '+person);continue;}\n slugs.set(person,match[1]);\n}\nconst mentions=e.mentions.map(m=>{\n const personId=roster.get(m.person), slug=slugs.get(personId);\n if(!expectedAnchors.has(personId))expectedAnchors.set(personId,new Set());\n for(const language of ['en','zh'])if(m.spans[language]?.length)\n  expectedAnchors.get(personId).add('../'+scope+'.html#'+language+'-'+m.unit.id);\n return {...m,personId,slug};\n});\nerrors.push(...directChapterLinkErrors(html,{book,chapter,mentions}));\nfor(const id of expectedAnchors.keys())if(!slugs.has(id))errors.push('Missing required profile '+id);\nlet profiles=0,backlinks=0,offset=0;\nconst targets=[...slugs];\nawait Promise.all(Array.from({length:Math.min(6,targets.length)},async()=>{\n while(offset<targets.length){\n  const [id,slug]=targets[offset++], url=origin+'/people/'+slug+'.html', required=expectedAnchors.get(id)??new Set();\n  try{\n   const profile=load(await (await get(url,'text/html')).text());\n   if(profile('h1').length!==1||profile('link[rel=canonical]').attr('href')!==url)throw Error('Unexpected canonical profile heading or URL');\n   const inverse=new Set([...profile('a.person-reference-zh, a.person-reference-en')].map(n=>profile(n).attr('href')));\n   for(const reference of required)if(!inverse.has(reference))errors.push('Missing reciprocal link '+id+' '+reference);else backlinks++;\n   profiles++;\n  }catch(err){errors.push(id+' '+err.message);}\n }\n}));\nconst end=await status();\nconsole.log(JSON.stringify({scope,revision,ready:true,consistentProjection:initial.certificate.projection===end.certificate?.projection,projection:initial.certificate.projection,directLinks:html('a[data-person-id]').length,expectedMentionRows:mentions.length,expectedProfileTargets:expectedAnchors.size,profiles,backlinks,errors:errors.slice(0,10),errorCount:errors.length}));\nJS",
+      "method": "Use the pinned source, extraction and canonical plan for expected direct mentions. Reuse native direct-link validation, check canonical web URLs and every direct reciprocal passage anchor. Fetch small HTML documents with bounded concurrency and verify the deployed projection before and after. No generated materialization.",
+      "verifiedPublishedControl": {
+        "scope": "qingshigao/026",
+        "revision": "9048e9f9d5d056910c1be1e598926a7b65374837",
+        "ready": true,
+        "consistentProjection": true,
+        "projection": "sha256:a3004541b65ed5f355b1ef139b0711aa7f4427737b5c45480dbcd2583c6c6f8a",
+        "directLinks": 44,
+        "expectedMentionRows": 44,
+        "expectedProfileTargets": 16,
+        "profiles": 16,
+        "backlinks": 44,
+        "errors": [],
+        "errorCount": 0
+      },
+      "currentJinshu074Preflight": {
+        "scope": "jinshu/074",
+        "ready": false,
+        "hold": "missing-extraction"
+      },
+      "currentPR": {
+        "number": 5801,
+        "status": "OPEN",
+        "vocabularyCI": "success",
+        "requiredMasterBuild": 47709444420,
+        "masterBuildStatus": "in_progress"
+      },
+      "jinshu074QualifiedOrLive": false
     }
   }
 }
