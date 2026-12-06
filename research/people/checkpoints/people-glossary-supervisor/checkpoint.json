@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:45:09.413900+00:00",
+  "observedAt": "2026-12-06T23:47:38.610172+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -22228,6 +22228,28 @@
         "diff --git a/scripts/test-people-cursor-usage.mjs b/scripts/test-people-cursor-usage.mjs\nnew file mode 100644\nindex 000000000000..ae11bf8338d1\n--- /dev/null\n+++ b/scripts/test-people-cursor-usage.mjs\n@@ -0,0 +1,57 @@\n+import assert from 'node:assert/strict';\n+import test from 'node:test';\n+import { reconcilePeopleCursorUsage } from './reconcile-people-cursor-usage.mjs';\n+\n+const agentId = 'bc-00000000-0000-0000-0000-000000000001';\n+const boundRun = 'run-00000000-0000-0000-0000-000000000001';\n+const unboundRun = 'run-00000000-0000-0000-0000-000000000002';\n+const binding = { agentId, runId: boundRun, scopes: ['jinshu/056'], role: 'owner' };\n+const input = { schemaVersion: 1, runs: [binding] };\n+\n+test('uses exact usage once per bound run and reports agent-list discrepancies and unbound usage', async () => {\n+  const requests = [];\n+  const actual = await reconcilePeopleCursorUsage({ ...input, runs: [binding, binding] }, async (agent, runId) => {\n+    requests.push([agent, runId]);\n+    if (runId) return { runs: [{ runId,\n+      usage: { totalTokens: 110, inputTokens: 8, outputTokens: 2, cacheReadTokens: 96, cacheWriteTokens: 4 },\n+      cost: { rawCostCents: 1.4, chargedCents: 0 },\n+    }] };\n+    return { runs: [\n+      { runId: boundRun, usage: { totalTokens: 100, inputTokens: 6, outputTokens: 2, cacheReadTokens: 92, cacheWriteTokens: 0 }, cost: { rawCostCents: 1, chargedCents: 0 } },\n+      { runId: unboundRun, usage: { totalTokens: 70 } },\n+    ] };\n+  });\n+  assert.deepEqual(requests, [[agentId, undefined], [agentId, boundRun]]);\n+  assert.deepEqual(actual.totals.totalTokens, { observed: 110, reportedRuns: 1, expectedRuns: 1 });\n+  assert.equal(actual.totals.cacheWriteTokens.observed, 4);\n+  assert.equal(actual.scopeTotals[0].totals.rawCostCents.observed, 1.4);\n+  assert.equal(actual.runs[0].agentListMetrics.totalTokens, 100);\n+  assert.deepEqual(actual.runs[0].differingMetrics, ['totalTokens', 'inputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'rawCostCents']);\n+  assert.equal(actual.unattributed[0].runId, unboundRun);\n+  assert.equal(actual.unattributedTotals.totalTokens.observed, 70);\n+  assert.equal(actual.includedAllowanceUsed, null);\n+});\n+\n+test('leaves missing exact metrics unknown even when the agent list reports a value', async () => {\n+  const result = await reconcilePeopleCursorUsage(input, async (_agent, runId) => runId\n+    ? { runs: [{ runId, cost: { chargedCents: 0 } }] }\n+    : { runs: [{ runId: boundRun, usage: { totalTokens: 100 } }] });\n+  assert.deepEqual(result.totals.totalTokens, { observed: null, reportedRuns: 0, expectedRuns: 1 });\n+  assert.equal(result.totals.chargedCents.observed, 0);\n+  assert.equal(result.runs[0].agentListMetrics.totalTokens, 100);\n+});\n+\n+test('never attributes ambiguous or conflicting provider metrics to a bound run', async () => {\n+  for (const [response, error] of [\n+    [{ usage: { totalTokens: 200 } }, /no run binding/u],\n+    [{ runs: [{ runId: unboundRun, usage: { totalTokens: 200 } }] }, /wrong run/u],\n+    [{ runs: [{ runId: boundRun }, { runId: boundRun }] }, /wrong run/u],\n+    [{ usage: { totalTokens: 200 }, runs: [{ runId: boundRun, usage: { totalTokens: 201 } }] }, /Conflicting exact totalTokens/u],\n+  ]) {\n+    await assert.rejects(reconcilePeopleCursorUsage(input, async (_agent, runId) => runId\n+      ? response : { runs: [{ runId: boundRun }] }), error);\n+  }\n+  const result = await reconcilePeopleCursorUsage(input, async (_agent, runId) => runId\n+    ? { usage: { totalTokens: 0 }, runs: [] } : { runs: [{ runId: boundRun, usage: { totalTokens: 100 } }] });\n+  assert.equal(result.totals.totalTokens.observed, null);\n+});\n"
       ],
       "staging": "Untracked scoped utility and test; review pending; production budget runners untouched."
+    },
+    "jiuwudaishi105LiuXinCalendarBoundary": {
+      "observedAt": "2026-12-06T23:47:38.610172+00:00",
+      "scope": "jiuwudaishi/105",
+      "claimId": "claim-119",
+      "subject": "p009 Liu Xin",
+      "attestedDeath": "Chapter 105 s0019 describes the death after the military unrest, independently of a precise day label.",
+      "datedReport": "Chapter 103 s0217 is 庚申 within the Qianyou 3 twelfth lunar month opened at s0202. s0218 follows with Ma Duo reporting the death. The 庚申 placement dates the annal entry, not necessarily the death itself.",
+      "anchor": {
+        "chinese": "乾祐三年十月辛酉",
+        "westernTable": "0950-12-09",
+        "url": "https://lhttjdr.github.io/calendar/docs/appendix/checks/7-11"
+      },
+      "inferredGregorianDates": {
+        "十一月甲子朔": "0950-12-12",
+        "十一月丙子": "0950-12-24",
+        "十二月甲午朔": "0951-01-11",
+        "十二月庚申": "0951-02-06"
+      },
+      "method": "Advance the sexagenary count from the tabulated astronomical anchor against consecutive chapter month headings: plus 3 days to 甲子, plus 30 to 甲午, plus 26 to 庚申. The February 951 report year is robust to the Julian/modern Gregorian difference.",
+      "primarySource": "https://24histories.com/jiuwudaishi/103",
+      "result": "Retain the month/year ambiguity or research the lower bound from the garrison mutiny before approving a death year. Do not write the date of the surviving report as the exact death date. No canonical changes."
     }
   }
 }
