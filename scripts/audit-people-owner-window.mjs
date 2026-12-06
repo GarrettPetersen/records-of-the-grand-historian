@@ -38,12 +38,16 @@ async function main() {
     if (actual !== sha256) throw new Error('Pinned native runtime changed: ' + file);
   }
   const nativeImport = (file) => import(pathToFileURL(resolve(job.nativeRoot, 'scripts', file)).href);
-  const [{ buildPeopleExtractionPacket }, { loadProperNounMatcher }, { compactInputErrors }, { exactSpanAt }] =
+  const [
+    { buildPeopleExtractionPacket }, { loadProperNounMatcher }, { compactInputErrors, expandPeopleExtraction },
+    { exactSpanAt }, { validateClaimVocabulary },
+  ] =
     await Promise.all([
       nativeImport('build-people-extraction-packet.mjs'),
       nativeImport('lib/people-candidates.mjs'),
       nativeImport('lib/people-compact.mjs'),
       nativeImport('lib/people-content.mjs'),
+      nativeImport('validate-people-extraction.mjs'),
     ]);
   const packet = buildPeopleExtractionPacket(job.book, job.chapter, {
     chapterData: JSON.parse(sourceBytes),
@@ -54,7 +58,12 @@ async function main() {
   const window = packet.units.slice(start, start + count);
   const units = new Map(window.map((unit) => [unit.id, unit]));
   const reports = new Map(window.map((unit) => [unit.id, {
-    id: unit.id, invalidOccurrences: [], overlappingOccurrences: [], unaccountedCandidates: [], disposesExactMention: [],
+    id: unit.id,
+    invalidOccurrences: [],
+    overlappingOccurrences: [],
+    unaccountedCandidates: [],
+    disposesExactMention: [],
+    invalidAttestations: [],
   }]));
   const spansByUnit = new Map(window.map((unit) => [unit.id, []]));
   for (const [index, [person, kind, language, exact, locations]] of extraction.surfaces.entries()) {
@@ -106,6 +115,24 @@ async function main() {
       if (exactMention) report.disposesExactMention.push({ ...evidence, disposition, mention: exactMention });
     }
   }
+  // Expand only saved attestations touching this window. The complete draft and its
+  // coverage flags stay unchanged, even if the owner has just edited the source.
+  const attestationRows = extraction.claims
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => row[1] === 'attestation' && row[4].some((id) => units.has(id)));
+  const { claims: attestations } = expandPeopleExtraction({
+    ...extraction, people: [], surfaces: [], candidateDispositions: [], translationRepairs: [],
+    claims: attestationRows.map(({ row }) => row),
+  }, packet);
+  for (const [index, claim] of attestations.entries()) {
+    const { row, index: draftIndex } = attestationRows[index];
+    const errors = [];
+    validateClaimVocabulary(claim, packet, errors);
+    if (errors.length === 0) continue;
+    const unit = row[4].find((id) => units.has(id));
+    reports.get(unit).invalidAttestations.push({ pointer: '/claims/' + draftIndex, person: row[0], errors });
+  }
+
   const inputErrors = compactInputErrors(extraction, packet);
   if (!jobBytes.equals(read('job')) || !sourceBytes.equals(read('source')) ||
       !extractionBytes.equals(read('extraction'))) {
