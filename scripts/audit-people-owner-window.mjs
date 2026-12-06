@@ -12,17 +12,22 @@ async function main() {
       from: { type: 'string' },
       count: { type: 'string', default: '32' },
       baseline: { type: 'string' },
+      claim: { type: 'string', multiple: true },
       help: { type: 'boolean' },
     },
   });
   if (args.help) {
-    console.log('Usage: node scripts/audit-people-owner-window.mjs --job JOB_DIR [--from UNIT_ID] [--count 1-32] [--baseline SAVED_EXTRACTION]');
+    console.log('Usage: node scripts/audit-people-owner-window.mjs --job JOB_DIR [--from UNIT_ID] [--count 1-32] [--baseline SAVED_EXTRACTION] [--claim c0179 ...]');
     console.log('Read-only diagnostic. Run after saving a window and before marking coverage. Use the full native gate for approval.');
     return;
   }
   const count = Number(args.count);
   if (!args.job || !Number.isInteger(count) || count < 1 || count > 32) {
     throw new Error('Expected --job and a window of 1 through 32 units');
+  }
+  const claimIds = [...new Set(args.claim ?? [])];
+  if (claimIds.length > 16 || claimIds.some((id) => !/^c\d{4,}$/u.test(id))) {
+    throw new Error('Use up to 16 native claim IDs such as c0179');
   }
   const dir = resolve(args.job);
   const read = (name) => readFileSync(join(dir, name + '.json'));
@@ -154,6 +159,37 @@ async function main() {
     }
   }
 
+  const claimPointers = [];
+  if (claimIds.length > 0) {
+    const compactRows = [];
+    for (const [index, [person, , , , , names, roles]] of extraction.people.entries()) {
+      for (const [row, value] of names.entries()) {
+        compactRows.push({ pointer: '/people/' + index + '/5/' + row, person, predicate: 'name', compact: value, evidence: value[2] });
+      }
+      for (const [row, value] of roles.entries()) {
+        compactRows.push({ pointer: '/people/' + index + '/6/' + row, person, predicate: 'role', compact: value, evidence: value[2] });
+      }
+    }
+    for (const [index, value] of extraction.claims.entries()) {
+      compactRows.push({ pointer: '/claims/' + index, person: value[0], predicate: value[1], compact: value, evidence: value[4] });
+    }
+    const { claims } = expandPeopleExtraction({
+      ...extraction, surfaces: [], candidateDispositions: [], translationRepairs: [],
+    }, packet);
+    const namespace = job.book + ':' + job.chapter + ':';
+    for (const id of claimIds) {
+      const index = claims.findIndex((claim) => claim.id === namespace + id);
+      if (index === -1) throw new Error('Unknown native claim ID ' + id);
+      const claim = claims[index];
+      const { pointer, person, predicate, compact, evidence } = compactRows[index] ?? {};
+      if (claim.subject !== namespace + person || claim.predicate !== predicate ||
+          JSON.stringify(claim.evidence) !== JSON.stringify(evidence?.map((unit) => namespace + unit))) {
+        throw new Error('Native claim order changed. Cannot resolve the compact pointer for ' + id);
+      }
+      claimPointers.push({ id, pointer, person, predicate, compact });
+    }
+  }
+
   const inputErrors = compactInputErrors(extraction, packet);
   if (!jobBytes.equals(read('job')) || !sourceBytes.equals(read('source')) ||
       !extractionBytes.equals(read('extraction'))) {
@@ -164,6 +200,7 @@ async function main() {
     revision: job.revision,
     approvalGranted: false,
     inputErrors,
+    ...(claimPointers.length > 0 ? { claimPointers } : {}),
     nextUnit: packet.units[start + count]?.id ?? null,
     units: [...reports.values()],
   }, null, 2));
