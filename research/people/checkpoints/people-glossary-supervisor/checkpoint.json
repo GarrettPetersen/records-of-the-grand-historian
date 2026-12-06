@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:11:45.205916+00:00",
+  "observedAt": "2026-12-06T23:15:12.818994+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -19905,6 +19905,61 @@
       ],
       "shellReplay": "node --input-type=module <<'JS'\nimport fs from 'node:fs';\nimport {execFileSync} from 'node:child_process';\nimport {isDeepStrictEqual as same} from 'node:util';\nimport {buildDateAuditPacket,dateAuditItems,dateAuditStatus,prepareRetrospectiveDateAuditContinuation} from './scripts/lib/people-date-audit.mjs';\nimport {contentUnits,sha256} from './scripts/lib/people-content.mjs';\nimport {reconcileRetrospectiveExtraction} from './scripts/lib/people-reception-reconciliation.mjs';\nimport {normalizeExtractionDateHints} from './scripts/lib/people-date-hints.mjs';\nconst git=(args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024,stdio:['ignore','pipe','pipe']});\nconst read=(ref,file)=>JSON.parse(git(['show',ref+':'+file]));\nconst digest=doc=>sha256(JSON.stringify(doc));\nconst sourceHash=doc=>digest(contentUnits(doc).map(({id,zh,en,literal,blockIndex})=>({id,zh,en,literal,blockIndex})));\nfor(const [book,chapter] of [['jiuwudaishi','111'],['beishi','082']]){\n const scope=book+'/'+chapter, source='data/'+scope+'.json', extraction='data/people/extractions/'+scope+'.json', audit='data/people/date-audits/'+scope+'.json';\n const refs=git(['log','-12','--format=%H','--',source,extraction,audit]).trim().split('\\n');\n const report=read('HEAD',audit), current=read('HEAD',extraction), currentSource=read('HEAD',source);\n const histories=refs.flatMap(ref=>{\n  try{\n   const historic=read(ref,extraction);\n   const historicSource=read(ref,source);\n   return [{ref,extraction:histo(ref,historic),sourceMatch:sourceHash(historicSource)===report.sourceHash}];\n  }catch{return []}\n });\n function histo(ref, doc){return {match:digest(doc)===report.extractionHash,doc};}\n const historic=histories.find(h=>h.extraction.match&&h.sourceMatch);\n if(!historic){console.log(JSON.stringify({scope,verifiedHistoricalInput:false,headSourceMatch:sourceHash(currentSource)===report.sourceHash,seenCommits:refs.length}));continue;}\n const old=historic.extraction.doc, a=dateAuditItems(old), b=dateAuditItems(current);\n const prevItems=new Map(a.items.map(x=>[x.id,x]));\n const currItems=new Map(b.items.map(x=>[x.id,x]));\n const status=dateAuditStatus(book,chapter);\n const normalization=normalizeExtractionDateHints(old);\n const ret=reconcileRetrospectiveExtraction(old);\n const afterBoth=normalizeExtractionDateHints(ret.candidate);\n const touch=Object.keys({...old,...current}).filter(k=>!same(old[k],current[k]));\n let preflight;\n try {\n  const p=prepareRetrospectiveDateAuditContinuation({book,chapter,source:currentSource,historicalExtraction:old,currentExtraction:current,historicalReportBytes:fs.readFileSync(audit),loadReferenceChapter:(b,c)=>{\n   const file='data/'+b+'/'+c+'.json';\n   return fs.existsSync(file)?read('HEAD',file):null;\n  }});\n  preflight={passed:true,changed:p.changes.length,changeIds:p.changes.map(x=>x.id),unchanged:p.unchanged,historicalReportSha256:p.historicalReportSha256,needsFreshIndependentReview:p.needsFreshIndependentReview};\n }catch(error){preflight={passed:false,reason:error.message};}\n console.log(JSON.stringify({preflight,scope,reportStatus:report.status,reportReviewerAgentId:report.reviewer?.agentId??null,verifiedHistoricalInput:true,historical:historic.ref,headSourceMatch:sourceHash(currentSource)===report.sourceHash,headExtractionMatch:digest(current)===report.extractionHash,headDateStatus:status.status,allChangedFields:touch,dateItems:{before:a.items.length,after:b.items.length,changed:b.items.filter(x=>prevItems.has(x.id)&&!same(x,prevItems.get(x.id))).length,removed:a.items.filter(x=>!currItems.has(x.id)).length,added:b.items.filter(x=>!prevItems.has(x.id)).length},exactHintNormalization:same(normalization.candidate??normalization.extraction,current),exactRetrospectiveMigration:same(ret.candidate,current),retrospectiveChanges:ret.changes.length, exactRetrospectiveAndHintNormalization:same(afterBoth.candidate,current),normalizedHintChanges:afterBoth.changes,additionalPeopleChanges:current.people.flatMap((p,i)=>same(p,ret.candidate.people[i])?[]:[{id:p[0],before:ret.candidate.people[i][4]?.a,after:p[4]?.a}]).slice(0,6),additionalClaimsChanges:current.claims.filter((c,i)=>!same(c,ret.candidate.claims[i])).length}));\n}\nJS",
       "status": "No claims, uploads, or approval. Jiuwudaishi 111 passes the existing narrow fresh independent review preflight. Beishi 082 requires a reviewed extension or native focused review of the one additional hint normalization."
+    },
+    "staleAuditsSubstantiveWitnessScreen": {
+      "observedAt": "2026-12-06T23:15:12.818994+00:00",
+      "evidence": [
+        {
+          "scope": "jiuwudaishi/111",
+          "exactBindVerified": true,
+          "personChecks": 172,
+          "distinctPersonReasons": 1,
+          "personChecksWithOwnerInCitedUnit": 1,
+          "itemChecks": 968,
+          "distinctItemReasons": 1,
+          "diagnosticChecks": 343,
+          "wrongPersonWitnesses": 341,
+          "sharedWeakHintGroups": [
+            {
+              "unit": "s0001",
+              "owners": 170
+            }
+          ],
+          "dateWordingFindings": 745
+        },
+        {
+          "scope": "beishi/082",
+          "exactBindVerified": true,
+          "personChecks": 304,
+          "distinctPersonReasons": 1,
+          "personChecksWithOwnerInCitedUnit": 0,
+          "itemChecks": 1059,
+          "distinctItemReasons": 1,
+          "diagnosticChecks": 452,
+          "wrongPersonWitnesses": 0,
+          "sharedWeakHintGroups": [
+            {
+              "unit": "s0001",
+              "owners": 148
+            }
+          ],
+          "dateWordingFindings": 350
+        }
+      ],
+      "coordinatorCorrectionDelivered": true,
+      "disposition": "Both chapters require source-specific chronology coverage. The previous structural prepare pass for Jiuwudaishi 111 does not authorize reliance on its boilerplate witness rows. No dispatch or publication.",
+      "preventiveProposal": "Call the existing substantive-witness screen before retaining old reports during taxonomy continuation; use the same screen already required for new approvals. This is proposed code only because the working production source is dirty and coordinator-owned.",
+      "testEvidence": "29 date-audit tests passed under the guard-only in-memory overlay. Jiuwudaishi 111 failed for 171 unsupported person witnesses; a separate in-memory mixed-format experiment proved Beishi 082 would fail for all 304 once the format preflight passed.",
+      "proposedExactReplacements": [
+        [
+          "export function validateNewDateAuditReport(report, packet) {\n  validateDateAuditReport(report, packet);\n  if (report.status !== 'audited') return report;",
+          "export function validateNewDateAuditReport(report, packet) {\n  validateDateAuditReport(report, packet);\n  if (report.status === 'audited') assertSubstantiveDateWitnessCoverage(report, packet);\n  return report;\n}\n\nfunction assertSubstantiveDateWitnessCoverage(report, packet) {"
+        ],
+        [
+          "  validateDateAuditEvidence(report, historical, false);\n  if (!dateAuditReferencesMatch",
+          "  validateDateAuditEvidence(report, historical, false);\n  assertSubstantiveDateWitnessCoverage(report, historical);\n  if (!dateAuditReferencesMatch"
+        ]
+      ]
     }
   }
 }
