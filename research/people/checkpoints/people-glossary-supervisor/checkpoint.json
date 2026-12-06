@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T15:25:58.132158+00:00",
+  "observedAt": "2026-12-06T15:28:57.696344+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2800,7 +2800,7 @@
     },
     "ownerWindowAuditTool": {
       "pr": 5790,
-      "head": "d8e036b095cc2e8d55db1621f2d274e0e953a345",
+      "head": "077fbfea3fea1933acab512cf0a2db3f0fd8b8b1",
       "status": "open",
       "verified": [
         "one synthetic regression fixture",
@@ -2816,7 +2816,9 @@
         "synthetic valid and invalid undated rows in two windows",
         "five invalid attestation values at Jinshu 074 s0435–s0439"
       ],
-      "note": "Uses the pinned native claim-vocabulary validator to detect invalid saved attestations. End-of-chapter validation still checks completeness and every approval gate."
+      "note": "Uses the pinned native claim-vocabulary validator to detect invalid saved attestations. End-of-chapter validation still checks completeness and every approval gate.",
+      "structuredClaimBaselineComparison": true,
+      "structuredClaimBaselineTest": "A bounded synthetic fixture flags a dropped death and ignores former generic attestation. Historical-to-current replay flagged p065 s0147 from the actual prior operation row."
     },
     "thirdClosurePassAudit": {
       "observedAt": "2026-12-06T15:16:44.590984+00:00",
@@ -2930,6 +2932,38 @@
       },
       "coordinatorNotified": true,
       "approvalGranted": false
+    },
+    "eleventhOwnerRunAudit": {
+      "observedAt": "2026-12-06T15:28:57.696344+00:00",
+      "terminalRevision": 292,
+      "reboundRevision": 293,
+      "ownerRunId": "run-9722c9cb-8162-47c5-84ec-1b5f4c63f9ea",
+      "ownerRunDurationMs": 340496,
+      "ownerRunStatus": "finished",
+      "sourceUnitCoverage": 455,
+      "draftTranslationRepairs": 46,
+      "invalidExactOccurrencesAtR293": 64,
+      "invalidOccurrenceUnits": [
+        "s0277",
+        "s0286",
+        "s0368",
+        "s0376",
+        "s0380"
+      ],
+      "remainingScannerCandidatesAtRebind": 390,
+      "p065DeathStillMissingAtR294": true,
+      "p006DeathStill383AtR294": true,
+      "providerAccounting": {
+        "runRows": 14,
+        "totalTokens": 80147116,
+        "cacheReadTokens": 76753920,
+        "rawCostCents": 5269.10115,
+        "lastRunTokens": 13154146,
+        "unreconciledAuthorIds": 2,
+        "includedAllowanceUsed": null
+      },
+      "approvalGranted": false,
+      "coordinatorOwnsRepairs": true
     }
   },
   "protectedBuildTiming": {
