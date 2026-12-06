@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:28:41.811057+00:00",
+  "observedAt": "2026-12-06T13:31:51.132452+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1986,7 +1986,38 @@
       4536
     ],
     "sourceTextPages": 29,
-    "maximumPageBytes": 8187
+    "maximumPageBytes": 8187,
+    "masterRevalidation": {
+      "revision": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "stagingRevisionInspected": "ab981009ec9cb6232bbf9320e1c30ecdd6f0cb27",
+      "queueRevisionInspected": "9612b192b2fabb6f5221b0b67e2868b0a578875f",
+      "scope": "jinshu/074",
+      "findings": "No tracked extraction, editorial, date or identity work at exact master/staging; no matching scoped item in the Git queue. Checked visible local scoped recovery path names and matching open PRs. Hosted reservations still require coordinator admission checking.",
+      "sourceManifestVerified": {
+        "qualifiedTextUnits": 455,
+        "pages": 29,
+        "pageDigestsMatch": true,
+        "bothEnglishFieldsPopulated": true
+      },
+      "lookup": {
+        "registry": "snapshots/cb756c508e0265caad63cdac5c50b49c06d4ca2d2d19bb6e1ef9bde48db40aac",
+        "chinese": {
+          "alias": "桓彝",
+          "total": 12,
+          "returned": 8
+        },
+        "english": {
+          "alias": "Huan Yi",
+          "total": 20,
+          "returned": 8
+        },
+        "overlappingReturnedIds": 4,
+        "dossierReadVerified": true,
+        "handling": "Both lookups are truncated. Use the existing bounded native retrieval criteria to request finer dossier evidence from the host as needed; preserve uncertainty. Supplemental results are retrieval evidence only.",
+        "transport": "Authenticated API and tracked scripts/lib/people-lookup-client.mjs verified. The documented convenience scripts/people-lookup.mjs file is absent from current master; use the supported client or documented direct requests."
+      },
+      "dispatch": "Coordinator owns reservation and dispatch after retained live acceptance."
+    }
   },
   "protectedBuildTiming": {
     "samples": [
