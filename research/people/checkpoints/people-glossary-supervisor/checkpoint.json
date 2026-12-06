@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:31:51.132452+00:00",
+  "observedAt": "2026-12-06T13:33:47.701974+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2014,7 +2014,12 @@
         "overlappingReturnedIds": 4,
         "dossierReadVerified": true,
         "handling": "Both lookups are truncated. Use the existing bounded native retrieval criteria to request finer dossier evidence from the host as needed; preserve uncertainty. Supplemental results are retrieval evidence only.",
-        "transport": "Authenticated API and tracked scripts/lib/people-lookup-client.mjs verified. The documented convenience scripts/people-lookup.mjs file is absent from current master; use the supported client or documented direct requests."
+        "transport": "Authenticated API and tracked scripts/lib/people-lookup-client.mjs verified. The documented convenience scripts/people-lookup.mjs file is absent from current master; use the supported client or documented direct requests.",
+        "documentationRepair": {
+          "pr": 5787,
+          "head": "8068c61e77e749ca0b61f077a4b53a5d338cee03",
+          "verification": "Exact documentation example executed against the live pinned generation using the tracked client. The service implementation and operator scripts were confirmed on the separate service branch. Documentation-only pull request; no live change."
+        }
       },
       "dispatch": "Coordinator owns reservation and dispatch after retained live acceptance."
     }
