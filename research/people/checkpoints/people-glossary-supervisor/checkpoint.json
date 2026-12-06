@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:18:27.774070+00:00",
+  "observedAt": "2026-12-06T23:20:28.226138+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -20288,6 +20288,28 @@
       },
       "reproduce": "node --input-type=module <<'JS'\nimport fs from 'node:fs';\nimport assert from 'node:assert/strict';\nimport {buildDateAuditPacket,validateDateAuditReport,validateNewDateAuditReport} from './scripts/lib/people-date-audit.mjs';\nimport {peopleDigest} from './scripts/lib/people-identity-seal.mjs';\nconst book='jiuwudaishi',chapter='105',scope=book+'/'+chapter;\nconst get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json();};\nconst site=await get('https://24histories.com/data/people/site-status.json');\nconst gates=site.certificate.gates.filter(x=>x.book===book&&x.chapter===chapter);\nassert(site.published&&!site.preview&&gates.length===1);\nconst [gate]=gates, read=file=>JSON.parse(fs.readFileSync(file,'utf8'));\nconst source=read('data/'+scope+'.json'), extraction=read('data/people/extractions/'+scope+'.json'),report=read('data/people/date-audits/'+scope+'.json');\nfor(const [key,value] of Object.entries({source,extraction,dateAudit:report}))assert.equal(peopleDigest(value),gate[key]);\nconst packet=buildDateAuditPacket(book,chapter,{extraction});\nvalidateDateAuditReport(report,packet);\nassert.throws(()=>validateNewDateAuditReport(report,packet),/repeats one justification/u);\nconst bytes=data=>Buffer.byteLength(JSON.stringify(data));\nconst index=new Map(packet.people.map(person=>[person.id,{zhMentions:[],englishMentionCount:0,dateItems:[]}]));\nfor(const [id,kind,language,exact,groups] of extraction.surfaces){\n const row=index.get(id); assert(row);\n if(language==='zh')row.zhMentions.push({kind,exact,groups});\n else row.englishMentionCount+=groups.reduce((n,[,positions])=>n+positions.length,0);\n}\nfor(const row of packet.items)index.get(row.personId).dateItems.push(row.id);\nconst personChecks=new Map(report.personChecks.map(row=>[row.id,row]));\nconst itemChecks=new Map(report.itemChecks.map(row=>[row.id,row]));\nconst linkedToOwner=(person,check)=>check.evidence.some(citation=>packet.unitPeople[citation.unit].includes(person));\nconst candidatePeople=packet.people.map(row=>({...row,mentions:index.get(row.id).zhMentions,entries:index.get(row.id).dateItems,previousCheck:personChecks.get(row.id)}));\nconst candidateItems=packet.items.map(row=>({...row,previousCheck:itemChecks.get(row.id)}));\nassert(candidatePeople.every(p=>p.previousCheck)&&candidateItems.every(i=>i.previousCheck));\nconst peopleWithoutNamedWitness=candidatePeople.filter(p=>!linkedToOwner(p.id,p.previousCheck));\nconst activeHints=candidateItems.filter(i=>i.predicate==='active-date-hints'&&i.value.length);\nconst itemOwnerGaps=candidateItems.filter(i=>!linkedToOwner(i.personId,i.previousCheck));\nconst refs=new Set([...candidateItems.flatMap(i=>[...i.evidence,...i.previousCheck.evidence.map(r=>r.unit)]),\n ...candidatePeople.flatMap(p=>p.mentions.flatMap(m=>m.groups.map(([unit])=>unit)))]);\nconst reasons=[],citations=[],reasonKeys=new Map(),citationKeys=new Map();\nfunction addIndex(list,keys,value){\n const key=JSON.stringify(value);\n if(!keys.has(key)){keys.set(key,list.length);list.push(value);}\n return keys.get(key);\n}\nfunction oldEvidence(old){\n return {verdict:old.verdict,reason: addIndex(reasons,reasonKeys,old.reason),\n   sources:old.evidence.map(ref=>addIndex(citations,citationKeys,ref))};\n}\nconst people=candidatePeople.map(({previousCheck,...p})=>({...p,previous:oldEvidence(previousCheck)}));\nconst items=candidateItems.map(({previousCheck,...row})=>{\n const {claimHash,claimIndex,...exposed}=row;\n return {...exposed,previous:oldEvidence(previousCheck)};\n});\nconst compact={scope, sourceHash:packet.sourceHash,extractionHash:packet.extractionHash,people,items,reasons,citations,\n  source:packet.units.map(({id,zh})=>({id,zh})), references:report.references};\nfor(const row of [...compact.people,...compact.items]){\n const before=(personChecks.get(row.id)??itemChecks.get(row.id));\n assert.equal(compact.reasons[row.previous.reason],before.reason);\n assert.deepEqual(row.previous.sources.map(index=>compact.citations[index]),before.evidence);\n}\nconsole.log(JSON.stringify({scope,items:items.length,people:people.length,tableReasons:reasons.length,tableCitations:citations.length,\n verifiedSourceUnits:compact.source.length,legacyEvidencePinsReplay:true,compactBytes:bytes(compact),\n fullPacketAndPriorReportBytes:bytes({packet,report}),doesNotGrantApproval:true}));\nJS",
       "scope": "Advisory existing-owner recovery option only. No model or claim dispatched, no chronological fact approved. Paged access to both English fields and additional source remains available. Compare provider usage empirically; byte sizing is not a token estimate."
+    },
+    "jiuwudaishi105RetainedOwnerAndIndependentEvidence": {
+      "scope": "jiuwudaishi/105",
+      "ownerPR": 5516,
+      "ownerAgentId": "bc-fe43ebdf-900b-4477-abde-dd6496d385a0",
+      "ownerEvidenceHash": "sha256:cd1d0e776fe9392867fa2e3d95575ac33871e37dadf353e46957096e19cd8e6f",
+      "fourPinsExact": true,
+      "ownerCases": 27,
+      "ownerChineseWitnesses": 58,
+      "independentCanonicalCases": 27,
+      "independentCanonicalWitnesses": 57,
+      "sharedExactWitnesses": 57,
+      "localPeople": 27,
+      "distinctWitnessedPeople": 27,
+      "verdicts": {
+        "approve": 27
+      },
+      "chronologyReportIsExistingPin": true,
+      "observedAt": "2026-12-06T23:20:28.226138+00:00",
+      "ownerHead": "6716251edf1d024687245225da931d71bfb5b2df",
+      "currentMaster": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+      "reuse": "Route the 57 independently matched Chinese identity witnesses as indexed leads. They do not approve dates; new chronology must cite actual evidence and native composition must bind retained identity decisions to the new date audit. Preserve the exact existing approved identity work and chapter claim."
     }
   }
 }
