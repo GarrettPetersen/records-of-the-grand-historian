@@ -11,11 +11,12 @@ async function main() {
       job: { type: 'string' },
       from: { type: 'string' },
       count: { type: 'string', default: '32' },
+      baseline: { type: 'string' },
       help: { type: 'boolean' },
     },
   });
   if (args.help) {
-    console.log('Usage: node scripts/audit-people-owner-window.mjs --job JOB_DIR [--from UNIT_ID] [--count 1-32]');
+    console.log('Usage: node scripts/audit-people-owner-window.mjs --job JOB_DIR [--from UNIT_ID] [--count 1-32] [--baseline SAVED_EXTRACTION]');
     console.log('Read-only diagnostic. Run after saving a window and before marking coverage. Use the full native gate for approval.');
     return;
   }
@@ -64,6 +65,7 @@ async function main() {
     unaccountedCandidates: [],
     disposesExactMention: [],
     invalidAttestations: [],
+    removedStructuredClaims: [],
   }]));
   const spansByUnit = new Map(window.map((unit) => [unit.id, []]));
   for (const [index, [person, kind, language, exact, locations]] of extraction.surfaces.entries()) {
@@ -131,6 +133,25 @@ async function main() {
     if (errors.length === 0) continue;
     const unit = row[4].find((id) => units.has(id));
     reports.get(unit).invalidAttestations.push({ pointer: '/claims/' + draftIndex, person: row[0], errors });
+  }
+
+  if (args.baseline) {
+    const baseline = JSON.parse(readFileSync(args.baseline));
+    if (baseline.book !== job.book || baseline.chapter !== job.chapter || !Array.isArray(baseline.claims)) {
+      throw new Error('Baseline must be a saved compact extraction for this chapter');
+    }
+    const evidenceKey = (person, predicate, unit) => JSON.stringify([person, predicate, unit]);
+    const currentEvidence = new Set(extraction.claims.flatMap(([person, predicate, , , evidence]) =>
+      evidence.map((unit) => evidenceKey(person, predicate, unit))));
+    for (const [index, [person, predicate, , , evidence]] of baseline.claims.entries()) {
+      // A generic attestation may be replaced by a more specific native claim.
+      if (predicate === 'attestation') continue;
+      const unit = evidence.find((id) => units.has(id));
+      if (!unit || evidence.some((id) => currentEvidence.has(evidenceKey(person, predicate, id)))) continue;
+      reports.get(unit).removedStructuredClaims.push({
+        baselinePointer: '/claims/' + index, person, predicate, evidence,
+      });
+    }
   }
 
   const inputErrors = compactInputErrors(extraction, packet);
