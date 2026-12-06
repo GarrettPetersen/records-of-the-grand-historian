@@ -6,6 +6,28 @@ import path from 'node:path';
 import {authenticateChapterRole,chapterOperation,ownerDirectory,digest} from './people-chapter-owner.mjs';
 import {peopleLookup} from './people-lookup-client.mjs';
 import {contentUnits} from './people-content.mjs';
+import {chapterIdentityCheckFields,prepareChapterIdentityAppend} from './people-chapter-identity-draft.mjs';
+
+const identityJudgment = z.strictObject({
+ id:z.string(),
+ verdict:z.enum(['supported','incorrect','research-blocked']),
+ reason:z.string(),
+ evidence:z.array(z.strictObject({unit:z.string(),quote:z.string()})).min(1),
+});
+const sealedIdentityJudgment = identityJudgment.extend({inventory:z.string().min(1)});
+
+// Retained clients may only have the original chapter_append tool in their catalog.
+function prepareAppend(root,id,role,args){
+ if(args.target!=='identity-review'||
+    !args.records.some(row=>row&&typeof row==='object'&&Object.hasOwn(row,'inventory')))return args;
+ const field=args.pointer.match(/^\/([^/]+)$/)?.[1];
+ if(!chapterIdentityCheckFields.includes(field))throw new Error('Sealed identity judgments require a top-level native identity array');
+ const records=z.array(sealedIdentityJudgment).parse(args.records);
+ const inventory=records[0].inventory;
+ if(!records.every(row=>row.inventory===inventory))throw new Error('Use one sealed identity inventory per batch');
+ const judgments=records.map(({inventory:_inventory,...judgment})=>judgment);
+ return prepareChapterIdentityAppend(root,id,role,{revision:args.revision,inventory,field,expectedLength:args.expectedLength,judgments});
+}
 
 export function chapterMcpHandler(root,id,role,token){
  authenticateChapterRole(root,id,role,token);
@@ -25,7 +47,18 @@ export function chapterMcpHandler(root,id,role,token){
   mcp.registerTool('people_dossier',{description:'Read canonical dossier header or source evidence for one exact local member.',inputSchema:z.object({id:z.string().regex(/^per_[A-Za-z0-9]+$/),member:z.string().optional()})},args=>lookup('/v1/people/'+args.id+(args.member?'?'+new URLSearchParams({member:args.member}):'')));
   mcp.registerTool('chapter_remove',{description:'Atomically remove 1–32 existing draft array rows using exact-before values, unique indices, current revision and expectedLength. No holes or partial writes; other rows retain order. Same role and independent review gates. No approval or canonical writes.',inputSchema:z.object({revision:z.number().int(),target:z.string(),pointer:z.string(),expectedLength:z.number().int().nonnegative(),removals:z.array(z.object({index:z.number().int().nonnegative(),before:z.unknown()})).min(1).max(32)})},args=>run('remove',args));
   mcp.registerTool('chapter_replace',{description:'Atomically replace 1–32 existing draft array rows with explicit exact-before values. Uses current revision and expectedLength; any stale row rejects the whole batch. Same role permissions and native review gates. No appends, generated judgments, approval or canonical writes.',inputSchema:z.object({revision:z.number().int(),target:z.string(),pointer:z.string(),expectedLength:z.number().int().nonnegative(),replacements:z.array(z.object({index:z.number().int().nonnegative(),before:z.unknown(),after:z.unknown()})).min(1).max(32)})},args=>run('replace',args));
-  mcp.registerTool('chapter_append',{description:'Append a bounded batch of 1–32 individually reviewed records to an existing draft array. Use exact current revision and expectedLength. This avoids whole-report JSON and per-row network overhead; it grants no approval.',inputSchema:z.object({revision:z.number().int(),target:z.string(),pointer:z.string(),expectedLength:z.number().int().nonnegative(),records:z.array(z.unknown()).min(1).max(32)})},args=>run('append',args));
+  mcp.registerTool('chapter_append',{description:'Append 1–32 records with the exact revision and expectedLength. For a native identity array, each independent judgment may supply inventory, id, verdict, reason and evidence so the host can fill the sealed contract fields. No approval is granted.',inputSchema:z.object({revision:z.number().int(),target:z.string(),pointer:z.string(),expectedLength:z.number().int().nonnegative(),records:z.array(z.unknown()).min(1).max(32)})},args=>{
+   try{return run('append',prepareAppend(root,id,role,args));}
+   catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}
+  });
+  mcp.registerTool('chapter_identity_append',{
+   description:'Independent reviewer only. Append identity judgments to an initialized top-level native array. Provide the current sealed inventory ID and each record ID, verdict, source-specific reason, and verbatim Chinese evidence. The host fills exact contract fields. No approval is granted.',
+   inputSchema:z.object({revision:z.number().int(),inventory:z.string(),field:z.enum(chapterIdentityCheckFields),expectedLength:z.number().int().nonnegative(),
+    judgments:z.array(identityJudgment).min(1).max(32)})
+  },args=>{
+   try{return run('append',prepareChapterIdentityAppend(root,id,role,args));}
+   catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}
+  });
   mcp.registerTool('people_source_units',{description:'Retrieve up to eight exact primary-source units named by dossier evidence, e.g. songshu:007:s0055. Returns Chinese and both English fields, with source-file hash. No inference or approval.',inputSchema:z.object({references:z.array(z.string().max(128)).min(1).max(8)})},args=>{
    try{
     const sources=new Map(),units=[];
