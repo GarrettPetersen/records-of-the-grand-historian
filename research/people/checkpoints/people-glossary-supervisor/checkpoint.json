@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:58:40.481907+00:00",
+  "observedAt": "2026-12-06T14:01:37.716141+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2195,6 +2195,36 @@
         "includedAllowance": null,
         "completeRun": false
       }
+    },
+    "openingTransportAudit": {
+      "packetBytes": 865441,
+      "packetSha256": "sha256:085b5621d3ee10e501c92791e86e20942ce8613f2f95abf111ed363fcd52165b",
+      "compactSourceUnitsBytes": 175438,
+      "preflightCandidateRows": 1252,
+      "prettyPreflightCandidateCharacters": 422806,
+      "earlyAccessSample": {
+        "readCalls": 88,
+        "manifestCalls": 5,
+        "validationCalls": 5,
+        "coverageCalls": 0,
+        "savedPeople": 6,
+        "savedSurfaces": 6,
+        "savedClaims": 11,
+        "draftRevision": 10
+      },
+      "latestProviderSample": {
+        "observedAt": "2026-12-06T14:01:11.338Z",
+        "totalTokens": 7412511,
+        "inputTokens": 330860,
+        "outputTokens": 29491,
+        "cacheReadTokens": 7052160,
+        "rawCostCents": 496.1025,
+        "chargedCents": 0,
+        "wholeRun": false
+      },
+      "interpretation": "Run-scoped, repo-free worker is consuming its native scoped inputs. Agent initially overstated the candidate inventory. Live access logging omits pagination offsets, so pointerless repeated calls cannot be classified as cache churn or duplicate reads solely from this log.",
+      "coordinatorNotified": true,
+      "nextDesignConcern": "Give the same owner a compact count and per-source-page candidate slices if intervention is needed. Keep native acceptance and every candidate disposition requirement."
     }
   },
   "protectedBuildTiming": {
