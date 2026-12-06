@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:12:09.977304+00:00",
+  "observedAt": "2026-12-06T22:14:53.694806+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -17221,6 +17221,99 @@
       },
       "coordinatorHandoffDelivered": true,
       "secondCorrectionsAppliedBySupervisor": false,
+      "wholeChapterCertificationOrRelease": false
+    },
+    "r1405LiveCompactCanonicalChoiceRoundTrip": {
+      "observedAt": "2026-12-06T22:14:53.694806+00:00",
+      "independentProvenanceReplay": {
+        "revision": 1405,
+        "verifiedRows": 63,
+        "counts": {
+          "approved": 63,
+          "held": 0
+        },
+        "runs": [
+          {
+            "runId": "run-1abd8207-333c-4fcf-9043-371256e39e49",
+            "rows": 21,
+            "tokens": 236118,
+            "cacheReadTokens": 108544,
+            "inputTokens": 115824,
+            "outputTokens": 11750,
+            "encodedByScopedChoices": false
+          },
+          {
+            "runId": "run-45233167-f844-460c-b601-6157e343dba1",
+            "rows": 21,
+            "tokens": 297732,
+            "cacheReadTokens": 136192,
+            "inputTokens": 151770,
+            "outputTokens": 9770,
+            "encodedByScopedChoices": false
+          },
+          {
+            "runId": "run-54adc5c3-2a58-481b-b6b5-4d54d78aeb8f",
+            "rows": 21,
+            "tokens": 348962,
+            "cacheReadTokens": 315776,
+            "inputTokens": 28636,
+            "outputTokens": 4550,
+            "encodedByScopedChoices": true
+          }
+        ],
+        "failureCount": 0,
+        "errors": []
+      },
+      "readOnlyChoiceProtocolProbe": {
+        "revision": 1405,
+        "validatedChoices": 42,
+        "offeredWitnessesSelected": 58,
+        "parts": [
+          {
+            "index": 0,
+            "rows": 10
+          },
+          {
+            "index": 1,
+            "rows": 11
+          },
+          {
+            "index": 2,
+            "rows": 10
+          },
+          {
+            "index": 3,
+            "rows": 11
+          }
+        ],
+        "mismatches": [
+          {
+            "caseId": "sha256:d52ab52524a3f61563648805b2b6434332eb1fd3fdad7c7ede3b8262aef2e72a",
+            "returned": "sha256:d52ab52524a3f61563648805b2b6434332eb1fd3fdad7c6c05b2b6434332eb1fd3fdad7c7ede3b8262aef2e72a"
+          }
+        ],
+        "nonSelectableReturnedWitnesses": [
+          {
+            "caseId": "sha256:9997d725632855eecc403ebfb025d1379e7107126a0871419d833f0759a49245",
+            "localId": "jinshu:074:p156",
+            "book": "shiji",
+            "unit": "s0030"
+          },
+          {
+            "caseId": "sha256:705aa40f4500ce68c928ecf89ea215348b4ed524e3dc39ad0d1b1b9b41b95b06",
+            "localId": "jinshu:074:p023",
+            "book": "jinshu",
+            "unit": "s0107"
+          }
+        ],
+        "invalidIndexRejected": true
+      },
+      "implementedByCoordinator": "Reviewer returns a short case key and exact localId with an offered witness choice index. The host binds full canonical IDs, membership digest and named primary text from the sealed route. Verify all independent flags and reasons unchanged.",
+      "nextProviderRun": {
+        "runId": "run-dba02b1f-ea02-4903-abfb-e21e1e057b6b",
+        "status": "running"
+      },
+      "scope": "Three 21-case runs. Cases and continuation history differ, so reported token changes are observational. No causal or included-allowance savings established.",
       "wholeChapterCertificationOrRelease": false
     }
   }
