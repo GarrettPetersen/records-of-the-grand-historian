@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:07:17.823049+00:00",
+  "observedAt": "2026-12-06T14:10:32.510081+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2169,12 +2169,13 @@
     },
     "cursorAccountingTool": {
       "pr": 5788,
-      "head": "de78957881097c4b9c2bcc5814b07d1ed7d8c162",
-      "offlineTestsPassed": 4,
+      "head": "f913d81ce2927f1c2dd3bb6deb03385a302f753f",
+      "offlineTestsPassed": 5,
       "command": "node scripts/reconcile-people-cursor-usage.mjs --fresh-job PATH/TO/job.json",
       "bounds": "Fresh unstarted chapter jobs with dedicated Cursor agents only. Retained or shared runs require explicit bindings. Compare latest dispatch receipts against provider run lists and reconcile every reported run, including earlier turns and retries. Unreported usage and included allowance remain unknown.",
       "adoption": "Tooling PR under protected CI; read-only use does not require waiting for merge if the coordinator uses the pinned audit code and normal resource guard.",
-      "firstRealJobVerification": "Ran pinned CLI on current active Jinshu 074 job; exact owner usage row resolved. No reviewer dispatched yet."
+      "firstRealJobVerification": "Ran pinned CLI on current active Jinshu 074 job; exact owner usage row resolved. No reviewer dispatched yet.",
+      "additionalAuthorReporting": true
     },
     "productionOwner": {
       "jobId": "jinshu-074-ab01fbad0739",
@@ -2222,14 +2223,31 @@
           "runId": "run-95a661e8-a7e1-4996-a8d1-03c0704428e6",
           "tokens": 1597683,
           "rawCostCents": 97.2781
+        },
+        {
+          "runId": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
+          "tokens": 2772068,
+          "rawCostCents": 212.6664
         }
       ],
       "currentRun": {
         "runId": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
-        "providerStatus": "running",
-        "coveredUnits": 68
+        "providerStatus": "finished",
+        "coveredUnits": 99
       },
-      "usageBoundary": "Finalized exact-run rows can differ from the agent-list rows and from in-flight numbers. Count each finalized run once. Excludes the newly running fourth turn and review work."
+      "usageBoundary": "Finalized exact-run rows can differ from the agent-list rows and from in-flight numbers. Count each finalized run once. Excludes the newly running fourth turn and review work.",
+      "coveredUnits": 99,
+      "latestOwnerCostLowerBound": {
+        "totalTokens": 16655074,
+        "rawCostCents": 1167.72775,
+        "reviewerDispatched": false,
+        "providerRuns": 4,
+        "additionalAuthorsWithoutProviderRunRows": [
+          "bc-50b621c6-9f68-55e8-8916-d0ba3b3b8344",
+          "bc-45e9ef09-9c49-576c-b5ca-522aa6607268"
+        ],
+        "boundary": "Additional authors are registered for independence exclusion. Their separate reporting is unavailable; primary run metrics may or may not incorporate their use. Do not impute zero or sum interim estimates."
+      }
     },
     "openingTransportAudit": {
       "packetBytes": 865441,
@@ -2281,7 +2299,9 @@
       "validWriteTarget": "extraction",
       "evidence": "Owner finding plus accepted prior same-job mutations addressed to extraction. The existing role gate validates plain write names and is not broken.",
       "resolution": "Coordinator advised to resume the identical owner from the unchanged draft. PR #5789 makes rejection name the valid target without relaxing permissions.",
-      "runningContinuation": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf"
+      "runningContinuation": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
+      "resolvedOnExistingRuntime": true,
+      "proof": "Owner successfully used target extraction in resumed append and remove writes from draft revision 33 onward."
     },
     "sampledSourceIssue": {
       "unit": "s0055",
@@ -2289,7 +2309,7 @@
       "before": "Under Emperor Ai's Xian'an reign his posthumous office was raised to minister of ceremonies.",
       "after": "During the Xian'an era, his posthumous title was changed to minister of ceremonies.",
       "reason": "The Chinese gives the era and replacement honor. The wrong Emperor Ai attribution is absent from source; Jinshu 009 s0031a dates Emperor Jianwen’s accession to the first year of Xian’an. The literal version already omits Emperor Ai.",
-      "disposition": "Sent to coordinator for owner repair and native independent review; no draft or canonical source change by supervisor."
+      "disposition": "Exact idiomatic replacement recorded by existing owner at revision 33; pending independent review and native publication."
     }
   },
   "protectedBuildTiming": {
