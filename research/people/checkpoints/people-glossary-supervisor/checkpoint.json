@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:11:58.797778+00:00",
+  "observedAt": "2026-12-06T14:16:38.284771+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2228,15 +2228,20 @@
           "runId": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
           "tokens": 2772068,
           "rawCostCents": 212.6664
+        },
+        {
+          "runId": "run-ab2788da-f261-4307-ada7-4a2cf9afd15b",
+          "tokens": 2126973,
+          "rawCostCents": 157.4371
         }
       ],
       "currentRun": {
-        "runId": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
+        "runId": "run-ab2788da-f261-4307-ada7-4a2cf9afd15b",
         "providerStatus": "finished",
-        "coveredUnits": 99
+        "coveredUnits": 131
       },
       "usageBoundary": "Finalized exact-run rows can differ from the agent-list rows and from in-flight numbers. Count each finalized run once. Excludes the newly running fourth turn and review work.",
-      "coveredUnits": 99,
+      "coveredUnits": 131,
       "latestOwnerCostLowerBound": {
         "totalTokens": 16655074,
         "rawCostCents": 1167.72775,
@@ -2319,6 +2324,58 @@
         "previewExtractionSha256": "sha256:9fa3f90f2d807b7fea5619f9c4dd1b3ad4455846e1a38121b9b3cb4648c02584",
         "assertions": "Sole idiomatic source delta is s0055. All Chinese and literal units, 44 people, 86 surfaces, 47 claims and extraction coverage flags match the before state. The only removed scanner candidate is the erroneous Emperor Ai phrase.",
         "scope": "Private preview only. The draft and canonical state were not published or approved by this audit.",
+        "coordinatorNotified": true
+      }
+    },
+    "observedBoundedContinuation": {
+      "pageCount": 5,
+      "bytes": 42522,
+      "verifiedSourceUnits": 32,
+      "verifiedCandidates": 66,
+      "repeatedPreviouslyCoveredUnits": 0,
+      "previousTurn": {
+        "sourceUnits": 31,
+        "nativeCandidates": 120,
+        "tokens": 2772068,
+        "rawCostCents": 212.6664
+      },
+      "boundedTurn": {
+        "sourceUnits": 32,
+        "nativeCandidates": 66,
+        "tokens": 2126973,
+        "rawCostCents": 157.4371
+      },
+      "tokenPerUnitReductionPercent": 25.67,
+      "costPerUnitReductionPercent": 28.28,
+      "boundary": "Sequential operational comparison with same owner but different unit density and repair workload. These interim outputs do not isolate transport effects or qualify a chapter.",
+      "exactSurfaceAudit": {
+        "validOccurrences": 47,
+        "invalidOccurrences": 3,
+        "scannerRowsWithDisposition": 39,
+        "scannerRowsWithMentionOnly": 26,
+        "unaccounted": [
+          "cand_fe6b1f12a9bd3c61"
+        ],
+        "defects": [
+          {
+            "unit": "s0098",
+            "p": "p042",
+            "actual": "堅",
+            "invalid": "苻堅"
+          },
+          {
+            "unit": "s0105",
+            "p": "p042",
+            "actual": "符堅",
+            "invalid": "苻堅"
+          },
+          {
+            "unit": "s0117",
+            "p": "p042",
+            "invalid": "Fu Jian absent from current idiomatic text",
+            "replacement": "He also attacked Fu Jian's general Wang Jian at Stone Bridge and captured five hundred horses."
+          }
+        ],
         "coordinatorNotified": true
       }
     }
