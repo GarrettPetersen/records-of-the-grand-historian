@@ -250,3 +250,14 @@ test('fresh source pages preserve every unit and candidate and verify the sealed
  fs.writeFileSync(file,bytes+' ');
  assert.throws(()=>read(0),/Sealed input changed/u);
 });
+
+test('a read alias on a mutation returns the valid write target without changing the draft',t=>{
+ const {root,job,dir}=fixture(t);
+ const file=path.join(dir,'extraction.json');
+ const before=fs.readFileSync(file);
+ const append={revision:0,target:'draft:extraction',pointer:'/claims',expectedLength:0,records:[['c001','p001','role']]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/Use target "extraction" for mutations/u);
+ assert.deepEqual(fs.readFileSync(file),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,target:'extraction'}).revision,1);
+});

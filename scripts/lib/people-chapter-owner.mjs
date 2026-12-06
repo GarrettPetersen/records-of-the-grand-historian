@@ -105,6 +105,14 @@ function pointer(document,p){
  need(!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Unsafe JSON pointer');
  let value=document;for(const key of keys){need(value!==null&&typeof value==='object'&&Object.hasOwn(value,key),'Unknown pointer '+p);value=value[key];}return{keys,value};
 }
+function draftWriteTarget(dir, role, target) {
+ const allowed=roleTargets[role]??[];
+ if(typeof target==='string'&&target.startsWith('draft:')&&allowed.includes(target.slice(6))){
+  throw Error(`Use target "${target.slice(6)}" for mutations. The draft: prefix is only for chapter_read.`);
+ }
+ need(allowed.includes(target),`Role cannot write that artifact. Allowed mutation targets: ${allowed.join(', ')}`);
+ return path.join(dir,target+'.json');
+}
 export function buildFreshSourcePage(packet, offset = 0) {
  const {units, preflight:{candidates}}=packet;
  need(Number.isSafeInteger(offset)&&offset>=0&&offset<units.length,'Invalid source unit offset');
@@ -200,15 +208,13 @@ console.log(JSON.stringify(report));`;
  need(!(role==='reviewer'&&job.status!=='reviewing'),'Reviewer writes require an active independent review phase');
  need(['prepared','working','ready-for-review','reviewing'].includes(job.status),'Job is held or finished');
  if(operation==='remove'){
-  need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
-  const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
+  const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
   applyExactArrayRemovals(array,args.expectedLength,args.removals);
   writeJsonAtomic(target,document);
  }else if(operation==='replace'){
 
-  need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
   need(Array.isArray(args.replacements)&&args.replacements.length>0&&args.replacements.length<=32,'Replace between one and 32 exact-before records');
-  const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
+  const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Replacement array length changed; reconcile current draft');
   const seen=new Set();
   for(const r of args.replacements){
@@ -221,15 +227,12 @@ console.log(JSON.stringify(report));`;
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='append'){
 
-  need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
   need(Array.isArray(args.records)&&args.records.length>0&&args.records.length<=32,'Append between one and 32 reviewed records');
-  const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
+  const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
   array.push(...args.records);need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='patch'){
-  const allowed=roleTargets[role];
-  need(allowed.includes(args.target),'Role cannot write that artifact');
-  const target=path.join(dir,args.target+'.json'),document=read(target),keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
+  const target=draftWriteTarget(dir,role,args.target),document=read(target),keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
   need(args.pointer?.startsWith('/')&&keys.length>0&&!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Use a safe non-root JSON pointer');
   let parent=document;for(const key of keys.slice(0,-1)){need(parent&&Object.hasOwn(parent,key),'Unknown patch parent');parent=parent[key];}
   let key=keys.at(-1);need(parent&&typeof parent==='object','Invalid patch parent');
