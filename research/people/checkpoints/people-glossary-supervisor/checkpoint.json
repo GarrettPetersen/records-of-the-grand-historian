@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:39:43.033466+00:00",
+  "observedAt": "2026-12-06T13:41:53.926635+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -76,7 +76,7 @@
       "tree": "ed52b327867a7d7ae2f80c2b1cdea21806bfeb95",
       "matchesQualifiedPRHeadTree": true,
       "protectedPushRun": 47652844464,
-      "pushRunObserved": "in_progress"
+      "pushRunObserved": "success"
     },
     "releaseTimingAudit": {
       "retainedOwnerHandoffPr": 5601,
@@ -746,7 +746,16 @@
         "hostedDraftUploadSeconds": 69
       },
       "releaseOrdering": "Keep this exact master current through the draft transfer, provider retry and live acceptance. Follow-on PR #5786 may remain in protected qualification on its current base.",
-      "replayTrial": "Both current release candidates change shared curation/code outside the chapter-data-only replay prototype. Six offline prototype tests passed. No PR archive replay is appropriate for this release."
+      "replayTrial": "Both current release candidates change shared curation/code outside the chapter-data-only replay prototype. Six offline prototype tests passed. No PR archive replay is appropriate for this release.",
+      "masterArchive": {
+        "actionsArtifact": 15990307549,
+        "actionsArtifactSha256": "sha256:e91b7b923637947b019392072aa0d39486ace540e5744be8c444ac2a5c50ffa2",
+        "artifactZipBytes": 1504243730,
+        "draftWorkflowRun": 47656393878,
+        "draftWorkflowStatus": "in_progress",
+        "phase": "Retain assets in one exact draft release for the coordinator",
+        "note": "The GitHub Action outer ZIP digest is not the inner Cloudflare archive digest. Use the completed hosted draft receipt for the pin."
+      }
     },
     "exactMasterContributionReceipts": {
       "revision": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
