@@ -58,9 +58,11 @@ export function validateChapterIdentityBundle(view, sourceChapters, scope, bundl
       validatedCertificates.add(certificate); return certificate;
     } catch (error) { throw new ChapterIdentityReviewError(error.message, { cause: error }); }
   }
-  const ordinalRows = bundle?.historicalExternalMentionIds;
+  const mentionRows = bundle?.historicalExternalMentionIds;
+  const claimRows = bundle?.historicalExternalClaimIds;
   const bundleKeys = ['schemaVersion', 'kind', 'scope', 'plan', 'report', 'receipt'];
-  if (ordinalRows !== undefined) bundleKeys.push('historicalExternalMentionIds');
+  if (mentionRows !== undefined) bundleKeys.push('historicalExternalMentionIds');
+  if (claimRows !== undefined) bundleKeys.push('historicalExternalClaimIds');
   need(only(bundle, bundleKeys) &&
     bundle.schemaVersion === 1 && bundle.kind === 'chapter-identity-review' &&
     peopleDigest(bundle.scope) === peopleDigest(scope) && peopleDigest(bundle.plan.scope) === peopleDigest(scope), 'Malformed or wrong-scope chapter identity proof');
@@ -94,28 +96,29 @@ export function validateChapterIdentityBundle(view, sourceChapters, scope, bundl
   }
   need(Array.isArray(bundle.receipt.sourcePeople) && new Set(bundle.receipt.sourcePeople.map(row => row.localId)).size === bundle.receipt.sourcePeople.length,
     'Complete original reviewer source dependencies required');
-  const historicalOrdinals = new Map();
-  if (ordinalRows !== undefined) {
-    need(Array.isArray(ordinalRows) && ordinalRows.length > 0, 'Expected external historical mention ID rows');
-    for (const row of ordinalRows) {
-      need(only(row, ['localId', 'ids']) && typeof row.localId === 'string' &&
-        !row.localId.startsWith(chapterKey + ':') && !historicalOrdinals.has(row.localId) && Array.isArray(row.ids),
-      'Invalid, local or duplicate historical mention ID row');
-      historicalOrdinals.set(row.localId, row.ids);
-    }
-  }
+  const historicalMentions = externalIdMappings(mentionRows, chapterKey, 'mention');
+  const historicalClaims = externalIdMappings(claimRows, chapterKey, 'claim');
   const dependencies = new Map();
   for (const row of bundle.receipt.sourcePeople) {
     need(only(row, ['localId', 'fingerprint']), 'Unexpected reviewer source dependency fields');
     const person = localPeople.get(row.localId), source = person && sourceChapters.get(`${person.book}:${person.chapter}`);
-    const alteredIds = historicalOrdinals.get(row.localId);
+    const mentionIds = historicalMentions.get(row.localId), claimIds = historicalClaims.get(row.localId);
     const failed = `Reviewed primary context or person evidence changed: ${row.localId}`;
     need(source, failed);
-    need(legacyIdentitySourceDependencyMatches(person, source.packet, row.fingerprint, alteredIds), failed);
-    historicalOrdinals.delete(row.localId);
+    const reviewedPerson = projectLegacyIdentitySourceDependency(person, source.packet, row.fingerprint, mentionIds, claimIds);
+    need(reviewedPerson, failed);
+    if (claimIds !== undefined) {
+      // Legacy anchor versions encode claim IDs. Use the exact captured ID
+      // projection only in this proof replay, with current accepted membership.
+      localPeople.set(row.localId, reviewedPerson);
+      memberVersions.set(row.localId, peopleDigest(memberContract(reviewedPerson, localNameKeys(reviewedPerson))));
+    }
+    historicalMentions.delete(row.localId);
+    historicalClaims.delete(row.localId);
     dependencies.set(row.localId, row.fingerprint);
   }
-  need(historicalOrdinals.size === 0, 'Unexpected historical mention ID source dependency');
+  need(historicalMentions.size === 0, 'Unexpected historical mention ID source dependency');
+  need(historicalClaims.size === 0, 'Unexpected historical claim ID source dependency');
   const required = new Set(bundle.plan.cases.flatMap(item => [...item.localPeople, item.canonicalMembership.anchorLocalId]));
   for (const review of bundle.report.reviews) for (const witness of review.sourceWitnesses) required.add(witness.localId);
   need(required.size === dependencies.size && [...required].every(id => dependencies.has(id)), 'Missing or extraneous original source-person review dependencies');
@@ -247,32 +250,56 @@ export function identitySourceEvidenceFingerprint(person, packet) {
     claims: person.claims, mentions: person.mentions ?? [], primary });
 }
 
-// Reconstruct the captured digest by changing only generated external mention
-// IDs on a temporary projection. The native current person still drives all
-// membership and primary witness validation.
-export function legacyIdentitySourceDependencyMatches(person, packet, capturedFingerprint, ids) {
-  const direct = identitySourceEvidenceFingerprint(person, packet);
-  if (ids === undefined) return direct === capturedFingerprint;
-  need(direct !== capturedFingerprint && Array.isArray(ids) && ids.length > 0,
-    'Historical mention ID mapping must be necessary and nonempty');
-  const localScope = person.localId.split(':').slice(0, 2).join(':') + ':';
-  const mentionId = value => typeof value === 'string' && value.startsWith(localScope) &&
-    /^m[0-9]{4,}$/u.test(value.slice(localScope.length));
-  const replacements = new Map();
-  for (const row of ids) {
-    need(only(row, ['current', 'original']) && mentionId(row.current) && mentionId(row.original) &&
-      row.current !== row.original && !replacements.has(row.current), 'Invalid historical mention ID mapping');
-    replacements.set(row.current, row.original);
+function externalIdMappings(rows, chapterKey, kind) {
+  const mappings = new Map();
+  if (rows === undefined) return mappings;
+  need(Array.isArray(rows) && rows.length > 0, 'Expected external historical ' + kind + ' ID rows');
+  for (const row of rows) {
+    need(only(row, ['localId', 'ids']) && typeof row.localId === 'string' &&
+      !row.localId.startsWith(chapterKey + ':') && !mappings.has(row.localId) && Array.isArray(row.ids),
+      'Invalid, local or duplicate historical ' + kind + ' ID row');
+    mappings.set(row.localId, row.ids);
   }
-  const mentions = (person.mentions ?? []).map(mention => {
-    if (!replacements.has(mention.id)) return mention;
-    const id = replacements.get(mention.id);
-    replacements.delete(mention.id);
-    return { ...mention, id };
+  return mappings;
+}
+
+function projectGeneratedIds(rows, pairs, localScope, kind, ordinal) {
+  if (pairs === undefined) return rows;
+  need(Array.isArray(pairs) && pairs.length > 0, 'Historical ' + kind + ' ID mapping must be nonempty');
+  const validId = value => typeof value === 'string' && value.startsWith(localScope) &&
+    ordinal.test(value.slice(localScope.length));
+  const replacements = new Map();
+  for (const pair of pairs) {
+    need(only(pair, ['current', 'original']) && validId(pair.current) && validId(pair.original) &&
+      pair.current !== pair.original && !replacements.has(pair.current), 'Invalid historical ' + kind + ' ID mapping');
+    replacements.set(pair.current, pair.original);
+  }
+  const mapped = rows.map(row => {
+    if (!replacements.has(row.id)) return row;
+    const id = replacements.get(row.id);
+    replacements.delete(row.id);
+    return { ...row, id };
   });
-  need(replacements.size === 0 && new Set(mentions.map(mention => mention.id)).size === mentions.length,
-    'Historical mention ID mapping must pair existing mentions with unique historical IDs');
-  return identitySourceEvidenceFingerprint({ ...person, mentions }, packet) === capturedFingerprint;
+  need(replacements.size === 0 && new Set(mapped.map(row => row.id)).size === mapped.length,
+    'Historical ' + kind + ' ID mapping must pair existing ' + kind + 's with unique historical IDs');
+  return mapped;
+}
+
+// Reconstruct the captured digest by translating only generated external IDs
+// on a temporary projection. Current source and evidence drive all other checks.
+function projectLegacyIdentitySourceDependency(person, packet, capturedFingerprint, mentionIds, claimIds) {
+  const direct = identitySourceEvidenceFingerprint(person, packet);
+  if (mentionIds === undefined && claimIds === undefined) return direct === capturedFingerprint ? person : null;
+  need(direct !== capturedFingerprint, 'Historical generated ID mapping must be necessary');
+  const localScope = person.localId.split(':').slice(0, 2).join(':') + ':';
+  const mentions = projectGeneratedIds(person.mentions ?? [], mentionIds, localScope, 'mention', /^m[0-9]{4,}$/u);
+  const claims = projectGeneratedIds(person.claims, claimIds, localScope, 'claim', /^c[0-9]{4,}$/u);
+  const projected = { ...person, mentions, claims };
+  return identitySourceEvidenceFingerprint(projected, packet) === capturedFingerprint ? projected : null;
+}
+
+export function legacyIdentitySourceDependencyMatches(person, packet, capturedFingerprint, mentionIds, claimIds) {
+  return projectLegacyIdentitySourceDependency(person, packet, capturedFingerprint, mentionIds, claimIds) !== null;
 }
 
 // Full target-chapter Chinese is part of the independent coverage proof, including

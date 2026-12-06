@@ -43,10 +43,11 @@ export function inspectLegacyIdentityDependencies(scopes, reviewFiles, readRevie
       }
       comparisons++;
       const currentFingerprint = fingerprints.get(localId);
-      const mapping = bundle.historicalExternalMentionIds?.find(row => row.localId === localId);
+      const mentionIds = bundle.historicalExternalMentionIds?.find(row => row.localId === localId)?.ids;
+      const claimIds = bundle.historicalExternalClaimIds?.find(row => row.localId === localId)?.ids;
       const person = source?.localPeople.get(localId);
-      const captured = mapping && person
-        ? legacyIdentitySourceDependencyMatches(person, source.packet, fingerprint, mapping.ids)
+      const captured = (mentionIds !== undefined || claimIds !== undefined) && person
+        ? legacyIdentitySourceDependencyMatches(person, source.packet, fingerprint, mentionIds, claimIds)
         : currentFingerprint === fingerprint;
       if (!captured) findings.push({ file, localId, originalFingerprint: fingerprint, currentFingerprint });
     }
