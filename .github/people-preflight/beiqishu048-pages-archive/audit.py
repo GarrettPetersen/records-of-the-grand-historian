@@ -49,8 +49,10 @@ for key, (people,links) in scope_people.items():
  prev=json.loads(old[key]['qualification-and-contribution.json'])
  assert q['scope']==scope and q['dataQualified'] and q['people']==people and q['bilingualMentionLinks']==links
  assert q['ebookContribution']['verified'] and not q['ebookContribution']['wholeBookCertified']
- for field in ('inputs','qualifiedGateEvidence','identityInputs','personTargets','mentionTargets','reviewedCases','reviewedAmbiguousCases','bilingualMentionLinks','ebookContribution','websiteContribution'):
+ for field in ('inputs','qualifiedGateEvidence','identityInputs','personTargets','mentionTargets','reviewedCases','reviewedAmbiguousCases','bilingualMentionLinks','ebookContribution'):
   assert q[field]==prev[field],(key,field)
+ assert q['websiteContribution']['pages']==prev['websiteContribution']['pages']
+ assert q['websiteContribution']['inputs']==prev['websiteContribution']['inputs']
  assert current[key]['bilingual-mentions.json']==old[key]['bilingual-mentions.json']
  assert current[key]['glossary-001.xhtml']==old[key]['glossary-001.xhtml']
  pages={row['slug']:row for row in q['websiteContribution']['pages']}
@@ -120,5 +122,5 @@ for key,raw in chapters.items():
 assert new['publication']['publishedNonemptyChapters']==before['publication']['publishedNonemptyChapters']+1
 assert new['publication']['zeroPersonReviews']==before['publication']['zeroPersonReviews']
 print(json.dumps({'revision':revision,'projection':projection,'identityInputs':identity,'archiveSha256':proof['tarSha256'] if 'tarSha256' in proof else None,
- 'siteStatusSha256':digest(status),'priorGatesRetained':len(old_gates),'changedPriorGates':changed,'publication':new['publication'],
+ 'siteStatusSha256':digest(status),'protectedPrProjection':prev['websiteContribution']['projection'],'priorGatesRetained':len(old_gates),'changedPriorGates':changed,'publication':new['publication'],
  'scopes':scopes,'contributionArtifacts':{'protected':pr_info,'master':master_info}},indent=2))
