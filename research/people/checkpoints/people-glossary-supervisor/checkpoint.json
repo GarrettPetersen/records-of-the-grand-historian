@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T15:43:08.693536+00:00",
+  "observedAt": "2026-12-06T15:48:38.381872+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2800,7 +2800,7 @@
     },
     "ownerWindowAuditTool": {
       "pr": 5790,
-      "head": "077fbfea3fea1933acab512cf0a2db3f0fd8b8b1",
+      "head": "85f768189e9534d0d80bbdd8cde8cac518bfcef1",
       "status": "open",
       "verified": [
         "one synthetic regression fixture",
@@ -2818,7 +2818,15 @@
       ],
       "note": "Uses the pinned native claim-vocabulary validator to detect invalid saved attestations. End-of-chapter validation still checks completeness and every approval gate.",
       "structuredClaimBaselineComparison": true,
-      "structuredClaimBaselineTest": "A bounded synthetic fixture flags a dropped death and ignores former generic attestation. Historical-to-current replay flagged p065 s0147 from the actual prior operation row."
+      "structuredClaimBaselineTest": "A bounded synthetic fixture flags a dropped death and ignores former generic attestation. Historical-to-current replay flagged p065 s0147 from the actual prior operation row.",
+      "nativeClaimPointerMode": true,
+      "nativeClaimPointerTest": [
+        "embedded name",
+        "embedded role",
+        "standalone claim",
+        "unknown ID against fixture",
+        "five active Jinshu 074 validation IDs"
+      ]
     },
     "thirdClosurePassAudit": {
       "observedAt": "2026-12-06T15:16:44.590984+00:00",
@@ -3101,6 +3109,92 @@
       "p003ReceptionCorrectionSent": "s0074 expressly dates death to Shengping 4. Separate its retrospective office honor and posthumous name.",
       "coordinatorNotified": true,
       "approvalGranted": false
+    },
+    "nativeClosureRoutingAudit": {
+      "observedAt": "2026-12-06T15:48:38.381872+00:00",
+      "priorRevision": 337,
+      "ownerRunId": "run-d8892e41-42e0-43ca-b408-71f4b7b64708",
+      "ownerRunStatus": "finished",
+      "durationMs": 311325,
+      "readCalls": 607,
+      "individualCompactClaimReads": 491,
+      "distinctCompactClaimsRead": 233,
+      "noSubstantiveEditsSaved": true,
+      "ownerRecordedFailure": "Mutation calls used draft:extraction read alias as write target.",
+      "tokenMetrics": {
+        "total": 9897855,
+        "cacheRead": 9521024,
+        "input": 332100,
+        "output": 44731
+      },
+      "checkedPointers": {
+        "c0179": "/people/84/6/0",
+        "c0214": "/people/102/5/0",
+        "c0219": "/people/104/6/0",
+        "c0261": "/people/125/6/0",
+        "c0328": "/claims/8"
+      },
+      "currentContinuationRunId": "run-e606913a-9377-4b63-889e-c9e2d51dc1f9",
+      "currentContinuationSavedEditsVerified": true,
+      "coordinatorNotified": true
+    },
+    "newLocalIdentityEvidence": {
+      "p023/p051/p093": {
+        "proposed": "same person, Huan Shi Sheng",
+        "witnesses": [
+          "s0003",
+          "s0106",
+          "s0107",
+          "s0196",
+          "s0197",
+          "s0199",
+          "s0200"
+        ],
+        "notes": "p093 descent and alleged p023 石升 conflict with exact source."
+      },
+      "p024/p052": {
+        "proposed": "same person, Huan Shi Sui",
+        "witnesses": [
+          "s0003",
+          "s0107",
+          "s0200"
+        ]
+      },
+      "p025/p053": {
+        "proposed": "same person, Huan Shi Kang",
+        "witnesses": [
+          "s0003",
+          "s0107",
+          "s0203"
+        ]
+      },
+      "p055/p124": {
+        "proposed": "same person, Yan Zhen",
+        "witnesses": [
+          "s0123",
+          "s0133",
+          "s0300"
+        ]
+      },
+      "p026/p076": {
+        "proposed": "review antecedent; Xie surname unsupported",
+        "witnesses": [
+          "s0176",
+          "s0331"
+        ]
+      },
+      "currentNameCandidates": {
+        "s0405": "p001 桓彝",
+        "s0196": "p093 石生 until local reconciliation"
+      },
+      "sourceRepairProposalsSent": [
+        "s0405",
+        "s0197",
+        "s0123",
+        "s0300"
+      ],
+      "approvalGranted": false,
+      "coordinatorNotified": true
     }
   },
   "protectedBuildTiming": {
