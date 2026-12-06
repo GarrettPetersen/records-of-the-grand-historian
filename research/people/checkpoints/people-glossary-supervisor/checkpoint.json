@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:36:33.188773+00:00",
+  "observedAt": "2026-12-06T13:37:59.301424+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -729,6 +729,24 @@
         "wholeBookCertified": false
       },
       "verificationBoundary": "Read-only audit of exact Git source, report and candidate artifact bytes. External quotation integrity was checked against its stored hash; no fresh verification of the external publication was performed. Production verification remains pending."
+    },
+    "hostedDeploymentPreflight": {
+      "masterProtected": true,
+      "revision": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "pushRun": 47652844464,
+      "expectedActionsArtifact": "verified-master-pages-bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742-47652844464-<attempt>",
+      "draftWorkflow": ".github/workflows/prepare-pages-deployment-draft.yml",
+      "attestation": "Consumer requires the unchanged current protected master, exact successful push event and attempt, GitHub artifact provenance and hashes, validated archive contents and live-status projection. The publisher rechecks draft release asset digests.",
+      "precedent": {
+        "draftWorkflowRun": 46927698192,
+        "githubReceiptArtifact": 15631662966,
+        "receiptSizeBytes": 983,
+        "archiveAssetBytes": 1504124133,
+        "hostedVerifySeconds": 77,
+        "hostedDraftUploadSeconds": 69
+      },
+      "releaseOrdering": "Keep this exact master current through the draft transfer, provider retry and live acceptance. Follow-on PR #5786 may remain in protected qualification on its current base.",
+      "replayTrial": "Both current release candidates change shared curation/code outside the chapter-data-only replay prototype. Six offline prototype tests passed. No PR archive replay is appropriate for this release."
     }
   },
   "qingshigao026": {
