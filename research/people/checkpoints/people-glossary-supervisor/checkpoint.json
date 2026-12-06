@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:52:28.900790+00:00",
+  "observedAt": "2026-12-06T13:55:12.232891+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1980,7 +1980,15 @@
       "verifiedReceiptCount": 14,
       "prProjection": "sha256:6b3d92ee6ebac700ef5ada7ef52bdeab40b3f2f82049ebe39ad3f0b8db3d89a9",
       "receiptAudit": "All 14 receipts are data qualified, private-ebook verified and share one website projection. PR remains open. Require the exact future master receipts and live provider deployment after the current release.",
-      "next": "Previous retained release independently verified. Coordinator may proceed through the normal authorized release sequence on exact current base."
+      "next": "Previous retained release independently verified. Coordinator may proceed through the normal authorized release sequence on exact current base.",
+      "mergedMaster": {
+        "sha": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
+        "mergedAt": "2026-12-06T13:54:45Z",
+        "tree": "19cbe314c170665a6f02c020bc2889b3d69a0029",
+        "protectedMasterPushRun": 47657719562,
+        "status": "in_progress",
+        "matchesQualifiedPrTree": true
+      }
     }
   },
   "regression": {
@@ -2147,6 +2155,17 @@
         }
       },
       "dispatch": "Coordinator owns reservation and dispatch after retained live acceptance."
+    },
+    "reservationPreflight": {
+      "gitLedgerRevision": "9612b192b2fabb6f5221b0b67e2868b0a578875f",
+      "scopePresentInLedger": false,
+      "cloudflareQueueListed": false,
+      "prototypeHealthStatus": 404,
+      "activeChapterMcpHealth": "ok",
+      "newMasterSourceBlob": "bded4e29fc04b4b32e9edbcdb4c671a79af144c3",
+      "newMaster": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
+      "reservationStillOwnedByCoordinator": true,
+      "coordinatorNotified": true
     }
   },
   "protectedBuildTiming": {
