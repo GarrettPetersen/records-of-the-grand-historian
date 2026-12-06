@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { existsSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { load } from 'cheerio';
@@ -99,7 +99,8 @@ export async function verifyPeopleReleaseLive(read, redirect, origin, receipts) 
     verifiedMentionTargets, retiredRedirects: redirects.size, liveContentVerified: true };
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+const entry = process.argv[1];
+if (entry && existsSync(entry) && pathToFileURL(realpathSync(entry)).href === import.meta.url) {
   const { values } = parseArgs({ options: {
     origin: { type: 'string', default: 'https://24histories.com' },
     receipt: { type: 'string', multiple: true },

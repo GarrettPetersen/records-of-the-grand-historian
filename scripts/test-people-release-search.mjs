@@ -1,8 +1,27 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { verifyPeopleReleaseSearch } from './verify-people-release-search.mjs';
 import { verifyPeopleReleaseLive } from './verify-people-release-live.mjs';
 import { personPageHtmlHash } from './lib/people-release-web-proof.mjs';
+
+test('runs the live verifier CLI through a symlink', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'people-release-live-test-'));
+  try {
+    const entry = path.join(directory, 'verify-live.mjs');
+    symlinkSync(fileURLToPath(new URL('./verify-people-release-live.mjs', import.meta.url)), entry);
+    const invocation = spawnSync(process.execPath, [entry], { encoding: 'utf8' });
+    assert.ifError(invocation.error);
+    assert.equal(invocation.status, 1, 'A CLI invocation without a receipt must fail');
+    assert.match(invocation.stderr, /Usage: --receipt FILE/u);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 const projection = `sha256:${'a'.repeat(64)}`;
 const statusRoute = '/data/people/site-status.json';
