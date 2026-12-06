@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T06:27:47.924233+00:00",
+  "observedAt": "2026-12-06T13:02:46.348149+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2351,9 +2351,9 @@
     "protectedConclusion": "success"
   },
   "releaseHold": {
-    "status": "blocked",
-    "cause": "Shared production host fails its documented 10 GiB disk preflight for publication and post-merge synchronization. Last 5.6025390625 GiB; shortfall 4.3974609375 GiB.",
-    "verifiedConsecutiveGoalTurnsAtLeast": 3,
+    "status": "cleared",
+    "cause": "The user authorized removal of the closed local Cursor desktop database. The full host resource guard and master sync guard passed after removal.",
+    "verifiedConsecutiveGoalTurnsAtLeast": 0,
     "firstReadyPr": 5780,
     "expectedFirstHead": "0214cec8b6793644e4fca09a1f29ad2eb311c139",
     "nextConditionalCandidate": "7fefad52ae68e58e4fcf09d1cd4276bc983ce199",
@@ -2361,17 +2361,16 @@
     "observedPublishedNonempty": 142,
     "toolingRunsContinuingIndependently": [],
     "resume": "Once host has at least 10 GiB and both resource and master sync guards pass, let the sole coordinator release the exact green Beiqishu PR, synchronize the host, recheck Qingshigao against the actual new master, and deploy through protected CI and live verification. Start the separate untouched pilot after the retained live acceptance.",
-    "cleanup": "Safe project inventory, Git pack overlap sample, automated npm cache receipt, and open-deleted-file screen found no authorized target large enough. Preserve all recovery, claims and sealed review evidence.",
-    "latestAvailableGiB": 3.455078125,
-    "latestShortfallGiB": 6.544921875,
+    "cleanup": "Removed the verified idle Cursor desktop database and its two SQLite sidecars. The project, GrokBot, and recovery files were outside the cleanup scope.",
+    "latestAvailableGiB": 22.5205078125,
+    "latestShortfallGiB": 0,
     "toolingRunsPassed": [
       46976276577,
       46980059008
     ],
-    "pendingUserDecision": "Approve taking the unused Cursor desktop database out of service after verifying a byte-identical restorable archive, or provide other disk headroom. DB can contain local chats and editor state. Preserve GrokBot and project recovery.",
-    "latestDiskMeasurementAt": "2026-12-06T06:27:47.924233+00:00",
+    "latestDiskMeasurementAt": "2026-12-06T13:02:46.348149+00:00",
     "cursorDatabaseArchiveAssessment": {
-      "status": "measured-read-only",
+      "status": "user-authorized-deletion-completed",
       "originalBytes": 20838772736,
       "compressedBytes": 2077243801,
       "netReclaimEstimateGiB": 17.47,
