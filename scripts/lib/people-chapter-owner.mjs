@@ -144,6 +144,7 @@ export function chapterOperation(root,id,role,operation,args={}){
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';
 import {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';
+import {buildCompactInput} from './scripts/lib/people-compact.mjs';
 import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';
 const d=process.env.PEOPLE_CHAPTER_JOB_DIR,j=JSON.parse(fs.readFileSync(path.join(d,'job.json')));
 const sourceBytes=fs.readFileSync(path.join(d,'source.json')),candidateBytes=fs.readFileSync(path.join(d,'extraction.json'));
@@ -153,6 +154,27 @@ const packet=buildPeopleExtractionPacket(j.book,j.chapter,{chapterData:source,pr
 const report={sourceSha256:hash(sourceBytes),extractionSha256:hash(candidateBytes),packetInput:packet.input};
 try{const result=validateCompactPeopleExtraction(candidate,packet,{dataDir:process.env.PEOPLE_CHAPTER_DATA_DIR,strictAliasDispositions:true});report.passed=true;report.stats=result.stats;}
 catch(e){report.passed=false;report.errors=e.errors??[e.message];process.exitCode=1;}
+if(!report.passed && candidate.schemaVersion===2){
+ const expected=buildCompactInput(packet), actual=candidate.input;
+ if(JSON.stringify(actual)!==JSON.stringify(expected)){
+  const oldUnits=actual?.unitDigests;
+  const aligned=Array.isArray(oldUnits)&&oldUnits.length===expected.unitDigests.length&&
+    oldUnits.every((row,index)=>Array.isArray(row)&&row.length===2&&row[0]===expected.unitDigests[index][0]&&
+      typeof row[1]==='string'&&row[1].length<=128);
+  const scalars=Object.entries(expected).filter(([key])=>key!=='unitDigests');
+  const replaceInput=!aligned||JSON.stringify(Object.keys(actual??{}))!==JSON.stringify(Object.keys(expected))||
+    scalars.some(([key,value])=>typeof actual[key]!==typeof value||(typeof actual[key]==='string'&&actual[key].length>128));
+  const scalarChanges=replaceInput?[]:scalars.filter(([key,value])=>actual[key]!==value)
+    .map(([key,after])=>({pointer:'/input/'+key,before:actual[key],after}));
+  const unitChanges=!replaceInput?expected.unitDigests.flatMap((after,index)=>JSON.stringify(oldUnits[index])===JSON.stringify(after)?[]:
+    [{index,before:oldUnits[index],after}]):[];
+  report.compactInputChanges={scalarChanges,unitChanges:unitChanges.slice(0,32),unitChangeCount:unitChanges.length,replaceInput};
+  if(replaceInput||unitChanges.length>32){
+   report.compactInputChanges.expectedInputPointer='/expectedCompactInput';
+   report.expectedCompactInput=expected;
+  }
+ }
+}
 console.log(JSON.stringify(report));`;
   const result=spawnSync(process.execPath,['--max-old-space-size=512','--input-type=module','-'],{cwd:job.nativeRoot,input:code,encoding:'utf8',timeout:60000,maxBuffer:1024*1024,env:{...process.env,PEOPLE_REPO_ROOT:job.nativeRoot,PEOPLE_CHAPTER_JOB_DIR:dir,PEOPLE_CHAPTER_DATA_DIR:path.join(root,'data')}});
   need(!result.error,'Native validator execution failed: '+result.error?.message);
@@ -163,7 +185,7 @@ console.log(JSON.stringify(report));`;
   const priorReport=path.join(dir,'native-validation.json');
   if(fs.existsSync(priorReport)){const history=path.join(dir,'validation-history');fs.mkdirSync(history,{recursive:true});fs.renameSync(priorReport,path.join(history,Date.now()+'-'+digest(fs.readFileSync(priorReport)).slice(7,19)+'.json'));}
   writeJsonAtomic(priorReport,report);
-  return JSON.stringify(report).length<16000?report:{passed:report.passed,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',packetInput:{...report.packetInput,unitDigests:undefined}};
+  return JSON.stringify(report).length<16000?report:{passed:report.passed,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',compactInputChanges:report.compactInputChanges,packetInput:{...report.packetInput,unitDigests:undefined}};
  }
  need(Number.isSafeInteger(args.revision)&&args.revision===job.revision,'Stale draft revision; get manifest and reconcile');
  const journal=path.join(dir,'operations.jsonl');

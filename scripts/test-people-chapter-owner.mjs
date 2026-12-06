@@ -29,6 +29,7 @@ function nativeFixture(root){
  fs.writeFileSync(path.join(native,'scripts/build-people-extraction-packet.mjs'),'export const buildPeopleExtractionPacket=()=>({input:{unitCount:1}});');
  fs.writeFileSync(path.join(native,'scripts/validate-people-extraction.mjs'),'export const validateCompactPeopleExtraction=()=>({stats:{people:0}});');
  fs.writeFileSync(path.join(native,'scripts/lib/people-candidates.mjs'),'export const loadProperNounMatcher=()=>({});');
+ fs.writeFileSync(path.join(native,'scripts/lib/people-compact.mjs'),'export const buildCompactInput=packet=>packet.compactInput;');
  fs.writeFileSync(path.join(native,'scripts/lib/people-content.mjs'),'export {contentUnits,setTranslationField} from '+JSON.stringify(new URL('./lib/people-content.mjs',import.meta.url).href)+';');
  fs.writeFileSync(path.join(native,'scripts/lib/people-editorial-decisions.mjs'),'export {editorialReviews,validateEditorialDecisionDocument} from '+JSON.stringify(new URL('./lib/people-editorial-decisions.mjs',import.meta.url).href)+';');
  return native;
@@ -119,6 +120,29 @@ test('validator uses host guard context and fails closed when native runtime cha
  assert.throws(()=>chapterOperation(root,job.id,'owner','validate'),/Pinned native runtime changed/);
 });
 
+test('native validation returns bounded compact input corrections for exact draft edits',t=>{
+ const {root,job,dir}=fixture(t),native=nativeFixture(root);
+ job.nativeRoot=native;job.nativeSeals=[];fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ const expected={unitCount:455,chapterFingerprint:'current',candidateScannerVersion:'test',
+  unitDigests:Array.from({length:455},(_,index)=>['s'+index,'f'.repeat(24)])};
+ const packet={input:{unitDigests:expected.unitDigests.map(([id])=>({id,en:'x'.repeat(62)}))},compactInput:expected};
+ fs.writeFileSync(path.join(native,'scripts/build-people-extraction-packet.mjs'),'export const buildPeopleExtractionPacket=()=>('+JSON.stringify(packet)+');');
+ fs.writeFileSync(path.join(native,'scripts/validate-people-extraction.mjs'),'export const validateCompactPeopleExtraction=()=>{throw new Error("stale compact input");};');
+ const input=structuredClone(expected);input.chapterFingerprint='previous';input.unitDigests[408][1]='old';
+ const file=path.join(dir,'extraction.json');
+ fs.writeFileSync(file,JSON.stringify({schemaVersion:2,input}));
+ const result=chapterOperation(root,job.id,'owner','validate');
+ assert.equal(result.passed,false);
+ assert.equal(result.fullReport,'draft:native-validation');
+ assert.deepEqual(result.compactInputChanges,{scalarChanges:[{pointer:'/input/chapterFingerprint',before:'previous',after:'current'}],
+  unitChanges:[{index:408,before:['s408','old'],after:expected.unitDigests[408]}],unitChangeCount:1,replaceInput:false});
+ assert.deepEqual(JSON.parse(fs.readFileSync(file)).input,input);
+ input.unitDigests.reverse();fs.writeFileSync(file,JSON.stringify({schemaVersion:2,input}));
+ const reordered=chapterOperation(root,job.id,'owner','validate');
+ assert.equal(reordered.compactInputChanges.replaceInput,true);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'native-validation.json'))).expectedCompactInput,expected);
+});
+
 test('owner finish freezes candidate mutations while permitting bounded reads and native validation',t=>{
  const {root,job,dir}=fixture(t);job.nativeRoot=nativeFixture(root);job.nativeSeals=[];job.coveredUnits=job.unitIds;
  fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
@@ -134,7 +158,7 @@ test('owner finish freezes candidate mutations while permitting bounded reads an
 test('native contract pins cover actual publisher and approval dependencies',t=>{
  const {root,job,dir}=fixture(t),native=nativeFixture(root);
  fs.mkdirSync(path.join(native,'data/people/schema'),{recursive:true});
- for(const file of ['scripts/lib/people-compact.mjs','scripts/lib/people-combined-curation-review.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/publish-people-combined-curation.mjs'])fs.writeFileSync(path.join(native,file),'export const fixture=true;');
+ for(const file of ['scripts/lib/people-combined-curation-review.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/publish-people-combined-curation.mjs'])fs.writeFileSync(path.join(native,file),'export const fixture=true;');
  pinChapterNativeRuntime(root,job,native);fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
  assert.equal(chapterOperation(root,job.id,'owner','validate').passed,true);
  for(const file of ['scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/lib/people-content.mjs']){
