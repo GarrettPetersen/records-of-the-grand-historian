@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:04:34.054513+00:00",
+  "observedAt": "2026-12-06T14:07:17.823049+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2206,7 +2206,30 @@
         "savedClaims": 43,
         "runComplete": false,
         "boundary": "Interim snapshot. New source-page tool is not used by this run, so this is not a comparative cost measurement."
-      }
+      },
+      "finalizedObservedRuns": [
+        {
+          "runId": "run-08510539-5bdd-4856-b38d-24e38d27da41",
+          "tokens": 7797478,
+          "rawCostCents": 525.57335
+        },
+        {
+          "runId": "run-20292c95-39ed-4ec8-b208-b5a0e829beb2",
+          "tokens": 4487845,
+          "rawCostCents": 332.2099
+        },
+        {
+          "runId": "run-95a661e8-a7e1-4996-a8d1-03c0704428e6",
+          "tokens": 1597683,
+          "rawCostCents": 97.2781
+        }
+      ],
+      "currentRun": {
+        "runId": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf",
+        "providerStatus": "running",
+        "coveredUnits": 68
+      },
+      "usageBoundary": "Finalized exact-run rows can differ from the agent-list rows and from in-flight numbers. Count each finalized run once. Excludes the newly running fourth turn and review work."
     },
     "openingTransportAudit": {
       "packetBytes": 865441,
@@ -2240,7 +2263,7 @@
     },
     "boundedSourcePageTool": {
       "pr": 5789,
-      "revision": "5f3be1bd8420f8d6264cafd51918008aecc6c678",
+      "revision": "79d4f06d00f472527a0edbe4ee0531327e5d3d16",
       "measuredPayload": {
         "pages": 29,
         "units": 455,
@@ -2249,7 +2272,24 @@
         "maxPageBytes": 12617
       },
       "validation": "New targeted test checks all unit and candidate bindings and fails on sealed-packet changes. Read-only replay of the active pilot packet exactly reproduced every Chinese/literal/idiomatic field and every candidate ID, language, span and occurrence.",
-      "adoption": "Open tooling PR. Existing pilot runtime was not changed. Coordinate the overlapping access-log work and activate only at an idle boundary."
+      "adoption": "Open tooling PR. Existing pilot runtime was not changed. Coordinate the overlapping access-log work and activate only at an idle boundary.",
+      "focusedTestsPassed": 5
+    },
+    "firstRecordedToolBlocker": {
+      "revision": 32,
+      "wrongTarget": "draft:extraction",
+      "validWriteTarget": "extraction",
+      "evidence": "Owner finding plus accepted prior same-job mutations addressed to extraction. The existing role gate validates plain write names and is not broken.",
+      "resolution": "Coordinator advised to resume the identical owner from the unchanged draft. PR #5789 makes rejection name the valid target without relaxing permissions.",
+      "runningContinuation": "run-1c48dfa8-ea1a-4238-a3e3-7b5c152aebdf"
+    },
+    "sampledSourceIssue": {
+      "unit": "s0055",
+      "field": "idiomatic",
+      "before": "Under Emperor Ai's Xian'an reign his posthumous office was raised to minister of ceremonies.",
+      "after": "During the Xian'an era, his posthumous title was changed to minister of ceremonies.",
+      "reason": "The Chinese gives the era and replacement honor. The wrong Emperor Ai attribution is absent from source; Jinshu 009 s0031a dates Emperor Jianwen’s accession to the first year of Xian’an. The literal version already omits Emperor Ai.",
+      "disposition": "Sent to coordinator for owner repair and native independent review; no draft or canonical source change by supervisor."
     }
   },
   "protectedBuildTiming": {
