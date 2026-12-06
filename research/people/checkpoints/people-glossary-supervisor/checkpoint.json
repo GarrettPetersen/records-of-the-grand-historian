@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:19:35.354398+00:00",
+  "observedAt": "2026-12-06T14:20:54.052288+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2415,6 +2415,23 @@
       "count": 23,
       "coordinatorNotified": true,
       "boundary": "Private exact-snapshot fixture replay; active job and MCP service were not changed."
+    },
+    "schedulingAudit": {
+      "providerRunCount": 5,
+      "finishedProviderDurationMs": 433222,
+      "observedInterRunGapsMs": [
+        33262,
+        85035,
+        139117,
+        307289
+      ],
+      "totalBetweenRunsMs": 564703,
+      "waitSinceLastProviderFinishAtSampleMs": 332888,
+      "sourceUnitsAttested": 131,
+      "basis": "Cursor Agent.getRun createdAt and durationMs with same owner, plus two consecutive fully saved job checkpoints.",
+      "interpretation": "Inter-run gaps include deliberate host work and observation; they are elapsed time and are not classification as wasted time. The continuation instruction explicitly bounded the latest turn to one 32-unit window.",
+      "recovery": "Proposed consecutive sealed windows in one owner turn, saving coverage per window and retaining a final native validation and independent review. The coordinator has the revision-bound span audit.",
+      "coordinatorNotified": true
     }
   },
   "protectedBuildTiming": {
