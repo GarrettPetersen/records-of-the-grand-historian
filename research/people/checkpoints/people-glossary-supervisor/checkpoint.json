@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T21:55:19.630863+00:00",
+  "observedAt": "2026-12-06T21:57:45.985453+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -16639,6 +16639,83 @@
       "canonicalDossierCertificationOrLiveReleaseVerified": false,
       "firstActualMetadataOnlyReadVerified": true,
       "comparativeTokenSavingsMeasured": false
+    },
+    "r1404ExactHostedRegistryDispatch": {
+      "observedAt": "2026-12-06T21:57:45.985453+00:00",
+      "verifiedNativeStagingCommit": {
+        "base": "9048e9f9d5d056910c1be1e598926a7b65374837",
+        "sourceCommit": "52e5395ccceafda65f08482be34127992f60917b",
+        "registryCommit": "5f95a8a0ffb6c3420797aefbd25dbf88509ebf2e",
+        "combinedReceipt": "sha256:f15fb51136ba51dba5667916eef2c8a37efc36fb51d6d78b391747b093b0d9d1",
+        "onlyAuthorizedSourcePaths": true,
+        "slices": [
+          {
+            "file": "data/jinshu/074.json",
+            "sourceMatch": true,
+            "registryMatch": true,
+            "hostMatch": true
+          },
+          {
+            "file": "data/people/date-audits/jinshu/074.json",
+            "sourceMatch": true,
+            "registryMatch": true,
+            "hostMatch": true
+          },
+          {
+            "file": "data/people/editorial-decisions/jinshu/074.json",
+            "sourceMatch": true,
+            "registryMatch": true,
+            "hostMatch": true
+          },
+          {
+            "file": "data/people/extractions/jinshu/074.json",
+            "sourceMatch": true,
+            "registryMatch": true,
+            "hostMatch": true
+          }
+        ],
+        "registryDelta": [
+          ".github/workflows/people-registry-build.yml"
+        ]
+      },
+      "verifiedRemoteRefs": [
+        "52e5395ccceafda65f08482be34127992f60917b\trefs/heads/codex/jinshu-074-native-candidate-20261206",
+        "5f95a8a0ffb6c3420797aefbd25dbf88509ebf2e\trefs/heads/codex/jinshu-074-native-registry-20261206"
+      ],
+      "hostedRegistry": {
+        "runId": 47706984733,
+        "status": "in_progress",
+        "head": "5f95a8a0ffb6c3420797aefbd25dbf88509ebf2e",
+        "expectedBoundedEvidenceArtifact": "jinshu074-native-accepted-identity-evidence"
+      },
+      "jinshu074ProvisionalNativeDelta": {
+        "revision": 1404,
+        "stable": true,
+        "people": 175,
+        "dossiers": 170,
+        "priorBytes": "sha256:43c8e253730fbcc31b8e4ba6cd99a10844dd402be338e05fe4c165e6c923f5c8",
+        "expectedBeforeBytes": "sha256:43c8e253730fbcc31b8e4ba6cd99a10844dd402be338e05fe4c165e6c923f5c8",
+        "changed": [
+          {
+            "id": "per_4EXZC84HZEHTPXE7GHMP",
+            "members": [
+              "jinshu:074:p156"
+            ],
+            "oldVersion": "sha256:47c1f9858241ed3b5f3e8fb7b60554d4f83efdae091b870d4d6117d6ad8a6bd3",
+            "newVersion": "sha256:66981714f89306f87013b7c8815d377a7d327d0ba46c7c9ebf17af9263a2b012",
+            "oldBlockingKeys": [
+              "zh:敬仲"
+            ],
+            "blockingKeys": []
+          }
+        ],
+        "sourceBytes": "sha256:d4c7d4990647dd259dbd798f4a26d9a791b3b7264dbd334733b0897d5ef0e980",
+        "extractionBytes": "sha256:7c7796f0f332b49cf1d05e3275c902cc3ca9bf01a46ccaeab4226b89325f0ff9"
+      },
+      "jinshu074PublicState": "held: missing-extraction",
+      "publicNonemptyChapters": 144,
+      "p156ScopedNonblockingAliasHandoffDelivered": true,
+      "canonicalCertificationOrPublication": false
     }
   }
 }
