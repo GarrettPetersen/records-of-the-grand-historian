@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:41:53.926635+00:00",
+  "observedAt": "2026-12-06T13:43:41.102422+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -752,9 +752,15 @@
         "actionsArtifactSha256": "sha256:e91b7b923637947b019392072aa0d39486ace540e5744be8c444ac2a5c50ffa2",
         "artifactZipBytes": 1504243730,
         "draftWorkflowRun": 47656393878,
-        "draftWorkflowStatus": "in_progress",
-        "phase": "Retain assets in one exact draft release for the coordinator",
-        "note": "The GitHub Action outer ZIP digest is not the inner Cloudflare archive digest. Use the completed hosted draft receipt for the pin."
+        "draftWorkflowStatus": "success",
+        "phase": "Hosted draft verified against release asset metadata; production transfer pending coordinator.",
+        "note": "The GitHub Action outer ZIP digest is not the inner Cloudflare archive digest. Use the completed hosted draft receipt for the pin.",
+        "draftReceiptArtifact": 15990253202,
+        "releaseId": 471218853,
+        "archiveAssetId": 841089707,
+        "archiveBytes": 1504242348,
+        "archiveSha256": "sha256:5af963784913903dfa86c87132fec3f3480c50fb92e3cbca76c1777d13d6f687",
+        "projection": "sha256:fcc0603b38fa74a8a60dc6fddc3e92e85b26845880c3455356ce0aa8f63e99b3"
       }
     },
     "exactMasterContributionReceipts": {
@@ -1932,13 +1938,17 @@
       "head": "893989d4d914198981889fac1aef93bd950d4695",
       "base": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
       "protectedRun": 47652992689,
-      "statusObserved": "in_progress",
+      "statusObserved": "success",
       "treeComparison": {
         "previouslyQualifiedConditionalCommit": "7fefad52ae68e58e4fcf09d1cd4276bc983ce199",
         "currentPrTree": "19cbe314c170665a6f02c020bc2889b3d69a0029",
         "matched": true,
         "note": "The source and review audit on the conditional tree applies to the current PR tree. Build-scoped website receipts must be checked on the actual protected run and production deployment."
-      }
+      },
+      "changedContributionArtifact": 15990536258,
+      "verifiedReceiptCount": 14,
+      "prProjection": "sha256:6b3d92ee6ebac700ef5ada7ef52bdeab40b3f2f82049ebe39ad3f0b8db3d89a9",
+      "receiptAudit": "All 14 receipts are data qualified, private-ebook verified and share one website projection. PR remains open. Require the exact future master receipts and live provider deployment after the current release."
     }
   },
   "regression": {
