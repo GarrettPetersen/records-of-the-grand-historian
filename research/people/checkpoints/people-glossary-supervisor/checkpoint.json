@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:41:03.399235+00:00",
+  "observedAt": "2026-12-06T23:43:17.454306+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -22039,6 +22039,164 @@
         }
       },
       "qualification": "These date wording hits are contextual evidence leads, not established defects. They do not justify reopening complete chapter audits. A reviewer can quote the reign marker and the abbreviation, and check outcome, person and interval separately."
+    },
+    "retainedExactCursorUsageAndInventoryDiscrepancy": {
+      "overall": [
+        {
+          "scope": "beishi/087",
+          "roles": [
+            "owner",
+            "retained-reviewer"
+          ],
+          "runCount": 20,
+          "errorCount": 0,
+          "exact": 19252335,
+          "summary": 17144381,
+          "cacheRead": 15527424,
+          "rawCostCents": 2063.7627,
+          "chargedCents": 0,
+          "differingRuns": 1
+        },
+        {
+          "scope": "jinshi/134",
+          "roles": [
+            "owner",
+            "retained-reviewer"
+          ],
+          "runCount": 7,
+          "errorCount": 0,
+          "exact": 22896398,
+          "summary": 22896398,
+          "cacheRead": 20423552,
+          "rawCostCents": 1867.5933999999997,
+          "chargedCents": 0,
+          "differingRuns": 0
+        },
+        {
+          "scope": "qingshigao/141",
+          "roles": [
+            "owner",
+            "retained-reviewer"
+          ],
+          "runCount": 6,
+          "errorCount": 0,
+          "exact": 25044111,
+          "summary": 24515580,
+          "cacheRead": 23016768,
+          "rawCostCents": 1884.7580999999998,
+          "chargedCents": 0,
+          "differingRuns": 1
+        },
+        {
+          "scope": "jiuwudaishi/105",
+          "roles": [
+            "owner"
+          ],
+          "runCount": 6,
+          "errorCount": 0,
+          "exact": 9743894,
+          "summary": 9743894,
+          "cacheRead": 8329280,
+          "rawCostCents": 889.0294,
+          "chargedCents": 0,
+          "differingRuns": 0
+        }
+      ],
+      "largestDeltas": [
+        {
+          "scope": "beishi/087",
+          "role": "retained-reviewer",
+          "agentId": "bc-a68e286f-02a0-4d62-8d98-3965a752895b",
+          "runId": "run-416b94f6-7674-4a1f-b59e-af4e94445e52",
+          "summary": 747893,
+          "exact": 2855847,
+          "cacheRead": 2436416,
+          "totalCostCents": 322.70529999999997,
+          "chargedCents": 0
+        },
+        {
+          "scope": "qingshigao/141",
+          "role": "owner",
+          "agentId": "bc-91341f68-c5ae-4372-9bbe-1e1dde5b2ee2",
+          "runId": "run-1f546197-d74e-4d59-a526-b9d2efab6d4a",
+          "summary": 6146982,
+          "exact": 6675513,
+          "cacheRead": 6033664,
+          "totalCostCents": 520.6991,
+          "chargedCents": 0
+        }
+      ],
+      "errors": [],
+      "runCount": 39,
+      "differingRuns": 2,
+      "observedAt": "2026-12-06T23:43:17.454306+00:00",
+      "capturedComparison": {
+        "scope": "beishi/087",
+        "agentId": "bc-a68e286f-02a0-4d62-8d98-3965a752895b",
+        "runId": "run-416b94f6-7674-4a1f-b59e-af4e94445e52",
+        "captured": {
+          "runId": "run-416b94f6-7674-4a1f-b59e-af4e94445e52",
+          "usage": {
+            "inputTokens": 356885,
+            "outputTokens": 62546,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2436416,
+            "totalTokens": 2855847
+          },
+          "cost": {
+            "rawCostCents": 322.70529999999997,
+            "chargedCents": 0
+          }
+        },
+        "currentDirect": {
+          "usage": {
+            "inputTokens": 356885,
+            "outputTokens": 62546,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2436416,
+            "totalTokens": 2855847
+          },
+          "cost": {
+            "rawCostCents": 322.70529999999997,
+            "chargedCents": 0
+          },
+          "runs": [
+            {
+              "runId": "run-416b94f6-7674-4a1f-b59e-af4e94445e52",
+              "usage": {
+                "inputTokens": 356885,
+                "outputTokens": 62546,
+                "cacheWriteTokens": 0,
+                "cacheReadTokens": 2436416,
+                "totalTokens": 2855847
+              },
+              "cost": {
+                "rawCostCents": 322.70529999999997,
+                "chargedCents": 0
+              }
+            }
+          ]
+        },
+        "currentInventoryEntry": {
+          "runId": "run-416b94f6-7674-4a1f-b59e-af4e94445e52",
+          "usage": {
+            "inputTokens": 83376,
+            "outputTokens": 21765,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 642752,
+            "totalTokens": 747893
+          },
+          "cost": {
+            "rawCostCents": 89.7979,
+            "chargedCents": 0
+          }
+        },
+        "inventoryCount": 11
+      },
+      "measuredProviderTokens": 76936738,
+      "aggregateInventoryTokens": 74300253,
+      "measurement": "One explicit Agent.getUsage(agentId, {runId}) query per exact provider run, reconciled with terminal inventories. The current exact Beishi outlier agrees with its independently captured historical usage. Two agent-summary line items undercounted versus their exact run endpoint. Zero direct charges were reported; included monthly or weekly allotment consumption remains unmeasured.",
+      "scope": "Known retained owner and reviewer runs only. Prior extraction and date work and unobserved runs can be outside this cohort. Three scopes await release and Jiuwudaishi 105 still requires chronology recovery. Do not compare partial retained costs with fully completed untouched chapter costs as an efficiency ratio."
     }
   }
 }
