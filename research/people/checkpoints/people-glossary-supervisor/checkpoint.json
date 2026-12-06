@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:17:53.744673+00:00",
+  "observedAt": "2026-12-06T13:20:41.475042+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -84,6 +84,29 @@
       "releasePrOpenedAt": "2026-12-02T16:41:42Z",
       "mergeAt": "2026-12-06T13:04:39Z",
       "basis": "GitHub timestamps. Earlier claim time and live acceptance remain open. Do not use PR timestamps as a substitute for claim-to-live duration or attribute elapsed hold time to inference."
+    },
+    "liveVerifierPreflight": {
+      "pr": 5784,
+      "head": "7603d1ef012c6fb41525c379cf574df2ce238a92",
+      "testsPassed": 18,
+      "protectedPrArtifact": 15647907077,
+      "candidateProjection": "sha256:67d1daabb64a501f44c1161db3bb2f3db47e23231c9eeb06d7f737eb2071d80d",
+      "receipts": [
+        {
+          "scope": "beiqishu/048",
+          "people": 62,
+          "bilingualMentionLinks": 323,
+          "sha256": "e2f5d89a01b6467d6be3b00f04e9da338ba4f97e7a5dd1f3037b0f79a618dd0d"
+        },
+        {
+          "scope": "shiji/051",
+          "people": 34,
+          "bilingualMentionLinks": 268,
+          "sha256": "b4428524cc7efacc6722db2121b334fe9af3d2057df93313238d358cf2fca2ab"
+        }
+      ],
+      "basis": "Fixed and regression-tested a false success where a symlinked CLI skipped the verifier. Patched verifier rejects the older live projection with both real candidate receipts. Accept only after provider deployment proof and a successful nonempty verifier report using the exact protected master push receipts.",
+      "coordinatorNotified": true
     }
   },
   "qingshigao026": {
