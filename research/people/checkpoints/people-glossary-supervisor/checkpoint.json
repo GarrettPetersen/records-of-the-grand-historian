@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:22:08.239578+00:00",
+  "observedAt": "2026-12-06T13:23:48.795258+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -1566,7 +1566,51 @@
     "medianWebsiteBuildSeconds": 2268,
     "medianWebsiteQualificationSeconds": 882.84,
     "findings": "Each measured full site build performs six complete qualifications of one candidate, while the bounded preflight is one second. The full qualification path rechecks source, date, editorial and identity evidence and projects site content. These are GitHub timings, not Cloudflare deployment measurements.",
-    "candidateOptimization": "Benchmark within one immutable hosted build only. Produce one native context, bind any reused output to the exact source, dependency and generated-catalog seals, and verify the rendered website and inputs at build completion. A dirty, changed or missing input must fail. Preserve strict standalone validators outside that invocation and ebook/private contribution checks. No reuse across candidate revisions."
+    "candidateOptimization": "Benchmark within one immutable hosted build only. Produce one native context, bind any reused output to the exact source, dependency and generated-catalog seals, and verify the rendered website and inputs at build completion. A dirty, changed or missing input must fail. Preserve strict standalone validators outside that invocation and ebook/private contribution checks. No reuse across candidate revisions.",
+    "qualificationReuseAudit": {
+      "measurements": [
+        {
+          "run": 46948691196,
+          "fullSiteSeconds": 2662,
+          "certificationTotalMs": [
+            169876,
+            173752,
+            171461,
+            176007,
+            171957,
+            173788
+          ],
+          "totalRepeatedScopeWorkMs": 1036841,
+          "potentialFourConsumerCallsMs": 695008
+        },
+        {
+          "run": 46921702888,
+          "fullSiteSeconds": 1557,
+          "certificationTotalMs": [
+            95512,
+            94828,
+            93393,
+            101476,
+            101422,
+            91543
+          ],
+          "totalRepeatedScopeWorkMs": 578174,
+          "potentialFourConsumerCallsMs": 381240
+        }
+      ],
+      "order": [
+        "static load",
+        "static recheck",
+        "people page load",
+        "people page recheck",
+        "independent website verifier",
+        "sitemap recheck"
+      ],
+      "evidence": "Hosted structured certified-people-site timing and completed GitHub job step timings. Each run independently qualifies the same 4099-source scope six times. The difference in run timings is descriptive, not a controlled benchmark.",
+      "changeCandidate": "For a single GitHub-hosted release build, share one validated projection across static, profile and sitemap consumers, and retain independent full verification of the rendered output. Bind the complete per-build qualification inputs and the projection bytes; preserve unfenced standalone checks.",
+      "mustCover": "The existing global identity input seal omits date-audit and editorial-decision files. A qualification artifact must additionally invalidate on either inventory or byte changes there, on chapter and identity changes, and on generated catalog/index or projection tampering. Confirm identical certificate, website links, and private ebook receipts with mutation tests on hosted CI before adoption.",
+      "status": "audited for later isolated implementation; no production workflow changes"
+    }
   },
   "pagesProductionTiming": {
     "project": "records-of-the-grand-historian",
