@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {once} from 'node:events';
 import {spawnSync} from 'node:child_process';
-import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime} from './lib/people-chapter-owner.mjs';
+import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime,digest} from './lib/people-chapter-owner.mjs';
 import {startGrokbotMcpServer} from './grokbot-mcp-server.mjs';
 import {editorialReviews} from './lib/people-editorial-decisions.mjs';
 import {documentHash} from './lib/people-combined-curation-review.mjs';
@@ -224,4 +224,29 @@ test('single-review and empty editorial hash views preserve native document shap
  const result=chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'});assert.deepEqual(result.editorialComponentHashes,[{index:0,documentHash:documentHash(document)}]);assert.equal(JSON.parse(result.text).reviewer.agentId,null);
  fs.writeFileSync(file,'{}');assert.deepEqual(chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'}).editorialComponentHashes,[]);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
+});
+
+test('fresh source pages preserve every unit and candidate and verify the sealed packet',t=>{
+ const {root,job,dir}=fixture(t);
+ const units=Array.from({length:18},(_,i)=>({id:`s${i}`,zh:'甲',en:'A',literal:'Person A'}));
+ const candidates=units.map((unit,i)=>({id:`c${i}`,unit:unit.id,language:'zh',exact:'甲',occurrence:0,startCodePoint:0,endCodePoint:1}));
+ const packet={book:job.book,chapter:job.chapter,units,preflight:{candidates}};
+ const file=path.join(dir,'fresh-extraction-packet.json');
+ const bytes=JSON.stringify(packet);
+ fs.writeFileSync(file,bytes);
+ job.artifacts.push({id:'fresh-extraction-packet',file:path.relative(root,file),sha256:digest(bytes)});
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ const read=offset=>chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',offset});
+ const first=read(0),second=read(first.nextOffset);
+ assert.equal(first.nextOffset,16);
+ assert.equal(second.nextOffset,null);
+ assert.equal(first.packetSha256,digest(bytes));
+ assert.equal(first.totalCandidates,18);
+ const received=[...first.units,...second.units];
+ assert.deepEqual(received.map(({candidates,...unit})=>unit),units);
+ assert.deepEqual(received.flatMap(unit=>unit.candidates.map(candidate=>candidate[0])),candidates.map(candidate=>candidate.id));
+ assert.throws(()=>read(18),/Invalid source unit offset/u);
+ assert.throws(()=>chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',pointer:'/units'}),/Use a unit offset/u);
+ fs.writeFileSync(file,bytes+' ');
+ assert.throws(()=>read(0),/Sealed input changed/u);
 });

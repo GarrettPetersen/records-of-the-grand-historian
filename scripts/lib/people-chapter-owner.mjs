@@ -105,6 +105,26 @@ function pointer(document,p){
  need(!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Unsafe JSON pointer');
  let value=document;for(const key of keys){need(value!==null&&typeof value==='object'&&Object.hasOwn(value,key),'Unknown pointer '+p);value=value[key];}return{keys,value};
 }
+export function buildFreshSourcePage(packet, offset = 0) {
+ const {units, preflight:{candidates}}=packet;
+ need(Number.isSafeInteger(offset)&&offset>=0&&offset<units.length,'Invalid source unit offset');
+ const candidatesByUnit=Map.groupBy(candidates,candidate=>candidate.unit);
+ const page=[];
+ let pageBytes=0;
+ for(const unit of units.slice(offset,offset+16)){
+  const rows=(candidatesByUnit.get(unit.id)??[]).map(
+   ({id,language,exact,occurrence,startCodePoint,endCodePoint})=>[id,language,exact,occurrence,startCodePoint,endCodePoint]);
+  const record={id:unit.id,zh:unit.zh,en:unit.en,literal:unit.literal,candidates:rows};
+  const recordBytes=Buffer.byteLength(JSON.stringify(record))+1;
+  if(pageBytes+recordBytes>14000)break;
+  page.push(record);
+  pageBytes+=recordBytes;
+ }
+ need(page.length,`Source unit ${units[offset].id} exceeds one compact page. Read /units/${offset} and its preflight records through the original fresh-extraction-packet artifact.`);
+ const next=offset+page.length;
+ return {offset,nextOffset:next<units.length?next:null,totalUnits:units.length,totalCandidates:candidates.length,
+  candidateFields:['id','language','exact','occurrence','startCodePoint','endCodePoint'],units:page};
+}
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
@@ -124,10 +144,17 @@ export function chapterOperation(root,id,role,operation,args={}){
     editorialComponentHashes=components.map((component,index)=>({index,documentHash:digest(JSON.stringify(component))}));
    }
   }else{
-   const item=job.artifacts.find(a=>a.id===args.artifact);need(item,'Unknown sealed artifact');
+   const freshPage=args.artifact==='fresh-source-page';
+   const artifact=freshPage?'fresh-extraction-packet':args.artifact;
+   const item=job.artifacts.find(a=>a.id===artifact);need(item,'Unknown sealed artifact');
    const target=path.join(root,item.file);need(fs.realpathSync(target)===target,'Sealed artifact path changed');
    const bytes=fs.readFileSync(target);need(digest(bytes)===item.sha256,'Sealed input changed; host reconciliation required');
    const text=bytes.toString('utf8');value=/\.json$/.test(item.file)?JSON.parse(text):text;
+   if(freshPage){
+    need(args.pointer===undefined,'Use a unit offset for fresh-source-page');
+    need(value.book===job.book&&value.chapter===job.chapter,'Fresh source packet scope changed');
+    return{packetSha256:item.sha256,...buildFreshSourcePage(value,args.offset??0)};
+   }
    fileInfo={file:target,bytes:bytes.length,sha256:item.sha256};
   }
   if(args.pointer!==undefined)value=pointer(value,args.pointer).value;
