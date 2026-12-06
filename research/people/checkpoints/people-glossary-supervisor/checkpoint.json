@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:14:53.694806+00:00",
+  "observedAt": "2026-12-06T22:16:41.690671+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -17314,6 +17314,115 @@
         "status": "running"
       },
       "scope": "Three 21-case runs. Cases and continuation history differ, so reported token changes are observational. No causal or included-allowance savings established.",
+      "wholeChapterCertificationOrRelease": false
+    },
+    "r1405HalfCanonicalPlanVerified": {
+      "observedAt": "2026-12-06T22:16:41.690671+00:00",
+      "verifiedReportsAndProviderUsage": {
+        "revision": 1405,
+        "verifiedRows": 85,
+        "counts": {
+          "approved": 85,
+          "held": 0
+        },
+        "runs": [
+          {
+            "runId": "run-1abd8207-333c-4fcf-9043-371256e39e49",
+            "rows": 21,
+            "tokens": 236118,
+            "cacheReadTokens": 108544,
+            "inputTokens": 115824,
+            "outputTokens": 11750,
+            "encodedByScopedChoices": false
+          },
+          {
+            "runId": "run-45233167-f844-460c-b601-6157e343dba1",
+            "rows": 21,
+            "tokens": 297732,
+            "cacheReadTokens": 136192,
+            "inputTokens": 151770,
+            "outputTokens": 9770,
+            "encodedByScopedChoices": false
+          },
+          {
+            "runId": "run-54adc5c3-2a58-481b-b6b5-4d54d78aeb8f",
+            "rows": 21,
+            "tokens": 348962,
+            "cacheReadTokens": 315776,
+            "inputTokens": 28636,
+            "outputTokens": 4550,
+            "encodedByScopedChoices": true
+          },
+          {
+            "runId": "run-dba02b1f-ea02-4903-abfb-e21e1e057b6b",
+            "rows": 22,
+            "tokens": 583805,
+            "cacheReadTokens": 553856,
+            "inputTokens": 24734,
+            "outputTokens": 5215,
+            "encodedByScopedChoices": true
+          }
+        ],
+        "failureCount": 0,
+        "errors": []
+      },
+      "nextProviderRun": {
+        "runId": "run-796efce6-cb4b-4ab1-a6c2-ad44b6202b57",
+        "status": "running"
+      },
+      "compactPartSixRaw": {
+        "revision": 1405,
+        "checked": [
+          {
+            "part": 6,
+            "run": "run-dba02b1f-ea02-4903-abfb-e21e1e057b6b",
+            "rows": 21,
+            "required": 22,
+            "usage": {
+              "inputTokens": 24734,
+              "outputTokens": 5215,
+              "cacheWriteTokens": 0,
+              "cacheReadTokens": 553856,
+              "totalTokens": 583805
+            },
+            "cost": {
+              "rawCostCents": 42.9355,
+              "chargedCents": 0
+            },
+            "issues": [
+              "mismatched or repeated compact key ef2c710dde",
+              "Missing review cases"
+            ],
+            "errorCount": 2
+          }
+        ]
+      },
+      "scopedKeyCorrectionProbe": {
+        "revision": 1405,
+        "checked": [
+          {
+            "part": 6,
+            "run": "run-dba02b1f-ea02-4903-abfb-e21e1e057b6b",
+            "rows": 22,
+            "required": 22,
+            "usage": {
+              "inputTokens": 24734,
+              "outputTokens": 5215,
+              "cacheWriteTokens": 0,
+              "cacheReadTokens": 553856,
+              "totalTokens": 583805
+            },
+            "cost": {
+              "rawCostCents": 42.9355,
+              "chargedCents": 0
+            },
+            "issues": [],
+            "errorCount": 0
+          }
+        ]
+      },
+      "coordinatorHandoffDelivered": true,
+      "resolvedBinding": "ef2c710dde -> ef2c710ddd proved by exact p018 s0042 offered source selection; no source or reviewer reasoning change.",
       "wholeChapterCertificationOrRelease": false
     }
   }
