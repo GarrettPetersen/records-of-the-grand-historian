@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:04:52.194369+00:00",
+  "observedAt": "2026-12-06T23:06:56.317438+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -19672,6 +19672,85 @@
         ]
       },
       "qualification": "Only scoped website missing-identity holds with both reports tracked at exact master and no snapshot entry in the four live queue sections. Native approved-looking reports rechecked individually. No reservations made. Existing holds stay in force and need source-backed corrections and independent acceptance."
+    },
+    "chenshu035NativeUndatedRepairRehearsal": {
+      "scope": "chenshu/035",
+      "changes": 26,
+      "oldAuditStatus": "research-blocked",
+      "priorUnresolved": 13,
+      "newUnresolved": 0,
+      "newDiagnostics": 0,
+      "oldDateItems": 416,
+      "newDateItems": 416,
+      "unrelatedItemsRetained": 390,
+      "people": 184,
+      "mentionsUnchanged": true,
+      "editorialFinding": {
+        "current": true,
+        "amendment": false
+      },
+      "sourceHash": "sha256:17013bc209e6bc0ea420243b618e2c643427091e5fb234b74878b1fda2414eeb",
+      "extractionHash": "sha256:66a88cf7b2fedc5ca197e4707a58611c347b25600c47b9e4fdb9148c6d77873d",
+      "proposalHash": "sha256:ac202df4b85892a5e4b8dbd03a61f3fe78c4b4863ad9cf799f9b6d8ffcdaee3f",
+      "proposedEvents": [
+        [
+          "p003",
+          "The chapter heading lists Liu Yi among the subjects of this collective biography."
+        ],
+        [
+          "p004",
+          "The chapter heading lists Chen Baoying among the subjects of this collective biography."
+        ],
+        [
+          "p041",
+          "A proclamation to the people of Linchuan invokes Xin as an example of earlier disloyalty."
+        ],
+        [
+          "p042",
+          "A proclamation to the people of Linchuan invokes Yue as an example of earlier disloyalty."
+        ],
+        [
+          "p128",
+          "The proclamation invokes Wu Zhu and his service to Han in a historical comparison."
+        ],
+        [
+          "p129",
+          "The proclamation names Wu Pi in a historical comparison concerning the reception of his son."
+        ],
+        [
+          "p131",
+          "The proclamation refers to the favors extended to Lou Jing as a historical analogy."
+        ],
+        [
+          "p135",
+          "The proclamation invokes Yuan Xi asking for a mat in a comparison about flight."
+        ],
+        [
+          "p136",
+          "The proclamation compares the situation to Ma Yuan observing frogs in a well."
+        ],
+        [
+          "p147",
+          "The proclamation invokes Yang Pu in historical imagery about military training and campaigning."
+        ],
+        [
+          "p148",
+          "The proclamation invokes Sun En in historical imagery about military training and campaigning."
+        ],
+        [
+          "p155",
+          "The proclamation invokes Ziyan and his injunction against sparing an adversary."
+        ],
+        [
+          "p178",
+          "The proclamation compares the conduct of rebel leaders to that of the Marquis of Huaiyin."
+        ]
+      ],
+      "observedAt": "2026-12-06T23:06:56.317438+00:00",
+      "canonicalWrites": 0,
+      "grantsDateApproval": false,
+      "shellReplay": "node --input-type=module <<'JS'\nimport fs from 'node:fs';\nimport {isDeepStrictEqual as equal} from 'node:util';\nimport {buildDateAuditPacket,dateAuditDiagnostics,unresolvedDateAuditItems} from './scripts/lib/people-date-audit.mjs';\nimport {applyDateRepairProposal,deriveDateRepairEditorialAmendment} from './scripts/lib/people-date-workflow.mjs';\nimport {loadValidatedPeopleChapter} from './scripts/lib/people-validated-chapter.mjs';\nimport {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';\nimport {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';\nimport {validateAppliedEditorialDecisions} from './scripts/lib/people-editorial-decisions.mjs';\nimport {sha256} from './scripts/lib/people-content.mjs';\nconst book='chenshu',chapter='035',scope=book+'/'+chapter;\nconst load=dir=>JSON.parse(fs.readFileSync('data/people/'+dir+'/'+scope+'.json'));\nconst before=buildDateAuditPacket(book,chapter), report=load('date-audits'), editorial=load('editorial-decisions');\nconst base=loadValidatedPeopleChapter(book,chapter,{properNounMatcher:loadProperNounMatcher()});\nconst ids=new Set(report.findings.flatMap(x=>x.items));\nconst notes=new Map([\n ['p003','The chapter heading lists Liu Yi among the subjects of this collective biography.'],\n ['p004','The chapter heading lists Chen Baoying among the subjects of this collective biography.'],\n ['p041','A proclamation to the people of Linchuan invokes Xin as an example of earlier disloyalty.'],\n ['p042','A proclamation to the people of Linchuan invokes Yue as an example of earlier disloyalty.'],\n ['p128','The proclamation invokes Wu Zhu and his service to Han in a historical comparison.'],\n ['p129','The proclamation names Wu Pi in a historical comparison concerning the reception of his son.'],\n ['p131','The proclamation refers to the favors extended to Lou Jing as a historical analogy.'],\n ['p135','The proclamation invokes Yuan Xi asking for a mat in a comparison about flight.'],\n ['p136','The proclamation compares the situation to Ma Yuan observing frogs in a well.'],\n ['p147','The proclamation invokes Yang Pu in historical imagery about military training and campaigning.'],\n ['p148','The proclamation invokes Sun En in historical imagery about military training and campaigning.'],\n ['p155','The proclamation invokes Ziyan and his injunction against sparing an adversary.'],\n ['p178','The proclamation compares the conduct of rebel leaders to that of the Marquis of Huaiyin.'],\n]);\nconst targets=before.items.filter(row=>ids.has(row.id)&&row.predicate==='attestation'&&row.value.unresolved===true);\nif(targets.length!==notes.size||new Set(targets.map(x=>x.personId)).size!==notes.size||targets.some(x=>!notes.has(x.personId)))throw Error('Expected 13 exact held attestations');\nconst changes=targets.map(row=>{\n const claim=base.raw.claims[row.claimIndex], replacement=structuredClone(claim);\n replacement[2]={undatedSourceAttestation:true,event:notes.get(row.personId)};\n return {kind:'replace',id:row.id,before:claim,after:replacement,reason:'Chinese unit '+row.evidence.join(', ')+' gives a heading or rhetorical reference without dating the person in this chapter.'};\n});\nfor(const row of targets){\n const person=before.people.find(x=>x.id===row.personId);\n if(before.items.some(x=>x.personId===row.personId&&x.id!==row.id&&x.predicate!=='active-date-hints'))throw Error('Separate person chronology must be checked');\n if(person.hints.length!==1||!person.hints[0].startsWith('research required:'))throw Error('Expected one exact inherited research hint');\n changes.push({kind:'hints',personId:person.id,before:person.hints,after:[],reason:'Only the matching undated reference is attested here; the chapter makes no evidenced Western activity claim for this local record.'});\n}\nconst proposal={book,chapter,sourceHash:before.sourceHash,extractionHash:before.extractionHash,changes};\nconst candidate=applyDateRepairProposal(base.raw,proposal,before);\nconst compiled=validateCompactPeopleExtraction(candidate,base.packet,{strictAliasDispositions:true}).normalized;\nconst after=buildDateAuditPacket(book,chapter,{extraction:candidate});\nconst targetIds=new Set([...targets.map(x=>x.id),...targets.map(x=>'hints-'+x.personId)]);\nconst retained=packet=>packet.items.filter(x=>!targetIds.has(x.id));\nif(!equal(retained(after),retained(before)))throw Error('Unrelated date item changed');\nlet editorialFinding;\ntry {\n validateAppliedEditorialDecisions(editorial,compiled);\n editorialFinding={current:true,amendment:false};\n} catch(error) {\n editorialFinding={current:false,error:error.message.slice(0,420)};\n try {\n  const patch=deriveDateRepairEditorialAmendment(editorial,compiled);\n  editorialFinding.amendment=patch?.claimRevisions?.length??0;\n } catch(err){editorialFinding.amendmentError=err.message.slice(0,420);}\n}\nconsole.log(JSON.stringify({scope,changes:changes.length,oldAuditStatus:report.status,priorUnresolved:unresolvedDateAuditItems(before).length,newUnresolved:unresolvedDateAuditItems(after).length,newDiagnostics:dateAuditDiagnostics(after).length,oldDateItems:before.items.length,newDateItems:after.items.length,unrelatedItemsRetained:retained(before).length,people:compiled.people.length,mentionsUnchanged:equal(compiled.mentions,base.extraction.mentions),editorialFinding,sourceHash:before.sourceHash,extractionHash:after.extractionHash,proposalHash:sha256(JSON.stringify(proposal)),proposedEvents:[...notes]}));\nJS",
+      "independentReview": "The current held-chronology composition contract accepts needs-revision or mention-only audited input, not this old research-blocked report. Preserve the raw prior report and use an authorized independent date review or a separately reviewed native composition change."
     }
   }
 }
