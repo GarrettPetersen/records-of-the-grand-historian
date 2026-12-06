@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T19:22:37.564806+00:00",
+  "observedAt": "2026-12-06T19:25:53.378865+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -9762,6 +9762,48 @@
                 "master": "d18ea2bdfe2c085250253a8390c1ac5e602ef705",
                 "observation": "Stateless authenticated tools/list on the active local bridge with the production Host header. No write operation invoked.",
                 "identityAuthority": "All retained rows match current native fields, exact witnesses and supported verdict structure. Canonical certification and live acceptance are outstanding.",
+                "wholeChapterApproved": false
+              },
+              "terminalIdentityBatchAndRetainedCatalogMismatchRecoveryR900": {
+                "audit": {
+                  "dest": "/tmp/jinshu074-r900-terminal-identity-8ShNgz/audit.json",
+                  "sha256": "sha256:393902b6fed8bf42aad92cac4d2a6a3665dab983853c97fb8770b769211e973b",
+                  "revision": 900,
+                  "recorded": 201,
+                  "locallyRecoverable": 199,
+                  "external": 2,
+                  "s0003Rows": 50,
+                  "fields": {
+                    "mentionChecks": 69,
+                    "candidateChecks": 70,
+                    "unitChecks": 31,
+                    "personChecks": 10,
+                    "nameClaimChecks": 11,
+                    "familyRelationshipChecks": 10
+                  }
+                },
+                "provider": {
+                  "id": "run-f3eccccf-8c20-492b-adb7-192ffa72f614",
+                  "status": "finished",
+                  "durationMs": 146474,
+                  "usage": {
+                    "inputTokens": 170077,
+                    "outputTokens": 28885,
+                    "cacheWriteTokens": 0,
+                    "cacheReadTokens": 4636288,
+                    "totalTokens": 4835250
+                  },
+                  "cost": {
+                    "rawCostCents": 326.165,
+                    "chargedCents": 0
+                  },
+                  "transportDetails": [
+                    "**`chapter_identity_append`** was not exposed on this run’s chapter MCP catalog. Judgments were written as compact `{id, verdict, reason, evidence}` records via **`chapter_append`** on `identity-review`; the host merged native fields as expected."
+                  ],
+                  "summary": "## Status (revision **900**, inventory `r881-current-grouped-native-identity-inventory` / `sha256:0ad37ee926dc0e3d88e12f61bdc8437fd73f4022ac021041e7aca7862e6ea114`)\n\n**`chapter_identity_append`** was not exposed on this run’s chapter MCP catalog. Judgments were written as compact `{id, verdict, reason, evidence}` records via **`chapter_append`** on `identity-review`; the host merged native fields as expected.\n\n### Pages completed (assigned scope)\n| Page | Work |\n|------|------|\n| **1** | **50** genealogy rows: **m0003–m0027** + **25** paired scanner candidates, each with its own clause-specific reason and verbatim `s0003` quote (unit **s0003** + Xu Ning rows already on draft) |\n| **9** | **s0024** unit **supported** with **r876** + **Jinshu 067 s0003** corroboration; **p015**, **name-p015-1/2**, Wen Qiao + Taizhen mentions/candidates |\n| **11–17** | All pending units, persons, names, mentions, candidates, and **s0063** family claims **claim-3–8, 19–22** |\n\n### Page 9 — Taizhen / Wen Qiao (distinction recorded)\n- **Zh `s0024`:** memorial by honorific **太真** only (`適得太真表如此`).\n- **Idiomatic en:** **Wen Qiao—Taizhen—** identifies the **same** sender as **`s0023` 丹陽尹溫嶠**, consistent with **literal “Taizhen’s memorial”** and **Jinshu 067 `溫嶠，字太真`** — treated as **clarifying appositive**, not unfaithful invention.\n- **Prior `s0024` repair-required hold:** superseded by **`note`** finding at rev **900**; **`s0024` `unitCheck`** is now **supported**.\n\n### Blocked / unsupported\nNone in"
+                },
+                "coordinatorInformed": true,
+                "identityFieldRecoveryIsMechanical": true,
                 "wholeChapterApproved": false
               }
             }
