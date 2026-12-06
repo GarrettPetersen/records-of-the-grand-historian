@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T15:31:43.669473+00:00",
+  "observedAt": "2026-12-06T15:37:31.150845+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -3009,6 +3009,51 @@
         "currentInputMatches": true
       },
       "independentApprovalGranted": false
+    },
+    "mentionWriteGuard": {
+      "pr": 5789,
+      "head": "c26627f51a7c0fcab4df1d1cd9b574a7d2a8952c",
+      "testsPassed": 23,
+      "changedOperations": [
+        "append",
+        "replace",
+        "patch"
+      ],
+      "testedCases": [
+        "invalid new occurrence rejects atomically",
+        "valid new row while unrelated stale row exists",
+        "separate repair of stale row"
+      ],
+      "coordinatorNotified": true,
+      "installedInActiveRuntime": false
+    },
+    "groupedScannerPassOutcome": {
+      "observedAt": "2026-12-06T15:37:31.150845+00:00",
+      "revision": 322,
+      "originalGroupedCandidates": 385,
+      "originalCandidateIdsResolvedInSavedDraft": 68,
+      "nativeMentionLinks": 23,
+      "savedDispositions": 45,
+      "originalIdsStillOpen": 317,
+      "currentScannerBacklog": 324,
+      "exactSpanErrorsAfterCoordinatorRepair": 0,
+      "ownerRunId": "run-4b4e65f7-142c-477d-ba79-7e3c27aa27f6",
+      "ownerRunStatus": "finished",
+      "ownerRunDurationMs": 199289,
+      "providerAccounting": {
+        "runRows": 16,
+        "totalTokens": 86676480,
+        "cacheReadTokens": 83039744,
+        "rawCostCents": 5700.72355,
+        "unreconciledAuthorIds": 2,
+        "groupedCombinedRunTokens": 6063824,
+        "groupedCombinedRunCacheReadTokens": 5849344,
+        "groupedCombinedRunRawCostCents": 399.2696,
+        "includedAllowanceUsed": null
+      },
+      "notIsolatedCostTrial": "The same turn saved translation, chronology, and family repairs. No separate model cost attribution is available.",
+      "coordinatorNotified": true,
+      "approvalGranted": false
     }
   },
   "protectedBuildTiming": {
