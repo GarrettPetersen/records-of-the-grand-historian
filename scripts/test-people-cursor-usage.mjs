@@ -79,6 +79,7 @@ test('fresh chapter usage includes earlier owner runs and a distinct reviewer', 
   assert.deepEqual(result.totals.totalTokens, { observed: 300, reportedRuns: 3, expectedRuns: 3 });
   assert.equal(result.scope, 'jinshu/056');
   assert.equal(result.reviewerDispatched, true);
+  assert.deepEqual(result.unreconciledAuthorIds, []);
   assert.equal(result.includedAllowanceUsed, null);
 });
 
@@ -87,4 +88,15 @@ test('fresh usage rejects retained jobs and a latest dispatch missing from the p
     async () => assert.fail('Retained jobs need explicit run bindings')), /sealed canonical absence/);
   await assert.rejects(reconcileFreshChapterCursorUsage(freshJob,
     async () => ({ runs: [{ runId: unboundRun }] })), /has not reported usage for the recorded owner run/);
+});
+
+test('fresh usage reports additional authors without charging them to the owner', async () => {
+  const childId = 'bc-00000000-0000-0000-0000-000000000005';
+  const result = await reconcileFreshChapterCursorUsage({ ...freshJob, authors: [agentId, childId] },
+    async (agent, runId) => {
+      assert.equal(agent, agentId);
+      return runId ? { usage: { totalTokens: 100 } } : { runs: [{ runId: boundRun }] };
+    });
+  assert.deepEqual(result.unreconciledAuthorIds, [childId]);
+  assert.equal(result.totals.totalTokens.observed, 100);
 });

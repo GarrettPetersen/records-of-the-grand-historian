@@ -141,7 +141,9 @@ export async function reconcileFreshChapterCursorUsage(job, getUsage) {
   }
   const receipt = await reconcilePeopleCursorUsage({ schemaVersion: 1, runs },
     (agentId, runId) => runId ? getUsage(agentId, runId) : snapshots.get(agentId));
-  return { ...receipt, freshChapterJob: job.id, scope, reviewerDispatched: Boolean(job.reviewAgentId) };
+  const unreconciledAuthorIds = [...new Set(job.authors.filter(id => id !== job.ownerAgentId))];
+  return { ...receipt, freshChapterJob: job.id, scope, reviewerDispatched: Boolean(job.reviewAgentId),
+    unreconciledAuthorIds };
 }
 
 async function main(args) {
@@ -150,7 +152,7 @@ async function main(args) {
 Run from the repository root using the coordinator's CURSOR_API_KEY. Outputs JSON to stdout.
 Input: {"schemaVersion":1,"runs":[{"agentId":"bc-<UUID>","runId":"run-<UUID>","scopes":["jinshu/053"],"role":"reviewer"}]}
 For shared or retained agents, record exact run IDs and all chapter scopes at dispatch.
-For a genuinely fresh job, include prior returns and repairs from its dedicated owner and reviewer agents.
+For a genuinely fresh job, reconcile its dedicated owner and reviewer agents. Additional recorded authors stay explicitly unreconciled until their provider run attribution is proven.
 Each scope total groups runs with that exact scope set. Multi-chapter runs stay shared.
 Bound totals use exact run responses. Agent-wide rows locate unattributed runs and expose discrepancies with the exact response.
 Missing run metrics remain unknown. Charges do not measure included allowance consumption.`;
