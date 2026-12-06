@@ -3736,6 +3736,40 @@
           "combinedChapterOwnerTestsPassed": 22,
           "activeRuntimeChanged": false
         }
+      },
+      "partialNativeGateDiagnostics": {
+        "observedAt": "2026-12-06T16:41:38.836315+00:00",
+        "revision": 452,
+        "verifiedProviderStatus": "running",
+        "dateItemChecksSaved": 9,
+        "datePersonChecksSaved": 0,
+        "partialIdentityRowsPreviouslyChecked": 7,
+        "nativePacketHashesMatch": true,
+        "issues": [
+          {
+            "pointer": "identity-review:/coverage/candidateDispositions",
+            "actual": 1316,
+            "expected": 747,
+            "basis": "native validator and exact candidate disposition rows"
+          },
+          {
+            "pointer": "date-report:/reviewedUnits",
+            "actualType": "string",
+            "expectedType": "array",
+            "parsedUniqueIds": 455,
+            "parsedIdsExactlyMatchFrozenSet": true,
+            "nativeError": "Reviewed units contains duplicate or unknown IDs",
+            "inMemoryArrayOnlyReplay": "Date checks does not cover the complete chapter"
+          },
+          {
+            "pointer": "identity-review and date-report:/reviewContext/editorialDecisionHash",
+            "currentValue": "sha256:pending-editorial-decisions",
+            "pendingDependency": "completed independent editorial component"
+          }
+        ],
+        "coordinatorNotified": true,
+        "draftEditedBySupervisor": false,
+        "approvalGranted": false
       }
     },
     "r408ReviewTransportCostAudit": {
