@@ -74,6 +74,21 @@ repair batch together, then returns all findings in one batch. It must be distin
 from every author whose changes it approves. Tool logs and transcript identity must
 establish actual independence; an agent-written `reviewerId` is not proof.
 
+Run chapter work and tool writes in each role's registered conversation. The owner
+and independent reviewer each retain their own conversation through corrections.
+Do not delegate chapter reads or report recording to child agents or relay the
+role's scoped chapter credential. A role journal identifies the credential that
+was used. It does not independently identify the provider run that used it.
+
+If job writes continue outside the registered run, preserve the reported runs,
+role journal, exact input hashes and draft bytes. The sole coordinator fences the
+affected role by revoking its old chapter credential and verifies that writes
+have stopped before dispatching with a new credential. Capture actual provider
+agent and run IDs as part of the recovery. Keep disputed output as evidence and
+require attributable independent review of any judgments reused from it. Preserve
+attributable unaffected proofs and claims. Never adopt the newest run by timestamp
+alone or grant approval from a role journal entry.
+
 Produce the existing editorial/date/identity report formats from this review; one
 review session does not mean a vague combined thumbs-up. Existing validators still
 require their exact coverage, fingerprints and provenance. If a specific native
