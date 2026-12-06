@@ -10,7 +10,7 @@ import { digest, ownerDirectory } from './lib/people-chapter-owner.mjs';
 import { prepareChapterIdentityAppend } from './lib/people-chapter-identity-draft.mjs';
 import { contentUnits } from './lib/people-content.mjs';
 
-test('scoped reviewer writes exact identity contract metadata from the current sealed inventory', async t => {
+for (const tool of ['chapter_identity_append', 'chapter_append']) test(`${tool} writes exact identity contract metadata from the current sealed inventory`, async t => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'chapter-identity-draft-')));
   t.after(() => fs.rmSync(root, { recursive:true, force:true }));
   const id = 'jinshu-074-0123456789ab', dir = ownerDirectory(root, id);
@@ -56,14 +56,29 @@ test('scoped reviewer writes exact identity contract metadata from the current s
   const server = createServer(chapterMcpHandler(root,id,'reviewer',token)).listen(0,'127.0.0.1');
   t.after(() => server.close());
   await once(server,'listening');
-  const response = await fetch('http://127.0.0.1:' + server.address().port, {
-    method:'POST',
-    headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
-    body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'chapter_identity_append',arguments:args}}),
-  });
-  assert.equal(response.status,200);
-  const text = await response.text(), line = text.split('\n').find(row=>row.startsWith('data:'));
-  const result = JSON.parse(line ? line.slice(5) : text).result;
+  const call = async arguments_ => {
+    const response = await fetch('http://127.0.0.1:' + server.address().port, {
+      method:'POST',
+      headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:tool,arguments:arguments_}}),
+    });
+    assert.equal(response.status,200);
+    const text = await response.text(), line = text.split('\n').find(row=>row.startsWith('data:'));
+    return JSON.parse(line ? line.slice(5) : text).result;
+  };
+  const marked = {inventory:pin.id,...judgment};
+  const retained = {revision:8,target:'identity-review',pointer:'/unitChecks',expectedLength:0,records:[marked]};
+  if (tool === 'chapter_append') {
+    for (const invalid of [
+      {...retained,pointer:'/unitChecks/0'},
+      {...retained,records:[marked,judgment]},
+      {...retained,records:[marked,{...marked,inventory:'different-inventory'}]},
+      {...retained,records:[{...marked,mentions:[]}]},
+      {...retained,records:[{...marked,evidence:[{unit:'s0001',quote:'桓異'}]}]},
+    ]) assert.equal((await call(invalid)).isError,true);
+    assert.equal(fs.existsSync(path.join(dir,'operations.jsonl')),false);
+  }
+  const result = await call(tool === 'chapter_append' ? retained : args);
   assert.equal(result.isError,undefined);
   assert.deepEqual(JSON.parse(result.content[0].text),{saved:true,revision:9,status:'reviewing',approvalGranted:false});
   const [stored] = JSON.parse(fs.readFileSync(path.join(dir,'identity-review.json'))).unitChecks;
@@ -73,4 +88,10 @@ test('scoped reviewer writes exact identity contract metadata from the current s
   assert.equal(operation.role,'reviewer');
   assert.deepEqual(operation.args.records,[stored]);
   assert.throws(()=>prepare({revision:9,expectedLength:1}),/already exists for s0001/);
+  if (tool === 'chapter_append') {
+    write('date-report',{reviewedUnits:[]});
+    const ordinary = await call({revision:9,target:'date-report',pointer:'/reviewedUnits',expectedLength:0,records:['s0001']});
+    assert.equal(ordinary.isError,undefined);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'date-report.json'))),{reviewedUnits:['s0001']});
+  }
 });
