@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:37:59.301424+00:00",
+  "observedAt": "2026-12-06T13:39:43.033466+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -747,6 +747,30 @@
       },
       "releaseOrdering": "Keep this exact master current through the draft transfer, provider retry and live acceptance. Follow-on PR #5786 may remain in protected qualification on its current base.",
       "replayTrial": "Both current release candidates change shared curation/code outside the chapter-data-only replay prototype. Six offline prototype tests passed. No PR archive replay is appropriate for this release."
+    },
+    "exactMasterContributionReceipts": {
+      "revision": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "run": 47652844464,
+      "githubArtifact": 15990312576,
+      "siteBuildSeconds": 1573,
+      "changedContributionCheckSeconds": 51,
+      "projection": "sha256:fcc0603b38fa74a8a60dc6fddc3e92e85b26845880c3455356ce0aa8f63e99b3",
+      "scopes": [
+        {
+          "chapter": "beiqishu/048",
+          "people": 62,
+          "bilingualLinks": 323,
+          "receiptSha256": "0e9737731846388a60021396082b2bff5dab936a2c0862d08643ecddde826c28"
+        },
+        {
+          "chapter": "shiji/051",
+          "people": 34,
+          "bilingualLinks": 268,
+          "receiptSha256": "859514a9e072298559e4036ac58172b478a5be4766c42b1c858647cc11a7e4ef"
+        }
+      ],
+      "comparison": "All website proof fields outside projection matched the protected PR build receipts. Both KDP contribution byte sets match. Scope inputs, identity counts and reviewed gate evidence match; the top level identity fingerprint, checkedAt and website projection differ. Require the exact master push projection for the live acceptance.",
+      "coordinatorNotified": true
     }
   },
   "qingshigao026": {
@@ -1899,7 +1923,13 @@
       "head": "893989d4d914198981889fac1aef93bd950d4695",
       "base": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
       "protectedRun": 47652992689,
-      "statusObserved": "in_progress"
+      "statusObserved": "in_progress",
+      "treeComparison": {
+        "previouslyQualifiedConditionalCommit": "7fefad52ae68e58e4fcf09d1cd4276bc983ce199",
+        "currentPrTree": "19cbe314c170665a6f02c020bc2889b3d69a0029",
+        "matched": true,
+        "note": "The source and review audit on the conditional tree applies to the current PR tree. Build-scoped website receipts must be checked on the actual protected run and production deployment."
+      }
     }
   },
   "regression": {
