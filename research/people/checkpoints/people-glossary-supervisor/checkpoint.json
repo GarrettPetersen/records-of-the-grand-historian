@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:10:20.850942+00:00",
+  "observedAt": "2026-12-06T22:12:09.977304+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -17157,6 +17157,71 @@
       "oneCaseWitnessOwnershipIssueRouted": true,
       "correctionAppliedBySupervisor": false,
       "independentWholeChapterCertificationOrLiveRelease": false
+    },
+    "r1405CanonicalFirstBindingAndSecondReturn": {
+      "observedAt": "2026-12-06T22:12:09.977304+00:00",
+      "fullyBoundFirstReturnVerification": {
+        "revision": 1405,
+        "verifiedRows": 21,
+        "counts": {
+          "approved": 21,
+          "held": 0
+        },
+        "runs": [
+          {
+            "runId": "run-1abd8207-333c-4fcf-9043-371256e39e49",
+            "rows": 21,
+            "tokens": 236118
+          }
+        ],
+        "failureCount": 0,
+        "errors": []
+      },
+      "secondRawReturnVerification": {
+        "runId": "run-45233167-f844-460c-b601-6157e343dba1",
+        "revision": 1405,
+        "recorded": 21,
+        "assigned": 21,
+        "approved": 20,
+        "unresolved": 17,
+        "held": [],
+        "witnesses": 44,
+        "errors": [
+          "unexpected case: sha256:d52ab52524a3f61563648805b2b6434332eb1fd3fdad7c6c05b2b6434332eb1fd3fdad7c7ede3b8262aef2e72a",
+          "Witness does not support this person in the current primary source: jinshu:074:p023 jinshu:074:s0107 quote=\"石生、石綏、石康知名。\""
+        ],
+        "errorCount": 2
+      },
+      "exactSecondRunUsage": {
+        "runId": "run-45233167-f844-460c-b601-6157e343dba1",
+        "status": "finished",
+        "usage": {
+          "inputTokens": 151770,
+          "outputTokens": 9770,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 136192,
+          "totalTokens": 297732
+        },
+        "cost": {
+          "rawCostCents": 66.9956,
+          "chargedCents": 0
+        }
+      },
+      "secondBindingOnlyCorrectionProbe": {
+        "runId": "run-45233167-f844-460c-b601-6157e343dba1",
+        "revision": 1405,
+        "recorded": 21,
+        "assigned": 21,
+        "approved": 21,
+        "unresolved": 18,
+        "held": [],
+        "witnesses": 43,
+        "errors": [],
+        "errorCount": 0
+      },
+      "coordinatorHandoffDelivered": true,
+      "secondCorrectionsAppliedBySupervisor": false,
+      "wholeChapterCertificationOrRelease": false
     }
   }
 }
