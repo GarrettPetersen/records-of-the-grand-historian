@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T20:04:04.914747+00:00",
+  "observedAt": "2026-12-06T20:07:31.624687+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -10881,6 +10881,39 @@
                   }
                 },
                 "accountingBoundary": "Aggregate Cursor SDK usage for the two pilot agents at observation. Pilot is unpublished; no completed-chapter unit cost or comprehensive cross-lane cost established."
+              },
+              "r1080ReviewerReadAmplificationAudit": {
+                "observedAt": "2026-12-06T20:07:31.624687+00:00",
+                "runId": "run-cd7cfa68-a7de-4ffc-9d87-11614b32ee11",
+                "providerStatus": "finished",
+                "hostRevisionObserved": 1080,
+                "assignedPending": 279,
+                "locallyVerifiedDraftRows": 279,
+                "nativeBindingPendingAtObservation": true,
+                "alreadyBoundDuplicate": "s0166",
+                "correctedExactSourceQuoteUnit": "s0130",
+                "usage": {
+                  "totalTokens": 7003340,
+                  "cacheReadTokens": 6825728,
+                  "inputTokens": 132263,
+                  "outputTokens": 45349,
+                  "rawCostCents": 448.9888,
+                  "chargedCents": 0
+                },
+                "readJournal": {
+                  "requests": 19,
+                  "assignedCompactPages": 4,
+                  "totalCompactCharacters": 44471,
+                  "eachCompactPageFitsOneResponse": true,
+                  "requestsForCompactPages": 8,
+                  "growingDraftMentionOrCandidateRequests": 5,
+                  "offsetsWereNotLogged": true
+                },
+                "writeJournal": {
+                  "append": 14,
+                  "patch": 11
+                },
+                "handoff": "Coordinator received green PR #5799, exact continuation yield, independent s0383 source/English check, and recommendation to avoid repeated compact reads and use write receipt lengths instead of broad draft rereads."
               }
             }
           }
