@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T23:50:53.558366+00:00",
+  "observedAt": "2026-12-06T23:52:50.247618+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -22281,6 +22281,37 @@
       },
       "controlUsage": "scripts/verify-live-people-chapter-release.mjs --revision b2c5afc9558b13248895ae0b60a0e94818d5c085 --receipt OWNED_PROTECTED_CONTRIBUTION_JSON",
       "scope": "Read-only production link, exact HTML, sitemap, search and protected ebook proof check. Supply the receipt from the successful exact master push using separately verified artifact provenance. No archive download or site writes."
+    },
+    "standaloneProtectedChapterReceiptReader": {
+      "observedAt": "2026-12-06T23:52:50.247618+00:00",
+      "file": "scripts/read-protected-people-chapter-receipt.py",
+      "patch": "diff --git a/scripts/read-protected-people-chapter-receipt.py b/scripts/read-protected-people-chapter-receipt.py\nnew file mode 100644\nindex 000000000000..bd75690b65fe\n--- /dev/null\n+++ b/scripts/read-protected-people-chapter-receipt.py\n@@ -0,0 +1,88 @@\n+#!/usr/bin/env python3\n+\"\"\"Read one chapter receipt from a verified protected master GitHub build.\"\"\"\n+\n+import argparse\n+import hashlib\n+import io\n+import json\n+import re\n+import runpy\n+import subprocess\n+import sys\n+import zipfile\n+from pathlib import Path\n+\n+\n+REPO = \"GarrettPetersen/records-of-the-grand-historian\"\n+ARCHIVE_LIMIT = 8 * 1024 * 1024\n+RECEIPT_LIMIT = 512 * 1024\n+PROTECTED_BUILD = runpy.run_path(str(Path(__file__).resolve().parents[1] / \".github/scripts/consume-verified-pages-output.py\"))\n+require = PROTECTED_BUILD[\"require\"]\n+read_github = PROTECTED_BUILD[\"read_github\"]\n+verify_workflow_run = PROTECTED_BUILD[\"verify_workflow_run\"]\n+\n+\n+def read_receipt(revision, run_id, book, chapter):\n+    route = f\"actions/runs/{run_id}\"\n+    run = read_github(REPO, route)\n+    verify_workflow_run(run, REPO, revision)\n+    require(run[\"id\"] == run_id and type(run[\"run_attempt\"]) is int, \"Expected the exact protected build attempt\")\n+    attempt = run[\"run_attempt\"]\n+\n+    name = \"changed-people-chapter-contributions\"\n+    listing = read_github(REPO, f\"{route}/artifacts?name={name}&per_page=100\")\n+    require(listing[\"total_count\"] == len(listing[\"artifacts\"]), \"Incomplete chapter artifact inventory\")\n+    candidates = [asset for asset in listing[\"artifacts\"] if asset[\"name\"] == name and not asset[\"expired\"]]\n+    require(len(candidates) == 1, \"Expected one protected changed-chapter archive\")\n+    asset = candidates[0]\n+    origin = asset[\"workflow_run\"]\n+    require(origin[\"id\"] == run_id and origin[\"head_sha\"] == revision and origin[\"head_branch\"] == \"master\",\n+            \"Chapter archive belongs to a different protected run\")\n+\n+    jobs = read_github(REPO, f\"{route}/attempts/{attempt}/jobs?per_page=100\")\n+    require(jobs[\"total_count\"] == len(jobs[\"jobs\"]), \"Incomplete protected build job inventory\")\n+    uploads = [step for job in jobs[\"jobs\"] for step in job[\"steps\"]\n+               if step[\"name\"] == \"Preserve changed chapter website and private KDP receipts\"\n+               and step[\"conclusion\"] == \"success\"]\n+    require(len(uploads) == 1 and uploads[0][\"started_at\"] <= asset[\"created_at\"] <= uploads[0][\"completed_at\"],\n+            \"Chapter archive did not come from the successful protected attempt\")\n+    require(0 < asset[\"size_in_bytes\"] <= ARCHIVE_LIMIT and re.fullmatch(r\"sha256:[a-f0-9]{64}\", asset[\"digest\"]),\n+            \"Expected a bounded chapter archive with an authenticated digest\")\n+\n+    command = [\"gh\", \"api\", f\"repos/{REPO}/actions/artifacts/{asset['id']}/zip\"]\n+    with subprocess.Popen(command, stdout=subprocess.PIPE) as process:\n+        archive = process.stdout.read(ARCHIVE_LIMIT + 1)\n+        if len(archive) > ARCHIVE_LIMIT:\n+            process.kill()\n+        require(process.wait() == 0 and len(archive) == asset[\"size_in_bytes\"], \"Chapter archive download length differs\")\n+    require(\"sha256:\" + hashlib.sha256(archive).hexdigest() == asset[\"digest\"], \"Chapter archive digest differs\")\n+\n+    entry = f\"{book}-{chapter}/qualification-and-contribution.json\"\n+    with zipfile.ZipFile(io.BytesIO(archive)) as zipped:\n+        matches = [file for file in zipped.infolist() if file.filename == entry]\n+        require(len(matches) == 1 and 0 < matches[0].file_size <= RECEIPT_LIMIT, \"Missing or oversized chapter receipt\")\n+        receipt = zipped.read(matches[0])\n+    report = json.loads(receipt)\n+    require(report[\"scope\"] == {\"book\": book, \"chapter\": chapter} and report[\"dataQualified\"] is True\n+            and report[\"ebookContribution\"][\"verified\"] is True and report[\"websiteContribution\"][\"pages\"],\n+            \"Receipt lacks the exact named chapter's protected website and private ebook evidence\")\n+    latest = read_github(REPO, route)\n+    verify_workflow_run(latest, REPO, revision)\n+    require(latest[\"id\"] == run_id and latest[\"run_attempt\"] == attempt, \"Protected workflow changed during receipt verification\")\n+    return receipt\n+\n+\n+def main():\n+    parser = argparse.ArgumentParser(description=__doc__)\n+    parser.add_argument(\"--revision\", required=True)\n+    parser.add_argument(\"--workflow-run\", required=True, type=int)\n+    parser.add_argument(\"--book\", required=True)\n+    parser.add_argument(\"--chapter\", required=True)\n+    args = parser.parse_args()\n+    require(re.fullmatch(r\"[a-f0-9]{40}\", args.revision) and args.workflow_run > 0, \"Exact master revision and run required\")\n+    require(re.fullmatch(r\"[a-z0-9_-]+\", args.book) and re.fullmatch(r\"\\d{3}\", args.chapter), \"Exact chapter required\")\n+    sys.stdout.buffer.write(read_receipt(args.revision, args.workflow_run, args.book, args.chapter))\n+\n+\n+if __name__ == \"__main__\":\n+    main()\n",
+      "archiveLimitBytes": 8388608,
+      "receiptLimitBytes": 524288,
+      "controlWorkflow": 47657719562,
+      "controlArtifact": 15992532348,
+      "exactControl": {
+        "scope": "qingshigao/026",
+        "revision": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
+        "projection": "sha256:a3004541b65ed5f355b1ef139b0711aa7f4427737b5c45480dbcd2583c6c6f8a",
+        "profilesWithExactHtml": 16,
+        "directLinks": 44,
+        "nestedLinks": 0,
+        "backlinks": 44,
+        "search": {
+          "projection": "sha256:a3004541b65ed5f355b1ef139b0711aa7f4427737b5c45480dbcd2583c6c6f8a",
+          "searchEntries": 8921,
+          "expectedProfiles": 16
+        },
+        "sitemapUrlsVerified": 17,
+        "privateEbookContributionVerified": true,
+        "verified": true,
+        "errors": [],
+        "errorCount": 0
+      },
+      "rejectedNonPushWorkflow": 47709444420,
+      "controlReceiptSha256": "sha256:3136fe6ec4de2623756a2aaf25c80a282ae5fc97b43f0ab4719bbc78bc65dbee",
+      "method": "Reuses protected workflow provenance checks, binds artifact timestamp to the successful exact upload attempt, validates the GitHub artifact size and digest, and reads one ZIP member using a hard cap. Supports piping into the live verifier without preserving a local copy. Code is untracked and the deployment workflow is unchanged."
     }
   }
 }
