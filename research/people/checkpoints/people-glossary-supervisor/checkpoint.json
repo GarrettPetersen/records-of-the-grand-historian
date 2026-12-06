@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T16:05:01.687701+00:00",
+  "observedAt": "2026-12-06T16:11:06.066380+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
-    "threadId": "01a24c0f-6129-79f1-90b8-d9fcb3e10083",
+    "threadId": "01a24c19-52fb-7ea3-91cf-60563e014428",
     "rotation": {
       "observedAt": "2026-12-06T16:05:01.687701+00:00",
       "predecessorThreadId": "01a24c0f-6129-79f1-90b8-d9fcb3e10083",
@@ -11,7 +11,7 @@
       "hostId": "local",
       "predecessorStatus": "idle",
       "successorStatus": "active",
-      "hostOwnershipTransfer": "successor verifying idle boundary; last observed registry still named predecessor",
+      "hostOwnershipTransfer": "confirmed in active host coordinator record",
       "sharedCheckoutOnly": true,
       "chapterJob": "jinshu-074-ab01fbad0739",
       "handoff": "data/people/generated/chapter-owners/jinshu-074-ab01fbad0739/r377-coordinator-handoff-20261206.json",
@@ -19,7 +19,12 @@
       "oldOwnerRunId": "run-7c053c58-d477-404c-9f5b-2defdb07610d",
       "resourceGuardPassed": true,
       "masterSyncGuardPassed": true,
-      "observedMaster": "b2c5afc9558b13248895ae0b60a0e94818d5c085"
+      "observedMaster": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
+      "ownershipTransferObservedAt": "2026-12-06T16:11:06.066380+00:00",
+      "ownedRevision": 377,
+      "currentRetainedOwnerRunId": "run-1218dc15-3273-4e51-877a-fcf961ccfb68",
+      "currentRetainedOwnerRunStatus": "running",
+      "sameOwnerVerified": true
     },
     "priorRotations": [
       {
@@ -3403,9 +3408,53 @@
       "s0422": {
         "JingzhongExactChineseCandidates": 4,
         "NingYuExactChineseCandidates": 0,
-        "interpretation": "Do not assign a canonical identity from name lookup alone. Record the direct retrospective references using the Chinese source."
+        "interpretation": "Do not assign a canonical identity from name lookup alone. Record the direct retrospective references using the Chinese source.",
+        "Jingzhong": {
+          "existingId": "per_B3VM1DHYD28NDZW73ZJ5",
+          "proposedIdentity": "Chen Wan, posthumous name Jingzhong",
+          "witnesses": [
+            "shiji/036/s0030",
+            "shiji/036/s0050",
+            "shiji/046/s0030",
+            "shiji/046/s0031",
+            "shiji/046/s0033",
+            "shiji/046/s0037",
+            "shiji/046/s0039",
+            "shiji/046/s0077",
+            "shiji/046/s0094",
+            "shiji/046/s0108"
+          ],
+          "reason": "Shiji identifies Wan as Jingzhong and traces the family to Tian Chang. The distinct Tantai episode involves Tian Chang and Duke Jian, making this a retrospective ancestral allusion.",
+          "primaryLinks": [
+            "https://ctext.org/text.pl?if=gb&node=6875&remap=gb&show=parallel",
+            "https://ctext.org/chun-qiu-zuo-zhuan/ai-gong-shi-si-nian/zh"
+          ]
+        },
+        "NingYu": {
+          "existingId": "per_HMMKWKDHT637KM82ZFRY",
+          "member": "xintangshu:140:p128",
+          "alternateSearch": "寧俞",
+          "witness": "xintangshu/140/s0209",
+          "reason": "Exact loyalty formula 寧俞之忠 and name variant; the chess allusion addresses Ning Xi, not Ning Yu’s life activity.",
+          "primaryLink": "https://ctext.org/text.pl?if=gb&node=19698&show=parallel"
+        },
+        "coordinatorNotified": true,
+        "approvalGranted": false
       },
       "coordinatorNotified": true
+    },
+    "r377ResourceReconciliation": {
+      "observedAt": "2026-12-06T16:11:06.066380+00:00",
+      "historicalIncidentStartedAt": "2026-11-17T02:40:02.672Z",
+      "maintenanceWarningGiB": 35,
+      "admissionReserveGiB": 10,
+      "observedFreeGiB": 22.0869140625,
+      "fullGuardPassed": true,
+      "previousCleanup": "User-authorized local Cursor database cleanup previously reclaimed approximately 20 GiB and cleared the admission hold.",
+      "currentAction": "Maintain the existing warning and safe cleanup investigation; continue one bounded retained owner run while the admission guard passes.",
+      "npmDownloadCacheMiB": 44.4,
+      "newDeletions": false,
+      "noUsefulVerifiedRemovalSufficientToExitWarning": true
     }
   },
   "protectedBuildTiming": {
