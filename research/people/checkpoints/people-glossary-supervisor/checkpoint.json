@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:01:37.716141+00:00",
+  "observedAt": "2026-12-06T14:04:34.054513+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2194,6 +2194,18 @@
         "chargedCents": 0,
         "includedAllowance": null,
         "completeRun": false
+      },
+      "throughputSample": {
+        "observedAt": "2026-12-06T14:04:13.833Z",
+        "totalTokens": 13883006,
+        "cacheReadTokens": 12978944,
+        "rawCostCents": 955.06135,
+        "coveredUnits": 68,
+        "savedPeople": 36,
+        "savedSurfaces": 72,
+        "savedClaims": 43,
+        "runComplete": false,
+        "boundary": "Interim snapshot. New source-page tool is not used by this run, so this is not a comparative cost measurement."
       }
     },
     "openingTransportAudit": {
@@ -2225,6 +2237,19 @@
       "interpretation": "Run-scoped, repo-free worker is consuming its native scoped inputs. Agent initially overstated the candidate inventory. Live access logging omits pagination offsets, so pointerless repeated calls cannot be classified as cache churn or duplicate reads solely from this log.",
       "coordinatorNotified": true,
       "nextDesignConcern": "Give the same owner a compact count and per-source-page candidate slices if intervention is needed. Keep native acceptance and every candidate disposition requirement."
+    },
+    "boundedSourcePageTool": {
+      "pr": 5789,
+      "revision": "5f3be1bd8420f8d6264cafd51918008aecc6c678",
+      "measuredPayload": {
+        "pages": 29,
+        "units": 455,
+        "candidateSpans": 1252,
+        "bytes": 223723,
+        "maxPageBytes": 12617
+      },
+      "validation": "New targeted test checks all unit and candidate bindings and fails on sealed-packet changes. Read-only replay of the active pilot packet exactly reproduced every Chinese/literal/idiomatic field and every candidate ID, language, span and occurrence.",
+      "adoption": "Open tooling PR. Existing pilot runtime was not changed. Coordinate the overlapping access-log work and activate only at an idle boundary."
     }
   },
   "protectedBuildTiming": {
