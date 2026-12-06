@@ -105,6 +105,28 @@ function pointer(document,p){
  need(!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Unsafe JSON pointer');
  let value=document;for(const key of keys){need(value!==null&&typeof value==='object'&&Object.hasOwn(value,key),'Unknown pointer '+p);value=value[key];}return{keys,value};
 }
+const dateCheckArrays = new Set(['itemChecks', 'personChecks']);
+
+function validateDateCheckWitnesses(dir, rows) {
+ if (!rows.length) return;
+ const units = new Map(contentUnits(read(path.join(dir, 'source.json'))).map(unit => [unit.id, unit.zh]));
+ const invalid = [];
+ for (const row of rows) {
+  const id = typeof row?.id === 'string' ? row.id : '(missing check ID)';
+  if (!Array.isArray(row?.evidence) || !row.evidence.length) {
+   invalid.push(`${id}: missing Chinese witness`);
+   continue;
+  }
+  for (const citation of row.evidence) {
+   const text = units.get(citation?.unit);
+   if (typeof citation?.quote !== 'string' || !citation.quote.trim() || !text?.includes(citation.quote)) {
+    invalid.push(`${id}: quotation must match source unit ${citation?.unit ?? '(missing unit ID)'} verbatim`);
+   }
+  }
+ }
+ need(!invalid.length, `Date checks were not saved. ${invalid.join('. ')}`);
+}
+
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
@@ -190,6 +212,9 @@ console.log(JSON.stringify(report));`;
    need(isDeepStrictEqual(array[r.index],r.before),'Replacement exact-before mismatch');
    need(Buffer.byteLength(JSON.stringify(r.after))<=48000,'Replacement too large');
   }
+  if (args.target === 'date-report' && dateCheckArrays.has(args.pointer.slice(1))) {
+   validateDateCheckWitnesses(dir, args.replacements.map(row => row.after));
+  }
   for(const r of args.replacements)array[r.index]=r.after;
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='append'){
@@ -198,6 +223,9 @@ console.log(JSON.stringify(report));`;
   need(Array.isArray(args.records)&&args.records.length>0&&args.records.length<=32,'Append between one and 32 reviewed records');
   const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
+  if (args.target === 'date-report' && dateCheckArrays.has(args.pointer.slice(1))) {
+   validateDateCheckWitnesses(dir, args.records);
+  }
   array.push(...args.records);need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='patch'){
   const allowed=roleTargets[role];
@@ -210,7 +238,13 @@ console.log(JSON.stringify(report));`;
   if(args.add===true){need(!Object.hasOwn(parent,key),'Add would replace existing data');if(Array.isArray(parent))need(key===String(parent.length),'Only append to an array');}
   else need(Object.hasOwn(parent,key)&&isDeepStrictEqual(parent[key],args.before),'Patch exact-before mismatch');
   need(Buffer.byteLength(JSON.stringify(args.after))<=48000,'Patch too large; submit individual records');
-  parent[key]=args.after;need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
+  parent[key]=args.after;
+  if (args.target === 'date-report' && dateCheckArrays.has(keys[0])) {
+   const rows = document[keys[0]];
+   need(Array.isArray(rows), 'Date checks must remain an array');
+   validateDateCheckWitnesses(dir, keys.length === 1 ? rows : [rows[keys.length === 2 ? key : keys[1]]]);
+  }
+  need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
  }else if(operation==='repair'){
   need(role==='owner','Reviewer cannot author a repair');
   need(args.reason?.trim()&&['idiomatic','literal'].includes(args.field),'Repair needs idiomatic/literal field and source reason');
