@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:44:43.643520+00:00",
+  "observedAt": "2026-12-06T22:46:13.071543+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -19302,6 +19302,72 @@
           "c1099"
         ]
       }
+    },
+    "beishi087BoundedPreferredNameTransitionPatch": {
+      "hash": "sha256:6428075d4e69c4ef2fd6327638c5933b2b6902019ee0287d82849ac74a008b01",
+      "historicalReportSha256": "sha256:2b169e860e0d20ae654a3daf4fc2c1a2d63cc7055cfddce311a51d3d90ced65a",
+      "preserved": {
+        "chineseUnits": 304,
+        "dateItems": 504,
+        "people": 115
+      },
+      "editedUnits": [
+        "s0001",
+        "s0025",
+        "s0028",
+        "s0095",
+        "s0100",
+        "s0158",
+        "s0165",
+        "s0166",
+        "s0168",
+        "s0170",
+        "s0211"
+      ],
+      "itemCount": 66,
+      "personCount": 21,
+      "nameChanges": [
+        {
+          "id": "p007",
+          "before": [
+            "Cui Xuan",
+            "崔暹",
+            "Cui Xuan"
+          ],
+          "after": [
+            "Cui Xian",
+            "崔暹",
+            "Cui Xian"
+          ],
+          "witnessUnitIds": [
+            "s0001",
+            "s0028"
+          ]
+        },
+        {
+          "id": "p067",
+          "before": [
+            "Cui Xuan",
+            "崔暹",
+            "Cui Xian"
+          ],
+          "after": [
+            "Cui Xian",
+            "崔暹",
+            "Cui Xian"
+          ],
+          "witnessUnitIds": [
+            "s0158"
+          ]
+        }
+      ],
+      "reportApproved": false,
+      "observedAt": "2026-12-06T22:46:13.071543+00:00",
+      "testsPassed": 16,
+      "canonicalWrites": 0,
+      "independentCodeReview": "Pending; no new audit or publication approved",
+      "excludedChange": "c1057 campaign witness change requires separate focused review",
+      "patch": "diff --git a/scripts/prepare-people-english-date-transition.mjs b/scripts/prepare-people-english-date-transition.mjs\nindex ec14878662ba..4402449565d8 100644\n--- a/scripts/prepare-people-english-date-transition.mjs\n+++ b/scripts/prepare-people-english-date-transition.mjs\n@@ -42,9 +42,9 @@ export function prepareEnglishDateTransition({\n   const after = combinedDatePacket(book, chapter, source, candidate);\n   assert.notEqual(previous.sourceHash, after.sourceHash, 'No English source change found');\n   assert.deepEqual(candidate.run, beforeExtraction.run, 'Original extraction provenance changed');\n-  for (const field of ['items', 'people']) {\n-    assert.deepEqual(after[field], previous[field], 'Chronology dependency changed: ' + field);\n-  }\n+  assert.deepEqual(after.items, previous.items, 'Chronology dependency changed: items');\n+  const withoutNames = people => people.map(({ names, ...person }) => person);\n+  assert.deepEqual(withoutNames(after.people), withoutNames(previous.people), 'Chronology dependency changed: people');\n   // Compact serialization can reorder surface rows without moving a person to\n   // another source unit. Compare membership independently of that row order.\n   const sortedUnitPeople = packet => Object.fromEntries(Object.entries(packet.unitPeople)\n@@ -53,6 +53,19 @@ export function prepareEnglishDateTransition({\n   const targetUnits = after.units.filter(unit => applied.changedUnits.has(unit.id));\n   const previousUnits = new Map(previous.units.map(unit => [unit.id, unit]));\n   const affectedPeople = new Set(targetUnits.flatMap(unit => after.unitPeople[unit.id]));\n+  const nameChanges = after.people.flatMap(({ id, names }, index) => {\n+    const before = previous.people[index].names;\n+    if (JSON.stringify(before) === JSON.stringify(names)) return [];\n+    const validName = name => Array.isArray(name) && name.length >= 2 && name.length <= 3 &&\n+      name.every(value => typeof value === 'string' && value.trim());\n+    assert(validName(before) && validName(names) && before[1] === names[1] && before[0] !== names[0],\n+      `Chronology dependency changed: preferred name for ${id}`);\n+    const witnesses = exactRepairs.filter(repair => after.unitPeople[repair.unitId].includes(id) &&\n+      previousUnits.get(repair.unitId).zh.includes(names[1]) &&\n+      repair.before.includes(before[0]) && repair.after.includes(names[0]));\n+    assert(witnesses.length, `English preferred name change lacks an edited Chinese name witness for ${id}`);\n+    return [{ id, before, after: names, witnessUnitIds: [...new Set(witnesses.map(repair => repair.unitId))] }];\n+  });\n   const touchesChangedUnit = check => check.evidence.some(citation => applied.changedUnits.has(citation.unit));\n   const affectedItems = new Set(after.items.filter(item => affectedPeople.has(item.personId) ||\n     item.evidence.some(id => applied.changedUnits.has(id))).map(item => item.id));\n@@ -71,6 +84,7 @@ export function prepareEnglishDateTransition({\n     checkItemIds: itemChecks.map(check => check.id),\n     checkPersonIds: personChecks.map(check => check.id),\n     focusedChecks: { itemChecks, personChecks },\n+    ...(nameChanges.length ? { nameChanges } : {}),\n     needsIndependentReview: true, grantsDateApproval: false,\n   };\n }\ndiff --git a/scripts/test-people-english-date-transition.mjs b/scripts/test-people-english-date-transition.mjs\nindex 259564a62d78..957bf79c128e 100644\n--- a/scripts/test-people-english-date-transition.mjs\n+++ b/scripts/test-people-english-date-transition.mjs\n@@ -9,7 +9,7 @@ test('English chronology transitions preserve membership despite surface row ord\n     { id: unitId, zh: '甲與乙。', idiomatic: 'Jia and Yi.', literal: 'Jia and Yi.' },\n   ] }] };\n   const beforeExtraction = { book, chapter, schemaVersion: 2, run: { agentId: 'extractor' },\n-    people: [['p001', 'Jia'], ['p002', 'Yi']], claims: [], surfaces: [\n+    people: [['p001', ['Jia', '甲', 'Jia']], ['p002', ['Yi', '乙', 'Yi']]], claims: [], surfaces: [\n       ['p001', 'personal-name', 'zh', '甲', [[unitId, [0]]]],\n       ['p002', 'personal-name', 'zh', '乙', [[unitId, [0]]]],\n     ] };\n@@ -29,4 +29,29 @@ test('English chronology transitions preserve membership despite surface row ord\n   assert.deepEqual(prepareEnglishDateTransition(input).checkPersonIds, ['p001', 'p002']);\n   assert.throws(() => prepareEnglishDateTransition({ ...input, candidate: { ...candidate, surfaces: candidate.surfaces.slice(1) } }),\n     /Chronology dependency changed: unitPeople/u);\n+\n+  const revisedSource = structuredClone(source);\n+  revisedSource.content[0].sentences[0].idiomatic = 'Ka and Yi.';\n+  const renamed = structuredClone(candidate);\n+  renamed.people[0][1] = ['Ka', '甲', 'Ka'];\n+  const renamedInput = { ...input, source: revisedSource, candidate: renamed,\n+    repairs: [{ ...repairs[0], after: 'Ka and Yi.' }] };\n+  const preflight = prepareEnglishDateTransition(renamedInput);\n+  assert.deepEqual(preflight.nameChanges, [{ id: 'p001', before: ['Jia', '甲', 'Jia'],\n+    after: ['Ka', '甲', 'Ka'], witnessUnitIds: [unitId] }]);\n+  assert(preflight.checkPersonIds.includes('p001'));\n+  assert.equal(preflight.grantsDateApproval, false);\n+\n+  for (const [name, pattern] of [\n+    [['Ka', '乙', 'Ka'], /preferred name for p001/u],\n+    [['Unmentioned', '甲', 'Unmentioned'], /lacks an edited Chinese name witness for p001/u],\n+  ]) {\n+    const invalid = structuredClone(renamed);\n+    invalid.people[0][1] = name;\n+    assert.throws(() => prepareEnglishDateTransition({ ...renamedInput, candidate: invalid }), pattern);\n+  }\n+  const changedHints = structuredClone(renamed);\n+  changedHints.people[0][4] = { a: ['AD 222'] };\n+  assert.throws(() => prepareEnglishDateTransition({ ...renamedInput, candidate: changedHints }),\n+    /Chronology dependency changed: items/u);\n });\n"
     }
   }
 }
