@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T21:59:27.872061+00:00",
+  "observedAt": "2026-12-06T22:00:58.985490+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -16733,6 +16733,53 @@
       },
       "coordinatorHandoffDelivered": true,
       "recovery": "If before expensive build, use a replacement projection based on the exact native source commit and fetch-depth 2. If registry uploaded, preserve it and prepare only evidence in a separately hosted workflow that verifies the same source pin, registry checksums and branch-only workflow diff.",
+      "artifactReadyOrPublished": false
+    },
+    "r1404CorrectedHostedRegistryVerified": {
+      "observedAt": "2026-12-06T22:00:58.985490+00:00",
+      "exactProjectionVerification": {
+        "former": "5f95a8a0ffb6c3420797aefbd25dbf88509ebf2e",
+        "corrected": "dd2b757d4e55a1228c6745c49c506a691d3b7e60",
+        "expectedSourcePin": "52e5395ccceafda65f08482be34127992f60917b",
+        "sourcePinMatches": true,
+        "registryRefMatches": true,
+        "onlyCheckoutDepth": false,
+        "onlyWorkflowPath": true,
+        "inputsSame": true,
+        "pinnedFiles": [
+          {
+            "file": "data/jinshu/074.json",
+            "exact": true
+          },
+          {
+            "file": "data/people/extractions/jinshu/074.json",
+            "exact": true
+          },
+          {
+            "file": "data/people/editorial-decisions/jinshu/074.json",
+            "exact": true
+          },
+          {
+            "file": "data/people/date-audits/jinshu/074.json",
+            "exact": true
+          }
+        ],
+        "receiptUnchanged": true
+      },
+      "exactWorkflowDiff": "diff --git a/.github/workflows/people-registry-build.yml b/.github/workflows/people-registry-build.yml\nindex 20c2966c82a6..65781824f76c 100644\n--- a/.github/workflows/people-registry-build.yml\n+++ b/.github/workflows/people-registry-build.yml\n@@ -34,7 +34,12 @@ jobs:\n       - uses: actions/checkout@v4\n         if: steps.existing.outputs.exists != 'true'\n         with:\n-          fetch-depth: 1\n+          fetch-depth: 2\n+          sparse-checkout: |\n+            .github\n+            data\n+            scripts\n+            functions\n       - uses: actions/setup-node@v4\n         if: steps.existing.outputs.exists != 'true'\n         with:\n",
+      "originalRun": {
+        "id": 47706984733,
+        "status": "cancelled",
+        "heavyRegistryBuild": "skipped"
+      },
+      "replacementRun": {
+        "id": 47707296214,
+        "status": "in_progress",
+        "step": "actions/checkout@v4",
+        "expectedBoundedEvidenceArtifact": "jinshu074-native-accepted-identity-evidence"
+      },
+      "fix": "Fetch exact source parent at depth two and restrict checkout materialization to repository root plus .github, data, scripts and functions.",
+      "masterSynchronizationVerified": true,
       "artifactReadyOrPublished": false
     }
   }
