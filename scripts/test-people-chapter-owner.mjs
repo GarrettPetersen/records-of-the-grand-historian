@@ -261,3 +261,22 @@ test('a read alias on a mutation returns the valid write target without changing
  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
  assert.equal(chapterOperation(root,job.id,'owner','append',{...append,target:'extraction'}).revision,1);
 });
+
+test('draft validation reports missing exact mentions even while coverage is incomplete',t=>{
+ const {root,job,dir}=fixture(t);
+ job.nativeRoot=nativeFixture(root);job.nativeSeals=[];
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ fs.writeFileSync(path.join(dir,'extraction.json'),JSON.stringify({
+  schemaVersion:2,coverage:{allUnitsVisited:false},surfaces:[
+   ['p001','personal-name','zh','乙',[['s0001',[0]]]],
+   ['p001','personal-name','en','A',[['s0001',[0,1]]]],
+  ],
+ }));
+ const report=chapterOperation(root,job.id,'owner','validate');
+ assert.equal(report.passed,false);
+ assert.equal(report.nativeValidationRan,false);
+ assert.equal(report.errors.length,2);
+ assert.match(report.errors[0],/surfaces\/0.*s0001.*乙/u);
+ assert.match(report.errors[1],/surfaces\/1.*s0001.*occurrence 1/u);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
+});

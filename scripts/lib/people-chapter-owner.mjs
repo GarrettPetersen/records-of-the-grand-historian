@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {spawnSync} from 'node:child_process';
-import {contentUnits,setTranslationField,writeJsonAtomic} from './people-content.mjs';
+import {contentUnits,exactSpanAt,setTranslationField,writeJsonAtomic} from './people-content.mjs';
 
 export const digest = bytes => 'sha256:'+createHash('sha256').update(bytes).digest('hex');
 const need=(ok,message)=>{if(!ok)throw Error(message);};
@@ -133,6 +133,32 @@ export function buildFreshSourcePage(packet, offset = 0) {
  return {offset,nextOffset:next<units.length?next:null,totalUnits:units.length,totalCandidates:candidates.length,
   candidateFields:['id','language','exact','occurrence','startCodePoint','endCodePoint'],units:page};
 }
+function draftMentionErrors(candidate, source) {
+ if(candidate?.schemaVersion!==2||!Array.isArray(candidate.surfaces))return [];
+ const units=new Map(contentUnits(source).map(unit=>[unit.id,unit]));
+ const errors=[];
+ for(const [index,row] of candidate.surfaces.entries()){
+  if(!Array.isArray(row))continue;
+  const [, ,language,exact,occurrences]=row;
+  if(!['zh','en'].includes(language)||typeof exact!=='string'||!Array.isArray(occurrences))continue;
+  for(const group of occurrences){
+   if(!Array.isArray(group)||!Array.isArray(group[1]))continue;
+   const [id,indices]=group;
+   const unit=units.get(id);
+   if(!unit){
+    errors.push(`Draft mention /surfaces/${index} references unknown unit ${id}`);
+    continue;
+   }
+   for(const occurrence of indices){
+    try{exactSpanAt(unit[language],exact,occurrence);}
+    catch{
+     errors.push(`Draft mention /surfaces/${index} has no exact ${language} match at ${id} for ${JSON.stringify(exact.slice(0,120))} occurrence ${occurrence}`);
+    }
+   }
+  }
+ }
+ return errors;
+}
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
@@ -175,7 +201,15 @@ export function chapterOperation(root,id,role,operation,args={}){
   need(guard.status===0,'Resource guard failed; host remediation required: '+(guard.stdout||guard.stderr).slice(-5000));
   need(job.nativeRoot&&path.isAbsolute(job.nativeRoot)&&job.nativeSeals,'Host must pin the current production runtime; never validate modern recovery with the old checkout schema');
   for(const pin of job.nativeSeals)need(digest(fs.readFileSync(path.join(job.nativeRoot,pin.file)))===pin.sha256,'Pinned native runtime changed; host reconciliation required');
-  const code=`
+  const sourceBytes=fs.readFileSync(path.join(dir,'source.json'));
+  const extractionBytes=fs.readFileSync(path.join(dir,'extraction.json'));
+  const errors=draftMentionErrors(JSON.parse(extractionBytes),JSON.parse(sourceBytes));
+  let report;
+  if(errors.length){
+   report={sourceSha256:digest(sourceBytes),extractionSha256:digest(extractionBytes),
+    passed:false,nativeValidationRan:false,errors};
+  }else{
+   const code=`
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';
 import {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';
@@ -189,16 +223,17 @@ const report={sourceSha256:hash(sourceBytes),extractionSha256:hash(candidateByte
 try{const result=validateCompactPeopleExtraction(candidate,packet,{dataDir:process.env.PEOPLE_CHAPTER_DATA_DIR,strictAliasDispositions:true});report.passed=true;report.stats=result.stats;}
 catch(e){report.passed=false;report.errors=e.errors??[e.message];process.exitCode=1;}
 console.log(JSON.stringify(report));`;
-  const result=spawnSync(process.execPath,['--max-old-space-size=512','--input-type=module','-'],{cwd:job.nativeRoot,input:code,encoding:'utf8',timeout:60000,maxBuffer:1024*1024,env:{...process.env,PEOPLE_REPO_ROOT:job.nativeRoot,PEOPLE_CHAPTER_JOB_DIR:dir,PEOPLE_CHAPTER_DATA_DIR:path.join(root,'data')}});
-  need(!result.error,'Native validator execution failed: '+result.error?.message);
-  need(result.stdout.trim(),'Native validator failed without a report: '+result.stderr.slice(-2000));
-  const report=JSON.parse(result.stdout.trim());
+   const result=spawnSync(process.execPath,['--max-old-space-size=512','--input-type=module','-'],{cwd:job.nativeRoot,input:code,encoding:'utf8',timeout:60000,maxBuffer:1024*1024,env:{...process.env,PEOPLE_REPO_ROOT:job.nativeRoot,PEOPLE_CHAPTER_JOB_DIR:dir,PEOPLE_CHAPTER_DATA_DIR:path.join(root,'data')}});
+   need(!result.error,'Native validator execution failed: '+result.error?.message);
+   need(result.stdout.trim(),'Native validator failed without a report: '+result.stderr.slice(-2000));
+   report={...JSON.parse(result.stdout.trim()),nativeValidationRan:true};
+  }
   need(report.sourceSha256===digest(fs.readFileSync(path.join(dir,'source.json')))&&report.extractionSha256===digest(fs.readFileSync(path.join(dir,'extraction.json'))),'Draft changed during native validation; validate the current revision');
   report.nativeRoot=job.nativeRoot;report.nativeSeals=job.nativeSeals;
   const priorReport=path.join(dir,'native-validation.json');
   if(fs.existsSync(priorReport)){const history=path.join(dir,'validation-history');fs.mkdirSync(history,{recursive:true});fs.renameSync(priorReport,path.join(history,Date.now()+'-'+digest(fs.readFileSync(priorReport)).slice(7,19)+'.json'));}
   writeJsonAtomic(priorReport,report);
-  return JSON.stringify(report).length<16000?report:{passed:report.passed,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',packetInput:{...report.packetInput,unitDigests:undefined}};
+  return JSON.stringify(report).length<16000?report:{passed:report.passed,nativeValidationRan:report.nativeValidationRan,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',packetInput:{...report.packetInput,unitDigests:undefined}};
  }
  need(Number.isSafeInteger(args.revision)&&args.revision===job.revision,'Stale draft revision; get manifest and reconcile');
  const journal=path.join(dir,'operations.jsonl');
