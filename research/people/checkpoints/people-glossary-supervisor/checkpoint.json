@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:43:41.102422+00:00",
+  "observedAt": "2026-12-06T13:52:28.900790+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
     "cursor": "8e515fa1-cbd5-48a8-a4fc-7a3dc055c935:816"
   },
   "live": {
-    "master": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
-    "projection": "sha256:8f344474190ec782ca18fd2bf11e05f4691b6642d02238946065109c4c71b347",
-    "chaptersWithPeople": 142,
+    "master": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+    "projection": "sha256:fcc0603b38fa74a8a60dc6fddc3e92e85b26845880c3455356ce0aa8f63e99b3",
+    "chaptersWithPeople": 143,
     "zeroPersonReviews": 15,
-    "people": 8865,
+    "people": 8914,
     "totalCorpusChapters": 4099,
-    "latestStatusVerifiedAt": "2026-12-06T13:22:08.239578+00:00",
-    "latestObservationBasis": "Production site status still serves the recorded prior projection and 8865 people. The merged Beiqishu chapter is not counted pending exact deployment and native contribution verification."
+    "latestStatusVerifiedAt": "2026-12-06T13:52:28.900790+00:00",
+    "latestObservationBasis": "Canonical Cloudflare deployment revision, live certified-site status and exact protected-master verifier checked independently."
   },
   "beiqishu048": {
     "pr": 5780,
@@ -22,7 +22,7 @@
     "repairedWebsiteAndEbookPass": true,
     "ebookPeopleChecked": 62,
     "ci": "Exact protected merge candidate passed all checks. Live chapter verification remains required after deployment.",
-    "next": "When the exact master push gate is terminal, verify the successful protected archive, the matching Pages production deployment revision, and run the live verifier against its native contribution receipts.",
+    "next": "Retained compact workflow live acceptance verified. Authorize only the already approved untouched pilot through the coordinator after reservation checks; recheck actual protected inputs for follow-on releases.",
     "protectedRun": 46948691196,
     "latestGate": {
       "status": "completed",
@@ -68,7 +68,7 @@
       "bilingualMentionLinks": 323,
       "ebookVerified": true,
       "artifactId": 15647907077,
-      "liveVerified": false
+      "liveVerified": true
     },
     "mergedMaster": {
       "sha": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
@@ -786,6 +786,37 @@
       ],
       "comparison": "All website proof fields outside projection matched the protected PR build receipts. Both KDP contribution byte sets match. Scope inputs, identity counts and reviewed gate evidence match; the top level identity fingerprint, checkedAt and website projection differ. Require the exact master push projection for the live acceptance.",
       "coordinatorNotified": true
+    },
+    "independentLiveAcceptance": {
+      "verifiedAt": "2026-12-06T13:52:28.900790+00:00",
+      "master": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "providerDeployment": "dee96f08-979a-417a-b7cd-0fa073bf6bdd",
+      "productionDeployCompletedAt": "2026-12-06T13:50:10.761964Z",
+      "hostedDraftWorkflowRun": 47656393878,
+      "archiveSha256": "sha256:5af963784913903dfa86c87132fec3f3480c50fb92e3cbca76c1777d13d6f687",
+      "receiptArtifactId": 15990312576,
+      "verifierRevision": "7603d1ef012c6fb41525c379cf574df2ce238a92",
+      "verifierReportSha256": "60a12d64859f3be702d1e2d35fcf4877257174d2d9e7a4d55555c78223d59ecb",
+      "report": {
+        "projection": "sha256:fcc0603b38fa74a8a60dc6fddc3e92e85b26845880c3455356ce0aa8f63e99b3",
+        "searchEntries": 8914,
+        "expectedProfiles": 96,
+        "identityInputs": "sha256:8e5b00b62ebf8a1fb87b077c047fc36c147ff9e6eb5face2ce35389af4a89d2d",
+        "chapters": [
+          "/beiqishu/048",
+          "/shiji/051"
+        ],
+        "profiles": 96,
+        "verifiedMentionTargets": 591,
+        "retiredRedirects": 1092,
+        "liveContentVerified": true
+      },
+      "newlyLiveChapter": "beiqishu/048",
+      "reverifiedExistingChapter": "shiji/051",
+      "mergeToLiveSeconds": 2731.761964,
+      "deployRetryToLiveSeconds": 364.703437,
+      "priorOwnerHandoffPrToLiveSeconds": 1057561.761964,
+      "claimToReleaseDuration": "Exact original claim time is unavailable. The retained owner handoff-to-live interval is an observed lower bound, not inference time."
     }
   },
   "qingshigao026": {
@@ -1948,7 +1979,8 @@
       "changedContributionArtifact": 15990536258,
       "verifiedReceiptCount": 14,
       "prProjection": "sha256:6b3d92ee6ebac700ef5ada7ef52bdeab40b3f2f82049ebe39ad3f0b8db3d89a9",
-      "receiptAudit": "All 14 receipts are data qualified, private-ebook verified and share one website projection. PR remains open. Require the exact future master receipts and live provider deployment after the current release."
+      "receiptAudit": "All 14 receipts are data qualified, private-ebook verified and share one website projection. PR remains open. Require the exact future master receipts and live provider deployment after the current release.",
+      "next": "Previous retained release independently verified. Coordinator may proceed through the normal authorized release sequence on exact current base."
     }
   },
   "regression": {
