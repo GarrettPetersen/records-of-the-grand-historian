@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T21:08:18.990953+00:00",
+  "observedAt": "2026-12-06T21:10:16.399351+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -11910,6 +11910,22 @@
                 },
                 "coordinatorNotified": true,
                 "wholeChapterApproved": false
+              },
+              "r1243MetadataOnlyAndValidationCombinedOverlayRehearsal": {
+                "observedAt": "2026-12-06T21:10:16.399351+00:00",
+                "revision": 1243,
+                "validationPR": 5800,
+                "metadataOnlyPR": 5797,
+                "githubAtObservation": {
+                  "validation": "open and clean",
+                  "metadataOnly": "open and behind master"
+                },
+                "rehearsalConflicts": 1,
+                "resolution": "Preserve existing revision and offset fields in accessEvent; add metadataOnly marker for metadata-only read requests before the journal append.",
+                "isolatedChapterOwnerTestsPassed": 21,
+                "metadataOnlyHTTPRegressionPassed": true,
+                "sharedCheckoutServiceOrDraftChanged": false,
+                "coordinatorNotified": true
               }
             }
           }
