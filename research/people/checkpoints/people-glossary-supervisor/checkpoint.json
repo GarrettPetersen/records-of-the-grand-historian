@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:58:01.513111+00:00",
+  "observedAt": "2026-12-06T15:06:14.893386+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2588,6 +2588,50 @@
       "distinctUnits": 18,
       "coordinatorNotified": true,
       "use": "One bounded repair input with current unit evidence and exact pointers. No edits or approvals were applied."
+    },
+    "fullCoverageOwnerDraft": {
+      "observedAt": "2026-12-06T15:06:14.893386+00:00",
+      "revision": 151,
+      "status": "working",
+      "unitsCovered": 455,
+      "unitsTotal": 455,
+      "ownerRunId": "run-1e75a26d-083c-4a1f-b14b-78f4b5c1fa72",
+      "ownerRunStatus": "finished",
+      "ownerRunDurationMs": 135752,
+      "draftPeople": 141,
+      "draftClaims": 81,
+      "draftTranslationRepairs": 20,
+      "nativeInputMatchesSource": true,
+      "exactOccurrenceAudit": {
+        "count": 600,
+        "invalid": 4,
+        "units": [
+          "s0376",
+          "s0385",
+          "s0421",
+          "s0426"
+        ]
+      },
+      "downstreamValidationPreview": {
+        "errors": 1080,
+        "unaccountedScannerCandidates": 601,
+        "scannerCandidates": 1271,
+        "peopleMissingEvidenceBackedAttestation": 124,
+        "peopleWithoutMentionOrException": 7,
+        "approvalGranted": false,
+        "method": "Read-only native validation on an in-memory draft excluding the four malformed occurrence rows and setting progress flags for diagnostics only."
+      },
+      "providerAccounting": {
+        "reportedRuns": 10,
+        "totalTokens": 42998134,
+        "cacheReadTokens": 40659584,
+        "rawCostCents": 2947.83655,
+        "reportedChargedCents": 0,
+        "includedAllowanceUsed": null,
+        "unreconciledAuthorIds": 2
+      },
+      "notifiedCoordinator": true,
+      "nextAction": "Retain owner coverage; correct exact spans, candidate accounting, and source-backed attestation gaps before one independent final review. Check native requirements per source window earlier in future owner runs."
     }
   },
   "protectedBuildTiming": {
