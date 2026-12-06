@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T21:57:45.985453+00:00",
+  "observedAt": "2026-12-06T21:59:27.872061+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -16716,6 +16716,24 @@
       "publicNonemptyChapters": 144,
       "p156ScopedNonblockingAliasHandoffDelivered": true,
       "canonicalCertificationOrPublication": false
+    },
+    "r1404HostedRegistryEvidenceDepthDefect": {
+      "observedAt": "2026-12-06T21:59:27.872061+00:00",
+      "runId": 47706984733,
+      "sourceCommit": "52e5395ccceafda65f08482be34127992f60917b",
+      "projectionCommit": "5f95a8a0ffb6c3420797aefbd25dbf88509ebf2e",
+      "observedJobStatus": "in_progress",
+      "observedStep": "actions/checkout@v4",
+      "defect": "Branch-specific hosted workflow checks out depth 1, then requires HEAD^ to verify that only the workflow changed. The hosted evidence stage will fail this guard even if registry succeeds.",
+      "exactGitProbe": {
+        "depth1ParentResolutionFails": true,
+        "depth2ParentResolutionWorks": true,
+        "depth2WorkflowOnlyDiffPasses": true,
+        "depth2DataDiffEmpty": true
+      },
+      "coordinatorHandoffDelivered": true,
+      "recovery": "If before expensive build, use a replacement projection based on the exact native source commit and fetch-depth 2. If registry uploaded, preserve it and prepare only evidence in a separately hosted workflow that verifies the same source pin, registry checksums and branch-only workflow diff.",
+      "artifactReadyOrPublished": false
     }
   }
 }
