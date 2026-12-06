@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:23:09.433757+00:00",
+  "observedAt": "2026-12-06T22:25:18.655379+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -17753,6 +17753,374 @@
         "masterBuildStatus": "in_progress"
       },
       "jinshu074QualifiedOrLive": false
+    },
+    "r1405HighTokenNativeRunAudit": {
+      "observedAt": "2026-12-06T22:25:18.655379+00:00",
+      "method": "Rank 98 exact run totals, get timestamps for highest eight, then count scoped MCP access and accepted operations in each provider role/time window.",
+      "correlatedExactRunWindows": {
+        "inventory": 98,
+        "totalTokens": 479592678,
+        "topTokens": 156547759,
+        "share": 0.3264181589527937,
+        "top": [
+          {
+            "id": "run-b23b536c-fe61-49a6-a3be-50356229308d",
+            "role": "reviewer",
+            "started": "2026-12-06T16:31:48.113Z",
+            "ended": "2026-12-06T16:42:29.783Z",
+            "tokens": 40047707,
+            "cached": 38639360,
+            "output": 169501,
+            "access": {
+              "manifest": 27,
+              "read": 240,
+              "validate": 2,
+              "patch": 55,
+              "finding": 1,
+              "append": 5,
+              "remove": 5
+            },
+            "recorded": {
+              "patch": 40,
+              "finding": 1,
+              "append": 5,
+              "remove": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "draft:identity-review /",
+                "reads": 13
+              },
+              {
+                "route": "draft:date-report /",
+                "reads": 8
+              },
+              {
+                "route": "draft:identity-review/unitChecks",
+                "reads": 8
+              },
+              {
+                "route": "draft:editorial/proposals",
+                "reads": 4
+              }
+            ],
+            "acceptedRows": 71
+          },
+          {
+            "id": "run-6e5f8604-cae4-400d-a115-6e83003fa1f7",
+            "role": "owner",
+            "started": "2026-12-06T20:11:50.338Z",
+            "ended": "2026-12-06T20:23:15.895Z",
+            "tokens": 34307430,
+            "cached": 33262976,
+            "output": 79478,
+            "access": {
+              "manifest": 10,
+              "read": 265,
+              "append": 4,
+              "repair": 1,
+              "remove": 5,
+              "validate": 9,
+              "patch": 3,
+              "finish": 2,
+              "replace": 8
+            },
+            "recorded": {
+              "append": 3,
+              "repair": 1,
+              "remove": 3,
+              "patch": 2,
+              "replace": 7,
+              "finish": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "draft:extraction/surfaces",
+                "reads": 19
+              },
+              {
+                "route": "draft:native-validation /",
+                "reads": 18
+              },
+              {
+                "route": "draft:extraction/candidateDispositions",
+                "reads": 7
+              },
+              {
+                "route": "draft:extraction/input/unitDigests",
+                "reads": 6
+              }
+            ],
+            "acceptedRows": 85
+          },
+          {
+            "id": "run-2e90a6db-76b2-496c-a3e0-c2e591a0b4d1",
+            "role": "owner",
+            "started": "2026-12-06T19:35:44.217Z",
+            "ended": "2026-12-06T19:42:47.234Z",
+            "tokens": 20031786,
+            "cached": 19728000,
+            "output": 60735,
+            "access": {
+              "manifest": 5,
+              "read": 99,
+              "remove": 10,
+              "replace": 15,
+              "repair": 20,
+              "append": 22,
+              "validate": 12,
+              "patch": 6,
+              "finish": 1
+            },
+            "recorded": {
+              "remove": 8,
+              "replace": 11,
+              "repair": 19,
+              "append": 14,
+              "patch": 4,
+              "finish": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "draft:extraction/surfaces",
+                "reads": 12
+              },
+              {
+                "route": "draft:extraction/candidateDispositions",
+                "reads": 10
+              },
+              {
+                "route": "r923-consolidated-source-qa-owner-routing /",
+                "reads": 6
+              },
+              {
+                "route": "draft:extraction/claims",
+                "reads": 4
+              }
+            ],
+            "acceptedRows": 90
+          },
+          {
+            "id": "run-f627c8e5-8403-475a-ab52-d88e1f5e7d04",
+            "role": "reviewer",
+            "started": "2026-12-06T18:47:48.913Z",
+            "ended": "2026-12-06T18:52:29.920Z",
+            "tokens": 14197261,
+            "cached": 13959808,
+            "output": 38772,
+            "access": {
+              "manifest": 12,
+              "read": 113,
+              "replace": 1,
+              "patch": 3,
+              "finding": 3,
+              "append": 16,
+              "validate": 3,
+              "coverage": 1,
+              "remove": 1
+            },
+            "recorded": {
+              "replace": 1,
+              "patch": 3,
+              "finding": 2,
+              "append": 8,
+              "remove": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "draft:editorial/reviews/3/reviewer",
+                "reads": 4
+              },
+              {
+                "route": "draft:editorial/reviews/3/decisions",
+                "reads": 3
+              },
+              {
+                "route": "draft:date-report/reviewedUnits",
+                "reads": 3
+              },
+              {
+                "route": "r801-independent-current-delta-and-source-evidence/",
+                "reads": 2
+              }
+            ],
+            "acceptedRows": 44
+          },
+          {
+            "id": "run-9722c9cb-8162-47c5-84ec-1b5f4c63f9ea",
+            "role": "owner",
+            "started": "2026-12-06T15:21:34.848Z",
+            "ended": "2026-12-06T15:27:15.344Z",
+            "tokens": 13154146,
+            "cached": 12918016,
+            "output": 53387,
+            "access": {
+              "read": 166,
+              "manifest": 4,
+              "remove": 6,
+              "repair": 16,
+              "replace": 4,
+              "patch": 182,
+              "append": 4,
+              "validate": 2,
+              "finding": 2
+            },
+            "recorded": {
+              "remove": 2,
+              "repair": 7,
+              "replace": 2,
+              "patch": 50,
+              "append": 1,
+              "finding": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "r229-chronology-source-and-editable-rows /",
+                "reads": 4
+              },
+              {
+                "route": "r229-closure-chronology-01 /",
+                "reads": 2
+              },
+              {
+                "route": "r229-editorial-and-missing-occurrences /",
+                "reads": 2
+              },
+              {
+                "route": "r229-closure-native-errors-01 /",
+                "reads": 2
+              }
+            ],
+            "acceptedRows": 6
+          },
+          {
+            "id": "run-f8f661a3-698b-4f4c-8392-d7e5ef73baa8",
+            "role": "reviewer",
+            "started": "2026-12-06T20:55:47.297Z",
+            "ended": "2026-12-06T21:02:40.567Z",
+            "tokens": 12433108,
+            "cached": 12092160,
+            "output": 75059,
+            "access": {
+              "read": 33,
+              "manifest": 17,
+              "replace": 1,
+              "patch": 2,
+              "append": 14,
+              "finding": 5
+            },
+            "recorded": {
+              "replace": 1,
+              "patch": 1,
+              "append": 13,
+              "finding": 2
+            },
+            "topReadRoutes": [
+              {
+                "route": "r1208-current-grouped-native-identity-inventory/compactPages/0",
+                "reads": 3
+              },
+              {
+                "route": "r1208-current-grouped-native-identity-inventory/compactPages/1",
+                "reads": 3
+              },
+              {
+                "route": "r1208-current-grouped-native-identity-inventory/compactPages/2",
+                "reads": 3
+              },
+              {
+                "route": "r1208-current-grouped-native-identity-inventory/compactPages/3",
+                "reads": 3
+              }
+            ],
+            "acceptedRows": 257
+          },
+          {
+            "id": "run-883dc5e7-7107-4b8c-a1d7-c54c3d261d71",
+            "role": "reviewer",
+            "started": "2026-12-06T21:33:22.459Z",
+            "ended": "2026-12-06T21:39:07.302Z",
+            "tokens": 11313037,
+            "cached": 11060992,
+            "output": 69652,
+            "access": {
+              "manifest": 14,
+              "read": 4,
+              "append": 11,
+              "finding": 2
+            },
+            "recorded": {
+              "append": 11,
+              "finding": 1
+            },
+            "topReadRoutes": [
+              {
+                "route": "r1311-current-grouped-native-identity-inventory/compactPages/0",
+                "reads": 1
+              },
+              {
+                "route": "r1311-current-grouped-native-identity-inventory/compactPages/1",
+                "reads": 1
+              },
+              {
+                "route": "r1311-current-grouped-native-identity-inventory/compactPages/2",
+                "reads": 1
+              },
+              {
+                "route": "r1311-current-grouped-native-identity-inventory/compactPages/3",
+                "reads": 1
+              }
+            ],
+            "acceptedRows": 289
+          },
+          {
+            "id": "run-15cfc1bd-19da-4284-8470-7683b8b0155a",
+            "role": "reviewer",
+            "started": "2026-12-06T18:10:10.471Z",
+            "ended": "2026-12-06T18:14:55.460Z",
+            "tokens": 11063284,
+            "cached": 10729984,
+            "output": 62692,
+            "access": {
+              "manifest": 7,
+              "read": 48,
+              "replace": 5,
+              "append": 13,
+              "repair": 6,
+              "coverage": 1
+            },
+            "recorded": {
+              "replace": 3,
+              "append": 13
+            },
+            "topReadRoutes": [
+              {
+                "route": "draft:date-report/itemChecks",
+                "reads": 9
+              },
+              {
+                "route": "r692-final-person-windows-with-source-qa /",
+                "reads": 2
+              },
+              {
+                "route": "r678-chronology-anchors-and-s0166-editorial-proposals /",
+                "reads": 2
+              },
+              {
+                "route": "draft:date-report/findings",
+                "reads": 2
+              }
+            ],
+            "acceptedRows": 118
+          }
+        ]
+      },
+      "coordinatorMeasureNextTrialHandoffDelivered": true,
+      "sdkObserved": "Installed @cursor/sdk 1.0.27 cloud send declarations expose envVars and no explicit history pruning control.",
+      "highestRunEvidence": "Provider recorded an inline-only append interface mismatch and first 32 date checks. Child call usage is outside the known two-agent exact total.",
+      "comparisonLimit": "Equal-scope edits have not been randomized. Observed repeated reads and cached prefix costs are separate measurement targets.",
+      "releasePR": 5801,
+      "shipVerified": false
     }
   }
 }
