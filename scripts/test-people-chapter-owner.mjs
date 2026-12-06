@@ -131,25 +131,6 @@ test('owner finish freezes candidate mutations while permitting bounded reads an
  assert.deepEqual(JSON.parse(chapterOperation(root,job.id,'owner','read',{artifact:'draft:extraction'}).text).claims,[]);
 });
 
-test('review report fields are saved atomically against one revision',t=>{
- const {root,job,dir}=fixture(t),jobFile=path.join(dir,'job.json'),report=path.join(dir,'identity-review.json');
- Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer'});
- fs.writeFileSync(jobFile,JSON.stringify(job));
- const first={key:'schemaVersion',add:true,after:1}, second={key:'unitChecks',add:true,after:[]};
- const send=(fields,revision=0,role='reviewer')=>chapterOperation(root,job.id,role,'patch-fields',{revision,target:'identity-review',fields});
- assert.throws(()=>send([first,second,first]),/duplicate patch field/);
- assert.throws(()=>send([first,{key:'summary',before:'stale',after:'new'}]),/exact-before/);
- assert.throws(()=>send([first,{key:'__proto__',add:true,after:{}}]),/safe non-root/);
- assert.throws(()=>send([first,{key:'summary',add:true}]),/requires an after value/);
- assert.deepEqual(JSON.parse(fs.readFileSync(report)),{});
- assert.equal(JSON.parse(fs.readFileSync(jobFile)).revision,0);
- assert.throws(()=>send([first],0,'owner'),/Role cannot|frozen/);
- assert.equal(send([first,second]).revision,1);
- assert.throws(()=>send([{key:'summary',add:true,after:'new'}]),/Stale/);
- assert.deepEqual(JSON.parse(fs.readFileSync(report)),{schemaVersion:1,unitChecks:[]});
- assert.equal(chapterOperation(root,job.id,'reviewer','append',{revision:1,target:'identity-review',pointer:'/unitChecks',expectedLength:0,records:[{id:'s0001'}]}).revision,2);
-});
-
 test('native contract pins cover actual publisher and approval dependencies',t=>{
  const {root,job,dir}=fixture(t),native=nativeFixture(root);
  fs.mkdirSync(path.join(native,'data/people/schema'),{recursive:true});
@@ -247,4 +228,23 @@ test('single-review and empty editorial hash views preserve native document shap
  const result=chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'});assert.deepEqual(result.editorialComponentHashes,[{index:0,documentHash:documentHash(document)}]);assert.equal(JSON.parse(result.text).reviewer.agentId,null);
  fs.writeFileSync(file,'{}');assert.deepEqual(chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'}).editorialComponentHashes,[]);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
+});
+
+test('review report fields are saved atomically against one revision',t=>{
+ const {root,job,dir}=fixture(t),jobFile=path.join(dir,'job.json'),report=path.join(dir,'identity-review.json');
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer'});
+ fs.writeFileSync(jobFile,JSON.stringify(job));
+ const first={key:'schemaVersion',add:true,after:1}, second={key:'unitChecks',add:true,after:[]};
+ const send=(fields,revision=0,role='reviewer')=>chapterOperation(root,job.id,role,'patch-fields',{revision,target:'identity-review',fields});
+ assert.throws(()=>send([first,second,first]),/duplicate patch field/);
+ assert.throws(()=>send([first,{key:'summary',before:'stale',after:'new'}]),/exact-before/);
+ assert.throws(()=>send([first,{key:'__proto__',add:true,after:{}}]),/safe non-root/);
+ assert.throws(()=>send([first,{key:'summary',add:true}]),/requires an after value/);
+ assert.deepEqual(JSON.parse(fs.readFileSync(report)),{});
+ assert.equal(JSON.parse(fs.readFileSync(jobFile)).revision,0);
+ assert.throws(()=>send([first],0,'owner'),/Role cannot|frozen/);
+ assert.equal(send([first,second]).revision,1);
+ assert.throws(()=>send([{key:'summary',add:true,after:'new'}]),/Stale/);
+ assert.deepEqual(JSON.parse(fs.readFileSync(report)),{schemaVersion:1,unitChecks:[]});
+ assert.equal(chapterOperation(root,job.id,'reviewer','append',{revision:1,target:'identity-review',pointer:'/unitChecks',expectedLength:0,records:[{id:'s0001'}]}).revision,2);
 });
