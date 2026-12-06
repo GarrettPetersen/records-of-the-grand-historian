@@ -22,7 +22,7 @@ test('scoped reviewer writes exact identity contract metadata from the current s
   const contract = {id:'s0001',sourceHash:digest('桓彝'),englishHash:digest('Huan Yi'),literalHash:digest('Huan Yi'),mentions:['jinshu:074:m0001']};
   const inventory = {kind:'scope-limited-source-grouped-native-identity-inventory',scope:'jinshu/074',
     sourceHash:digest(JSON.stringify(units)),extractionHash:digest(JSON.stringify(extraction)),
-    pages:[[{unitChecks:[contract]}]],counts:{unitChecks:1}};
+    pages:[[{unitChecks:[{...contract,routing:{evidenceUnits:['s0001']}}]}]],counts:{unitChecks:1}};
   const inventoryBytes = JSON.stringify(inventory);
   write('source', source);
   write('extraction', extraction);

@@ -67,7 +67,8 @@ export function prepareChapterIdentityAppend(root, id, role, args) {
       }
     }
     seen.add(id);
-    return { ...contract, verdict, reason, evidence };
+    const { routing: _routing, ...native } = contract;
+    return { ...native, verdict, reason, evidence };
   });
 
   return { revision: args.revision, target: 'identity-review', pointer: '/' + args.field, expectedLength: args.expectedLength, records };
