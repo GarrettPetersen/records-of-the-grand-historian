@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T22:43:11.435281+00:00",
+  "observedAt": "2026-12-06T22:44:43.643520+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -19261,6 +19261,47 @@
       "receiptSha256": "sha256:3136fe6ec4de2623756a2aaf25c80a282ae5fc97b43f0ab4719bbc78bc65dbee",
       "verified": "Exact successful protected master push, exact artifact size and digest, strict scoped zip entry, receipt byte equality with prior live verification input. Pull-request build 47709444420 was rejected before any artifact download.",
       "shellReceiptReader": "python3 - 47657719562 b2c5afc9558b13248895ae0b60a0e94818d5c085 qingshigao 026 <<'PY'\nimport hashlib, io, json, re, subprocess, sys, zipfile\nrun_id, revision, book, chapter = sys.argv[1:]\nassert re.fullmatch(r'[0-9]+', run_id) and re.fullmatch(r'[a-f0-9]{40}', revision)\nassert re.fullmatch(r'[a-z0-9_\\-]+', book) and re.fullmatch(r'[0-9]{3}', chapter)\nname = 'GarrettPetersen/records-of-the-grand-historian'\nrepo = 'repos/'+name\ndef api(path):\n    return json.loads(subprocess.check_output(['gh','api',repo+'/'+path]))\nroute = 'actions/runs/'+run_id\nrun = api(route)\nassert (str(run['id']),run['head_sha'],run['path'],run['event'],run['head_branch'],run['repository']['full_name'],run['status'],run['conclusion']) == (\n    run_id,revision,'.github/workflows/master-build-gate.yml','push','master',name,'completed','success'), 'Expected a successful protected push of exact master SHA'\nlisting=api(route+'/artifacts')\nassert listing['total_count']==len(listing['artifacts']), 'Incomplete artifact list'\nmatches=[a for a in listing['artifacts'] if a['name']=='changed-people-chapter-contributions' and not a['expired']]\nassert len(matches)==1, 'Expected exactly one changed-chapter contribution archive'\n[a]=matches\nlimit=8*1024*1024\nassert 0<a['size_in_bytes']<=limit and re.fullmatch(r'sha256:[a-f0-9]{64}',a.get('digest','')), 'Artifact lacks bounded size or SHA-256'\nwith subprocess.Popen(['gh','api',repo+'/actions/artifacts/'+str(a['id'])+'/zip'],stdout=subprocess.PIPE) as p:\n    raw=p.stdout.read(limit+1)\n    if len(raw)>limit:p.kill()\n    assert p.wait()==0 and len(raw)==a['size_in_bytes'], 'Archive download length mismatch'\nassert 'sha256:'+hashlib.sha256(raw).hexdigest()==a['digest'], 'Archive SHA-256 mismatch'\nwith zipfile.ZipFile(io.BytesIO(raw)) as z:\n    target=book+'-'+chapter+'/qualification-and-contribution.json'\n    entries=[i for i in z.infolist() if i.filename==target]\n    assert len(entries)==1 and 0<entries[0].file_size<=512*1024, 'Missing or oversized scoped receipt'\n    receipt=z.read(entries[0])\nreport=json.loads(receipt)\nassert report['scope']=={'book':book,'chapter':chapter} and report['dataQualified'] and report['ebookContribution']['verified'], 'Missing scoped website and ebook qualification'\nassert report['websiteContribution']['pages'] and report['websiteContribution']['projection'], 'Missing protected website page seals'\nsys.stdout.buffer.write(receipt)\nPY"
+    },
+    "beishi087NameAndCommandEvidenceDependencies": {
+      "strictAliasValidationPassed": true,
+      "dateClaimItemsUnchanged": true,
+      "dateRosterChanges": [
+        [
+          "p007",
+          [
+            "Cui Xian",
+            "崔暹",
+            "Cui Xian"
+          ]
+        ],
+        [
+          "p067",
+          [
+            "Cui Xian",
+            "崔暹",
+            "Cui Xian"
+          ]
+        ]
+      ],
+      "changedClaims": [
+        "beishi:087:c0025",
+        "beishi:087:c0225",
+        "beishi:087:c0227"
+      ],
+      "observedAt": "2026-12-06T22:44:43.643520+00:00",
+      "coordinatorHandoffDelivered": true,
+      "canonicalWrites": 0,
+      "scope": "Beishi 087, in-memory proposed source, surface, and display-name corrections",
+      "commandEvidence": {
+        "s0170": "武川鎮反，詔暹為都督，李崇討之。",
+        "s0171": "違崇節度，為賊所敗，單騎潛還。",
+        "appointmentClaim": "c1056",
+        "campaignClaimCitingOnlyS0170": "c1057",
+        "reciprocalClaimsAlreadyCitingBoth": [
+          "c1058",
+          "c1099"
+        ]
+      }
     }
   }
 }
