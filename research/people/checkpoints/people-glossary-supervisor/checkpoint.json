@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T15:16:44.590984+00:00",
+  "observedAt": "2026-12-06T15:22:23.476575+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2800,7 +2800,7 @@
     },
     "ownerWindowAuditTool": {
       "pr": 5790,
-      "head": "5d42443b6e682f2874c091e633d52c52c452b7da",
+      "head": "d8e036b095cc2e8d55db1621f2d274e0e953a345",
       "status": "open",
       "verified": [
         "one synthetic regression fixture",
@@ -2810,7 +2810,13 @@
       ],
       "approvalGranted": false,
       "coordinatorNotified": true,
-      "usage": "Run after the owner saves a source window. Review occurrence errors, overlaps, unaccounted candidates and conflicting exact-span dispositions before the owner moves on. Run the full native validator for attestation and approval."
+      "usage": "Run after the owner saves a source window. Review occurrence errors, overlaps, unaccounted candidates and conflicting exact-span dispositions before the owner moves on. Run the full native validator for attestation and approval.",
+      "nativeAttestationValueCheck": true,
+      "attestationReplay": [
+        "synthetic valid and invalid undated rows in two windows",
+        "five invalid attestation values at Jinshu 074 s0435–s0439"
+      ],
+      "note": "Uses the pinned native claim-vocabulary validator to detect invalid saved attestations. End-of-chapter validation still checks completeness and every approval gate."
     },
     "thirdClosurePassAudit": {
       "observedAt": "2026-12-06T15:16:44.590984+00:00",
@@ -2822,6 +2828,41 @@
       "ownerRunStatus": "finished",
       "jobStatus": "working",
       "independentReviewStarted": false,
+      "approvalGranted": false
+    },
+    "chronologyClosureAudit": {
+      "observedAt": "2026-12-06T15:22:23.476575+00:00",
+      "revision": 229,
+      "ownerRunId": "run-77e13391-2d09-4663-a15a-5882fbddba71",
+      "ownerRunStatus": "finished",
+      "ownerRunDurationMs": 214169,
+      "people": 148,
+      "attestations": 167,
+      "unaccountedCandidates": 379,
+      "linkedAliasConflicts": 7,
+      "invalidExplicitUndatedPayloads": 20,
+      "overlaps": 0,
+      "missingAttestationPeople": [
+        "p065"
+      ],
+      "previewNativeErrors": 447,
+      "p065": {
+        "name": "Huan Sheng",
+        "sourceUnit": "jinshu/074/s0147",
+        "terminusWitnesses": [
+          "jinshu/010/s0131",
+          "jinshu/010/s0160"
+        ],
+        "proposedBound": "on or before AD 404",
+        "proof": "Huan Zhen learned of Huan Sheng’s death in the seizure of Jiangling independently recorded in Yuanxing 3. The reference dates the report, allowing only a latest bound for the death.",
+        "inMemoryValidatorResult": {
+          "errorsBefore": 447,
+          "errorsAfter": 445,
+          "newErrors": 0
+        },
+        "nativeDateReviewStillRequired": true
+      },
+      "coordinatorNotified": true,
       "approvalGranted": false
     }
   },
