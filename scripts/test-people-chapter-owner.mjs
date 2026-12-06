@@ -305,3 +305,23 @@ test('surface batches reject invalid occurrence indices before persisting',t=>{
  assert.throws(()=>chapterOperation(root,job.id,'owner','patch',add),/surfaces\/2.*occurrence 3/u);
  assert.equal(chapterOperation(root,job.id,'owner','replace',{...replace,replacements:[{index:0,before:stale,after:['p001','personal-name','zh','甲',[['s0001',[0]]]]}]}).revision,2);
 });
+
+test('candidate disposition mutations reject invented labels before persisting',t=>{
+ const {root,job,dir}=fixture(t);
+ const target=path.join(dir,'extraction.json');
+ const valid=['not-person','office',[['cand_1234567890abcdef','An office title in the unit']]];
+ const wrong=['surface','p001',[['cand_abcdef1234567890','s0001',[0]]]];
+ fs.writeFileSync(target,JSON.stringify({schemaVersion:2,candidateDispositions:[]}));
+ const before=fs.readFileSync(target);
+ const append={revision:0,target:'extraction',pointer:'/candidateDispositions',expectedLength:0,records:[valid,wrong]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/candidateDispositions\/1.*Use \/surfaces/u);
+ assert.deepEqual(fs.readFileSync(target),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,records:[valid]}).revision,1);
+ const replace={revision:1,target:'extraction',pointer:'/candidateDispositions',expectedLength:1,replacements:[{index:0,before:valid,after:wrong}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',replace),/candidateDispositions\/0/u);
+ const patch={revision:1,target:'extraction',pointer:'/candidateDispositions/0/1',before:'office',after:'surface'};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',patch),/candidateDispositions\/0/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).candidateDispositions,[valid]);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,1);
+});

@@ -5,6 +5,7 @@ import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {spawnSync} from 'node:child_process';
 import {contentUnits,exactSpanAt,setTranslationField,writeJsonAtomic} from './people-content.mjs';
+import {formatSchemaErrors,getPeopleSchemaValidator} from './people-schema.mjs';
 
 export const digest = bytes => 'sha256:'+createHash('sha256').update(bytes).digest('hex');
 const need=(ok,message)=>{if(!ok)throw Error(message);};
@@ -161,13 +162,25 @@ function draftMentionErrors(candidate, source, selectedRows) {
  }
  return errors;
 }
-function requireExactMentionRows(dir,target,document,pointer,indices){
+function requireValidDraftRows(dir,target,document,pointer,indices){
  if(path.basename(target)!=='extraction.json'||document.schemaVersion!==2)return;
- const nestedRow=/^\/surfaces\/(0|[1-9]\d*)(?:\/|$)/u.exec(pointer);
- if(pointer!=='/surfaces'&&!nestedRow)return;
- const selectedRows=nestedRow?[Number(nestedRow[1])]:indices;
- const errors=draftMentionErrors(document,read(path.join(dir,'source.json')),selectedRows);
- need(errors.length===0,'Mention edit rejected. Occurrence is the zero-based match of the exact text within the unit. '+errors.slice(0,6).join('; '));
+ const match=/^\/(surfaces|candidateDispositions)(?:\/(0|[1-9]\d*)(?:\/|$)|$)/u.exec(pointer);
+ if(!match)return;
+ const [,collection,nestedIndex]=match;
+ need(Array.isArray(document[collection]),'Expected a compact '+collection+' array');
+ const rows=nestedIndex===undefined?(indices??document[collection].keys()):[Number(nestedIndex)];
+ if(collection==='surfaces'){
+  const errors=draftMentionErrors(document,read(path.join(dir,'source.json')),rows);
+  need(errors.length===0,'Mention edit rejected. Occurrence is the zero-based match of the exact text within the unit. '+errors.slice(0,6).join('; '));
+  return;
+ }
+ const validate=getPeopleSchemaValidator().getSchema('https://24histories.com/schema/people/compact-extraction-v2.json#/$defs/dispositionGroup');
+ need(validate,'Missing native compact disposition schema');
+ for(const index of rows){
+  if(validate(document.candidateDispositions[index]))continue;
+  const errors=formatSchemaErrors(validate.errors).slice(0,6).join('; ');
+  throw Error('Invalid candidate disposition /candidateDispositions/'+index+'. Use /surfaces for named person links. '+errors);
+ }
 }
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
@@ -269,7 +282,7 @@ console.log(JSON.stringify(report));`;
    need(Buffer.byteLength(JSON.stringify(r.after))<=48000,'Replacement too large');
   }
   for(const r of args.replacements)array[r.index]=r.after;
-  requireExactMentionRows(dir,target,document,args.pointer,args.replacements.map(r=>r.index));
+  requireValidDraftRows(dir,target,document,args.pointer,args.replacements.map(r=>r.index));
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='append'){
 
@@ -277,7 +290,7 @@ console.log(JSON.stringify(report));`;
   const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
   array.push(...args.records);
-  requireExactMentionRows(dir,target,document,args.pointer,args.records.map((_,index)=>args.expectedLength+index));
+  requireValidDraftRows(dir,target,document,args.pointer,args.records.map((_,index)=>args.expectedLength+index));
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='patch'){
   const target=draftWriteTarget(dir,role,args.target),document=read(target),keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
@@ -289,8 +302,8 @@ console.log(JSON.stringify(report));`;
   else need(Object.hasOwn(parent,key)&&isDeepStrictEqual(parent[key],args.before),'Patch exact-before mismatch');
   need(Buffer.byteLength(JSON.stringify(args.after))<=48000,'Patch too large; submit individual records');
   parent[key]=args.after;
-  const writePointer=keys[0]==='surfaces'&&keys.length===2?'/surfaces/'+key:args.pointer;
-  requireExactMentionRows(dir,target,document,writePointer);
+  const writePointer=key!==keys.at(-1)?args.pointer.slice(0,-1)+key:args.pointer;
+  requireValidDraftRows(dir,target,document,writePointer);
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
  }else if(operation==='repair'){
   need(role==='owner','Reviewer cannot author a repair');
