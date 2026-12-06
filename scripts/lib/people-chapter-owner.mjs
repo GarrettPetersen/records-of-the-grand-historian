@@ -105,6 +105,20 @@ function pointer(document,p){
  need(!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Unsafe JSON pointer');
  let value=document;for(const key of keys){need(value!==null&&typeof value==='object'&&Object.hasOwn(value,key),'Unknown pointer '+p);value=value[key];}return{keys,value};
 }
+
+function patchDraftField(document,args){
+ const keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
+ need(args.pointer?.startsWith('/')&&keys.length>0&&!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Use a safe non-root JSON pointer');
+ let parent=document;for(const key of keys.slice(0,-1)){need(parent&&Object.hasOwn(parent,key),'Unknown patch parent');parent=parent[key];}
+ let key=keys.at(-1);need(parent&&typeof parent==='object','Invalid patch parent');
+ if(args.add===true&&Array.isArray(parent)&&key==='-')key=String(parent.length);
+ if(args.add===true){need(!Object.hasOwn(parent,key),'Add would replace existing data');if(Array.isArray(parent))need(key===String(parent.length),'Only append to an array');}
+ else need(Object.hasOwn(parent,key)&&isDeepStrictEqual(parent[key],args.before),'Patch exact-before mismatch');
+ const replacement=JSON.stringify(args.after);
+ need(replacement!==undefined,'Patch requires an after value');
+ need(Buffer.byteLength(replacement)<=48000,'Patch too large; submit individual records');
+ parent[key]=args.after;
+}
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
@@ -199,18 +213,21 @@ console.log(JSON.stringify(report));`;
   const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
   array.push(...args.records);need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
- }else if(operation==='patch'){
-  const allowed=roleTargets[role];
-  need(allowed.includes(args.target),'Role cannot write that artifact');
-  const target=path.join(dir,args.target+'.json'),document=read(target),keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
-  need(args.pointer?.startsWith('/')&&keys.length>0&&!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Use a safe non-root JSON pointer');
-  let parent=document;for(const key of keys.slice(0,-1)){need(parent&&Object.hasOwn(parent,key),'Unknown patch parent');parent=parent[key];}
-  let key=keys.at(-1);need(parent&&typeof parent==='object','Invalid patch parent');
-  if(args.add===true&&Array.isArray(parent)&&key==='-')key=String(parent.length);
-  if(args.add===true){need(!Object.hasOwn(parent,key),'Add would replace existing data');if(Array.isArray(parent))need(key===String(parent.length),'Only append to an array');}
-  else need(Object.hasOwn(parent,key)&&isDeepStrictEqual(parent[key],args.before),'Patch exact-before mismatch');
-  need(Buffer.byteLength(JSON.stringify(args.after))<=48000,'Patch too large; submit individual records');
-  parent[key]=args.after;need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
+ }else if(operation==='patch'||operation==='patch-fields'){
+  need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
+  const target=path.join(dir,args.target+'.json'),document=read(target);
+  if(operation==='patch-fields'){
+   need(document&&typeof document==='object'&&!Array.isArray(document),'Top-level field patches require a draft object');
+   need(Array.isArray(args.fields)&&args.fields.length>0&&args.fields.length<=32,'Patch between one and 32 top-level fields');
+   const seen=new Set();
+   for(const field of args.fields){
+    need(field&&typeof field.key==='string'&&field.key.length>0&&!seen.has(field.key),'Invalid or duplicate patch field');
+    seen.add(field.key);
+    patchDraftField(document,{...field,pointer:'/'+field.key.replaceAll('~','~0').replaceAll('/','~1')});
+   }
+  }else patchDraftField(document,args);
+  need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');
+  writeJsonAtomic(target,document);
  }else if(operation==='repair'){
   need(role==='owner','Reviewer cannot author a repair');
   need(args.reason?.trim()&&['idiomatic','literal'].includes(args.field),'Repair needs idiomatic/literal field and source reason');
