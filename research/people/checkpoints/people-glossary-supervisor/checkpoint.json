@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T21:39:52.377866+00:00",
+  "observedAt": "2026-12-06T21:42:05.060984+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -15686,6 +15686,60 @@
       ],
       "englishCorrectionsRoutedForBothFieldsAtS0421": true,
       "articleCompleteOrPublished": false
+    },
+    "r1324ShortNameCollisionScreenTrial": {
+      "observedAt": "2026-12-06T21:42:05.060984+00:00",
+      "draftResult": {
+        "revision": 1324,
+        "flagged": [
+          {
+            "id": "jinshu:074:m0942",
+            "unit": "s0397",
+            "en": "Yin",
+            "own": "p027",
+            "candidate": {
+              "id": "p132",
+              "zh": "仲堪"
+            },
+            "chinese": "頃之，玄破仲堪、佺期，詔以修為征虜將軍、江州刺史。"
+          }
+        ]
+      },
+      "publishedControls": [
+        {
+          "chapter": "032",
+          "flagged": []
+        },
+        {
+          "chapter": "053",
+          "flagged": []
+        },
+        {
+          "chapter": "083",
+          "flagged": []
+        }
+      ],
+      "readOnlyReplayCommand": "node --input-type=module <<'JS'\nimport fs from 'node:fs';\nimport {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';\nimport {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';\nimport {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';\nconst d='data/people/generated/chapter-owners/jinshu-074-ab01fbad0739/';\nconst r=n=>JSON.parse(fs.readFileSync(d+n+'.json'));\nconst p=buildPeopleExtractionPacket('jinshu','074',{chapterData:r('source'),properNounMatcher:loadProperNounMatcher()});\nconst compact=r('extraction'), e=validateCompactPeopleExtraction(compact,p,{strictAliasDispositions:true}).normalized;\nconst units=new Map(p.units.map(x=>[x.id,x]));\nconst local=id=>id.split(':').at(-1);\nconst tokens=s=>s?.toLocaleLowerCase('en').match(/[\\p{L}\\p{M}]+/gu)??[];\nconst zh=new Map(compact.people.map(x=>[x[0],new Set([x[1][1]].filter(Boolean))]));\nconst enByToken=new Map();\nfor(const person of compact.people){\n const parts=tokens(person[1][0]);\n if(parts.length<2)continue;\n for(const token of parts.filter(x=>x.length>=3)){\n  if(!enByToken.has(token))enByToken.set(token,new Set());\n  enByToken.get(token).add(person[0]);\n }\n}\nfor(const mention of e.mentions){\n if(mention.kind!=='personal-name')continue;\n const forms=zh.get(local(mention.person));\n for(const span of mention.spans.zh)forms.add(span.exact);\n}\nconst flagged=[];\nfor(const m of e.mentions){\n if(m.kind!=='personal-name'||!m.spans.en.length||m.spans.zh.length)continue;\n const u=units.get(m.unit.id), own=local(m.person);\n if([...zh.get(own)].some(name=>u.zh.includes(name)))continue;\n for(const span of m.spans.en){\n  const ts=tokens(span.exact);\n  if(ts.length!==1)continue;\n  const others=[...enByToken.get(ts[0])??[]].filter(id=>id!==own).flatMap(id=>{\n   const matches=[...zh.get(id)].filter(name=>[...name].length>=2&&u.zh.includes(name)).sort((a,b)=>b.length-a.length);\n   return matches.length?[{id,zh:matches[0]}]:[];\n  });\n  if(others.length!==1)continue;\n  flagged.push({id:m.id,unit:u.id,en:span.exact,own,candidate:others[0],chinese:u.zh.slice(0,140)});\n }\n}\nconsole.log(JSON.stringify({revision:r('job').revision,flagged}));\nJS",
+      "positiveFixtureScope": {
+        "sourceBytes": "sha256:3273c2c614b787b5522b001f4596e3509d1d0798cccd58f06c3453e22f0d649a",
+        "extractionBytes": "sha256:dd1513854cb703fa3df2900e81ee94ec2de5251f2117a9d4eff37013e46104d3"
+      },
+      "detectedIssueAgreesWithIndependentVerdict": true,
+      "noControlsFlagged": true,
+      "handoffDelivered": true,
+      "closingRepair": {
+        "ownerRunId": "run-1c158a39-357f-4977-8614-f70cad8049b7",
+        "verifiedProviderStatus": "running",
+        "assignmentSourceUnits": 11,
+        "sealedCompactPageBytes": [
+          6997,
+          7866,
+          1920,
+          11826,
+          1486
+        ]
+      },
+      "productionScreenAdopted": false
     }
   }
 }
