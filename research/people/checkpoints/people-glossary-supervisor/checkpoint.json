@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:57:54.674487+00:00",
+  "observedAt": "2026-12-06T13:58:40.481907+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2110,8 +2110,8 @@
     ],
     "sourceRevision": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
     "inspectedLegacyLedger": "9612b192b2fabb6f5221b0b67e2868b0a578875f",
-    "claimVerified": false,
-    "dispatched": false,
+    "claimVerified": true,
+    "dispatched": true,
     "eligibilityBasis": "No tracked extraction, date audit, identity review, or editorial decision at the pinned master; no entry found in the inspected legacy queue. Source has complete literal and idiomatic fields and a named biography heading. Confirm current hosted reservations and retained work with the production coordinator before claim.",
     "sourcePageManifest": "research/people/checkpoints/people-glossary-supervisor/jinshu074-source-pages.json",
     "priorGeneralEditorialPRs": [
@@ -2173,7 +2173,28 @@
       "offlineTestsPassed": 4,
       "command": "node scripts/reconcile-people-cursor-usage.mjs --fresh-job PATH/TO/job.json",
       "bounds": "Fresh unstarted chapter jobs with dedicated Cursor agents only. Retained or shared runs require explicit bindings. Compare latest dispatch receipts against provider run lists and reconcile every reported run, including earlier turns and retries. Unreported usage and included allowance remain unknown.",
-      "adoption": "Tooling PR under protected CI; read-only use does not require waiting for merge if the coordinator uses the pinned audit code and normal resource guard."
+      "adoption": "Tooling PR under protected CI; read-only use does not require waiting for merge if the coordinator uses the pinned audit code and normal resource guard.",
+      "firstRealJobVerification": "Ran pinned CLI on current active Jinshu 074 job; exact owner usage row resolved. No reviewer dispatched yet."
+    },
+    "productionOwner": {
+      "jobId": "jinshu-074-ab01fbad0739",
+      "sourceRevision": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
+      "ledgerRevision": "540609434df3674d5dd176f2fa512c95d0e6b7b0",
+      "claimedAt": "2026-12-06T13:57:17.576Z",
+      "agentId": "bc-0d05fa0e-7808-4ba6-a925-24d9faade846",
+      "runId": "run-08510539-5bdd-4856-b38d-24e38d27da41",
+      "startedAt": "2026-12-06T13:58:10.245Z",
+      "cursorRunStatus": "running",
+      "sourceUnits": 455,
+      "coveredUnitsObserved": 0,
+      "admission": "Prepared as unstarted-private-draft. Canonical extraction, editorial and chronology hashes were absent at dispatch.",
+      "firstProviderUsageSample": {
+        "providerReportedTokens": 43466,
+        "rawCostCents": 6.6822,
+        "chargedCents": 0,
+        "includedAllowance": null,
+        "completeRun": false
+      }
     }
   },
   "protectedBuildTiming": {
