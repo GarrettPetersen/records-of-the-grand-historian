@@ -1,54 +1,47 @@
-name: Prepare verified Pages deployment draft
-run-name: Prepare Pages deployment from a protected master build
+name: Verify exact Qingshigao 026 Pages archive
 on:
   workflow_dispatch:
-    inputs:
-      master_build_run:
-        description: Successful master-build workflow run ID
-        required: true
-        type: string
-
-concurrency:
-  group: pages-deployment-draft-${{ github.sha }}
-  cancel-in-progress: false
-
 permissions:
   actions: read
-  contents: write
-
+  contents: read
 jobs:
-  draft:
-    if: ${{ github.ref == 'refs/heads/master' }}
+  archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     env:
-      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
       GH_TOKEN: ${{ github.token }}
+      TARGET: b2c5afc9558b13248895ae0b60a0e94818d5c085
+      RUN: '47657719562'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
-
-      - name: Verify the hosted artifact from the protected master push
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify archive and compare all fourteen affected chapter receipts
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 .github/scripts/consume-verified-pages-output.py \
-            --revision "$GITHUB_SHA" --workflow-run "$MASTER_BUILD_RUN" \
-            --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
-      - name: Retain assets in one exact draft release for the coordinator
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/draft-verified-pages-archive.py \
-            --bundle "$RUNNER_TEMP/verified-pages" --transfer "$RUNNER_TEMP/transfer-receipt.json" \
-            > "$RUNNER_TEMP/pages-draft-receipt.json"
-          cat "$RUNNER_TEMP/pages-draft-receipt.json"
+          work="$RUNNER_TEMP/qingshigao026-pages-audit"
+          mkdir "$work"
+          cp .github/people-preflight/qingshigao026-pages-archive/*.py .github/people-preflight/qingshigao026-pages-archive/*.mjs "$work"
+          cd "$work"
+          npm install --no-audit --no-fund --save-exact cheerio@1.1.2
+          curl --fail --silent --show-error --proto "=https" https://24histories.com/data/people/site-status.json > baseline.json
+          python3 "$GITHUB_WORKSPACE/.github/scripts/consume-verified-pages-output.py" --revision "$TARGET" --workflow-run "$RUN" --out "$RUNNER_TEMP/verified" > transfer.json
+          python3 audit.py "$RUNNER_TEMP/verified" baseline.json sample > archive-audit.json
+          for scope in chenshu-030 hanshu-091 nanqishu-060 qingshigao-026 qingshigao-027 qingshigao-047 qingshigao-300 qingshigao-377 qingshigao-378 qingshigao-391 shiji-051 shiji-084 shiji-098 shiji-115; do
+            node check-links.mjs archive-audit.json sample "$scope" | tee -a scope-links.jsonl
+          done
+          cat archive-audit.json
       - uses: actions/upload-artifact@v4
         with:
-          name: exact-pages-draft-receipt
+          name: qingshigao026-exact-pages-audit
           path: |
-            ${{ runner.temp }}/pages-draft-receipt.json
-            ${{ runner.temp }}/transfer-receipt.json
+            ${{ runner.temp }}/qingshigao026-pages-audit/transfer.json
+            ${{ runner.temp }}/qingshigao026-pages-audit/archive-audit.json
+            ${{ runner.temp }}/qingshigao026-pages-audit/scope-links.jsonl
+            ${{ runner.temp }}/qingshigao026-pages-audit/sample/qingshigao-026/qualification-and-contribution.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
