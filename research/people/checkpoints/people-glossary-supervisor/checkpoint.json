@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T14:16:38.284771+00:00",
+  "observedAt": "2026-12-06T14:19:35.354398+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2286,7 +2286,7 @@
     },
     "boundedSourcePageTool": {
       "pr": 5789,
-      "revision": "79d4f06d00f472527a0edbe4ee0531327e5d3d16",
+      "revision": "898a9d936d8b9b41ef65d51a950c88b7b755554f",
       "measuredPayload": {
         "pages": 29,
         "units": 455,
@@ -2296,7 +2296,8 @@
       },
       "validation": "New targeted test checks all unit and candidate bindings and fails on sealed-packet changes. Read-only replay of the active pilot packet exactly reproduced every Chinese/literal/idiomatic field and every candidate ID, language, span and occurrence.",
       "adoption": "Open tooling PR. Existing pilot runtime was not changed. Coordinate the overlapping access-log work and activate only at an idle boundary.",
-      "focusedTestsPassed": 5
+      "focusedTestsPassed": 5,
+      "earlyDraftMentionPreflight": "Checked before the normal native validator; it cannot grant approval. Five focused tests passed including incomplete coverage, compact paging, target guidance and native seal enforcement."
     },
     "firstRecordedToolBlocker": {
       "revision": 32,
@@ -2378,6 +2379,42 @@
         ],
         "coordinatorNotified": true
       }
+    },
+    "exactDraftMentionAudit": {
+      "report": {
+        "scope": "jinshu/074",
+        "revision": 55,
+        "sourceSha256": "sha256:edd00b4a10fbd75b0cbe90713ba32c7d3b42a3939dcb2c9eae7f777ee472f411",
+        "extractionSha256": "sha256:8ac2178b0942239d0cef724dd911d281a1192f8c476ecd2f7daffab8c9557fcf",
+        "errors": [
+          "Draft mention /surfaces/0 has no exact zh match at s0006 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0009 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0012 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0017 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0022 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0047 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0048 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/0 has no exact zh match at s0052 for \"桓彝\" occurrence 0",
+          "Draft mention /surfaces/1 has no exact en match at s0006 for \"Huan Yi\" occurrence 0",
+          "Draft mention /surfaces/1 has no exact en match at s0009 for \"Huan Yi\" occurrence 0",
+          "Draft mention /surfaces/1 has no exact en match at s0052 for \"Huan Yi\" occurrence 0",
+          "Draft mention /surfaces/12 has no exact zh match at s0010 for \"周顗\" occurrence 0",
+          "Draft mention /surfaces/18 has no exact zh match at s0016 for \"徐寧\" occurrence 0",
+          "Draft mention /surfaces/27 has no exact zh match at s0052 for \"韓晃\" occurrence 0",
+          "Draft mention /surfaces/29 has no exact zh match at s0065 for \"桓雲\" occurrence 0",
+          "Draft mention /surfaces/31 has no exact zh match at s0063 for \"桓溫\" occurrence 0",
+          "Draft mention /surfaces/32 has no exact en match at s0063 for \"Huan Wen\" occurrence 0",
+          "Draft mention /surfaces/48 has no exact zh match at s0008 for \"許劭\" occurrence 0",
+          "Draft mention /surfaces/49 has no exact zh match at s0008 for \"郭泰\" occurrence 0",
+          "Draft mention /surfaces/67 has no exact zh match at s0052 for \"彝\" occurrence 0",
+          "Draft mention /surfaces/87 has no exact en match at s0117 for \"Fu Jian\" occurrence 0",
+          "Draft mention /surfaces/88 has no exact zh match at s0098 for \"苻堅\" occurrence 0",
+          "Draft mention /surfaces/88 has no exact zh match at s0105 for \"苻堅\" occurrence 0"
+        ]
+      },
+      "count": 23,
+      "coordinatorNotified": true,
+      "boundary": "Private exact-snapshot fixture replay; active job and MCP service were not changed."
     }
   },
   "protectedBuildTiming": {
