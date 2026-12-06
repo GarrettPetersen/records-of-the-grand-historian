@@ -68,3 +68,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Prepare native accepted Jinshu 074 reviewer evidence
+        if: steps.existing.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "52e5395ccceafda65f08482be34127992f60917b"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/people-registry-build.yml"
+          test "$(git diff --name-only HEAD^ HEAD -- data)" = ""
+          node scripts/prepare-people-chapter-identity.mjs --book jinshu --chapter 074 --registry "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" --source-revision "$GITHUB_SHA" --out "$RUNNER_TEMP/jinshu074-canonical-evidence"
+          cd "$RUNNER_TEMP/jinshu074-canonical-evidence"
+          sha256sum ./*.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: steps.existing.outputs.exists != 'true'
+        with:
+          name: jinshu074-native-accepted-identity-evidence
+          path: ${{ runner.temp }}/jinshu074-canonical-evidence/
+          if-no-files-found: error
+          retention-days: 7
