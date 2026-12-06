@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:55:12.232891+00:00",
+  "observedAt": "2026-12-06T13:57:54.674487+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -2166,6 +2166,14 @@
       "newMaster": "b2c5afc9558b13248895ae0b60a0e94818d5c085",
       "reservationStillOwnedByCoordinator": true,
       "coordinatorNotified": true
+    },
+    "cursorAccountingTool": {
+      "pr": 5788,
+      "head": "de78957881097c4b9c2bcc5814b07d1ed7d8c162",
+      "offlineTestsPassed": 4,
+      "command": "node scripts/reconcile-people-cursor-usage.mjs --fresh-job PATH/TO/job.json",
+      "bounds": "Fresh unstarted chapter jobs with dedicated Cursor agents only. Retained or shared runs require explicit bindings. Compare latest dispatch receipts against provider run lists and reconcile every reported run, including earlier turns and retries. Unreported usage and included allowance remain unknown.",
+      "adoption": "Tooling PR under protected CI; read-only use does not require waiting for merge if the coordinator uses the pinned audit code and normal resource guard."
     }
   },
   "protectedBuildTiming": {
