@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-06T13:02:46.348149+00:00",
+  "observedAt": "2026-12-06T13:17:53.744673+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a22637-e313-7921-bd37-cd1a73e18659",
@@ -13,7 +13,8 @@
     "zeroPersonReviews": 15,
     "people": 8865,
     "totalCorpusChapters": 4099,
-    "latestStatusVerifiedAt": "2026-12-02T20:56:37.753596+00:00"
+    "latestStatusVerifiedAt": "2026-12-06T13:17:53.744673+00:00",
+    "latestObservationBasis": "Production site status still serves the recorded prior projection and 8865 people. The merged Beiqishu chapter is not counted pending exact deployment and native contribution verification."
   },
   "beiqishu048": {
     "pr": 5780,
@@ -21,7 +22,7 @@
     "repairedWebsiteAndEbookPass": true,
     "ebookPeopleChecked": 62,
     "ci": "Exact protected merge candidate passed all checks. Live chapter verification remains required after deployment.",
-    "next": "Verify protected CI on this exact revision, then independently verify live chapter contribution after release.",
+    "next": "When the exact master push gate is terminal, verify the successful protected archive, the matching Pages production deployment revision, and run the live verifier against its native contribution receipts.",
     "protectedRun": 46948691196,
     "latestGate": {
       "status": "completed",
@@ -29,7 +30,7 @@
       "fullBuildStartedAt": "2026-12-02T19:21:59Z",
       "conclusion": "success",
       "artifactId": 15647907077,
-      "merged": false
+      "merged": true
     },
     "syncReadiness": {
       "base": "6045fd7af8d7fc711e51da285a26f7f27f0b9402",
@@ -68,6 +69,21 @@
       "ebookVerified": true,
       "artifactId": 15647907077,
       "liveVerified": false
+    },
+    "mergedMaster": {
+      "sha": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "at": "2026-12-06T13:04:39Z",
+      "tree": "ed52b327867a7d7ae2f80c2b1cdea21806bfeb95",
+      "matchesQualifiedPRHeadTree": true,
+      "protectedPushRun": 47652844464,
+      "pushRunObserved": "in_progress"
+    },
+    "releaseTimingAudit": {
+      "retainedOwnerHandoffPr": 5601,
+      "ownerHandoffPrOpenedAt": "2026-11-24T10:04:09Z",
+      "releasePrOpenedAt": "2026-12-02T16:41:42Z",
+      "mergeAt": "2026-12-06T13:04:39Z",
+      "basis": "GitHub timestamps. Earlier claim time and live acceptance remain open. Do not use PR timestamps as a substitute for claim-to-live duration or attribute elapsed hold time to inference."
     }
   },
   "qingshigao026": {
@@ -1214,6 +1230,13 @@
       "basis": "Cursor Agent.getUsage exact run IDs. The nine owner/reviewer runs reproduce the earlier aggregate on both tokens and provider raw cost. The focused independent collateral run and two original extractions are distinct. Includes every usage row returned for those chapter-scoped actors.",
       "includedAllowanceUsed": null,
       "unmeasured": "Original manual independent date audit and any additional actors not yet attributed. This is a lower bound and is not a live cost-per-chapter measurement before release."
+    },
+    "latestReleaseCandidate": {
+      "pr": 5786,
+      "head": "893989d4d914198981889fac1aef93bd950d4695",
+      "base": "bfa55a5ba6cd4b793fd5062f3d1bcf1059e8f742",
+      "protectedRun": 47652992689,
+      "statusObserved": "in_progress"
     }
   },
   "regression": {
