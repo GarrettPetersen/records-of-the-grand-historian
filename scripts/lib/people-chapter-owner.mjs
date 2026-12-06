@@ -109,7 +109,7 @@ export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
  need(!fs.existsSync(access)||fs.statSync(access).size<8*1024*1024,'Chapter access journal reached its bound; host reconciliation required');
- fs.appendFileSync(access,JSON.stringify({at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,artifact:args.artifact,pointer:args.pointer})+'\n',{mode:0o600});
+ fs.appendFileSync(access,JSON.stringify({at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,artifact:args.artifact,pointer:args.pointer,...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})})+'\n',{mode:0o600});
  if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
   instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
  if(operation==='read'){
@@ -131,9 +131,14 @@ export function chapterOperation(root,id,role,operation,args={}){
    fileInfo={file:target,bytes:bytes.length,sha256:item.sha256};
   }
   if(args.pointer!==undefined)value=pointer(value,args.pointer).value;
+  const metadata={...fileInfo,revision:job.revision,...(Array.isArray(value)?{arrayLength:value.length}:{})};
+  if(args.metadataOnly===true){
+   need(args.offset===undefined,'Omit offset for a metadata-only read');
+   return metadata;
+  }
   const text=typeof value==='string'?value:JSON.stringify(value,null,2),offset=args.offset??0;
   need(Number.isSafeInteger(offset)&&offset>=0&&offset<=text.length,'Invalid artifact offset');
-  return{...fileInfo,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
+  return{...metadata,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
  }
  if(operation==='validate'){
   const guard=spawnSync(process.execPath,['scripts/check-local-disk.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,PEOPLE_REPO_ROOT:root}});
@@ -182,7 +187,8 @@ console.log(JSON.stringify(report));`;
   need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
   need(Array.isArray(args.replacements)&&args.replacements.length>0&&args.replacements.length<=32,'Replace between one and 32 exact-before records');
   const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
-  need(Array.isArray(array)&&array.length===args.expectedLength,'Replacement array length changed; reconcile current draft');
+  need(Array.isArray(array),'Replacement target must be an array');
+  need(array.length===args.expectedLength,`Replacement array length changed. Use expectedLength ${array.length} at revision ${job.revision} after checking the current rows.`);
   const seen=new Set();
   for(const r of args.replacements){
    need(r&&isDeepStrictEqual(Object.keys(r).sort(),['after','before','index']),'Use exact replacement fields');
@@ -197,7 +203,8 @@ console.log(JSON.stringify(report));`;
   need(roleTargets[role]?.includes(args.target),'Role cannot write that artifact');
   need(Array.isArray(args.records)&&args.records.length>0&&args.records.length<=32,'Append between one and 32 reviewed records');
   const target=path.join(dir,args.target+'.json'),document=read(target),array=pointer(document,args.pointer).value;
-  need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
+  need(Array.isArray(array),'Append target must be an array');
+  need(array.length===args.expectedLength,`Append array length changed. Use expectedLength ${array.length} at revision ${job.revision} after checking the current rows.`);
   array.push(...args.records);need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='patch'){
   const allowed=roleTargets[role];

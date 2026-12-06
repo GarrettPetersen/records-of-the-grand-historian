@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {once} from 'node:events';
+import {createServer} from 'node:http';
+import {chapterMcpHandler} from './lib/people-chapter-mcp.mjs';
 import {spawnSync} from 'node:child_process';
 import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime} from './lib/people-chapter-owner.mjs';
 import {startGrokbotMcpServer} from './grokbot-mcp-server.mjs';
@@ -224,4 +226,41 @@ test('single-review and empty editorial hash views preserve native document shap
  const result=chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'});assert.deepEqual(result.editorialComponentHashes,[{index:0,documentHash:documentHash(document)}]);assert.equal(JSON.parse(result.text).reviewer.agentId,null);
  fs.writeFileSync(file,'{}');assert.deepEqual(chapterOperation(root,job.id,'owner','read',{artifact:'draft:editorial'}).editorialComponentHashes,[]);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
+});
+
+test('a metadata-only chapter read returns the real array cursor without report text',async t=>{
+ const {root,job,dir}=fixture(t);
+ const artifact='draft:extraction',pointer='/claims';
+ const records=Array.from({length:32},(_,i)=>['c'+i,'證'.repeat(600)]);
+ const result=chapterOperation(root,job.id,'owner','append',{revision:0,target:'extraction',pointer,expectedLength:0,records});
+ assert.equal(result.revision,1);
+ const token=fs.readFileSync(path.join(dir,'owner-token'),'utf8');
+ const server=createServer(chapterMcpHandler(root,job.id,'owner',token)).listen(0,'127.0.0.1');
+ t.after(()=>server.close());
+ await once(server,'listening');
+ const response=await fetch(`http://127.0.0.1:${server.address().port}`,{
+  method:'POST',
+  headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
+  body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'chapter_read',arguments:{artifact,pointer,metadataOnly:true}}}),
+ });
+ assert.equal(response.status,200);
+ const text=await response.text();
+ const data=text.split('\n').filter(line=>line.startsWith('data:')).at(-1);
+ const reply=JSON.parse(data?data.slice(5):text);
+ const cursor=JSON.parse(reply.result.content[0].text);
+ assert.equal(cursor.revision,1);
+ assert.equal(cursor.arrayLength,32);
+ assert.equal(Object.hasOwn(cursor,'text'),false);
+ assert.equal(Object.hasOwn(cursor,'nextOffset'),false);
+ assert.throws(()=>chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true,offset:0}),/Omit offset/);
+ const resultPage=chapterOperation(root,job.id,'owner','read',{artifact,pointer});
+ assert.equal(resultPage.arrayLength,32);
+ assert.equal(resultPage.nextOffset,16000);
+ const pageTwo=chapterOperation(root,job.id,'owner','read',{artifact,pointer,offset:resultPage.nextOffset});
+ assert.deepEqual(JSON.parse(resultPage.text+pageTwo.text),records);
+ const access=fs.readFileSync(path.join(dir,'access.jsonl'),'utf8').trim().split('\n').map(line=>JSON.parse(line));
+ assert(access.some(event=>event.operation==='read'&&event.metadataOnly===true));
+ const stale={revision:1,target:'extraction',pointer,expectedLength:13,records:[['wrong']]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',stale),/expectedLength 32 at revision 1/);
+ assert.equal(chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true}).arrayLength,32);
 });
