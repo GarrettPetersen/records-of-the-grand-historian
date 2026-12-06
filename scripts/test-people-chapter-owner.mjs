@@ -280,3 +280,28 @@ test('draft validation reports missing exact mentions even while coverage is inc
  assert.match(report.errors[1],/surfaces\/1.*s0001.*occurrence 1/u);
  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
 });
+
+test('surface batches reject invalid occurrence indices before persisting',t=>{
+ const {root,job,dir}=fixture(t);
+ const target=path.join(dir,'extraction.json');
+ const stale=['p001','personal-name','zh','乙',[['s0001',[0]]]];
+ const wrong=['p002','personal-name','en','A',[['s0001',[3]]]];
+ const valid=['p002','personal-name','en','A',[['s0001',[0]]]];
+ fs.writeFileSync(target,JSON.stringify({schemaVersion:2,surfaces:[stale]}));
+ const before=fs.readFileSync(target);
+ const append={revision:0,target:'extraction',pointer:'/surfaces',expectedLength:1,records:[valid,wrong]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/surfaces\/2.*occurrence 3/u);
+ assert.deepEqual(fs.readFileSync(target),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,records:[valid]}).revision,1);
+ const replace={revision:1,target:'extraction',pointer:'/surfaces',expectedLength:2,replacements:[{index:1,before:valid,after:wrong}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',replace),/surfaces\/1.*occurrence 3/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).surfaces,[stale,valid]);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,1);
+ const patch={revision:1,target:'extraction',pointer:'/surfaces/1/4/0/1/0',before:0,after:3};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',patch),/surfaces\/1.*occurrence 3/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).surfaces,[stale,valid]);
+ const add={revision:1,target:'extraction',pointer:'/surfaces/-',add:true,after:wrong};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',add),/surfaces\/2.*occurrence 3/u);
+ assert.equal(chapterOperation(root,job.id,'owner','replace',{...replace,replacements:[{index:0,before:stale,after:['p001','personal-name','zh','甲',[['s0001',[0]]]]}]}).revision,2);
+});

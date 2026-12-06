@@ -133,11 +133,13 @@ export function buildFreshSourcePage(packet, offset = 0) {
  return {offset,nextOffset:next<units.length?next:null,totalUnits:units.length,totalCandidates:candidates.length,
   candidateFields:['id','language','exact','occurrence','startCodePoint','endCodePoint'],units:page};
 }
-function draftMentionErrors(candidate, source) {
+function draftMentionErrors(candidate, source, selectedRows) {
  if(candidate?.schemaVersion!==2||!Array.isArray(candidate.surfaces))return [];
  const units=new Map(contentUnits(source).map(unit=>[unit.id,unit]));
  const errors=[];
- for(const [index,row] of candidate.surfaces.entries()){
+ const indices=selectedRows??candidate.surfaces.keys();
+ for(const index of indices){
+  const row=candidate.surfaces[index];
   if(!Array.isArray(row))continue;
   const [, ,language,exact,occurrences]=row;
   if(!['zh','en'].includes(language)||typeof exact!=='string'||!Array.isArray(occurrences))continue;
@@ -158,6 +160,14 @@ function draftMentionErrors(candidate, source) {
   }
  }
  return errors;
+}
+function requireExactMentionRows(dir,target,document,pointer,indices){
+ if(path.basename(target)!=='extraction.json'||document.schemaVersion!==2)return;
+ const nestedRow=/^\/surfaces\/(0|[1-9]\d*)(?:\/|$)/u.exec(pointer);
+ if(pointer!=='/surfaces'&&!nestedRow)return;
+ const selectedRows=nestedRow?[Number(nestedRow[1])]:indices;
+ const errors=draftMentionErrors(document,read(path.join(dir,'source.json')),selectedRows);
+ need(errors.length===0,'Mention edit rejected. Occurrence is the zero-based match of the exact text within the unit. '+errors.slice(0,6).join('; '));
 }
 export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
@@ -259,13 +269,16 @@ console.log(JSON.stringify(report));`;
    need(Buffer.byteLength(JSON.stringify(r.after))<=48000,'Replacement too large');
   }
   for(const r of args.replacements)array[r.index]=r.after;
+  requireExactMentionRows(dir,target,document,args.pointer,args.replacements.map(r=>r.index));
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='append'){
 
   need(Array.isArray(args.records)&&args.records.length>0&&args.records.length<=32,'Append between one and 32 reviewed records');
   const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
   need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
-  array.push(...args.records);need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
+  array.push(...args.records);
+  requireExactMentionRows(dir,target,document,args.pointer,args.records.map((_,index)=>args.expectedLength+index));
+  need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
  }else if(operation==='patch'){
   const target=draftWriteTarget(dir,role,args.target),document=read(target),keys=args.pointer===''?[]:args.pointer.slice(1).split('/').map(k=>k.replace(/~1/g,'/').replace(/~0/g,'~'));
   need(args.pointer?.startsWith('/')&&keys.length>0&&!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Use a safe non-root JSON pointer');
@@ -275,7 +288,10 @@ console.log(JSON.stringify(report));`;
   if(args.add===true){need(!Object.hasOwn(parent,key),'Add would replace existing data');if(Array.isArray(parent))need(key===String(parent.length),'Only append to an array');}
   else need(Object.hasOwn(parent,key)&&isDeepStrictEqual(parent[key],args.before),'Patch exact-before mismatch');
   need(Buffer.byteLength(JSON.stringify(args.after))<=48000,'Patch too large; submit individual records');
-  parent[key]=args.after;need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
+  parent[key]=args.after;
+  const writePointer=keys[0]==='surfaces'&&keys.length===2?'/surfaces/'+key:args.pointer;
+  requireExactMentionRows(dir,target,document,writePointer);
+  need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB; host must inspect');writeJsonAtomic(target,document);
  }else if(operation==='repair'){
   need(role==='owner','Reviewer cannot author a repair');
   need(args.reason?.trim()&&['idiomatic','literal'].includes(args.field),'Repair needs idiomatic/literal field and source reason');
