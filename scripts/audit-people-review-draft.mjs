@@ -94,17 +94,35 @@ async function audit(dir) {
   }
   const components = editorial.schemaVersion === 4 ? editorial.reviews : [editorial];
   let pendingEditorialRows = 0;
-  for (const component of components) {
+  const editorialOrder = new Map();
+  for (const [index, component] of components.entries()) {
     const unexpected = Object.keys(component.reviewer ?? {}).filter(key => !['kind', 'name', 'model', 'agentId', 'runId', 'completedAt'].includes(key));
     if (unexpected.length) issues.push({ field: 'editorial.reviewer', issue: 'unsupported-fields', fields: unexpected });
     for (const decision of component.decisions ?? []) {
       if (decision.decision === 'reject' && !decision.reason && !decision.sourceWitness) pendingEditorialRows++;
-      if (decision.decision !== 'accept') continue;
-      if (decision.after !== null) issues.push({ field: 'editorial.decisions', id: decision.repairId, issue: 'accept-after-must-be-null' });
+      if (!['accept', 'revise'].includes(decision.decision)) continue;
+      if (editorialOrder.has(decision.repairId)) issues.push({ field: 'editorial.decisions', id: decision.repairId, issue: 'duplicate-approval' });
+      editorialOrder.set(decision.repairId, index);
+      if (typeof decision.reason !== 'string' || decision.reason.trim().length < 10) {
+        issues.push({ field: 'editorial.decisions', id: decision.repairId, issue: 'short-reason' });
+      }
+      if (decision.decision === 'accept' && decision.after !== null) issues.push({ field: 'editorial.decisions', id: decision.repairId, issue: 'accept-after-must-be-null' });
       const witness = decision.sourceWitness;
       if (witness?.source === 'chapter-text' && (typeof witness.excerpt !== 'string' || !witness.excerpt.trim() || !units.get(witness.citation)?.includes(witness.excerpt))) {
         issues.push({ field: 'editorial.decisions', id: decision.repairId, unit: witness.citation, issue: 'non-verbatim-Chinese-quotation' });
       }
+    }
+  }
+  if (editorialOrder.size && components.length > 1) {
+    const extraction = draft('extraction');
+    if (extraction.schemaVersion !== 2) throw new Error('Editorial component order requires a compact extraction');
+    let previous = -1;
+    for (const row of extraction.translationRepairs.keys()) {
+      const id = job.book + ':' + job.chapter + ':r' + String(row + 1).padStart(4, '0');
+      const component = editorialOrder.get(id);
+      if (component === undefined) continue;
+      if (component < previous) issues.push({ field: 'editorial.reviews', id, issue: 'component-order' });
+      previous = component;
     }
   }
   for (const [file, expected] of reads) {

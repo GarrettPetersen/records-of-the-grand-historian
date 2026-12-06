@@ -47,7 +47,7 @@ test('diagnoses invalid fields without counting placeholders as accepted evidenc
   assert.equal(report.approvalGranted, false);
   assert.deepEqual(report.issues.map(issue => issue.issue), [
     'stale-packet-hash', 'expected-array', 'non-verbatim-Chinese-quotation', 'duplicate-id', 'missing-witness', 'unknown-id',
-    'unsupported-fields', 'accept-after-must-be-null', 'non-verbatim-Chinese-quotation',
+    'unsupported-fields', 'short-reason', 'accept-after-must-be-null', 'non-verbatim-Chinese-quotation',
   ]);
 });
 
@@ -70,4 +70,23 @@ test('a changed packet fails its hash check before any diagnostic can pass', t =
   const result = run();
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Native date packet changed/);
+});
+
+test('reports approvals out of component order with no edit to the draft', t => {
+  const { write, run } = fixture(t);
+  write('extraction', { schemaVersion: 2, translationRepairs: [[], [], []] });
+  const accept = id => ({
+    repairId: 'jinshu:074:r' + id, decision: 'accept', reason: 'Independent source judgment', after: null,
+  });
+  const earlier = { decisions: [accept('0001'), accept('0002')] };
+  const later = { decisions: [accept('0003')] };
+  write('editorial', { schemaVersion: 4, reviews: [later, earlier] });
+  const outOfOrder = run();
+  assert.equal(outOfOrder.status, 1, outOfOrder.stderr);
+  assert.deepEqual(JSON.parse(outOfOrder.stdout).issues, [
+    { field: 'editorial.reviews', id: 'jinshu:074:r0003', issue: 'component-order' },
+  ]);
+  write('editorial', { schemaVersion: 4, reviews: [earlier, later] });
+  const ordered = run();
+  assert.equal(ordered.status, 0, ordered.stderr);
 });
