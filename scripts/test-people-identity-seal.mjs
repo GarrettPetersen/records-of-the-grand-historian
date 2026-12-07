@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import test from 'node:test';
-import { identityInputSeal, identityDossierInputs, peopleDigest, stableJson } from './lib/people-identity-seal.mjs';
+import { identityInputSeal, identityDossierInputs, peopleDigest, stableJson, websiteQualificationInputSeal } from './lib/people-identity-seal.mjs';
+import { assertPeopleRenderingInputs } from './lib/people-certified-site.mjs';
 
 const reference = value => `sha256:${crypto.createHash('sha256').update(stableJson(value)).digest('hex')}`;
 
@@ -58,6 +59,39 @@ test('incremental identity digest exactly preserves deterministic stableJson byt
   assert.notEqual(peopleDigest({ a: 1 }), peopleDigest({ a: 2 }));
   assert.throws(() => peopleDigest(undefined), TypeError);
   assert.throws(() => peopleDigest(1n), TypeError);
+});
+
+test('renderer fingerprints reviewed and held gates and every manifest-referenced shard', t => {
+  assert.throws(() => assertPeopleRenderingInputs({ kind: 'certified-website-people' }), /qualification inputs changed/);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'people-render-seal-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const dir of ['scripts', 'data/people/extractions', 'data/people/resolutions',
+    'data/people/curation', 'data/people/chronology', 'data/people/schema']) {
+    fs.mkdirSync(path.join(root, dir), { recursive: true });
+  }
+  const write = (file, value) => {
+    const target = path.join(root, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, JSON.stringify(value));
+  };
+  for (const file of ['data/people/config.json', 'data/glossary.json', 'package.json',
+    'data/people/generated/catalog.json.identity-seal.json', 'data/people/generated/site-index.json']) write(file, {});
+  const shard = 'data/people/generated/alternate/chunk.json';
+  write(shard, { items: [] });
+  write('data/people/generated/catalog.json', { shards: { people: [{ file: 'alternate/chunk.json', count: 0 }] } });
+  const initial = websiteQualificationInputSeal(root);
+  write('public/people/index.json', { output: 'different' });
+  assert.equal(websiteQualificationInputSeal(root), initial);
+  for (const file of ['data/people/date-audits/test/007.json', 'data/people/editorial-decisions/test/007.json']) {
+    write(file, { status: 'approved' });
+    assert.notEqual(websiteQualificationInputSeal(root), initial);
+    fs.unlinkSync(path.join(root, file));
+    assert.equal(websiteQualificationInputSeal(root), initial);
+  }
+  write(shard, { items: [], changed: true });
+  assert.notEqual(websiteQualificationInputSeal(root), initial);
+  write('data/people/generated/catalog.json', { shards: { people: [{ file: '../external.json', count: 0 }] } });
+  assert.throws(() => websiteQualificationInputSeal(root), /shard escapes its manifest directory/);
 });
 
 test('identity digest handles aggregate JSON larger than the V8 maximum string', () => {

@@ -42,7 +42,7 @@ export function indexNestedNameLinks(people) {
   return links;
 }
 
-export function loadPeopleSiteContext({ allowMissing = true, allowPreview = previewEnabled() } = {}) {
+export function loadPeopleSiteContext({ allowMissing = true, allowPreview = previewEnabled(), trackRenderingInputs = false } = {}) {
   const missing = [CATALOG_PATH, SITE_INDEX_PATH].filter((file) => !fs.existsSync(file));
   if (missing.length > 0) {
     if (!allowMissing) throw new Error(`Missing generated people data: ${missing.join(', ')}`);
@@ -51,7 +51,7 @@ export function loadPeopleSiteContext({ allowMissing = true, allowPreview = prev
 
   // A stored global complete flag is never current publication authority.
   // Both normal and diagnostic contexts qualify the current sealed source scope.
-  const context = loadCertifiedPeopleSite();
+  const context = loadCertifiedPeopleSite({ trackRenderingInputs });
   context.nestedNameLinks = indexNestedNameLinks(context.catalog.people);
   if (!allowPreview) return context;
   return {
