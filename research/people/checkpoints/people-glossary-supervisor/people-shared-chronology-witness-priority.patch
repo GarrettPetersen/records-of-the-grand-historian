@@ -1,0 +1,75 @@
+diff --git a/scripts/inspect-people-date-witnesses.mjs b/scripts/inspect-people-date-witnesses.mjs
+index f0716e8393c50aa6a7eb3cbb1a847eeb99f6118c..175df241981e855b8b63f2fea98d04f0df56e753 100644
+--- a/scripts/inspect-people-date-witnesses.mjs
++++ b/scripts/inspect-people-date-witnesses.mjs
+@@ -67,6 +67,32 @@
+     }
+   }
+   return { checks, findings };
++}
++
++// Prioritize source inspection when one excerpt and one rationale are used
++// for different actors' dates, with no recorded date wording in the chapter.
++function inspectSharedChronologyWitnesses(packet, report, dateWording) {
++  const missing = new Set(dateWording.findings.filter(row => row.chapterMatchCount === 0).map(row => row.check));
++  const checks = new Map(report.itemChecks.map(check => [check.id, check]));
++  const groups = new Map();
++  for (const item of packet.items) {
++    if (item.predicate !== 'attestation' || !missing.has(item.id)) continue;
++    const check = checks.get(item.id);
++    if (!check.reason?.trim() || check.evidence.length !== 1) continue;
++    const { westernYear, westernInterval, westernBounds } = item.value;
++    const date = westernYear ?? westernInterval ?? westernBounds;
++    if (!date) continue;
++    const { unit, quote } = check.evidence[0];
++    const key = JSON.stringify([unit, quote, check.reason.replace(/\s+/gu, ' ').trim()]);
++    if (!groups.has(key)) groups.set(key, []);
++    groups.get(key).push({ check: item.id, person: item.personId, date });
++  }
++  return [...groups].flatMap(([key, rows]) => {
++    if (new Set(rows.map(row => row.person)).size < 2 ||
++        new Set(rows.map(row => JSON.stringify(row.date))).size < 2) return [];
++    const [unit, quote, reason] = JSON.parse(key);
++    return [{ unit, quote, reason, rows }];
++  });
+ }
+ 
+ export function inspectPeopleDateWitnesses(packet, extraction, report) {
+@@ -137,8 +163,9 @@
+       return { unit, quote, owners: [...owners] };
+     });
+   const volumeHeadingWitnesses = inspectVolumeHeadingWitnesses(packet.units, report.personChecks);
++  const dateWording = inspectDateWording(packet, report, units);
+   return { supportsSubjectInspection, checks: checks.length, findings, sharedHintWitnesses, volumeHeadingWitnesses,
+-    dateWording: inspectDateWording(packet, report, units) };
++    dateWording, sharedChronologyWitnesses: inspectSharedChronologyWitnesses(packet, report, dateWording) };
+ }
+ 
+ function screenChangedDateReports(base) {
+diff --git a/scripts/test-people-date-witnesses.mjs b/scripts/test-people-date-witnesses.mjs
+index a89cc23c1cbf44851b382bb3b66e15f4cfb87685..12577237cf9139904dde0058e8e0cc9e0200b21d 100644
+--- a/scripts/test-people-date-witnesses.mjs
++++ b/scripts/test-people-date-witnesses.mjs
+@@ -155,3 +155,22 @@
+   report.reaffirmedRetainedRows.push(report.itemChecks[0]);
+   assert.throws(() => inspectDateVerdictConsistency(report), /Duplicate date check IDs/);
+ });
++
++test('prioritizes one quotation and rationale reused for different people and dates', () => {
++  const [packet, extraction, report] = fixture('丙辰');
++  for (const [suffix, person, year] of [['1', 'p106', 903], ['2', 'p107', 904]]) {
++    const id = 'claim-' + suffix;
++    packet.items.push({ id, personId: person, predicate: 'attestation', value: {
++      sourceDate: { text: '後人引用' }, westernYear: { era: 'AD', year },
++    }, evidence: ['s0139'] });
++    report.itemChecks.push({ id, verdict: 'supported', reason: 'The chronology is independently supported.',
++      evidence: [{ unit: 's0139', quote: '李存審遣飛騎來告' }] });
++  }
++  const leaks = () => inspectPeopleDateWitnesses(packet, extraction, report).sharedChronologyWitnesses;
++  assert.deepEqual(leaks()[0].rows.map(row => row.check), ['claim-1', 'claim-2']);
++  packet.items.at(-1).value.westernYear.year = 903;
++  assert.deepEqual(leaks(), []);
++  packet.items.at(-1).value.westernYear.year = 904;
++  report.itemChecks.at(-1).reason = 'A distinct source witness explains the date.';
++  assert.deepEqual(leaks(), []);
++});
