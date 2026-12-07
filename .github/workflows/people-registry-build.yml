@@ -1,70 +1,116 @@
-name: Remote people registry
-
+name: Prepare Liaoshi 101 compact canonical review
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: liaoshi101-retained-identity-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_PARENT: 9cd3a9a09a8c97886cc244ccd2f8b188d8562c2d
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: scripts
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Prepare exact current compact identity evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          mkdir "$RUNNER_TEMP/primary" "$RUNNER_TEMP/recon" "$RUNNER_TEMP/review"
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16116987649/zip > "$RUNNER_TEMP/primary.zip"
+          test "$(sha256sum "$RUNNER_TEMP/primary.zip" | cut -d' ' -f1)" = f404149e6b83b6e3dd8518978334921a15dc63a4829a273ecdd8e943bd91559d
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16117860810/zip > "$RUNNER_TEMP/recon.zip"
+          test "$(sha256sum "$RUNNER_TEMP/recon.zip" | cut -d' ' -f1)" = 486f6a0a4d0b6ef8f3f24ee3ccb30835d6effc1be52f7aaf40066b22f02b39f9
+          unzip -o -q "$RUNNER_TEMP/primary.zip" -d "$RUNNER_TEMP/primary"
+          unzip -o -q "$RUNNER_TEMP/recon.zip" -d "$RUNNER_TEMP/recon"
+          (cd "$RUNNER_TEMP/primary" && sha256sum -c SHA256SUMS)
+          (cd "$RUNNER_TEMP/recon" && sha256sum -c SHA256SUMS)
+          node --input-type=module - "$RUNNER_TEMP/primary" "$RUNNER_TEMP/recon" "$RUNNER_TEMP/review" <<'NATIVE'
+          
+          import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
+          import {localNameKeys} from './scripts/lib/people-resolution.mjs';
+          import {assertDossierPrimaryWitness,DossierWitnessError} from './scripts/lib/people-identity-dossiers.mjs';
+          import {prepareIdentityWitnessChoices} from './scripts/prepare-people-identity-witness-choices.mjs';
+          import {compactChapterIdentityReviewPacket,identityReviewTransportPolicy} from './scripts/lib/people-identity-review-transport.mjs';
+          import {sha256} from './scripts/lib/people-content.mjs';
+          const [incoming,recordDir,out]=process.argv.slice(2);
+          const native=JSON.parse(fs.readFileSync(incoming+'/liaoshi-101/source-review-packet.json'));
+          const recon=JSON.parse(fs.readFileSync(recordDir+'/liaoshi101-hosted-current-native-reconciliation.json'));
+          const scoped=JSON.parse(fs.readFileSync(incoming+'/liaoshi-101/accepted-scope-view.json'));
+          assert(native.plan.fingerprint===recon.plan.fingerprint&&recon.plan.fingerprint===scoped.plan&&recon.remaining.length===24&&recon.held.length===0);
+          const people=new Map(native.people.map(o=>[o.localId,o])), units=new Map(native.units.map(u=>[u.book+':'+u.chapter+':'+u.id,u]));
+          const zh=new Map([...units].map(([k,u])=>[k,u.zh])), known=new Map(Object.entries(scoped.localPersonMap));
+          const candidates=new Map(native.candidateDossiers.map(x=>[x.id,x]));
+          const old=recon.components.flatMap((c)=>JSON.parse(c.reportText).reviews.map(r=>({...r,componentId:c.id})));
+          const oldPlan=new Map([recon.plan,...recon.sourcePlans].flatMap(p=>p.cases.map(x=>[x.id,x])));
+          const seal=sha256(fs.readFileSync(incoming+'/liaoshi-101/source-review-packet.json'));
+          const groups=[];
+          for(let i=0;i<recon.remaining.length;i+=6)groups.push(recon.remaining.slice(i,i+6));
+          for(const [index,ids] of groups.entries()){
+           const selected=new Set(ids);const cases=native.plan.cases.filter(c=>selected.has(c.id));
+           const source={...native,reviewCaseIds:ids};
+           const packetBytes=Buffer.from(JSON.stringify(source,null,2)+'\n'); const d=out+'/part-'+(index+1);fs.mkdirSync(d);
+           const suggestions=[];
+           const nativeOffers=c=>{
+            const prior=old.filter(r=>r.caseId===c.id||oldPlan.get(r.caseId)?.localPeople.some(id=>c.localPeople.includes(id)));
+            for(const localId of new Set([...c.localPeople,c.canonicalMembership.anchorLocalId])){
+             const person=people.get(localId);assert(person);
+             const [book,chapter]=localId.split(':');const prefix=book+':'+chapter+':';
+             const mentionUnits=[...new Set(person.mentions.map(m=>m.unit.id.split(':').at(-1)))];
+             const tryRows=[...prior.flatMap(r=>r.sourceWitnesses).filter(w=>w.localId===localId),
+                ...mentionUnits.flatMap(unitId=>[...person.mentions.filter(m=>m.unit.id.split(':').at(-1)===unitId).flatMap(m=>m.spans.zh.map(z=>z.exact)),units.get(prefix+unitId)?.zh].filter(Boolean).map(quote=>({book,chapter,localId,unitId,quote})))];
+             const offers=[];const used=new Set();
+             for(const w of tryRows){
+              if(offers.length===2)break;
+              const k=w.unitId+'\0'+w.quote;if(used.has(k))continue;used.add(k);
+              try{assertDossierPrimaryWitness(w,person,zh,localNameKeys,new Map(),people,known);}catch(e){if(e instanceof DossierWitnessError)continue;throw e;}
+              offers.push({caseId:c.id,localId,unitId:w.unitId,quote:w.quote});
+             }
+             assert(offers.length,localId+' requires primary evidence');
+             suggestions.push(...offers);
+            }
+           };
+           cases.forEach(nativeOffers);
+           const choices=prepareIdentityWitnessChoices(packetBytes,suggestions);
+           const envelope=cases.map(c=>{
+            const prior=old.filter(r=>r.caseId===c.id||oldPlan.get(r.caseId)?.localPeople.some(id=>c.localPeople.includes(id))).map(({verdict,canonicalPersonId,unresolvedIdentity,reason})=>({verdict,canonicalPersonId,unresolvedIdentity,reason}));
+            const set=[...new Set([...c.localPeople,c.canonicalMembership.anchorLocalId])];
+            const leads=choices.choices.filter(x=>x.caseId===c.id).map(({id,witness:w})=>({id,localId:w.localId,unit:w.unitId,quote:w.quote,context:units.get(w.localId.split(':').slice(0,2).join(':')+':'+w.unitId).zh}));
+            const captions=c.candidateDossiers.map(s=>{const f=candidates.get(s.id);return {id:s.id,names:f.names.filter(x=>x.blocking).slice(0,3).map(x=>x.forms.join('/')),sample:f.localPeople.slice(0,3),members:f.localPeople.length};});
+            return {caseId:c.id,canonicalId:c.canonicalPersonId,membership:c.canonicalMembership,
+             people:set.map(id=>{const o=people.get(id);return {id,name:o.preferredNameSuggestion,descriptor:o.descriptorSuggestion,dates:o.identityHints.activeDateHints,polities:o.identityHints.polities};}),
+             candidateDossiers:captions,retrievalOverflow:c.retrieval.overflow,prior:prior.slice(-2),witnessChoices:leads};
+           });
+           const policy=identityReviewTransportPolicy(768*1024), transport=compactChapterIdentityReviewPacket(source), transportBytes=Buffer.from(JSON.stringify(transport)+'\n');
+           assert(transportBytes.length<policy.maxBytes);
+           const promptData={scope:native.scope,part:index+1,totalParts:groups.length,authority:recon.sourceParent,planFingerprint:native.plan.fingerprint,sourcePacketSha256:choices.sourcePacketSha256,choiceDeckSha256:choices.choiceDeckSha256,sourceArtifactSeal:seal,cases:envelope,notes:'Use the sealed retained chapter and historical reviewer context. Candidate captions are bounded retrieval. No new mergers or forced certainty.'};
+           const bytes=Buffer.from(JSON.stringify(promptData));assert(bytes.length<14300,String(bytes.length));
+           fs.writeFileSync(d+'/packet.json',packetBytes);
+           fs.writeFileSync(d+'/transport.json',transportBytes);
+           fs.writeFileSync(d+'/deck.json',JSON.stringify(choices,null,2)+'\n');
+           fs.writeFileSync(d+'/prompt-data.json',bytes);
+           fs.writeFileSync(d+'/policy.json',JSON.stringify(policy)+'\n');
+           console.log('LIAOSHI101_COMPACT_PART_'+(index+1)+' '+bytes.toString('base64'));
+          }
+          NATIVE
+          (cd "$RUNNER_TEMP/review" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: liaoshi101-compact-current-identity
+          path: ${{ runner.temp }}/review/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
