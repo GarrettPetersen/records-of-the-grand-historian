@@ -69,8 +69,8 @@ export function assertPeopleRenderingInputs(certificate) {
   }
 }
 
-export function assertPeopleSiteCertificate(certificate) {
-  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs });
+export function assertPeopleSiteCertificate(certificate, { trackRenderingInputs = false } = {}) {
+  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs, trackRenderingInputs });
   if (!certificate || stableJson(certificate) !== stableJson(fresh.certificate)) {
     throw new Error('Website people certificate is missing or stale; regenerate the certified publication');
   }

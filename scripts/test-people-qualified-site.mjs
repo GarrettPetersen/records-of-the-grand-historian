@@ -443,6 +443,41 @@ assert.deepEqual(fs.readFileSync(path.join(root,'data/people/date-audits/jinshu/
   const xml = fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8');
   for (const person of context.catalog.people) assert(xml.includes(`/people/${person.slug}.html`));
   assert(!xml.includes('outside-alias'));
+  fs.unlinkSync(path.join(outputRoot, 'sitemap.xml'));
+  const logs = [], priorTiming = process.env.PEOPLE_SITE_QUALIFICATION_TIMING, originalLog = console.error;
+  process.env.PEOPLE_SITE_QUALIFICATION_TIMING = '1';
+  console.error = message => logs.push(JSON.parse(message));
+  try {
+    assert.equal(verifyPeopleSite({ outputRoot, writeSitemap: true }).people, 2);
+  } finally {
+    console.error = originalLog;
+    if (priorTiming === undefined) delete process.env.PEOPLE_SITE_QUALIFICATION_TIMING;
+    else process.env.PEOPLE_SITE_QUALIFICATION_TIMING = priorTiming;
+  }
+  assert.equal(logs.filter(row => row.phase === 'certified-people-site').length, 1);
+  assert.equal(logs.filter(row => row.phase === 'certified-people-site-input-recheck').length, 1);
+  assert.equal(fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8'), xml);
+  // Change a native input after site verification, before the sitemap write.
+  const driftDate = path.join(root, 'data/people/date-audits/jinshu/001.json');
+  const originalDate = fs.readFileSync(driftDate);
+  const readFile = fs.readFileSync;
+  let driftInjected = false;
+  fs.readFileSync = (file, ...args) => {
+    if (!driftInjected && file === path.join(root, 'data/manifest.json')) {
+      driftInjected = true;
+      fs.appendFileSync(driftDate, '\n');
+    }
+    return readFile(file, ...args);
+  };
+  try {
+    assert.throws(() => verifyPeopleSite({ outputRoot, writeSitemap: true }),
+      /Website people qualification inputs changed during rendering/);
+    assert(driftInjected);
+  } finally {
+    fs.readFileSync = readFile;
+    fs.writeFileSync(driftDate, originalDate);
+  }
+  assert.equal(fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8'), xml);
   const search = read('public/data/people/search/index.json');
   assert.equal(search.people, 2);
   assert(JSON.stringify(search).includes('not yet established'));
