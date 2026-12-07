@@ -15832,7 +15832,7 @@
       "productionPromoted": false
     },
     "reusableDossierClaimOrdinalProof": {
-      "observedAt": "2026-12-07T02:50:34.452870+00:00",
+      "observedAt": "2026-12-07T02:54:26.261469+00:00",
       "patch": "research/people/checkpoints/people-glossary-supervisor/people-dossier-claim-ordinal-proof.patch",
       "reports": {
         "378": "research/people/checkpoints/people-glossary-supervisor/qingshigao-378-dossier-ordinal-tool-replay.json",
@@ -15852,7 +15852,7 @@
       "limitation": "Dossier evidence equivalence only. Current witness certification and native validation still apply."
     },
     "dossierOrdinalNativeCompositionPrototype": {
-      "observedAt": "2026-12-07T02:50:34.453124+00:00",
+      "observedAt": "2026-12-07T02:54:26.261729+00:00",
       "patch": "research/people/checkpoints/people-glossary-supervisor/people-dossier-ordinal-native-composition.patch",
       "receipt": "research/people/checkpoints/people-glossary-supervisor/qingshigao-ordinal-native-composition-replay.json",
       "testCount": 50,
@@ -15864,6 +15864,20 @@
       "entryPoint": "scripts/reconcile-people-identity-reviews-worker.mjs --ordinal-replays ABSOLUTE_FILE",
       "ordinalReplayFile": "JSON array with caseId, captured componentId, and adapters from a verified dossier ordinal report. The composer replays the proof and requires unchanged retrieval, preserved uncertainty, exact full membership, and no hold.",
       "verification": "Native reconciliation ran against the authenticated hosted accepted scope and pinned Git source. Current terminal fixtures also exercised the standard composition certificate validator. Protected CI and coordinator adoption remain pending."
+    },
+    "ordinalPublishedDependencyPreflight": {
+      "observedAt": "2026-12-07T02:54:26.266080+00:00",
+      "patch": "research/people/checkpoints/people-glossary-supervisor/people-ordinal-published-dependencies.patch",
+      "receipt": "research/people/checkpoints/people-glossary-supervisor/qingshigao-ordinal-published-dependency-replay.json",
+      "focusedTestsPassed": 57,
+      "dependsOn": ["fbd271dc747d10360a10b8e90c113c27e8e12309","878450929ef60c3a44855125da86bf189065ef49"],
+      "baselinePublishedChapters": 160,
+      "findingsByRevision": {
+        "previousProduction": {"sha":"7e24750e625a040d9e08817dfb96f2ef6988f57c","findings":0},
+        "regression": {"sha":"9358bcbe7681250777207a8d901064489438e06e","findings":4},
+        "correctedCandidate": {"sha":"ddabc6728e4376fb9b626fd3e553914397cd94d3","findings":0}
+      },
+      "productionIntegrationVerified": false
     }
   }
 }
