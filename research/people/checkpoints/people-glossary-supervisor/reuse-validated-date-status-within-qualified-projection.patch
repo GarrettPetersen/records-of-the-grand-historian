@@ -1,0 +1,53 @@
+diff --git a/scripts/lib/people-qualified-scope.mjs b/scripts/lib/people-qualified-scope.mjs
+index 7257a493d3df..4ba62a92cae7 100644
+--- a/scripts/lib/people-qualified-scope.mjs
++++ b/scripts/lib/people-qualified-scope.mjs
+@@ -60,6 +60,7 @@ function loadQualificationContext() {
+ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBook = null } = {}) {
+   const { catalog, siteIndex, inputs, identity, config, matcher, identityView, sourceCache } = context;
+   const corpus = { chapters: [], localPeople: new Map() };
++  const qualifiedDates = new Map();
+   const gateEvidence = [];
+   const holds = [];
+   const workload = { scopeChapters: scopes.length, candidateChapters: 0, validatedChapters: 0 };
+@@ -118,6 +119,7 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBoo
+     gateEvidence.push({ book, chapter, personCount: current.localPeople.size, inputFingerprint: packet.input.chapterFingerprint, inputUnitCount: packet.input.unitCount, extraction: peopleDigest(raw), source: peopleDigest(readJson(path.join(DATA_DIR, book, `${chapter}.json`))),
+       editorial: peopleDigest(editorial), dateAudit: peopleDigest(report), identityReview: peopleDigest(identityBundle) });
+     if (identityCertificate) identityCertificates.push(identityCertificate);
++    qualifiedDates.set(`${book}:${chapter}`, dateStatus);
+     corpus.chapters.push({ extraction, packet });
+     for (const [localId, person] of current.localPeople) corpus.localPeople.set(localId, person);
+     } catch (error) {
+@@ -127,7 +129,14 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBoo
+     }
+   }
+   assertScopedIdentity(corpus, identityView, identityCertificates);
+-  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates, { ebookBook });
++  const projected = projectQualifiedPeopleProduct(corpus, catalog, identityCertificates, {
++    ebookBook,
++    getDateStatus(book, chapter) {
++      const status = qualifiedDates.get(`${book}:${chapter}`);
++      if (!status) throw new Error(`Missing qualified date status for ${book}:${chapter}`);
++      return status;
++    },
++  });
+   applyReviewedIdentityUncertainty(projected.catalog, identityCertificates);
+   if (!skipUnqualified && projected.catalog.people.length === 0) throw new Error('Certified product contains no people');
+   return { ...projected, globalCatalog: catalog, holds, workload, gateEvidence, identityCertificates, identity, inputs };
+@@ -135,7 +144,7 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBoo
+ 
+ function assertCurrentQualification(qualifiedScopes, inputs) {
+   if (identityInputSeal() !== inputs) throw new Error('Identity inputs changed while qualifying product');
+-  for (const { gateEvidence, identityCertificates } of qualifiedScopes) for (const evidence of gateEvidence) {
++  for (const { gateEvidence, identityCertificates, siteIndex } of qualifiedScopes) for (const evidence of gateEvidence) {
+     const { book, chapter } = evidence;
+     const editorialFile = editorialDecisionPath(book, chapter);
+     const currentEditorial = fs.existsSync(editorialFile) ? readJson(editorialFile) : null;
+@@ -145,6 +154,7 @@ function assertCurrentQualification(qualifiedScopes, inputs) {
+         evidence.source !== peopleDigest(readJson(path.join(DATA_DIR, book, `${chapter}.json`))) ||
+         evidence.editorial !== peopleDigest(currentEditorial) || evidence.dateAudit !== peopleDigest(report) ||
+         status.status !== 'audited' || status.auditVersion !== DATE_AUDIT_VERSION ||
++        peopleDigest(status) !== peopleDigest(siteIndex.chapters[`${book}:${chapter}`].dateAudit) ||
+         evidence.identityReview !== peopleDigest(identityCertificates.some(certificate => certificate.scope.book === book && certificate.scope.chapter === chapter) ? readChapterIdentityBundle(book, chapter) : null)) {
+       throw new Error(`Editorial/date evidence changed while qualifying ${book}:${chapter}`);
+     }
