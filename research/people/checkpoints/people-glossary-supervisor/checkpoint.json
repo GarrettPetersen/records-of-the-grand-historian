@@ -15604,6 +15604,20 @@
       "action": "Preserve the current production deployment while external review proof is rebound. Compare the complete current and proposed public gate sets before promotion.",
       "coordinatorNotified": true,
       "livePublished": false
+    },
+    "pagesPublishedChapterContinuityGate": {
+      "patch": "research/people/checkpoints/people-glossary-supervisor/protect-live-chapter-continuity-before-pages-draft.patch",
+      "patchBase": "9358bcbe7681250777207a8d901064489438e06e",
+      "patchSha256": "sha256:cc5f15d6df92b8866f2484aeb9ffc2af89ea81e0baa4423348ea77589f7e7438",
+      "rules": "Require each published qualified chapter in the exact proposed release and require previously nonempty chapters to remain nonempty. Validate counts against scope, report exact missing scopes, and recheck live projection before creating the draft.",
+      "checkedLiveProjection": "sha256:f80e466a52a3c4300a9144986e1f78efba50d0f47aaf2c90d95c8174a98721f2",
+      "checkedLiveQualifiedChapters": 160,
+      "offlineTestsPassed": 4,
+      "realLiveSelfComparisonPassed": true,
+      "knownRegressionSimulationRejected": ["qingshigao/377","qingshigao/378","qingshigao/391"],
+      "hostedActivationVerified": false,
+      "productionChangedBySupervisor": false,
+      "currentCollateralEvidenceRun": 47733333286
     }
   }
 }

@@ -1,0 +1,214 @@
+diff --git a/.github/scripts/consume-verified-pages-output.py b/.github/scripts/consume-verified-pages-output.py
+index e99564f40914..06d8c8ddd143 100644
+--- a/.github/scripts/consume-verified-pages-output.py
++++ b/.github/scripts/consume-verified-pages-output.py
+@@ -21,6 +21,8 @@ REQUIRED = {
+     "functions/people/[slug].js", "wrangler.toml",
+ }
+ PUBLIC_STATUS = "public/data/people/site-status.json"
++LIVE_STATUS_URL = "https://24histories.com/data/people/site-status.json"
++STATUS_LIMIT = 8 * 1024 * 1024
+ 
+ 
+ def require(condition, message):
+@@ -33,6 +35,52 @@ def digest_file(path):
+         return hashlib.file_digest(source, "sha256").hexdigest()
+ 
+ 
++def certified_chapters(status):
++    certificate, publication = status["certificate"], status["publication"]
++    require(status["published"] is True and status["preview"] is False
++            and publication["mode"] == "certified-scope"
++            and certificate["kind"] == "certified-website-people"
++            and re.fullmatch(r"sha256:[a-f0-9]{64}", certificate["projection"]),
++            "Expected a certified public people projection")
++    chapters = {}
++    for gate in certificate["gates"]:
++        book, chapter, people = gate["book"], gate["chapter"], gate["personCount"]
++        require(re.fullmatch(r"[a-z0-9_-]+", book) and re.fullmatch(r"\d{3}", chapter)
++                and type(people) is int and people >= 0, "Invalid certified chapter entry")
++        scope = book + "/" + chapter
++        require(scope not in chapters, "Duplicate certified chapter: " + scope)
++        chapters[scope] = people
++    require(len(chapters) == publication["qualifiedChapters"]
++            and sum(people > 0 for people in chapters.values()) == publication["publishedNonemptyChapters"],
++            "Certified chapter inventory disagrees with publication totals")
++    return chapters
++
++
++def verify_published_chapter_continuity(live, candidate):
++    previous, current = certified_chapters(live), certified_chapters(candidate)
++    missing = sorted(previous.keys() - current.keys())
++    newly_empty = sorted(scope for scope in previous.keys() & current.keys()
++                         if previous[scope] and not current[scope])
++    require(not missing and not newly_empty, "Candidate regresses live people chapters. "
++            + "; ".join(label + ": " + ", ".join(rows)
++                        for label, rows in (("missing", missing), ("newly empty", newly_empty)) if rows))
++    return {"liveProjection": live["certificate"]["projection"], "retainedQualifiedChapters": len(previous),
++            "candidateQualifiedChapters": len(current)}
++
++
++def read_live_status():
++    command = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "20",
++               "--header", "Accept: application/json", "--header", "Cache-Control: no-cache",
++               "--write-out", "%{http_code}", LIVE_STATUS_URL]
++    with subprocess.Popen(command, stdout=subprocess.PIPE) as response:
++        result = response.stdout.read(STATUS_LIMIT + 4)
++        if len(result) > STATUS_LIMIT + 3:
++            response.kill()
++        require(response.wait() == 0 and result[-3:] == b"200", "Unexpected production status response")
++    require(3 < len(result) <= STATUS_LIMIT + 3, "Invalid production people status size")
++    return json.loads(result[:-3])
++
++
+ def read_github(repo, path):
+     raw = subprocess.check_output(["gh", "api", "repos/" + repo + "/" + path])
+     return json.loads(raw)
+@@ -119,6 +167,7 @@ def verify_runtime(path, proof):
+             and certificate["kind"] == "certified-website-people"
+             and certificate["inputs"] == proof["identityInputs"] and certificate["projection"] == proof["projection"],
+             "Archive does not contain the pinned certified website projection")
++    return status
+ 
+ 
+ def verify_zip(path, destination, revision):
+@@ -150,10 +199,10 @@ def verify_zip(path, destination, revision):
+                 output.write(block)
+                 digest.update(block)
+         require(digest.hexdigest() == expected[ARCHIVE], "Page asset checksum mismatch")
+-        verify_runtime(destination / ARCHIVE, proof)
++        status = verify_runtime(destination / ARCHIVE, proof)
+         for name in META:
+             (destination / name).write_bytes(zipped.read(name))
+-    return proof
++    return proof, status
+ 
+ 
+ def main():
+@@ -178,11 +227,12 @@ def main():
+         require(download.stat().st_size == asset["size_in_bytes"] and digest_file(download) == asset["digest"][7:],
+                 "GitHub artifact download failed size or checksum verification")
+         verified = Path(folder) / "verified"
+-        proof = verify_zip(download, verified, args.revision)
++        proof, candidate = verify_zip(download, verified, args.revision)
++        continuity = verify_published_chapter_continuity(read_live_status(), candidate)
+         require_same_build_attempt(repo, args.revision, args.workflow_run, attempt)
+         verified.rename(args.out)
+     print(json.dumps({"verified": True, "artifactId": asset["id"], "workflowRun": args.workflow_run,
+-                      "workflowRunAttempt": attempt, **proof}))
++                      "workflowRunAttempt": attempt, **proof, "publishedChapterContinuity": continuity}))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/.github/scripts/draft-verified-pages-archive.py b/.github/scripts/draft-verified-pages-archive.py
+index ed1b5b25883f..4246c4ab050e 100644
+--- a/.github/scripts/draft-verified-pages-archive.py
++++ b/.github/scripts/draft-verified-pages-archive.py
+@@ -53,6 +53,11 @@ def draft_archive(repo, revision, bundle, transfer, consumer):
+     attempt = transfer["workflowRunAttempt"]
+     require(transfer["verified"] is True and transfer["revision"] == revision,
+             "Expected a verified archive-transfer receipt for this revision")
++    continuity = transfer.get("publishedChapterContinuity")
++    require(isinstance(continuity, dict) and type(continuity.get("retainedQualifiedChapters")) is int
++            and type(continuity.get("candidateQualifiedChapters")) is int
++            and 0 < continuity["retainedQualifiedChapters"] <= continuity["candidateQualifiedChapters"],
++            "Archive transfer lacks verified continuity for currently published chapters")
+     proof = json.loads((bundle / "proof.json").read_text())
+     require(all(transfer.get(key) == value for key, value in proof.items())
+             and (bundle / "revision.txt").read_text() == revision + "\n",
+@@ -72,6 +77,10 @@ def draft_archive(repo, revision, bundle, transfer, consumer):
+     tag = "pages-archive-" + revision
+     available_tag(repo, tag)
+     consumer["require_same_build_attempt"](repo, revision, run_id, attempt)
++    live = consumer["read_live_status"]()
++    require(live["certificate"]["projection"] == continuity.get("liveProjection")
++            and len(consumer["certified_chapters"](live)) == continuity["retainedQualifiedChapters"],
++            "Production people projection changed while preparing the deployment draft")
+     started = time.perf_counter()
+     subprocess.run(["gh", "release", "create", tag, *map(str, paths.values()), "--repo", repo,
+                     "--target", revision, "--draft", "--prerelease", "--latest=false",
+@@ -88,7 +97,8 @@ def draft_archive(repo, revision, bundle, transfer, consumer):
+     return {"revision": revision, "sourceRun": run_id, "sourceAttempt": attempt, "actionArtifactId": transfer["artifactId"],
+             "releaseId": release_id, "tag": tag, "draft": True, "archiveBytes": archive["size"],
+             "archiveSha256": archive["digest"], "archiveAssetId": archive["id"], "projection": proof["projection"],
+-            "identityInputs": proof["identityInputs"], "uploadSeconds": upload_seconds}
++            "identityInputs": proof["identityInputs"], "publishedChapterContinuity": continuity,
++            "uploadSeconds": upload_seconds}
+ 
+ 
+ def main():
+diff --git a/.github/workflows/prepare-pages-deployment-draft.yml b/.github/workflows/prepare-pages-deployment-draft.yml
+index ad69aa58dd6e..75317b55d6e3 100644
+--- a/.github/workflows/prepare-pages-deployment-draft.yml
++++ b/.github/workflows/prepare-pages-deployment-draft.yml
+@@ -34,6 +34,7 @@ jobs:
+         run: |
+           set -euo pipefail
+           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
++          python3 .github/scripts/test-verified-pages-chapter-continuity.py
+           python3 .github/scripts/consume-verified-pages-output.py \
+             --revision "$GITHUB_SHA" --workflow-run "$MASTER_BUILD_RUN" \
+             --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/transfer-receipt.json"
+diff --git a/.github/scripts/test-verified-pages-chapter-continuity.py b/.github/scripts/test-verified-pages-chapter-continuity.py
+new file mode 100644
+index 000000000000..a54512eabeaf
+--- /dev/null
++++ b/.github/scripts/test-verified-pages-chapter-continuity.py
+@@ -0,0 +1,57 @@
++import runpy
++import unittest
++from pathlib import Path
++
++
++verify = runpy.run_path(str(Path(__file__).with_name("consume-verified-pages-output.py")))[
++    "verify_published_chapter_continuity"
++]
++
++
++def status(*chapters):
++    return {
++        "published": True,
++        "preview": False,
++        "publication": {
++            "mode": "certified-scope",
++            "qualifiedChapters": len(chapters),
++            "publishedNonemptyChapters": sum(people > 0 for _, people in chapters),
++        },
++        "certificate": {
++            "kind": "certified-website-people",
++            "projection": "sha256:" + "a" * 64,
++            "gates": [{"book": "qingshigao", "chapter": chapter, "personCount": people}
++                      for chapter, people in chapters],
++        },
++    }
++
++
++class PublishedChapterContinuityTest(unittest.TestCase):
++    def test_rejects_lost_scope_even_when_total_has_grown(self):
++        live = status(("377", 30), ("378", 47), ("391", 41))
++        candidate = status(("141", 35), ("377", 30), ("378", 47), ("392", 42))
++        with self.assertRaisesRegex(ValueError, "missing: qingshigao/391"):
++            verify(live, candidate)
++
++    def test_requires_existing_people_chapter_to_stay_nonempty(self):
++        with self.assertRaisesRegex(ValueError, "newly empty: qingshigao/377"):
++            verify(status(("377", 30)), status(("377", 0)))
++
++    def test_accepts_a_new_chapter_without_withdrawing_an_old_review(self):
++        result = verify(status(("377", 30), ("333", 0)),
++                        status(("141", 35), ("377", 29), ("333", 0)))
++        self.assertEqual(result["retainedQualifiedChapters"], 2)
++        self.assertEqual(result["candidateQualifiedChapters"], 3)
++
++    def test_rejects_duplicate_scope_and_inconsistent_totals(self):
++        live = status(("377", 30))
++        with self.assertRaisesRegex(ValueError, "Duplicate certified chapter"):
++            verify(live, status(("377", 30), ("377", 29)))
++        candidate = status(("377", 30))
++        candidate["publication"]["qualifiedChapters"] = 2
++        with self.assertRaisesRegex(ValueError, "inventory disagrees"):
++            verify(live, candidate)
++
++
++if __name__ == "__main__":
++    unittest.main()
