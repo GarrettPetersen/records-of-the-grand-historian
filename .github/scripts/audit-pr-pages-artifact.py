@@ -43,9 +43,10 @@ def provenance():
     require(git('rev-parse', 'HEAD') == revision, 'Checkout differs from the protected PR revision')
     parents = re.findall(r'^parent ([0-9a-f]{40})$', git('cat-file', 'commit', revision).split('\n\n', 1)[0], re.M)
     require(parents == [pr['base']['sha'], pr['head']['sha']], 'Unexpected protected PR merge parents')
-    return {'version': 1, 'repository': repo, 'pullRequest': pr['number'], 'head': pr['head']['sha'],
+    return {'version': 2, 'repository': repo, 'pullRequest': pr['number'], 'head': pr['head']['sha'],
             'base': pr['base']['sha'], 'checkout': revision, 'tree': git('rev-parse', 'HEAD^{tree}'),
-            'run': run_id, 'attempt': attempt, 'lockfile': sha(Path('package-lock.json').read_bytes()),
+            'run': run_id, 'attempt': attempt,
+            'dependencyManifest': sha(subprocess.check_output(['git', 'show', f'{revision}:package.json'])),
             'nodeVersion': subprocess.check_output(['node', '--version'], text=True).strip(), 'releaseAuthorized': False}
 
 
@@ -78,7 +79,10 @@ def seal(out, expected):
     require(data['websiteContribution']['projection'] == json.loads((bundle / 'proof.json').read_bytes())['projection'],
             'Contribution evidence differs from the built website')
     out.mkdir()
-    record = {**expected, 'chapterReceiptSha256': sha(receipt),
+    # npm install creates this file on the native build runner. The consumer
+    # authenticates the producer artifact and independently pins package.json.
+    record = {**expected, 'producerLockfile': sha(Path('package-lock.json').read_bytes()),
+              'chapterReceiptSha256': sha(receipt),
               'bundleManifestSha256': sha((bundle / 'SHA256SUMS').read_bytes()),
               'websiteProofSha256': sha((bundle / 'proof.json').read_bytes())}
     (out / 'provenance.json').write_text(json.dumps(record, indent=2) + '\n')
@@ -117,6 +121,9 @@ def download(family, destination, limit):
 def attest(record, expected):
     for key, value in expected.items():
         require(record.get(key) == value, f'Archive provenance mismatch: {key}')
+    lockfile = record.get('producerLockfile')
+    require(isinstance(lockfile, str) and re.fullmatch(r'sha256:[0-9a-f]{64}', lockfile),
+            'Missing producer dependency lockfile fingerprint')
 
 
 def certified_gates(status):
