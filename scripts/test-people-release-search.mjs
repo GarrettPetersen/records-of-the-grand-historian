@@ -87,14 +87,15 @@ function liveFixture() {
   const inputs = 'sha256:' + 'b'.repeat(64);
   data.status.publication = { mode: 'certified-scope' };
   Object.assign(data.status.certificate, { inputs, kind: 'certified-website-people', gates: [gate] });
-  const personId = 'per_fixtureA';
-  const nestedId = 'per_fixtureB';
+  const personId = 'per_0MAAZYKG4KS7435R2V5Z';
+  const nestedId = 'per_56WGYTJ4CK2KWTW889QE';
   const formerId = 'per_0123456789ABCDEFGHJK';
   const pages = new Map([[route, '<link rel="canonical" href="https://24histories.com/jinshu/053">' +
     '<p id="zh-s0001"><a href="..' + profile + '" data-person-id="' + personId + '">名</a></p>' +
     '<p id="en-s0001"><a href="..' + profile + '" data-person-id="' + personId + '">Name</a>' +
     '<sup><a href="..' + nested + '" data-nested-person-id="' + nestedId + '">Other</a></sup></p>'],
-  [profile, '<h1>Name</h1>'], [nested, '<h1>Other</h1>'],
+  [profile, '<link rel="canonical" href="' + new URL(profile, origin).href + '"><h1>Name</h1>'],
+  [nested, '<link rel="canonical" href="' + new URL(nested, origin).href + '"><h1>Other</h1>'],
   ['/sitemap.xml', '<urlset>' + [route, profile, nested].map(p => '<url><loc>' + new URL(p, origin).href + '</loc></url>').join('') + '</urlset>']]);
   const receipt = {
     schemaVersion: 1, scope: { book: gate.book, chapter: gate.chapter }, dataQualified: true,
@@ -113,7 +114,7 @@ function liveFixture() {
       async p => redirect.get(p), origin, [receipt]) };
 }
 
-test('checks published chapter links, exact sealed profiles, search, sitemap and retired IDs', async () => {
+test('checks published chapter links, exact sealed profiles, search, sitemap and redirects to a preserved URL', async () => {
   const result = await liveFixture().run();
   assert.deepEqual(result.chapters, ['/jinshu/053']);
   assert.equal(result.profiles, 2);
@@ -131,7 +132,16 @@ for (const [name, corrupt, error] of [
   ['a fallback profile served with HTTP 200', ({ pages, profile }) => { pages.set(profile, '<h1>People</h1>'); }, /profile differs/u],
   ['a missing sitemap profile', ({ pages, profile }) => {
     pages.set('/sitemap.xml', pages.get('/sitemap.xml').replace(profile, '/people/other.html'));
-  }, /Missing profile in sitemap/u],
+  }, /one profile entry in sitemap/u],
+  ['a duplicated sitemap profile', ({ pages, profile, origin }) => {
+    pages.set('/sitemap.xml', pages.get('/sitemap.xml').replace('</urlset>', '<url><loc>' +
+      new URL(profile, origin).href + '</loc></url></urlset>'));
+  }, /one profile entry in sitemap/u],
+  ['a certified HTML file naming a different canonical URL', ({ pages, profile, receipt }) => {
+    const html = pages.get(profile).replace(profile, '/people/cache-alias.html');
+    pages.set(profile, html);
+    receipt.websiteContribution.pages[0].htmlSha256 = personPageHtmlHash(html);
+  }, /Incorrect canonical profile URL/u],
   ['an incorrect retired redirect', ({ redirect }) => { redirect.clear(); }, /Invalid retired person redirect/u],
 ]) {
   test('live verification rejects ' + name, async () => {

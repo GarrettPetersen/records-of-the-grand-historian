@@ -83,12 +83,26 @@ export async function verifyPeopleReleaseLive(read, redirect, origin, receipts) 
   }
 
   const sitemap = load(await read('/sitemap.xml'), { xmlMode: true });
-  const urls = new Set(sitemap('urlset > url > loc').map((_, node) => sitemap(node).text()).get());
-  for (const route of chapterRoutes) assert(urls.has(new URL(route, origin).href), 'Missing chapter in sitemap: ' + route);
+  const sitemapCounts = new Map();
+  for (const node of sitemap('urlset > url > loc')) {
+    const url = sitemap(node).text().trim();
+    sitemapCounts.set(url, (sitemapCounts.get(url) ?? 0) + 1);
+  }
+  for (const route of chapterRoutes) {
+    assert.equal(sitemapCounts.get(new URL(route, origin).href), 1, 'Expected one chapter entry in sitemap: ' + route);
+  }
   for (const [slug, proof] of profiles) {
+    // The protected receipt pins the public slug. It may be an explicitly
+    // preserved URL with a suffix unrelated to the current identity ID.
     const route = profileRoute(slug);
-    assert(urls.has(new URL(route, origin).href), 'Missing profile in sitemap: ' + route);
-    assert.equal(personPageHtmlHash(await read(route)), proof.htmlSha256, 'Live profile differs from protected build: ' + route);
+    const canonical = new URL(route, origin).href;
+    assert.equal(sitemapCounts.get(canonical), 1, 'Expected one profile entry in sitemap: ' + route);
+    const html = await read(route);
+    assert.equal(personPageHtmlHash(html), proof.htmlSha256, 'Live profile differs from protected build: ' + route);
+    const page = load(html);
+    const links = page('link[rel="canonical"]');
+    assert.equal(links.length, 1, 'Expected one canonical profile link: ' + route);
+    assert.equal(links.attr('href'), canonical, 'Incorrect canonical profile URL: ' + route);
   }
   for (const [from, to] of redirects) {
     assert.equal(await redirect(from), new URL(to, origin).href, 'Invalid retired person redirect: ' + from);

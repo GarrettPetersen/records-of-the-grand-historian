@@ -14,12 +14,13 @@ export function applyEbookPreferredNames(corpus, catalog, overrides, book, polic
   const seen = new Set();
   for (const entry of policy.names) {
     if (!entry || typeof entry !== 'object') throw new Error('Invalid ebook preferred-name entry');
-    const { book: entryBook, personId, localId, unit, name } = entry;
+    const { book: entryBook, personId, localId, unit, name, chapterOnly = false, preferredDescription } = entry;
     const key = entryBook + ':' + personId;
     if (!/^[a-z0-9_-]+$/u.test(entryBook) || !/^per_[A-Z0-9]+$/u.test(personId) ||
         typeof localId !== 'string' || !localId.startsWith(entryBook + ':') ||
         !/^\d{3}:p\d{3,}$/u.test(localId.slice(entryBook.length + 1)) ||
-        !/^s\d+$/u.test(unit) || seen.has(key) ||
+        !/^s\d+$/u.test(unit) || seen.has(key) || typeof chapterOnly !== 'boolean' ||
+        (preferredDescription !== undefined && (typeof preferredDescription !== 'string' || !preferredDescription.trim())) ||
         !name || ['kind', 'en', 'zh'].some(field => !name[field]) ||
         Object.entries(name).some(([field, value]) =>
           !['kind', 'en', 'zh', 'pinyin'].includes(field) || typeof value !== 'string' || !value.trim())) {
@@ -28,13 +29,19 @@ export function applyEbookPreferredNames(corpus, catalog, overrides, book, polic
     seen.add(key);
     if (entryBook !== book || !corpus.localPeople.has(localId)) continue;
     const person = corpus.localPeople.get(localId);
+    if (chapterOnly && [...corpus.localPeople.values()].some(member => member.chapter !== person.chapter)) continue;
     const source = localId.slice(0, localId.lastIndexOf(':')) + ':' + unit;
     if (catalog.localPersonMap[localId] !== personId || !overrides[personId]?.preferredName ||
         !person.claims.some(claim => claim.predicate === 'name' && claim.subject === localId &&
           claim.evidence.includes(source) && peopleDigest(claim.value) === peopleDigest(name))) {
       throw new Error(`Ebook preferred name lacks its exact current source claim: ${key}`);
     }
+    if (preferredDescription !== undefined &&
+        (!overrides[personId].preferredDescription || person.descriptorSuggestion !== preferredDescription)) {
+      throw new Error(`Ebook preferred description lacks its exact current source support: ${key}`);
+    }
     result[personId] = { ...overrides[personId], preferredName: name };
+    if (preferredDescription !== undefined) result[personId].preferredDescription = preferredDescription;
   }
   return result;
 }
