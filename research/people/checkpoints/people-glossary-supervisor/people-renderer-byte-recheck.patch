@@ -1,0 +1,289 @@
+diff --git a/generate-static-pages.js b/generate-static-pages.js
+index 4f849db710bd..274378041102 100755
+--- a/generate-static-pages.js
++++ b/generate-static-pages.js
+@@ -20,7 +20,7 @@ import fs from 'node:fs';
+ import { assertRemotePeopleGeneration } from './scripts/lib/people-generation-policy.mjs';
+ import { REPO_ROOT } from './scripts/lib/people-content.mjs';
+ import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
+-import { assertPeopleSiteCertificate } from './scripts/lib/people-certified-site.mjs';
++import { assertPeopleRenderingInputs } from './scripts/lib/people-certified-site.mjs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { defaultStaticGenConcurrency, hardwareConcurrency } from './scripts/build-parallelism.mjs';
+@@ -49,7 +49,7 @@ const CANONICAL_SITE = (process.env.SITE_URL || 'https://24histories.com').repla
+ const PUBLICATION_DESCRIPTIONS = JSON.parse(
+   fs.readFileSync(path.join(__dirname, 'ebooks', 'publication-descriptions.json'), 'utf8')
+ );
+-const PEOPLE_SITE = loadPeopleSiteContext();
++const PEOPLE_SITE = loadPeopleSiteContext({ trackRenderingInputs: true });
+ 
+ function getTableCellEnglish(cell) {
+   if (!cell) return '';
+@@ -1585,7 +1585,7 @@ async function generateStaticPages(
+     }
+   }
+ 
+-  if (PEOPLE_SITE.certificate) assertPeopleSiteCertificate(PEOPLE_SITE.certificate);
++  if (PEOPLE_SITE.certificate) assertPeopleRenderingInputs(PEOPLE_SITE.certificate);
+   console.log(`\n✅ Generated ${totalGenerated} static HTML pages`);
+   console.log(`Output directory: ${path.join(outputDir)}`);
+ }
+diff --git a/scripts/generate-people-pages.mjs b/scripts/generate-people-pages.mjs
+index dfcd67fc29e0..eafb48751c9b 100644
+--- a/scripts/generate-people-pages.mjs
++++ b/scripts/generate-people-pages.mjs
+@@ -16,7 +16,7 @@ import {
+   writeJsonAtomic,
+   writeTextAtomic,
+ } from './lib/people-content.mjs';
+-import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
++import { assertPeopleRenderingInputs } from './lib/people-certified-site.mjs';
+ import { loadPeopleSiteContext } from './lib/people-site.mjs';
+ import { personClaimReception } from './lib/people-reception.mjs';
+ import { boundedDateLabel } from './lib/people-date-values.mjs';
+@@ -1474,7 +1474,7 @@ function generatePeoplePagesInto(options, context) {
+ 
+ 
+ export function generatePeoplePages(options = parseArgs([])) {
+-  const context = loadPeopleSiteContext({ allowMissing: true });
++  const context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true });
+   if (!context.active) {
+     cleanOwnedOutput(options.outputRoot);
+     console.log(`people pages: skipped (${context.reason})`);
+@@ -1491,7 +1491,7 @@ export function generatePeoplePages(options = parseArgs([])) {
+   const staging = fs.mkdtempSync(path.join(path.dirname(options.outputRoot), '.people-publication-'));
+   try {
+     const result = generatePeoplePagesInto({ ...options, outputRoot: staging }, context);
+-    assertPeopleSiteCertificate(context.certificate);
++    assertPeopleRenderingInputs(context.certificate);
+     // A deployment publishes the completed build artifact atomically. Local
+     // replacement also restores the previous owned files if any rename fails.
+     const targets = ['people', 'vendor/family-chart', 'people-family.js', 'data/people'];
+diff --git a/scripts/lib/people-certified-site.mjs b/scripts/lib/people-certified-site.mjs
+index 02f47b4b6915..d636cbd2d326 100644
+--- a/scripts/lib/people-certified-site.mjs
++++ b/scripts/lib/people-certified-site.mjs
+@@ -3,7 +3,9 @@ import path from 'node:path';
+ import { performance } from 'node:perf_hooks';
+ import { DATA_DIR } from './people-content.mjs';
+ import { loadQualifiedPeopleScope } from './people-qualified-scope.mjs';
+-import { peopleDigest, stableJson } from './people-identity-seal.mjs';
++import { peopleDigest, stableJson, websiteQualificationInputSeal } from './people-identity-seal.mjs';
++
++const renderingInputs = new WeakMap();
+ 
+ export function websiteChapterInventory() {
+   return fs.readdirSync(DATA_DIR, { withFileTypes: true })
+@@ -14,8 +16,10 @@ export function websiteChapterInventory() {
+     .sort((a, b) => `${a.book}:${a.chapter}`.localeCompare(`${b.book}:${b.chapter}`, 'en'));
+ }
+ 
+-export function loadCertifiedPeopleSite({ expectedInputs = null } = {}) {
++export function loadCertifiedPeopleSite({ expectedInputs = null, trackRenderingInputs = false } = {}) {
+   const started = performance.now();
++  const renderingSeal = trackRenderingInputs ? websiteQualificationInputSeal() : null;
++  const qualificationStarted = performance.now();
+   const scopes = websiteChapterInventory();
+   const qualified = loadQualifiedPeopleScope(scopes, {
+     skipUnqualified: true, expectedInputs,
+@@ -29,6 +33,7 @@ export function loadCertifiedPeopleSite({ expectedInputs = null } = {}) {
+   catalog.stats = { ...globalCatalog.stats, chapters: gateEvidence.length };
+   const certificate = { schemaVersion: 1, kind: 'certified-website-people', inputs, identity,
+     scope: scopes, gates: gateEvidence, holds, projection: peopleDigest({ catalog, siteIndex }) };
++  if (renderingSeal) renderingInputs.set(certificate, { renderingSeal, certificateSeal: peopleDigest(certificate) });
+   const active = gateEvidence.length > 0 && catalog.people.length > 0;
+   const context = { active, preview: false, reason: active ? null : 'no-qualified-people-chapters',
+     catalog, siteIndex, certificate, globalStats: globalCatalog.stats,
+@@ -44,12 +49,26 @@ export function loadCertifiedPeopleSite({ expectedInputs = null } = {}) {
+   if (process.env.PEOPLE_SITE_QUALIFICATION_TIMING === '1') {
+     console.error(JSON.stringify({ phase: 'certified-people-site', caller: path.basename(process.argv[1] ?? ''),
+       use: expectedInputs === null ? 'load' : 'recheck',
+-      qualificationMs: Math.round(qualifiedAt - started), totalMs: Math.round(performance.now() - started),
++      inputSnapshotMs: Math.round(qualificationStarted - started),
++      qualificationMs: Math.round(qualifiedAt - qualificationStarted), totalMs: Math.round(performance.now() - started),
+       scopes: scopes.length, qualified: gateEvidence.length, people: catalog.people.length }));
+   }
+   return context;
+ }
+ 
++export function assertPeopleRenderingInputs(certificate) {
++  const started = performance.now();
++  const expected = renderingInputs.get(certificate);
++  if (!expected || peopleDigest(certificate) !== expected.certificateSeal ||
++      websiteQualificationInputSeal() !== expected.renderingSeal) {
++    throw new Error('Website people qualification inputs changed during rendering');
++  }
++  if (process.env.PEOPLE_SITE_QUALIFICATION_TIMING === '1') {
++    console.error(JSON.stringify({ phase: 'certified-people-site-input-recheck',
++      caller: path.basename(process.argv[1] ?? ''), totalMs: Math.round(performance.now() - started) }));
++  }
++}
++
+ export function assertPeopleSiteCertificate(certificate) {
+   const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs });
+   if (!certificate || stableJson(certificate) !== stableJson(fresh.certificate)) {
+diff --git a/scripts/lib/people-identity-seal.mjs b/scripts/lib/people-identity-seal.mjs
+index b211084d91ee..128424e60ffc 100644
+--- a/scripts/lib/people-identity-seal.mjs
++++ b/scripts/lib/people-identity-seal.mjs
+@@ -122,6 +122,38 @@ export function identityInputSeal(root = REPO_ROOT) {
+   return fingerprintInputFiles(root, identityInputFiles(root));
+ }
+ 
++// A renderer may keep the certificate it just qualified while writing output.
++// Recheck all qualification bytes, including holds and the generated inputs,
++// before accepting that output. Do not issue certificates from this hash.
++export function websiteQualificationInputSeal(root = REPO_ROOT) {
++  const files = identityInputFiles(root);
++  const generated = 'data/people/generated';
++  for (const file of ['catalog.json', 'site-index.json']) {
++    files.push(path.join(generated, file));
++    const manifest = JSON.parse(fs.readFileSync(path.join(root, generated, file)));
++    if (!manifest.shards) continue;
++    for (const parts of Object.values(manifest.shards)) for (const part of parts) {
++      const shard = path.resolve(root, generated, part.file);
++      if (!shard.startsWith(`${path.resolve(root, generated)}${path.sep}`)) {
++        throw new Error(`Qualification shard escapes its manifest directory: ${part.file}`);
++      }
++      files.push(path.relative(root, shard));
++    }
++  }
++  files.push(path.join(generated, 'catalog.json.identity-seal.json'));
++  const visit = directory => {
++    if (!fs.existsSync(path.join(root, directory))) return;
++    for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
++      const file = path.join(directory, entry.name);
++      if (entry.isDirectory()) visit(file);
++      else if (entry.isFile() && file.endsWith('.json')) files.push(file);
++      else if (entry.isSymbolicLink()) throw new Error(`Qualification input must be a regular file: ${file}`);
++    }
++  };
++  for (const directory of ['data/people/date-audits', 'data/people/editorial-decisions']) visit(directory);
++  return fingerprintInputFiles(root, files.sort());
++}
++
+ // Recording a retained-identity review changes publication authority, not name
+ // retrieval or accepted canonical membership. Reuse the immutable index then.
+ export function identityDossierInputs(root = REPO_ROOT) {
+diff --git a/scripts/lib/people-site.mjs b/scripts/lib/people-site.mjs
+index 4040392a0684..392a7020ee10 100644
+--- a/scripts/lib/people-site.mjs
++++ b/scripts/lib/people-site.mjs
+@@ -42,7 +42,7 @@ export function indexNestedNameLinks(people) {
+   return links;
+ }
+ 
+-export function loadPeopleSiteContext({ allowMissing = true, allowPreview = previewEnabled() } = {}) {
++export function loadPeopleSiteContext({ allowMissing = true, allowPreview = previewEnabled(), trackRenderingInputs = false } = {}) {
+   const missing = [CATALOG_PATH, SITE_INDEX_PATH].filter((file) => !fs.existsSync(file));
+   if (missing.length > 0) {
+     if (!allowMissing) throw new Error(`Missing generated people data: ${missing.join(', ')}`);
+@@ -51,7 +51,7 @@ export function loadPeopleSiteContext({ allowMissing = true, allowPreview = prev
+ 
+   // A stored global complete flag is never current publication authority.
+   // Both normal and diagnostic contexts qualify the current sealed source scope.
+-  const context = loadCertifiedPeopleSite();
++  const context = loadCertifiedPeopleSite({ trackRenderingInputs });
+   context.nestedNameLinks = indexNestedNameLinks(context.catalog.people);
+   if (!allowPreview) return context;
+   return {
+diff --git a/scripts/test-people-identity-seal.mjs b/scripts/test-people-identity-seal.mjs
+index f3bd202668b1..32246a8e57af 100644
+--- a/scripts/test-people-identity-seal.mjs
++++ b/scripts/test-people-identity-seal.mjs
+@@ -5,7 +5,8 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import os from 'node:os';
+ import test from 'node:test';
+-import { identityInputSeal, identityDossierInputs, peopleDigest, stableJson } from './lib/people-identity-seal.mjs';
++import { identityInputSeal, identityDossierInputs, peopleDigest, stableJson, websiteQualificationInputSeal } from './lib/people-identity-seal.mjs';
++import { assertPeopleRenderingInputs } from './lib/people-certified-site.mjs';
+ 
+ const reference = value => `sha256:${crypto.createHash('sha256').update(stableJson(value)).digest('hex')}`;
+ 
+@@ -60,6 +61,39 @@ test('incremental identity digest exactly preserves deterministic stableJson byt
+   assert.throws(() => peopleDigest(1n), TypeError);
+ });
+ 
++test('renderer fingerprints reviewed and held gates and every manifest-referenced shard', t => {
++  assert.throws(() => assertPeopleRenderingInputs({ kind: 'certified-website-people' }), /qualification inputs changed/);
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'people-render-seal-'));
++  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
++  for (const dir of ['scripts', 'data/people/extractions', 'data/people/resolutions',
++    'data/people/curation', 'data/people/chronology', 'data/people/schema']) {
++    fs.mkdirSync(path.join(root, dir), { recursive: true });
++  }
++  const write = (file, value) => {
++    const target = path.join(root, file);
++    fs.mkdirSync(path.dirname(target), { recursive: true });
++    fs.writeFileSync(target, JSON.stringify(value));
++  };
++  for (const file of ['data/people/config.json', 'data/glossary.json', 'package.json',
++    'data/people/generated/catalog.json.identity-seal.json', 'data/people/generated/site-index.json']) write(file, {});
++  const shard = 'data/people/generated/alternate/chunk.json';
++  write(shard, { items: [] });
++  write('data/people/generated/catalog.json', { shards: { people: [{ file: 'alternate/chunk.json', count: 0 }] } });
++  const initial = websiteQualificationInputSeal(root);
++  write('public/people/index.json', { output: 'different' });
++  assert.equal(websiteQualificationInputSeal(root), initial);
++  for (const file of ['data/people/date-audits/test/007.json', 'data/people/editorial-decisions/test/007.json']) {
++    write(file, { status: 'approved' });
++    assert.notEqual(websiteQualificationInputSeal(root), initial);
++    fs.unlinkSync(path.join(root, file));
++    assert.equal(websiteQualificationInputSeal(root), initial);
++  }
++  write(shard, { items: [], changed: true });
++  assert.notEqual(websiteQualificationInputSeal(root), initial);
++  write('data/people/generated/catalog.json', { shards: { people: [{ file: '../external.json', count: 0 }] } });
++  assert.throws(() => websiteQualificationInputSeal(root), /shard escapes its manifest directory/);
++});
++
+ test('identity digest handles aggregate JSON larger than the V8 maximum string', () => {
+   // Only one 1 MiB scalar is retained; references make the aggregate >512 MiB.
+   // Independent expected hashing never invokes the serializer under test.
+diff --git a/scripts/test-people-qualified-site.mjs b/scripts/test-people-qualified-site.mjs
+index 5de540744764..eb59f2325833 100644
+--- a/scripts/test-people-qualified-site.mjs
++++ b/scripts/test-people-qualified-site.mjs
+@@ -57,7 +57,7 @@ if (!['--fixture-child', '--preview-fixture-child', '--reuse-fixture-child'].inc
+   const { validatePeopleExtraction } = await import('./validate-people-extraction.mjs');
+   const { buildDateAuditPacket, recordDateAudit } = await import('./lib/people-date-audit.mjs');
+   const { editorialDecisionSeed, editorialDecisionPath } = await import('./lib/people-editorial-decisions.mjs');
+-  const { loadCertifiedPeopleSite, assertPeopleSiteCertificate } = await import('./lib/people-certified-site.mjs');
++  const { loadCertifiedPeopleSite, assertPeopleSiteCertificate, assertPeopleRenderingInputs } = await import('./lib/people-certified-site.mjs');
+   const { loadPeopleSiteContext, chapterPeopleContext, renderUnitWithPeople } = await import('./lib/people-site.mjs');
+   const { generatePeoplePages } = await import('./generate-people-pages.mjs');
+   const { onRequestGet } = await import('../functions/people/[slug].js');
+@@ -472,18 +472,30 @@ assert.deepEqual(fs.readFileSync(path.join(root,'data/people/date-audits/jinshu/
+     if (!changedGate) { changedGate = true; fs.unlinkSync(heldDateFile); }
+     return result;
+   };
+-  try { assert.throws(() => generatePeoplePages({ outputRoot }), /missing or stale/); }
++  try { assert.throws(() => generatePeoplePages({ outputRoot }), /qualification inputs changed/); }
+   finally { fs.copyFileSync = copy; fs.writeFileSync(heldDateFile, heldDateBytes); }
+   assert(changedGate);
+   assert.equal((await request(person.slug)).status, 200);
+   const cert = context.certificate;
+   assert.doesNotThrow(() => assertPeopleSiteCertificate(cert));
++  const tracked = loadCertifiedPeopleSite({ trackRenderingInputs: true }).certificate;
++  assert.deepEqual(tracked, cert);
++  assert.doesNotThrow(() => assertPeopleRenderingInputs(tracked));
++  assert.throws(() => assertPeopleRenderingInputs(structuredClone(tracked)), /qualification inputs changed/);
++  const manifest = read('data/people/generated/catalog.json');
++  const shard = path.join(root, 'data/people/generated', manifest.shards.people[0].file);
++  const shardBytes = fs.readFileSync(shard);
++  fs.appendFileSync(shard, '\n');
++  try { assert.throws(() => assertPeopleRenderingInputs(tracked), /qualification inputs changed/); }
++  finally { fs.writeFileSync(shard, shardBytes); }
++  assert.doesNotThrow(() => assertPeopleRenderingInputs(tracked));
+   assert.throws(() => loadCertifiedPeopleSite({ expectedInputs: 'stale' }), /expected input pin/);
+   const dateFile = 'data/people/date-audits/jinshu/001.json';
+   const date = read(dateFile);
+   fs.unlinkSync(path.join(root, dateFile));
+   assert.equal(loadCertifiedPeopleSite().publication.qualifiedChapters, 1);
+   assert.throws(() => assertPeopleSiteCertificate(cert), /missing or stale/);
++  assert.throws(() => assertPeopleRenderingInputs(tracked), /qualification inputs changed/);
+   writeAt(dateFile, date);
+   const editorFile = editorialDecisionPath('jinshu','001');
+   const editor = JSON.parse(fs.readFileSync(editorFile, 'utf8'));
