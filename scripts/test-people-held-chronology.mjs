@@ -98,6 +98,40 @@ test('composes exact retained rows with independent checks and validates new evi
   assert.equal(JSON.parse(input.historicalReportBytes).status, 'needs-revision');
 });
 
+test('a fresh independent reviewer can resume a composite hold with exact retained evidence', () => {
+  const { input, historical } = fixture();
+  const workers = [reviewer, 'second-reviewer'].map(agentId => ({
+    agentId, name: agentId, independentOfExtractor: true, runId: 'original-' + agentId,
+  }));
+  historical.reviewer = { name: 'Two historical reviewers', independentOfExtractor: true, workers };
+  input.historicalReportBytes = Buffer.from(encode(historical));
+  const preflight = prepareHeldChronologyReview(input);
+  assert.deepEqual(preflight.historicalReviewerAgentIds, [reviewer, 'second-reviewer']);
+  assert.deepEqual(preflight.items.retained, ['hints-p003']);
+  const review = freshReview(input);
+  const capture = { agentId: 'fresh-independent', reviewerName: 'Fresh reviewer' };
+  const { report } = compose(input, review, capture);
+  assert.equal(report.status, 'audited');
+  assert.equal(report.reviewer.agentId, capture.agentId);
+  assert.equal(report.reviewer.name, capture.reviewerName);
+  assert.deepEqual(report.reviewer.workers, workers);
+  assert.deepEqual(report.itemChecks[2], historical.itemChecks[2]);
+  assert.throws(() => compose(input, review, { ...capture, runId: workers[0].runId }), /every historical composite reviewer run/);
+  assert.throws(() => compose(input, review, { ...capture, agentId: 'original-extractor' }), /independent of all candidate authors/);
+  assert.throws(() => compose(input, review, { ...capture, reviewerName: '' }), /independent reviewer name/);
+  assert.throws(() => compose(input, review, { ...capture, agentId: ' original-extractor ' }), /exact independent reviewer ID/);
+  for (const invalid of [
+    [workers[0], workers[0]],
+    [workers[0], { ...workers[1], independentOfExtractor: false }],
+    [workers[0], { ...workers[1], actualAgentId: 'different-identity' }],
+    [workers[0], { ...workers[1], agentId: 'original-extractor' }],
+  ]) {
+    const prior = { ...historical, reviewer: { ...historical.reviewer, workers: invalid } };
+    assert.throws(() => prepareHeldChronologyReview({ ...input, historicalReportBytes: Buffer.from(encode(prior)) }),
+      /historical chronology reviewer|Identified independent workers/);
+  }
+});
+
 test('fails closed for omitted or extra work, altered source, forged evidence and self-review', () => {
   const { input } = fixture();
   const review = freshReview(input);

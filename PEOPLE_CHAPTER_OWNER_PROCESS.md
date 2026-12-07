@@ -59,7 +59,11 @@ historical checks. Supply the exact current check rows, retired IDs and explicit
 affirmation of the unchanged supported checks in the captured review.
 `composeHeldChronologyReview` stages a report only after binding that actual
 return to the retained reviewer, checking scope and independence, and passing
-native date-approval validation. Keep the previous report in history. The
+native date-approval validation. When a historical report names multiple
+independent reviewers under `reviewer.workers`, an authenticated independent
+reviewer can submit the focused return. Preserve all historical reviewer
+attributions and require the new reviewer to reaffirm every carried check
+against the exact preflight. Keep the previous report in history. The
 normal editorial, canonical identity, and release validation still apply.
 Exercise the focused cases with `node --test scripts/test-people-held-chronology.mjs`.
 
