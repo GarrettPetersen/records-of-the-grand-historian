@@ -1,6 +1,6 @@
 import { peopleDigest } from './people-identity-seal.mjs';
 import { identityArtifactHash } from './people-identity-artifacts.mjs';
-import { memberContract, validateDossierIdentityEvidence, IDENTITY_REVIEW_LIMITS } from './people-identity-dossiers.mjs';
+import { memberContract, validateDossierIdentityEvidence, DossierWitnessError, IDENTITY_REVIEW_LIMITS } from './people-identity-dossiers.mjs';
 import { localNameKeys } from './people-resolution.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
@@ -195,9 +195,16 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
       // Only after ALL original semantic dependencies and full Chinese match,
       // validate against the current native singleton contract. This projection
       // is never saved as a new model report; original bytes/hash/plan stay exact.
-      const proof = singletonRebind
-        ?validateOneCase(evidence,plan,current,original.report,{...row,membershipFingerprint:current.canonicalMembership.fingerprint},actualAuthors)
-        :validateOneCase(evidence,parent,before,original.report,row,actualAuthors);
+      let proof;
+      try {
+        proof = singletonRebind
+          ?validateOneCase(evidence,plan,current,original.report,{...row,membershipFingerprint:current.canonicalMembership.fingerprint},actualAuthors)
+          :validateOneCase(evidence,parent,before,original.report,row,actualAuthors);
+      } catch (error) {
+        if (!(error instanceof DossierWitnessError) || row.resolvesHolds?.length) throw error;
+        invalidated.push({ componentId: component.id, caseId: row.caseId, reason: error.message });
+        continue;
+      }
       eligible.set(row.caseId, { componentId: component.id, caseId: row.caseId, proof,
         resolvesHolds: row.resolvesHolds ?? [], resolutionPlan: parent.fingerprint,
         sourceReview: { agentId: component.receipt.actualReviewerAgentId, runId: component.receipt.runId,
