@@ -1,0 +1,60 @@
+diff --git a/scripts/lib/people-date-audit.mjs b/scripts/lib/people-date-audit.mjs
+--- a/scripts/lib/people-date-audit.mjs
++++ b/scripts/lib/people-date-audit.mjs
+@@ -175,10 +175,18 @@
+   return report;
+ }
+ 
+-function repeatsChronologyReason(checks) {
++function chronologyReasonKey(reason, personName) {
++  const normalize = text => text.toLowerCase().replace(/\s+/gu, ' ').trim();
++  const normalized = normalize(reason);
++  if (typeof personName !== 'string' || !personName.trim()) return normalized;
++  const name = normalize(personName).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
++  return normalized.replace(new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, 'gu'), '<person>');
++}
++
++function repeatsChronologyReason(checks, personNames) {
+   const counts = new Map();
+   for (const check of checks) {
+-    const reason = check.reason.toLowerCase().replace(/\s+/gu, ' ').trim();
++    const reason = chronologyReasonKey(check.reason, personNames?.get(check.id));
+     counts.set(reason, (counts.get(reason) ?? 0) + 1);
+   }
+   return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
+@@ -217,7 +225,8 @@
+   const peopleByHint = new Map(packet.items.filter(row => row.predicate === 'active-date-hints' && row.value.length)
+     .map(row => [row.id, row.personId]));
+   const activeHints = itemChecks.filter(check => peopleByHint.has(check.id));
+-  if (activeHints.length >= 10 && repeatsChronologyReason(activeHints)) {
++  const namesByHint = new Map(packet.people.map(({ id, names }) => [`hints-${id}`, names?.en ?? names?.[0]]));
++  if (activeHints.length >= 10 && repeatsChronologyReason(activeHints, namesByHint)) {
+     assertNoSharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
+   }
+   return report;
+diff --git a/scripts/test-people-date-audit.mjs b/scripts/test-people-date-audit.mjs
+--- a/scripts/test-people-date-audit.mjs
++++ b/scripts/test-people-date-audit.mjs
+@@ -329,6 +329,22 @@
+   assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+ });
+ 
++test('substituting each person’s name does not make a shared date-hint rationale independent', t => {
++  const { packet, report, cite } = recurringWitnessFixture(t);
++  const hints = report.itemChecks.filter(check => check.id.startsWith('hints-'));
++  report.personChecks.forEach((check, index) => { check.evidence = [cite(index)]; });
++  packet.items.filter(item => item.predicate === 'active-date-hints').forEach((item, index) => {
++    const person = packet.people[index].names[0];
++    item.value = ['AD 250 or later (inferred)'];
++    hints[index].reason = `Undated or qualitative record for ${person}; no unsupported Western precision.`;
++    hints[index].evidence = [cite(0)];
++  });
++  assert.equal(new Set(hints.map(check => check.reason)).size, 10);
++  assert.throws(() => validateNewDateAuditReport(report, packet), /s0001 for 9 active-date hint owners absent/u);
++  hints.forEach((check, index) => { check.evidence.push(cite(index)); });
++  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
++});
++
+ test('shared contextual citations with distinct reasons do not trigger boilerplate detection', t => {
+   const { packet, report } = recurringWitnessFixture(t);
+   for (const check of [...report.personChecks, ...report.itemChecks]) {
