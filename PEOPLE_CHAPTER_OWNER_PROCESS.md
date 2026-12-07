@@ -49,6 +49,23 @@ source witnesses or provenance. If a native recorder requires later publication
 ordering, retain this review and let the same reviewer supply only the missing
 bindings. Do not buy another full read because a recorder is inconvenient.
 
+Use the reviewer’s first pass to surface source, extraction, chronology, and
+identity findings together. A private identity packet may help find issues early.
+When a definite repair can change the people or their evidence, defer the final
+canonical decisions until the host has applied the approved repair, validated the
+updated extraction, and bound the independent date report to that exact source
+and extraction. Prepare the final native identity plan from those files and the
+current accepted registry. Keep the same reviewer and supply the prior findings
+and final changes so the reviewer can finish in the same conversation.
+
+If a repair arrives after final identity review has begun, run native proof
+reconciliation before dispatching another model turn. Retain proofs that pass.
+If claim renumbering changed a member or dossier version, use the native ordinal
+adapter only when it proves the whole affected dossier and the original review
+dependencies still pass. Otherwise, send the retained reviewer the cases the
+validator marks as remaining, their prior reasoning, and the exact new evidence.
+Record the distinct affected case count and the cause before retrying.
+
 Return all substantive defects together to the original owner. The same independent
 reviewer checks the patch and affected dependencies, retaining supported unchanged
 proofs. Preserve native loop limits and held evidence. Do not rereview the entire
