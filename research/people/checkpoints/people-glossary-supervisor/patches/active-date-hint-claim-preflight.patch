@@ -1,0 +1,143 @@
+diff --git a/scripts/audit-people-active-date-hints.mjs b/scripts/audit-people-active-date-hints.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/audit-people-active-date-hints.mjs
+@@ -0,0 +1,87 @@
++#!/usr/bin/env node
++import { readFile } from 'node:fs/promises';
++import { resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { dateAuditItems } from './lib/people-date-audit.mjs';
++import { normalizeWesternDateHint } from './lib/people-date-hints.mjs';
++import { deathOnlyChronology, temporalContainers } from './lib/people-date-values.mjs';
++import { sha256 } from './lib/people-content.mjs';
++
++const plainDate = /^(AD|BC) ([1-9]\d{0,3})(?:\s*[-–—]\s*(?:(AD|BC) )?([1-9]\d{0,3}))?$/u;
++const boundLabels = { before: 'before', onOrBefore: 'on or before', after: 'after', onOrAfter: 'on or after' };
++
++function dateKey(hint) {
++  const normalized = normalizeWesternDateHint(hint.trim()).replace(/ \(inferred\)$/u, '');
++  const bound = /^(before|on or before|after|on or after) ((?:AD|BC) [1-9]\d{0,3})$/u.exec(normalized);
++  if (bound) return `${bound[1]} ${bound[2]}`;
++  const suffix = /^((?:AD|BC) [1-9]\d{0,3}) or (later|earlier)$/u.exec(normalized);
++  if (suffix) return `on or ${suffix[2] === 'later' ? 'after' : 'before'} ${suffix[1]}`;
++  const circa = /^(?:c\.|circa) ((?:AD|BC) [1-9]\d{0,3})$/u.exec(normalized);
++  if (circa) return `c. ${circa[1]}`;
++  const match = plainDate.exec(normalized);
++  if (!match) return null;
++  const [, era, year, endEra, endYear] = match;
++  return endYear ? `${era} ${year}-${endEra ?? era} ${endYear}` : `${era} ${year}`;
++}
++
++function yearKey(year) {
++  if (year?.precision !== 'year' || !['AD', 'BC'].includes(year.era) ||
++    !Number.isSafeInteger(year.year) || year.year < 1) return null;
++  return `${year.era} ${year.year}`;
++}
++
++function claimDateKeys(item) {
++  return temporalContainers(item.value).flatMap(({ westernYear, westernInterval, westernBounds }) => {
++    const year = westernYear?.precision === 'circa'
++      ? yearKey({ ...westernYear, precision: 'year' }) : yearKey(westernYear);
++    const start = yearKey(westernInterval?.start), end = yearKey(westernInterval?.end);
++    const bounds = Object.entries(westernBounds ?? {}).flatMap(([kind, value]) => {
++      const endpoint = yearKey(value);
++      return endpoint && boundLabels[kind] ? [`${boundLabels[kind]} ${endpoint}`] : [];
++    });
++    return [year && westernYear.precision === 'circa' ? `c. ${year}` : year,
++      start && end ? `${start}-${end}` : null, ...bounds].filter(Boolean);
++  });
++}
++
++export function auditPeopleActiveDateHints(extraction) {
++  const { people, items } = dateAuditItems(extraction);
++  const claimsByPerson = Map.groupBy(items.filter(item => item.claimIndex !== undefined &&
++    !deathOnlyChronology([item])), item => item.personId);
++  const matches = [], unmatched = [], uncompared = [];
++  for (const { id: personId, hints } of people) {
++    const claims = (claimsByPerson.get(personId) ?? []).flatMap(item => {
++      const dates = claimDateKeys(item);
++      return dates.length ? [{ itemId: item.id, sourceUnits: item.evidence, dates }] : [];
++    });
++    for (const hint of hints) {
++      const key = dateKey(hint);
++      if (!key) {
++        uncompared.push({ personId, hint });
++        continue;
++      }
++      const sameDate = claims.filter(claim => claim.dates.includes(key));
++      if (sameDate.length) matches.push({ personId, hint, claims: sameDate });
++      else unmatched.push({ personId, hint, alternativeDatedClaims: claims });
++    }
++  }
++  return {
++    scope: { book: extraction.book, chapter: extraction.chapter },
++    extractionHash: sha256(JSON.stringify(extraction)),
++    note: 'Matches are retrieval leads from the same person’s structured claims. They do not approve the claim, its source attribution, or the chronology. Unmatched hints need evidence review. Free prose and unsupported date forms are not compared.',
++    counts: { matched: matches.length, unmatched: unmatched.length, uncompared: uncompared.length },
++    matches, unmatched, uncompared,
++  };
++}
++
++async function main(args) {
++  if (args.length !== 1) throw new Error('Usage: node scripts/audit-people-active-date-hints.mjs EXTRACTION.json');
++  console.log(JSON.stringify(auditPeopleActiveDateHints(JSON.parse(await readFile(args[0], 'utf8'))), null, 2));
++}
++
++if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
++  main(process.argv.slice(2)).catch(error => {
++    console.error(error.message);
++    process.exitCode = 1;
++  });
++}
+diff --git a/scripts/test-people-active-date-hints.mjs b/scripts/test-people-active-date-hints.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-active-date-hints.mjs
+@@ -0,0 +1,46 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { auditPeopleActiveDateHints } from './audit-people-active-date-hints.mjs';
++
++const year = (value, era = 'AD', precision = 'year') => ({ year: value, era, precision });
++const person = (id, hints) => [id, ['Fixture'], 'historical', 'Official', { a: hints }];
++const claim = (id, predicate, value) => [id, predicate, value, 'explicit', ['s0001']];
++const extraction = (people, claims) => ({ schemaVersion: 2, book: 'fixture', chapter: '001', people, claims });
++
++test('compares exact numeric hints with dates on the same person’s claims', () => {
++  const result = auditPeopleActiveDateHints(extraction(
++    [person('p001', ['AD 1827', 'AD 1829']), person('p002', [])],
++    [claim('p001', 'attestation', { westernYear: year(1827) }),
++      claim('p002', 'attestation', { westernYear: year(1829) })],
++  ));
++  assert.deepEqual(result.counts, { matched: 1, unmatched: 1, uncompared: 0 });
++  assert.equal(result.matches[0].claims[0].itemId, 'claim-1');
++  assert.equal(result.unmatched[0].hint, 'AD 1829');
++  assert.deepEqual(result.unmatched[0].alternativeDatedClaims.map(x => x.itemId), ['claim-1']);
++});
++
++test('keeps ranges, exact points, bounds, and qualified wording distinct', () => {
++  const result = auditPeopleActiveDateHints(extraction(
++    [person('p001', ['AD 1821-1850', 'BC 2–AD 1', 'AD 1821', 'AD 1863',
++      'AD 1854', 'AD 1854 or later (inferred)', 'c. AD 1854', 'Active in AD 1854 per s0001'])],
++    [claim('p001', 'attestation', { westernInterval: { start: year(1821), end: year(1850) } }),
++      claim('p001', 'attestation', { westernInterval: { start: year(2, 'BC'), end: year(1) } }),
++      claim('p001', 'death', { westernYear: year(1863) }),
++      claim('p001', 'attestation', { westernYear: year(1854, 'AD', 'circa'),
++        westernBounds: { onOrAfter: year(1854) } })],
++  ));
++  assert.deepEqual(result.matches.map(x => x.hint), ['AD 1821-1850', 'BC 2–AD 1', 'AD 1854 or later (inferred)', 'c. AD 1854']);
++  assert.deepEqual(result.unmatched.map(x => x.hint), ['AD 1821', 'AD 1863', 'AD 1854']);
++  assert.deepEqual(result.uncompared.map(x => x.hint), ['Active in AD 1854 per s0001']);
++});
++
++test('finds nested legacy evidence and normalizes era placement without changing the input', () => {
++  const legacy = { schemaVersion: 1, book: 'fixture', chapter: '001',
++    people: [{ localId: 'p001', identityHints: { activeDateHints: ['682 BC'] } }],
++    claims: [{ subject: 'p001', predicate: 'event-participation', certainty: 'explicit',
++      value: { dateContext: { westernYear: year(682, 'BC') } }, evidence: ['fixture:001:s0001'] }] };
++  const result = auditPeopleActiveDateHints(legacy);
++  assert.deepEqual(result.counts, { matched: 1, unmatched: 0, uncompared: 0 });
++  assert.deepEqual(result.matches[0].claims[0].sourceUnits, ['s0001']);
++  assert.equal(legacy.people[0].identityHints.activeDateHints[0], '682 BC');
++});

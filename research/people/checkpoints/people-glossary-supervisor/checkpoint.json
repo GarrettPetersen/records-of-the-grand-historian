@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-07T00:28:43.041553+00:00",
+  "observedAt": "2026-12-07T00:31:55.966696+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -23130,6 +23130,79 @@
       "next": "Narrow the unsupported hint, independently review exact delta, and preserve the existing native release gates.",
       "live": false,
       "includeAllowanceMeasured": false
+    },
+    "samePersonActiveDateHintPreflight": {
+      "observedAt": "2026-12-07T00:31:55.966696+00:00",
+      "patchPath": "research/people/checkpoints/people-glossary-supervisor/patches/active-date-hint-claim-preflight.patch",
+      "patchSha256": "23d8ddac1f62b2c7b7905d11fb120b1ea087019869e420a8a619fbeec7564211",
+      "usage": "node scripts/audit-people-active-date-hints.mjs EXTRACTION.json",
+      "unitTestsPassed": 3,
+      "validationAuthority": "Advisory only. Match confirms same-person numeric structured evidence is available. The independent reviewer establishes historical ownership, conversion, and source support.",
+      "uncompared": "Free prose and unsupported qualifiers remain unscored.",
+      "examples": [
+        {
+          "scope": {
+            "book": "qingshigao",
+            "chapter": "141"
+          },
+          "extractionHash": "sha256:efab30c666fba587cde2bc57966138b52e20b6327ae80a9cce1b9fae8f76b043",
+          "counts": {
+            "matched": 42,
+            "unmatched": 1,
+            "uncompared": 0
+          },
+          "unmatched": [
+            {
+              "personId": "p014",
+              "hint": "AD 1829"
+            }
+          ]
+        },
+        {
+          "scope": {
+            "book": "jinshu",
+            "chapter": "028"
+          },
+          "extractionHash": "sha256:b79c7db1ee43c3333ab98dee1e1d4f8edab83ca8f07c07d7cee08d230406729d",
+          "counts": {
+            "matched": 0,
+            "unmatched": 339,
+            "uncompared": 1
+          },
+          "unmatched": [
+            {
+              "personId": "p003",
+              "hint": "AD 249 or later (inferred)"
+            },
+            {
+              "personId": "p004",
+              "hint": "AD 249 or later (inferred)"
+            },
+            {
+              "personId": "p005",
+              "hint": "AD 249 or later (inferred)"
+            },
+            {
+              "personId": "p006",
+              "hint": "AD 249 or later (inferred)"
+            }
+          ]
+        },
+        {
+          "scope": {
+            "book": "qingshigao",
+            "chapter": "141"
+          },
+          "extractionHash": "sha256:180a7f72341364a252f638cd2119791189e77e6abbbefa735d95478c79007102",
+          "counts": {
+            "matched": 41,
+            "unmatched": 0,
+            "uncompared": 0
+          },
+          "meaning": "Revised coordinator candidate; still awaiting independent validation and release."
+        }
+      ],
+      "productionDeployed": false
     }
   }
 }
