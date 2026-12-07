@@ -1,141 +1,364 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "shiji",
   "chapter": "050",
-  "input": {
-    "chapterFingerprint": "sha256:53beb048b2081fad3a59a2867da9ae41770aee1c0f01fefd631f1a3f121e582d",
-    "proposalsFingerprint": "sha256:49112ccbd937bc183a5cf080c63ffa5848c12a7289c35a341d8f67e7a67addc1"
-  },
-  "reviewer": {
-    "kind": "codex",
-    "name": "Codex",
-    "model": "GPT-5",
-    "agentId": null,
-    "runId": null,
-    "completedAt": "2026-08-12T00:59:01Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "shiji:050:r0001",
-      "unit": {
-        "id": "s0018",
-        "kind": "paragraph-sentence",
-        "blockIndex": 4,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:53beb048b2081fad3a59a2867da9ae41770aee1c0f01fefd631f1a3f121e582d",
+        "proposalsFingerprint": "sha256:49112ccbd937bc183a5cf080c63ffa5848c12a7289c35a341d8f67e7a67addc1"
       },
-      "field": "literal",
-      "before": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with Prince Yuan's son Liu Li.",
-      "after": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with Prince Yuan's son Li.",
-      "reason": "Chinese 元王子禮 does not supply the surname Liu; the literal English invents Liu before Li.",
-      "confidence": "high"
-    },
-    {
-      "id": "shiji:050:r0002",
-      "unit": {
-        "id": "s0028",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 0
+      "reviewer": {
+        "kind": "codex",
+        "name": "Codex",
+        "model": "GPT-5",
+        "agentId": null,
+        "runId": null,
+        "completedAt": "2026-08-12T00:59:01Z"
       },
-      "field": "literal",
-      "before": "King Zhao Liu Sui—his father was Gaozu's middle son, named You, posthumously titled \"You.\"",
-      "after": "King Zhao Liu Sui—his father was Gaozu's middle son, named You (友), posthumously titled You (幽, \"the Secluded\").",
-      "reason": "Personal name 友 and posthumous name 幽 are different graphs both rendered You; the literal fails to distinguish them or convey 幽.",
-      "confidence": "high"
-    },
-    {
-      "id": "shiji:050:r0003",
-      "unit": {
-        "id": "s0030",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 2
-      },
-      "field": "idiomatic",
-      "before": "Empress Dowager Gao installed Lu Lu as King of Zhao, but within a year she passed away.",
-      "after": "Empress Dowager Gao installed Lü Lu as King of Zhao, but within a year she passed away.",
-      "reason": "Chinese 呂祿 uses the surname Lü; idiomatic Lu Lu drops the umlaut and obscures the Lü clan identity.",
-      "confidence": "medium"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "shiji:050:r0001",
-      "decision": "revise",
-      "after": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with King Yuan's son Liu Li.",
-      "reason": "Although this unit abbreviates the name to 禮, the genealogy identifies King Yuan's son as Liu Li (劉禮); retaining the surname supports correct identity resolution.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0018",
-        "excerpt": "以元王子禮續楚"
-      }
-    },
-    {
-      "repairId": "shiji:050:r0002",
-      "decision": "revise",
-      "after": "King Zhao Liu Sui—his father was Gaozu's middle son, whose personal name was You and whose posthumous title was You, \"the Secluded.\"",
-      "reason": "The personal name You and posthumous title You represent different Chinese words; naming each category and translating the latter distinguishes them without inserting Chinese into the English field.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0028",
-        "excerpt": "名友，謚曰「幽」"
-      }
-    },
-    {
-      "repairId": "shiji:050:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "呂祿 is the Lü surname; idiomatic Lu Lu loses the umlaut and conflates it with unrelated Lu surnames, while Lü Lu matches the Chinese and the unit's own literal.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0030",
-        "excerpt": "高后王呂祿於趙"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": [
-    {
-      "repairId": "shiji:050:r0003",
-      "before": {
-        "id": "shiji:050:c0106",
-        "subject": "shiji:050:p028",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Lu Lu",
-          "zh": "呂祿",
-          "pinyin": "Lü Lu"
+      "proposals": [
+        {
+          "id": "shiji:050:r0001",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with Prince Yuan's son Liu Li.",
+          "after": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with Prince Yuan's son Li.",
+          "reason": "Chinese 元王子禮 does not supply the surname Liu; the literal English invents Liu before Li.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "shiji:050:s0030"
-        ]
-      },
-      "after": {
-        "id": "shiji:050:c0106",
-        "subject": "shiji:050:p028",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Lü Lu",
-          "zh": "呂祿",
-          "pinyin": "Lü Lu"
+        {
+          "id": "shiji:050:r0002",
+          "unit": {
+            "id": "s0028",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "King Zhao Liu Sui—his father was Gaozu's middle son, named You, posthumously titled \"You.\"",
+          "after": "King Zhao Liu Sui—his father was Gaozu's middle son, named You (友), posthumously titled You (幽, \"the Secluded\").",
+          "reason": "Personal name 友 and posthumous name 幽 are different graphs both rendered You; the literal fails to distinguish them or convey 幽.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "shiji:050:s0030"
-        ]
+        {
+          "id": "shiji:050:r0003",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Empress Dowager Gao installed Lu Lu as King of Zhao, but within a year she passed away.",
+          "after": "Empress Dowager Gao installed Lü Lu as King of Zhao, but within a year she passed away.",
+          "reason": "Chinese 呂祿 uses the surname Lü; idiomatic Lu Lu drops the umlaut and obscures the Lü clan identity.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "shiji:050:r0001",
+          "decision": "revise",
+          "after": "After Han pacified Wu and Chu, Emperor Jing wanted to continue Wu with the son of Marquis De, and continue Chu with King Yuan's son Liu Li.",
+          "reason": "Although this unit abbreviates the name to 禮, the genealogy identifies King Yuan's son as Liu Li (劉禮); retaining the surname supports correct identity resolution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0018",
+            "excerpt": "以元王子禮續楚"
+          }
+        },
+        {
+          "repairId": "shiji:050:r0002",
+          "decision": "revise",
+          "after": "King Zhao Liu Sui—his father was Gaozu's middle son, whose personal name was You and whose posthumous title was You, \"the Secluded.\"",
+          "reason": "The personal name You and posthumous title You represent different Chinese words; naming each category and translating the latter distinguishes them without inserting Chinese into the English field.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0028",
+            "excerpt": "名友，謚曰「幽」"
+          }
+        },
+        {
+          "repairId": "shiji:050:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "呂祿 is the Lü surname; idiomatic Lu Lu loses the umlaut and conflates it with unrelated Lu surnames, while Lü Lu matches the Chinese and the unit's own literal.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "高后王呂祿於趙"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [
+        {
+          "repairId": "shiji:050:r0003",
+          "before": {
+            "id": "shiji:050:c0106",
+            "subject": "shiji:050:p028",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Lu Lu",
+              "zh": "呂祿",
+              "pinyin": "Lü Lu"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "shiji:050:s0030"
+            ]
+          },
+          "after": {
+            "id": "shiji:050:c0106",
+            "subject": "shiji:050:p028",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Lü Lu",
+              "zh": "呂祿",
+              "pinyin": "Lü Lu"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "shiji:050:s0030"
+            ]
+          },
+          "reason": "Accepted r0003 shows English Lu Lu came only from the bad idiomatic of 呂祿; the personal-name claim must read Lü Lu while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "呂祿"
+          }
+        }
+      ]
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:1e3402035c284714f2dc1dda9eaad8345626245c3113970a36952f666c337144",
+        "proposalsFingerprint": "sha256:1958a495725badd89746df971fa9a5ca70c6761ce23d0da7fc37fb0f49069996"
       },
-      "reason": "Accepted r0003 shows English Lu Lu came only from the bad idiomatic of 呂祿; the personal-name claim must read Lü Lu while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0030",
-        "excerpt": "呂祿"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Shiji 050 reviewer",
+        "model": null,
+        "agentId": "bc-7d3a3c8b-05c2-4153-951c-857cfee14a0d",
+        "runId": "run-4b862d21-039a-4adb-99b9-a083e0982df2",
+        "completedAt": "2026-12-07T18:16:03.613Z"
+      },
+      "proposals": [
+        {
+          "id": "shiji:050:r0004",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "King Wu reigned for twenty years. In winter, he was convicted of committing adultery while mourning Empress Bo, and Donghai commandery was stripped from him.",
+          "after": "In the winter of the twentieth year of King Wu’s reign, he was convicted of illicit sexual relations while observing mourning for Empress Dowager Bo, and Donghai Commandery was taken from him.",
+          "reason": "Chinese 王戊立二十年，冬 anchors winter of regnal year twenty; 薄太后 is Empress Dowager Bo, not Empress Bo alone. Literal matches idiomatic regnal framing and title.",
+          "confidence": "high"
+        },
+        {
+          "id": "shiji:050:r0005",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Gaozu had four brothers: the eldest was Bo, who died young.",
+          "after": "Gaozu and his brothers numbered four. The eldest brother, Bo, died young.",
+          "reason": "高祖兄弟四人 counts Gaozu within the four brothers; 長兄伯，伯蚤卒 identifies eldest Bo and early death. Prior four-brothers-apart wording misread 兄弟四人.",
+          "confidence": "high"
+        },
+        {
+          "id": "shiji:050:r0006",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Emperor Gaozu had four brothers in all. The eldest, Bo, died young.",
+          "after": "Emperor Gaozu was one of four brothers. The eldest, Bo, died young.",
+          "reason": "Same source logic: Gaozu is one of the four brothers. Idiomatic now matches literal and Chinese cardinality without excluding Gaozu from the count.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "shiji:050:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 王戊立二十年，冬 anchors winter of regnal year twenty; 薄太后 is Empress Dowager Bo, not Empress Bo alone. Literal matches idiomatic regnal framing and title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "王戊立二十年，冬，坐為薄太后服私姦，削東海郡。"
+          }
+        },
+        {
+          "repairId": "shiji:050:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "高祖兄弟四人 counts Gaozu within the four brothers; 長兄伯，伯蚤卒 identifies eldest Bo and early death. Prior four-brothers-apart wording misread 兄弟四人.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "高祖兄弟四人，長兄伯，伯蚤卒。"
+          }
+        },
+        {
+          "repairId": "shiji:050:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same source logic: Gaozu is one of the four brothers. Idiomatic now matches literal and Chinese cardinality without excluding Gaozu from the count.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "高祖兄弟四人，長兄伯，伯蚤卒。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:1e3402035c284714f2dc1dda9eaad8345626245c3113970a36952f666c337144",
+        "proposalsFingerprint": "sha256:9062cd492a427e598e424674279c79157011437ee333bdf38a19efd9ab42523b"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Shiji 050 reviewer",
+        "model": null,
+        "agentId": "bc-7d3a3c8b-05c2-4153-951c-857cfee14a0d",
+        "runId": "run-3b44e51a-a174-4c18-91bb-d326ac25ff18",
+        "completedAt": "2026-12-07T18:40:24.177Z"
+      },
+      "proposals": [
+        {
+          "id": "shiji:050:r0007",
+          "unit": {
+            "id": "s0049",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "If King Wu of Chu had not punished Master Shen and had followed his counsel, and if Zhao had employed Master Fangyu, how could there have been plots of usurpation and murder, bringing disgrace upon the realm?",
+          "after": "If King Wu of Chu had not punished Master Shen and had followed his counsel, and if Zhao had employed Master Fangyu, would they have plotted usurpation and murder and been disgraced before all under Heaven?",
+          "reason": "豈有篡殺之謀，為天下僇哉 places the imagined usurpers as those who would suffer 僇 before 天下; English must not shift agency so the realm itself is disgraced.",
+          "confidence": "high"
+        },
+        {
+          "id": "shiji:050:r0008",
+          "unit": {
+            "id": "s0049",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Had King Wu of Chu not punished Master Shen but heeded his counsel, and had Zhao entrusted its affairs to Master Fangyu, how could there have been conspiracies of usurpation and bloodshed, bringing shame upon the realm?",
+          "after": "Had King Wu of Chu heeded Master Shen instead of punishing him, and had Zhao entrusted its affairs to Master Fangyu, would there have been plots of usurpation and murder that left their authors disgraced before all under Heaven?",
+          "reason": "Dual counterfactual 使楚王戊毋刑申公／趙任防與先生 preserved; passive consequence 為天下僇 now targets plotters’ disgrace, matching classical syntax.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "shiji:050:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "豈有篡殺之謀，為天下僇哉 places the imagined usurpers as those who would suffer 僇 before 天下; English must not shift agency so the realm itself is disgraced.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0049",
+            "excerpt": "使楚王戊毋刑申公，遵其言，趙任防與先生，豈有篡殺之謀，為天下僇哉？"
+          }
+        },
+        {
+          "repairId": "shiji:050:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Dual counterfactual 使楚王戊毋刑申公／趙任防與先生 preserved; passive consequence 為天下僇 now targets plotters’ disgrace, matching classical syntax.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0049",
+            "excerpt": "使楚王戊毋刑申公，遵其言，趙任防與先生，豈有篡殺之謀，為天下僇哉？"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:1e3402035c284714f2dc1dda9eaad8345626245c3113970a36952f666c337144",
+        "proposalsFingerprint": "sha256:c5c343012ff3ca7796f47f69b44f5cecc36fc2f03ecaed29a1566913c685b665"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Shiji 050 reviewer",
+        "model": null,
+        "agentId": "bc-7d3a3c8b-05c2-4153-951c-857cfee14a0d",
+        "runId": "run-fbc5cfbe-ee44-4ced-985c-51d7910e6cba",
+        "completedAt": "2026-12-07T19:24:09.576Z"
+      },
+      "proposals": [
+        {
+          "id": "shiji:050:r0009",
+          "unit": {
+            "id": "s0027",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "After King Chun took the throne, in the second year of the Dijie era, a palace attendant submitted a memorial accusing the King of Chu of plotting rebellion. The king took his own life, the state was abolished, and its territory became the Pengcheng commandery under Han.",
+          "after": "King Chun took the throne. In the second year of the Dijie era, a palace attendant submitted a memorial accusing the King of Chu of plotting rebellion. The king took his own life, the state was abolished, and its territory became the Pengcheng commandery under Han.",
+          "reason": "Splitting after 王純立 preserves the narrative pause before 地節二年, matching literal structure and avoiding collapsing accession with the later accusation year.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "shiji:050:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "Splitting after 王純立 preserves the narrative pause before 地節二年, matching literal structure and avoiding collapsing accession with the later accusation year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0027",
+            "excerpt": "王純立，地節二年，中人上書告楚王謀反，王自殺，國除，入漢為彭城郡。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
   ]
 }
