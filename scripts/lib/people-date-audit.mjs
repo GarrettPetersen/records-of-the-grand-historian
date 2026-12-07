@@ -175,10 +175,18 @@ export function validateDateAuditReport(report, packet) {
   return report;
 }
 
-function repeatsChronologyReason(checks) {
+function chronologyReasonKey(reason, personName) {
+  const normalize = text => text.toLowerCase().replace(/\s+/gu, ' ').trim();
+  const normalized = normalize(reason);
+  if (typeof personName !== 'string' || !personName.trim()) return normalized;
+  const name = normalize(personName).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return normalized.replace(new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, 'gu'), '<person>');
+}
+
+function repeatsChronologyReason(checks, personNames) {
   const counts = new Map();
   for (const check of checks) {
-    const reason = check.reason.toLowerCase().replace(/\s+/gu, ' ').trim();
+    const reason = chronologyReasonKey(check.reason, personNames?.get(check.id));
     counts.set(reason, (counts.get(reason) ?? 0) + 1);
   }
   return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
@@ -217,7 +225,8 @@ export function validateNewDateAuditReport(report, packet) {
   const peopleByHint = new Map(packet.items.filter(row => row.predicate === 'active-date-hints' && row.value.length)
     .map(row => [row.id, row.personId]));
   const activeHints = itemChecks.filter(check => peopleByHint.has(check.id));
-  if (activeHints.length >= 10 && repeatsChronologyReason(activeHints)) {
+  const namesByHint = new Map(packet.people.map(({ id, names }) => [`hints-${id}`, names?.en ?? names?.[0]]));
+  if (activeHints.length >= 10 && repeatsChronologyReason(activeHints, namesByHint)) {
     assertNoSharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
   }
   return report;
