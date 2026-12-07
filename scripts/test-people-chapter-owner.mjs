@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {createServer} from 'node:http';
 import {chapterMcpHandler} from './lib/people-chapter-mcp.mjs';
 import {spawnSync} from 'node:child_process';
-import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime} from './lib/people-chapter-owner.mjs';
+import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime,digest} from './lib/people-chapter-owner.mjs';
 import {startGrokbotMcpServer} from './grokbot-mcp-server.mjs';
 import {editorialReviews} from './lib/people-editorial-decisions.mjs';
 import {documentHash} from './lib/people-combined-curation-review.mjs';
@@ -287,4 +287,107 @@ test('a metadata-only chapter read returns the real array cursor without report 
  const stale={revision:1,target:'extraction',pointer,expectedLength:13,records:[['wrong']]};
  assert.throws(()=>chapterOperation(root,job.id,'owner','append',stale),/expectedLength 32 at revision 1/);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true}).arrayLength,32);
+});
+
+test('fresh source pages preserve every unit and candidate and verify the sealed packet',t=>{
+ const {root,job,dir}=fixture(t);
+ const units=Array.from({length:18},(_,i)=>({id:`s${i}`,zh:'甲',en:'A',literal:'Person A'}));
+ const candidates=units.map((unit,i)=>({id:`c${i}`,unit:unit.id,language:'zh',exact:'甲',occurrence:0,startCodePoint:0,endCodePoint:1}));
+ const packet={book:job.book,chapter:job.chapter,units,preflight:{candidates}};
+ const file=path.join(dir,'fresh-extraction-packet.json');
+ const bytes=JSON.stringify(packet);
+ fs.writeFileSync(file,bytes);
+ job.artifacts.push({id:'fresh-extraction-packet',file:path.relative(root,file),sha256:digest(bytes)});
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ const read=offset=>chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',offset});
+ const first=read(0),second=read(first.nextOffset);
+ assert.equal(first.nextOffset,16);
+ assert.equal(second.nextOffset,null);
+ assert.equal(first.packetSha256,digest(bytes));
+ assert.equal(first.totalCandidates,18);
+ const metadata=chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',metadataOnly:true});
+ assert.deepEqual(metadata,{packetSha256:digest(bytes),revision:0,totalUnits:18,totalCandidates:18});
+ assert.throws(()=>chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',metadataOnly:true,offset:0}),/Omit offset/u);
+ const received=[...first.units,...second.units];
+ assert.deepEqual(received.map(({candidates,...unit})=>unit),units);
+ assert.deepEqual(received.flatMap(unit=>unit.candidates.map(candidate=>candidate[0])),candidates.map(candidate=>candidate.id));
+ assert.throws(()=>read(18),/Invalid source unit offset/u);
+ assert.throws(()=>chapterOperation(root,job.id,'owner','read',{artifact:'fresh-source-page',pointer:'/units'}),/Use a unit offset/u);
+ fs.writeFileSync(file,bytes+' ');
+ assert.throws(()=>read(0),/Sealed input changed/u);
+});
+
+test('a read alias on a mutation returns the valid write target without changing the draft',t=>{
+ const {root,job,dir}=fixture(t);
+ const file=path.join(dir,'extraction.json');
+ const before=fs.readFileSync(file);
+ const append={revision:0,target:'draft:extraction',pointer:'/claims',expectedLength:0,records:[['c001','p001','role']]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/Use target "extraction" for mutations/u);
+ assert.deepEqual(fs.readFileSync(file),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,target:'extraction'}).revision,1);
+});
+
+test('draft validation reports missing exact mentions even while coverage is incomplete',t=>{
+ const {root,job,dir}=fixture(t);
+ job.nativeRoot=nativeFixture(root);job.nativeSeals=[];
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ fs.writeFileSync(path.join(dir,'extraction.json'),JSON.stringify({
+  schemaVersion:2,coverage:{allUnitsVisited:false},surfaces:[
+   ['p001','personal-name','zh','乙',[['s0001',[0]]]],
+   ['p001','personal-name','en','A',[['s0001',[0,1]]]],
+  ],
+ }));
+ const report=chapterOperation(root,job.id,'owner','validate');
+ assert.equal(report.passed,false);
+ assert.equal(report.nativeValidationRan,false);
+ assert.equal(report.errors.length,2);
+ assert.match(report.errors[0],/surfaces\/0.*s0001.*乙/u);
+ assert.match(report.errors[1],/surfaces\/1.*s0001.*occurrence 1/u);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'),'utf8')).revision,0);
+});
+
+test('surface batches reject invalid occurrence indices before persisting',t=>{
+ const {root,job,dir}=fixture(t);
+ const target=path.join(dir,'extraction.json');
+ const stale=['p001','personal-name','zh','乙',[['s0001',[0]]]];
+ const wrong=['p002','personal-name','en','A',[['s0001',[3]]]];
+ const valid=['p002','personal-name','en','A',[['s0001',[0]]]];
+ fs.writeFileSync(target,JSON.stringify({schemaVersion:2,surfaces:[stale]}));
+ const before=fs.readFileSync(target);
+ const append={revision:0,target:'extraction',pointer:'/surfaces',expectedLength:1,records:[valid,wrong]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/surfaces\/2.*occurrence 3/u);
+ assert.deepEqual(fs.readFileSync(target),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,records:[valid]}).revision,1);
+ const replace={revision:1,target:'extraction',pointer:'/surfaces',expectedLength:2,replacements:[{index:1,before:valid,after:wrong}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',replace),/surfaces\/1.*occurrence 3/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).surfaces,[stale,valid]);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,1);
+ const patch={revision:1,target:'extraction',pointer:'/surfaces/1/4/0/1/0',before:0,after:3};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',patch),/surfaces\/1.*occurrence 3/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).surfaces,[stale,valid]);
+ const add={revision:1,target:'extraction',pointer:'/surfaces/-',add:true,after:wrong};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',add),/surfaces\/2.*occurrence 3/u);
+ assert.equal(chapterOperation(root,job.id,'owner','replace',{...replace,replacements:[{index:0,before:stale,after:['p001','personal-name','zh','甲',[['s0001',[0]]]]}]}).revision,2);
+});
+
+test('candidate disposition mutations reject invented labels before persisting',t=>{
+ const {root,job,dir}=fixture(t);
+ const target=path.join(dir,'extraction.json');
+ const valid=['not-person','office',[['cand_1234567890abcdef','An office title in the unit']]];
+ const wrong=['surface','p001',[['cand_abcdef1234567890','s0001',[0]]]];
+ fs.writeFileSync(target,JSON.stringify({schemaVersion:2,candidateDispositions:[]}));
+ const before=fs.readFileSync(target);
+ const append={revision:0,target:'extraction',pointer:'/candidateDispositions',expectedLength:0,records:[valid,wrong]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','append',append),/candidateDispositions\/1.*Use \/surfaces/u);
+ assert.deepEqual(fs.readFileSync(target),before);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,0);
+ assert.equal(chapterOperation(root,job.id,'owner','append',{...append,records:[valid]}).revision,1);
+ const replace={revision:1,target:'extraction',pointer:'/candidateDispositions',expectedLength:1,replacements:[{index:0,before:valid,after:wrong}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',replace),/candidateDispositions\/0/u);
+ const patch={revision:1,target:'extraction',pointer:'/candidateDispositions/0/1',before:'office',after:'surface'};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','patch',patch),/candidateDispositions\/0/u);
+ assert.deepEqual(JSON.parse(fs.readFileSync(target)).candidateDispositions,[valid]);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,1);
 });
