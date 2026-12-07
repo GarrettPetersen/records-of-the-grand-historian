@@ -1,0 +1,166 @@
+--- a/scripts/check-people-identity-dependencies.mjs
++++ b/scripts/check-people-identity-dependencies.mjs
+@@ -26,9 +26,41 @@
+   }));
+ }
+ 
++function mappingsTargetCurrentRows(person, mentionIds, claimIds) {
++  return (!mentionIds || mentionIds.every(pair => person.mentions.some(row => row.id === pair.current))) &&
++    (!claimIds || claimIds.every(pair => person.claims.some(row => row.id === pair.current)));
++}
++
++// Propose an ID-only adapter from two validated source snapshots. The suggestion
++// is advisory and leaves the original mismatch in the release check.
++function suggestLegacyIdReplay(previous, current, previousPacket, currentPacket, fingerprint, priorMentionIds, priorClaimIds) {
++  if (!previous || !current ||
++      semanticIdentitySourceFingerprint(previous, previousPacket) !== semanticIdentitySourceFingerprint(current, currentPacket)) {
++    return null;
++  }
++  if (!mappingsTargetCurrentRows(previous, priorMentionIds, priorClaimIds)) return null;
++  if (!legacyIdentitySourceDependencyMatches(previous, previousPacket, fingerprint, priorMentionIds, priorClaimIds)) return null;
++  function mapIds(oldRows, newRows, inherited) {
++    const historicalIds = new Map(inherited?.map(pair => [pair.current, pair.original]));
++    return oldRows.map((old, index) => ({
++      current: newRows[index].id,
++      original: historicalIds.get(old.id) ?? old.id,
++    })).filter(pair => pair.current !== pair.original);
++  }
++  // A semantic match can still correspond to a regrouping or reorder of rows.
++  // The existing validator must reproduce the captured proof before suggesting IDs.
++  if (previous.mentions.length !== current.mentions.length || previous.claims.length !== current.claims.length) return null;
++  const mentionIds = mapIds(previous.mentions, current.mentions, priorMentionIds);
++  const claimIds = mapIds(previous.claims, current.claims, priorClaimIds);
++  if (!legacyIdentitySourceDependencyMatches(current, currentPacket, fingerprint,
++    mentionIds.length ? mentionIds : undefined, claimIds.length ? claimIds : undefined)) return null;
++  return { mentionIds, claimIds };
++}
++
+ // Inspect the exact fingerprints that legacy proofs captured. Current
+ // composition and full release validation remain the authority on approval.
+-export function inspectLegacyIdentityDependencies(scopes, reviewFiles, readReview, loadChapter) {
++export function inspectLegacyIdentityDependencies(scopes, reviewFiles, readReview, loadChapter, { loadPreviousChapter } = {}) {
++  const previousSources = new Map();
+   const sources = new Map(), fingerprints = new Map(), findings = [];
+   let comparisons = 0;
+   for (const file of reviewFiles) {
+@@ -54,15 +86,28 @@
+       const claimIds = bundle.historicalExternalClaimIds?.find(row => row.localId === localId)?.ids;
+       const person = source?.localPeople.get(localId);
+       const captured = (mentionIds !== undefined || claimIds !== undefined) && person
+-        ? legacyIdentitySourceDependencyMatches(person, source.packet, fingerprint, mentionIds, claimIds)
++        ? (!loadPreviousChapter || mappingsTargetCurrentRows(person, mentionIds, claimIds))
++          && legacyIdentitySourceDependencyMatches(person, source.packet, fingerprint, mentionIds, claimIds)
+         : currentFingerprint === fingerprint;
+-      if (!captured) findings.push({ file, localId, originalFingerprint: fingerprint, currentFingerprint });
++      if (!captured) {
++        const finding = { file, localId, originalFingerprint: fingerprint, currentFingerprint };
++        if (person && loadPreviousChapter) {
++          if (!previousSources.has(sourceScope)) previousSources.set(sourceScope, loadPreviousChapter(...sourceScope.split(':')));
++          const previous = previousSources.get(sourceScope);
++          if (previous) {
++            const replay = suggestLegacyIdReplay(previous.localPeople.get(localId), person, previous.packet,
++              source.packet, fingerprint, mentionIds, claimIds);
++            if (replay) finding.suggestedLegacyIdReplay = replay;
++          }
++        }
++        findings.push(finding);
++      }
+     }
+   }
+   return { comparisons, findings };
+ }
+ 
+-export function inspectPublishedIdentityDependencies(scopes, status, readReview, loadChapter) {
++export function inspectPublishedIdentityDependencies(scopes, status, readReview, loadChapter, options) {
+   const { certificate, publication } = status;
+   if (!status.published || status.preview || certificate?.kind !== 'certified-website-people' ||
+       publication?.mode !== 'certified-scope' || !Array.isArray(certificate.gates) ||
+@@ -90,7 +135,7 @@
+     if (!reviews.has(file)) reviews.set(file, readReview(file));
+     return reviews.get(file);
+   }
+-  const { findings, comparisons: legacyComparisons } = inspectLegacyIdentityDependencies(scopes, publishedFiles, read, load);
++  const { findings, comparisons: legacyComparisons } = inspectLegacyIdentityDependencies(scopes, publishedFiles, read, load, options);
+   let composedComparisons = 0;
+   for (const file of publishedFiles) {
+     const bundle = read(file);
+@@ -156,14 +201,18 @@
+ }
+ 
+ function main() {
+-  const { values: { base, chapter, strict, revision, 'published-baseline': baseline } } = parseArgs({ options: {
++  const { values: { base, chapter, strict, revision, 'published-baseline': baseline, 'suggest-legacy-id-replays': suggestLegacy } } = parseArgs({ options: {
+     base: { type: 'string' }, chapter: { type: 'string', multiple: true }, strict: { type: 'boolean' },
+-    revision: { type: 'string' }, 'published-baseline': { type: 'string' },
++    revision: { type: 'string' }, 'published-baseline': { type: 'string' }, 'suggest-legacy-id-replays': { type: 'boolean' },
+   } });
+   if (base === undefined ? !chapter?.length || chapter.some(scope => !scopePattern.test(scope)) :
+     chapter !== undefined || !/^(?!0{40}$)[a-f0-9]{40}$/u.test(base)) {
+     throw new Error('Usage: --base FULL_GIT_SHA or --chapter BOOK:NNN [--chapter BOOK:NNN ...] [--strict] [--revision FULL_GIT_SHA] [--published-baseline STATUS_JSON]');
+   }
++  if (suggestLegacy && (!base || !baseline || !revision)) {
++    throw new Error('--suggest-legacy-id-replays requires pinned --base, --revision and --published-baseline');
++  }
++  const previous = suggestLegacy ? pinnedIdentityChapterContext(REPO_ROOT, base) : null;
+   const pinned = revision ? pinnedIdentityChapterContext(REPO_ROOT, revision) : null;
+   const gitPaths = args => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+   const scopes = base === undefined ? new Set(chapter) : changedIdentitySourceScopes(
+@@ -182,13 +231,20 @@
+     if (!fs.existsSync(chapterPath(book, number)) || !fs.existsSync(extractionPath(book, number))) return null;
+     return loadValidatedPeopleChapter(book, number, { strictAliasDispositions: false });
+   };
+-  const result = baseline ? inspectPublishedIdentityDependencies(scopes, readJson(baseline), read, load) :
++  const loadPreviousChapter = previous && ((book, chapter) => {
++    if (!previous.snapshot.files.has(`data/${book}/${chapter}.json`) ||
++        !previous.snapshot.files.has(`data/people/extractions/${book}/${chapter}.json`)) return null;
++    return previous.load(book, chapter, { strictAliasDispositions: false });
++  });
++  const result = baseline
++    ? inspectPublishedIdentityDependencies(scopes, readJson(baseline), read, load, { loadPreviousChapter }) :
+     inspectLegacyIdentityDependencies(scopes, pinned ? [...pinned.snapshot.files.keys()].filter(file => reviewPath.test(file)) :
+       gitPaths(['ls-files', '-z', '--', 'data/people/identity-reviews']), read, load);
+-  for (const { file, caseId, localId, currentFingerprint, detail: diagnosis } of result.findings) {
++  for (const { file, caseId, localId, currentFingerprint, detail: diagnosis, suggestedLegacyIdReplay } of result.findings) {
+     const detail = diagnosis ?? (currentFingerprint === null ? 'missing current source person' : 'changed captured source fingerprint');
+     const message = `${file}: ${localId} has a ${detail}${caseId ? ` in ${caseId}` : ''}. Check the retained proof before a full build.`;
+     console.log(process.env.GITHUB_ACTIONS === 'true' ? `::warning file=${file}::${message}` : message);
++    if (suggestedLegacyIdReplay) console.log(JSON.stringify({ file, localId, suggestedLegacyIdReplay }));
+   }
+   console.log(`Checked ${result.comparisons} external ${baseline ? 'published' : 'legacy'} identity dependencies across ${scopes.size} changed source chapters. Found ${result.findings.length} discrepancies.`);
+   if ((strict || baseline) && result.findings.length) process.exitCode = 1;
+--- a/scripts/test-people-identity-dependencies.mjs
++++ b/scripts/test-people-identity-dependencies.mjs
+@@ -147,3 +147,33 @@
+   sources.delete('fixture:003');
+   assert.deepEqual(check().findings, [{ file: firstReview, caseId, localId: third.localId, currentFingerprint: null }]);
+ });
++
++test('legacy adapter suggestions restore historical IDs but leave release failures visible', () => {
++  const { person, packet, source } = fixture();
++  Object.assign(person, { book: 'fixture', chapter: '002' });
++  person.claims[0].id = 'fixture:002:c0003';
++  const historical = structuredClone(source);
++  const fingerprint = identitySourceEvidenceFingerprint(person, packet);
++  const historicalClaimIds = [{ current: 'fixture:002:c0005', original: 'fixture:002:c0003' }];
++  person.claims[0].id = historicalClaimIds[0].current;
++  const previous = structuredClone(source);
++  person.claims[0].id = 'fixture:002:c0011';
++  person.mentions[0].id = 'fixture:002:m0009';
++  let loads = 0;
++  const mkReview = chapter => ({ kind: 'chapter-identity-review', scope: { book: 'fixture', chapter },
++    receipt: { sourcePeople: [{ localId, fingerprint }] },
++    historicalExternalClaimIds: [{ localId, ids: historicalClaimIds }] });
++  const reviews = new Map([[firstReview, mkReview('001')], [secondReview, mkReview('003')]]);
++  const check = (prior = previous) => inspectLegacyIdentityDependencies(new Set(['fixture:002']), reviews.keys(),
++    file => reviews.get(file), () => source, { loadPreviousChapter: () => { loads++; return prior; } });
++  const result = check();
++  assert.equal(result.findings.length, 2);
++  assert.equal(loads, 1);
++  assert.deepEqual(result.findings[0].suggestedLegacyIdReplay, {
++    mentionIds: [{ current: 'fixture:002:m0009', original: 'fixture:002:m0008' }],
++    claimIds: [{ current: 'fixture:002:c0011', original: 'fixture:002:c0003' }],
++  });
++  assert.equal(check(historical).findings[0].suggestedLegacyIdReplay, undefined);
++  packet.units[0].zh = '遷未至。';
++  assert.equal(check().findings[0].suggestedLegacyIdReplay, undefined);
++});

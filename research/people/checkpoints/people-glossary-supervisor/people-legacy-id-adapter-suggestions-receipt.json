@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-07T19:35:09.637206+00:00",
+  "purpose": "Suggest exact generated mention and claim ordinal adapters for already reviewed legacy proofs using pinned before and after source snapshots.",
+  "command": "node scripts/check-people-identity-dependencies.mjs --base FULL_PRIOR_SHA --revision FULL_CANDIDATE_SHA --published-baseline STATUS_JSON --suggest-legacy-id-replays",
+  "patchSha256": "490c2cffcead4743581c0fa19fb241b5e3b5ccdd6809e50ba128b0d4c4c89732",
+  "internalTests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "jinshi046Replay": {
+    "matchingSuggestions": 4,
+    "legacyRecipients": 3,
+    "underlyingFindingsStillReported": 4
+  },
+  "holdsOnSubstantiveChanges": true,
+  "autoApplies": false,
+  "gateChanges": false,
+  "adoption": "Patch prepared against the active host dependency-checker and test bytes. Apply at an idle boundary after git apply --check."
+}
