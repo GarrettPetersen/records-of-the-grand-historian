@@ -1,70 +1,115 @@
-name: Remote people registry
-
+name: Recover exact Qingshigao collateral identity evidence
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+
+  historical:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      HISTORICAL_REVISION: a420e47ce0671c45a9cad463401c071c96bff460
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: a420e47ce0671c45a9cad463401c071c96bff460
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reproduce both exact original reviewer source packets
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          node scripts/people-identity-registry-worker.mjs --out "$RUNNER_TEMP/historical-registry" --revision "$HISTORICAL_REVISION"
+          evidence="$RUNNER_TEMP/external-historical"
+          mkdir "$evidence"
+          for number in 378 391; do
+            out="$evidence/$number"
+            node scripts/prepare-people-chapter-identity.mjs --book qingshigao --chapter "$number" --registry "$RUNNER_TEMP/historical-registry" --out "$out"
+            case "$number" in
+              378) expected_packet=128f2449d3b747fccb2763b3c8ff26cbc9fcc7454161ada8f57b8c9cab428c90; expected_transport=1c1502ec09285ece031ccee2fbef6c676aece1d69c8a34b7a516b9c080e29103 ;;
+              391) expected_packet=35c9b35a7ea2773b8a578e99b6cca53c7b8fcc76679e8a673edd7f08db8446bd; expected_transport=656e172aa8cf92cf11743fef477e135ec4f35ab8a0b176671400abd358cc6a9c ;;
+            esac
+            printf '%s  %s\n' "$expected_packet" "$out/source-review-packet.json" "$expected_transport" "$out/transport-packet.json" | sha256sum -c -
+          done
+          test "$(du -sb "$evidence" | cut -f1)" -lt 12582912
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: qingshigao-collateral-historical-identity-evidence
+          path: ${{ runner.temp }}/external-historical/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
+
+  current:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=3584
+      RELEASE_SHA: 9358bcbe7681250777207a8d901064489438e06e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Seal current accepted collateral chapter membership and source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$RELEASE_SHA"
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export EVIDENCE="$RUNNER_TEMP/external-current"
+          mkdir "$EVIDENCE"
+          node scripts/people-identity-registry-worker.mjs --out "$REGISTRY" --revision "$GITHUB_SHA"
+          for number in 377 378 391; do
+            node scripts/prepare-people-chapter-identity.mjs --book qingshigao --chapter "$number" --registry "$REGISTRY" --out "$EVIDENCE/$number"
+          done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {digest} from './scripts/lib/people-chapter-owner.mjs';
+          const base=process.env.EVIDENCE, registry=await readIdentityDossierStore(process.env.REGISTRY,new Map());
+          try {
+            assert.equal(registry.provenance.revision,process.env.GITHUB_SHA);
+            for(const number of ['377','378','391']){
+              const dir=base+'/'+number, read=name=>JSON.parse(fs.readFileSync(dir+'/'+name+'.json'));
+              const bytes=execFileSync('git',['show',process.env.RELEASE_SHA+':data/people/identity-reviews/qingshigao/'+number+'.json']);
+              const old=JSON.parse(bytes), packet=read('source-review-packet'), plan=packet.plan, expected=read('preparation-receipt');
+              const allCases=[...plan.cases,...old.plan.cases];
+              const ids=new Set([...packet.people.map(x=>x.localId),...old.receipt.sourcePeople.map(x=>x.localId),...allCases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)]);
+              const canonical=new Set(allCases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(x=>x.id)]));
+              const pairs=(ids,map)=>Object.fromEntries([...ids].sort().map(id=>{const value=map.get(id);assert.ok(value,id);return [id,value]}));
+              const view={scope:plan.scope,revision:process.env.GITHUB_SHA,sourceParent:process.env.RELEASE_SHA,
+                originalReviewSha256:digest(bytes),sourcePacketSha256:expected.sourcePacketSha256,planFingerprint:plan.fingerprint,
+                localPersonMap:pairs(ids,registry.localPersonMap),canonicalByKnownId:pairs(canonical,registry.canonicalByKnownId)};
+              fs.writeFileSync(dir+'/accepted-scope-view.json',JSON.stringify(view,null,2)+'\n',{flag:'wx'});
+            }
+          } finally {registry.close();}
+          JS
+          (cd "$EVIDENCE" && sha256sum -- */*.json > SHA256SUMS)
+          test "$(du -sb "$EVIDENCE" | cut -f1)" -lt 17825792
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qingshigao-collateral-current-identity-evidence
+          path: ${{ runner.temp }}/external-current/
+          if-no-files-found: error
+          retention-days: 14
