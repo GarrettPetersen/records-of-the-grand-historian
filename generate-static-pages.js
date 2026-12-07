@@ -1602,6 +1602,7 @@ Usage:
   node generate-static-pages.js --book <book-id> --chapter <num>
   node generate-static-pages.js --output-dir <path>
   node generate-static-pages.js --people-annotated --output-dir <path>
+  node generate-static-pages.js --with-people-pages
 
 Automatically discovers all books from the data directory.
 --people-annotated emits only chapters present in the generated people site index.
@@ -1634,7 +1635,15 @@ Examples:
     outputDir = path.resolve(__dirname, args[outputIdx + 1]);
   }
 
+  const withPeoplePages = args.includes('--with-people-pages');
+  if (withPeoplePages && (bookId || chapterNum || outputIdx !== -1 || peopleAnnotatedOnly)) {
+    throw new Error('--with-people-pages requires an unfiltered build in the default output directory');
+  }
   await generateStaticPages(bookId, chapterNum, outputDir, peopleAnnotatedOnly);
+  if (withPeoplePages) {
+    const { generatePeoplePages } = await import('./scripts/generate-people-pages.mjs');
+    generatePeoplePages(undefined, PEOPLE_SITE);
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
