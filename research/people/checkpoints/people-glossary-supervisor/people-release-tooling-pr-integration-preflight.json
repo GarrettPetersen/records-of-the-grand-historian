@@ -1,0 +1,59 @@
+{
+  "observedAt": "2026-12-07T11:48:17.496076+00:00",
+  "pinnedMaster": "d58a7a6610ce337577ee73b234c407c84efeeb18",
+  "heads": {
+    "5804": "ee94ad0826788e14277bda4c083532790338884f",
+    "5807": "46cd8156f47a8adfc6d338e07f7c90ed4a77910e",
+    "5812": "4496e5085947d0ce2b67a2d0ba074e7ee633be6b"
+  },
+  "pathsByPr": {
+    "5804": [
+      "generate-static-pages.js",
+      "scripts/generate-people-pages.mjs",
+      "scripts/lib/people-certified-site.mjs",
+      "scripts/lib/people-identity-seal.mjs",
+      "scripts/lib/people-site.mjs",
+      "scripts/test-people-identity-seal.mjs",
+      "scripts/test-people-qualified-site.mjs"
+    ],
+    "5807": [
+      "public/progress.css",
+      "public/progress.html",
+      "public/progress.js",
+      "scripts/test-people-progress-ui.mjs"
+    ],
+    "5812": [
+      "PEOPLE_DATE_AUDIT.md",
+      "scripts/check-new-people-date-approvals.mjs",
+      "scripts/lib/people-qualified-scope.mjs",
+      "scripts/lib/people-release-chronology.mjs",
+      "scripts/test-people-date-audit.mjs",
+      "scripts/test-people-qualified-site.mjs"
+    ]
+  },
+  "combinedChangeCount": 16,
+  "upstreamOverlap": [
+    "scripts/test-people-qualified-site.mjs"
+  ],
+  "cleanThreeWayMerge": true,
+  "composedTestSha256": "sha256:6917f8fe8c008754bd32a02249ee3b0fe50b144cc02a8514570d8fe1ee382aba",
+  "overlappingHostEdits": [
+    {
+      "path": "scripts/test-people-qualified-site.mjs",
+      "hostSnapshot": "sha256:19c26b5911125e8c71b9769419d27cdadb7abc8a179ebd426e95d05443662d9b",
+      "mergeConflictCount": 0,
+      "cleanMergedSha256": "sha256:6917f8fe8c008754bd32a02249ee3b0fe50b144cc02a8514570d8fe1ee382aba",
+      "conflictMarkerCount": 0
+    },
+    {
+      "path": "scripts/lib/people-qualified-scope.mjs",
+      "hostSnapshot": "sha256:29bccedb0695f448885bb4e28c679ada17e2f8acac74c3b7b98d9d59874ab253",
+      "mergeConflictCount": 0,
+      "cleanMergedSha256": "sha256:6857406b24810d7591d8959c1bc00fa832c8149cfdea48138763accab1f3e93a",
+      "conflictMarkerCount": 0
+    }
+  ],
+  "tested": false,
+  "mutatedSharedCheckout": false,
+  "usage": "File-level integration preflight. Only one file overlaps across the three PRs and the exact public PR hunks compose. Shared checkout edit compatibility is separate. Use one protected integrated head before production and preserve dirty coordinator changes."
+}
