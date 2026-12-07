@@ -1,0 +1,250 @@
+diff --git a/scripts/lib/people-release-web-proof.mjs b/scripts/lib/people-release-web-proof.mjs
+index 134d9a544e38..93f55b8c526d 100644
+--- a/scripts/lib/people-release-web-proof.mjs
++++ b/scripts/lib/people-release-web-proof.mjs
+@@ -8,6 +8,28 @@ export function personPageHtmlHash(html) {
+   return 'sha256:' + createHash('sha256').update(html, 'utf8').digest('hex');
+ }
+ 
++export function verifiedInferredScopeBacklinks(profile, scope, chapterAnchors, { required = false } = {}) {
++  const prefix = `../${scope}.html#`;
++  const links = new Set();
++  profile('article.person-reference').each((_, node) => {
++    const article = profile(node);
++    if (!article.children('.person-reference-inference').length) return;
++    article.children('a.person-reference-zh, a.person-reference-en').each((_, element) => {
++      const link = profile(element);
++      const href = link.attr('href');
++      if (!href?.startsWith(prefix)) return;
++      const anchor = href.slice(prefix.length);
++      const language = /^(zh|en)-/u.exec(anchor)?.[1];
++      assert(language && link.hasClass(`person-reference-${language}`) && chapterAnchors.get(anchor) === 1,
++        `Invalid inferred passage link ${href}`);
++      assert(!links.has(href), `Duplicate inferred passage link ${href}`);
++      links.add(href);
++    });
++  });
++  assert(!required || links.size > 0, `Missing inferred passage link to ${scope}`);
++  return links.size;
++}
++
+ export function readChapterWebsiteProof({ outputRoot, identityInputs, gateEvidence, personTargets }) {
+   const root = path.join(outputRoot, 'data', 'people');
+   const { published, preview, publication, certificate } = readJson(path.join(root, 'site-status.json'));
+diff --git a/scripts/test-people-release-contributions.mjs b/scripts/test-people-release-contributions.mjs
+index 5e27181f71a9..ec8be6d96ec9 100644
+--- a/scripts/test-people-release-contributions.mjs
++++ b/scripts/test-people-release-contributions.mjs
+@@ -5,7 +5,9 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import test from 'node:test';
++import { load } from 'cheerio';
+ import { peopleDigest } from './lib/people-identity-seal.mjs';
++import { verifiedInferredScopeBacklinks } from './lib/people-release-web-proof.mjs';
+ import { planReleaseContributions } from './plan-people-release-contributions.mjs';
+ 
+ const reports = {
+@@ -32,6 +34,19 @@ test('fail for stale identities, missing or duplicate gates, zero-person results
+   assert.throws(() => plan(files, { ...status(), preview: true }), /certified production website build/u);
+ });
+ 
++test('requires resolved passage links for a profile with an inferred citation and no inline mention', () => {
++  const scope = 'qingshigao/141';
++  const passage = '<article class="person-reference"><p class="person-reference-inference">Reviewed edict attribution</p>' +
++    '<a class="person-reference-zh" href="../qingshigao/141.html#zh-s0027">同治元年諭曰</a></article>';
++  const anchors = new Map([['zh-s0027', 1]]);
++  const required = { required: true };
++  assert.equal(verifiedInferredScopeBacklinks(load(passage), scope, anchors, required), 1);
++  assert.throws(() => verifiedInferredScopeBacklinks(load(passage), scope, new Map(), required), /Invalid inferred passage link/u);
++  assert.throws(() => verifiedInferredScopeBacklinks(load(passage), scope, new Map([['zh-s0027', 2]]), required), /Invalid inferred passage link/u);
++  assert.throws(() => verifiedInferredScopeBacklinks(load(passage + passage), scope, anchors, required), /Duplicate inferred passage link/u);
++  assert.throws(() => verifiedInferredScopeBacklinks(load(passage.replace('qingshigao/141', 'qingshigao/140')), scope, anchors, required), /Missing inferred passage link/u);
++});
++
+ test('the release CLI reads the exact committed report even when it exceeds 1 MiB', t => {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'people-release-plan-'));
+   t.after(() => fs.rmSync(root, { recursive: true }));
+diff --git a/scripts/verify-live-people-chapter-release.mjs b/scripts/verify-live-people-chapter-release.mjs
+new file mode 100644
+index 000000000000..7040786a9c05
+--- /dev/null
++++ b/scripts/verify-live-people-chapter-release.mjs
+@@ -0,0 +1,177 @@
++#!/usr/bin/env node
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { parseArgs } from 'node:util';
++import { load } from 'cheerio';
++import { personIdSlugSuffix, personPageSlugSuffix } from '../functions/lib/people-shards.js';
++import { buildPeopleExtractionPacket } from './build-people-extraction-packet.mjs';
++import { loadProperNounMatcher } from './lib/people-candidates.mjs';
++import { REPO_ROOT, readJson, sha256 } from './lib/people-content.mjs';
++import { validateDateAuditScope } from './lib/people-date-audit.mjs';
++import { peopleDigest } from './lib/people-identity-seal.mjs';
++import { personPageHtmlHash, verifiedInferredScopeBacklinks } from './lib/people-release-web-proof.mjs';
++import { validateCompactPeopleExtraction, validatePeopleExtraction } from './validate-people-extraction.mjs';
++import { verifyPeopleReleaseSearch } from './verify-people-release-search.mjs';
++import { directChapterLinkErrors } from './verify-people-site.mjs';
++
++const { values, positionals } = parseArgs({ options: {
++  revision: { type: 'string' }, receipt: { type: 'string' },
++} });
++const { revision, receipt } = values;
++assert(!positionals.length && /^[a-f0-9]{40}$/u.test(revision ?? '') && receipt,
++  'Usage: --revision EXACT_MASTER_SHA --receipt PROTECTED_MASTER_CHAPTER_CONTRIBUTION.json');
++
++const contribution = readJson(receipt);
++const { book, chapter } = contribution.scope;
++validateDateAuditScope(book, chapter);
++const scope = `${book}/${chapter}`;
++const origin = 'https://24histories.com';
++const readAtRevision = file => execFileSync('git', ['show', `${revision}:${file}`], {
++  cwd: REPO_ROOT, maxBuffer: 8 * 1024 * 1024,
++});
++const pinnedJson = file => JSON.parse(readAtRevision(file));
++
++async function get(route, accept, allowChapterRedirect = false) {
++  const options = { signal: AbortSignal.timeout(15000), redirect: 'manual', headers: { accept } };
++  const url = new URL(route, origin);
++  assert.equal(url.origin, origin, 'Public verification requires the release origin');
++  let response = await fetch(url, options);
++  if (allowChapterRedirect && [301, 302, 307, 308].includes(response.status)) {
++    const location = new URL(response.headers.get('location'), url);
++    assert.equal(location.href, `${origin}/${scope}`, 'Unexpected chapter redirect');
++    response = await fetch(location, options);
++  }
++  assert(response.ok, `Public verification returned HTTP ${response.status} for ${route}`);
++  return response;
++}
++
++const status = async () => (await get('/data/people/site-status.json', 'application/json')).json();
++const initial = await status();
++const hold = initial.publication?.holds?.find(row => row.book === book && row.chapter === chapter);
++const liveCertificate = initial.certificate;
++assert(initial.published && !initial.preview && initial.publication?.mode === 'certified-scope' &&
++  liveCertificate?.kind === 'certified-website-people' && !hold, `${scope} is not certified in production${hold ? ` (${hold.reason})` : ''}`);
++
++const files = {
++  source: `data/${scope}.json`, extraction: `data/people/extractions/${scope}.json`,
++  editorial: `data/people/editorial-decisions/${scope}.json`, dateAudit: `data/people/date-audits/${scope}.json`,
++};
++for (const [kind, file] of Object.entries(files)) {
++  // The native contribution contract explicitly seals missing editorial history as null.
++  const noEditorialHistory = kind === 'editorial' && !execFileSync('git', ['ls-tree', '-z', revision, '--', file], {
++    cwd: REPO_ROOT, encoding: 'utf8',
++  });
++  const bytes = noEditorialHistory ? Buffer.from('null') : readAtRevision(file);
++  assert.equal(sha256(bytes), contribution.inputs[kind], `Protected contribution input differs for ${kind}`);
++}
++const proof = pinnedJson(`data/people/identity-reviews/${scope}.json`);
++const gates = liveCertificate.gates.filter(row => row.book === book && row.chapter === chapter);
++assert(gates.length === 1 && gates[0].identityReview === peopleDigest(proof), 'Missing or stale production identity gate');
++assert.deepEqual(gates, contribution.qualifiedGateEvidence, 'Protected and production chapter gates differ');
++const website = contribution.websiteContribution;
++assert(contribution.dataQualified && contribution.ebookContribution?.verified && contribution.people > 0 &&
++  website?.inputs === liveCertificate.inputs && website?.projection === liveCertificate.projection,
++  'Protected website and private ebook proof must match production');
++
++const source = pinnedJson(files.source);
++const raw = pinnedJson(files.extraction);
++const packet = buildPeopleExtractionPacket(book, chapter, { chapterData: source, properNounMatcher: loadProperNounMatcher() });
++const validate = raw.schemaVersion === 2 ? validateCompactPeopleExtraction : validatePeopleExtraction;
++const extraction = validate(raw, packet, { strictAliasDispositions: true }).normalized;
++const roster = new Map(proof.plan.cases.flatMap(row => row.localPeople.map(id => [id, row.canonicalPersonId])));
++assert(roster.size === extraction.people.length && extraction.people.every(person => roster.has(person.localId)),
++  'Exact chapter extraction does not match canonical coverage');
++
++const slugs = new Map(contribution.personTargets.map(row => [row.id, row.slug]));
++const seals = new Map(website.pages.map(row => [row.id, row]));
++assert(contribution.personTargets.length === contribution.people && slugs.size === contribution.people &&
++  website.pages.length === contribution.people && seals.size === contribution.people, 'Invalid protected profile inventory');
++for (const [id, slug] of slugs) {
++  assert(/^[a-z0-9-]+$/u.test(slug) && personPageSlugSuffix(slug) && personPageSlugSuffix(slug) === personIdSlugSuffix(id) &&
++    seals.get(id)?.slug === slug && /^sha256:[a-f0-9]{64}$/u.test(seals.get(id)?.htmlSha256 ?? ''), `Invalid protected profile for ${id}`);
++}
++
++const html = load(await (await get(`/${scope}.html`, 'text/html', true)).text());
++const chapterAnchors = new Map();
++for (const node of html('[id^="zh-"],[id^="en-"]')) {
++  const anchor = html(node).attr('id');
++  chapterAnchors.set(anchor, (chapterAnchors.get(anchor) ?? 0) + 1);
++}
++const expectedAnchors = new Map();
++function addBacklink(id, anchor) {
++  assert(slugs.has(id), `Missing protected person target ${id}`);
++  if (!expectedAnchors.has(id)) expectedAnchors.set(id, new Set());
++  expectedAnchors.get(id).add(`../${scope}.html#${anchor}`);
++}
++const mentions = extraction.mentions.map(mention => {
++  const personId = roster.get(mention.person);
++  for (const language of ['en', 'zh']) {
++    if (mention.spans[language]?.length) addBacklink(personId, `${language}-${mention.unit.id}`);
++  }
++  return { ...mention, personId, slug: slugs.get(personId) };
++});
++const errors = directChapterLinkErrors(html, { book, chapter, mentions });
++for (const element of html('a[data-person-id]')) {
++  const link = html(element), slug = slugs.get(link.attr('data-person-id'));
++  if (!slug || link.attr('href') !== `../people/${slug}.html`) errors.push('Invalid canonical person link');
++}
++
++const nestedKey = (unit, language, person) => JSON.stringify([unit, language, person]);
++const nested = new Set((contribution.nestedNameTargets ?? []).map(row => nestedKey(row.unitId, row.language, row.personId)));
++for (const element of html('a[data-nested-person-id]')) {
++  const link = html(element), person = link.attr('data-nested-person-id');
++  const anchor = link.closest('[id^="zh-"],[id^="en-"]').attr('id') ?? '';
++  if (!nested.delete(nestedKey(anchor.slice(3), anchor.slice(0, 2), person)) ||
++      link.attr('href') !== `../people/${slugs.get(person)}.html`) {
++    errors.push(`Invalid nested name link ${anchor} ${person}`);
++    continue;
++  }
++  addBacklink(person, anchor);
++}
++for (const key of nested) errors.push(`Missing expected nested name link ${key}`);
++
++let profiles = 0, backlinks = 0, inferredPassageLinks = 0, offset = 0;
++const targets = [...slugs];
++await Promise.all(Array.from({ length: Math.min(6, targets.length) }, async () => {
++  while (offset < targets.length) {
++    const [id, slug] = targets[offset++], route = `/people/${slug}.html`;
++    try {
++      // Cloudflare may inject its browser analytics script for text/html requests.
++      const body = await (await get(route, '*/*')).text();
++      assert.equal(personPageHtmlHash(body), seals.get(id).htmlSha256, 'Profile differs from its protected HTML seal');
++      const page = load(body);
++      assert(page('h1').length === 1 && page('link[rel=canonical]').attr('href') === origin + route, 'Invalid canonical profile markup');
++      inferredPassageLinks += verifiedInferredScopeBacklinks(page, scope, chapterAnchors,
++        { required: !expectedAnchors.has(id) });
++      const links = new Set([...page('a.person-reference-zh, a.person-reference-en')].map(node => page(node).attr('href')));
++      for (const reference of expectedAnchors.get(id) ?? []) {
++        if (links.has(reference)) backlinks++;
++        else errors.push(`Missing reciprocal link ${id} ${reference}`);
++      }
++      profiles++;
++    } catch (error) {
++      errors.push(`${id}: ${error.message}`);
++    }
++  }
++}));
++
++const sitemap = load(await (await get('/sitemap.xml', 'application/xml')).text(), { xmlMode: true });
++const urls = new Map();
++for (const node of sitemap('url > loc')) {
++  const url = sitemap(node).text().trim();
++  urls.set(url, (urls.get(url) ?? 0) + 1);
++}
++const expectedUrls = [`${origin}/${scope}`, ...targets.map(([, slug]) => `${origin}/people/${slug}.html`)];
++for (const url of expectedUrls) if (urls.get(url) !== 1) errors.push(`Expected one sitemap entry for ${url}`);
++const search = await verifyPeopleReleaseSearch(async route => (await get(route, 'application/json')).text(), {
++  projection: liveCertificate.projection, slugs: [...slugs.values()],
++});
++const final = await status();
++assert(final.published && !final.preview && final.certificate?.inputs === liveCertificate.inputs &&
++  final.certificate?.projection === liveCertificate.projection, 'Production changed during chapter verification');
++
++console.log(JSON.stringify({ scope, revision, projection: liveCertificate.projection, profilesWithExactHtml: profiles,
++  directLinks: html('a[data-person-id]').length, nestedLinks: html('a[data-nested-person-id]').length, backlinks, inferredPassageLinks, search,
++  sitemapUrlsVerified: expectedUrls.filter(url => urls.get(url) === 1).length, privateEbookContributionVerified: true,
++  verified: errors.length === 0, errors: errors.slice(0, 10), errorCount: errors.length }, null, 2));
++if (errors.length) process.exitCode = 1;
