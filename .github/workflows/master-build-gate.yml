@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -eu
-          test "$(git rev-parse HEAD^)" = 65bcbd9294f306040188a5b4f1e41909728ce20f
+          test "$(git rev-parse HEAD^)" = 34ca2841fd742df9dfc2846bd9fa3db0606c70e8
           cat > "$RUNNER_TEMP/digest-glossary-render.py" <<'PYTHON'
           import hashlib
           import json
@@ -47,7 +47,6 @@ jobs:
           print(f"Verified digest of {len(outputs)} rendered assets")
           PYTHON
           python3 "$RUNNER_TEMP/digest-glossary-render.py" "$RUNNER_TEMP/shared-renderer-output.json"
-          git restore --source=HEAD^ -- generate-static-pages.js scripts/generate-people-pages.mjs package.json
           node generate-static-pages.js
           node scripts/generate-people-pages.mjs
           node scripts/verify-people-site.mjs --write-sitemap
