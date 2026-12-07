@@ -1,0 +1,83 @@
+diff --git a/scripts/lib/people-chapter-owner.mjs b/scripts/lib/people-chapter-owner.mjs
+index c4b65ad7bf8e7233e66b8a00a9df8fda91916f8b..19ab0a4fa3f2e0d29e8012ee857e4099f0bd092e 100644
+--- a/scripts/lib/people-chapter-owner.mjs
++++ b/scripts/lib/people-chapter-owner.mjs
+@@ -1,3 +1,4 @@
++import {extractionAuthorAgentIds} from './people-extraction-authorship.mjs';
+ import {applyExactArrayRemovals} from './people-chapter-array-edits.mjs';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -32,6 +33,14 @@
+  const fresh=freshSeed!==null;
+  need(fresh?!fs.existsSync(extraction):fs.existsSync(extraction),'Use an explicit fresh draft only when the canonical extraction is absent; otherwise resume existing work');
+  if(fresh)need(freshSeed.schemaVersion===2&&freshSeed.book===book&&freshSeed.chapter===chapter&&freshSeed.people?.length===0&&freshSeed.claims?.length===0&&freshSeed.translationRepairs?.length===0,'Fresh seed must be an empty, unapproved private draft for this exact chapter');
++ const extractionValue=fresh?freshSeed:read(extraction);
++ if(!fresh&&extractionValue.people?.length){
++  try {
++   extractionAuthorAgentIds(extractionValue);
++  } catch(error) {
++   throw new Error(`Cannot prepare ${key} for native independent review: ${error.message}. Preserve the retained extraction and recover its authorship evidence before reserving a new owner job.`,{cause:error});
++  }
++ }
+  fs.mkdirSync(dir,{recursive:true,mode:0o700});
+  const candidates=new Set(fresh?[source]:[source,extraction]),hostOnlyReferences=[];
+  for(const kind of ['editorial-decisions','date-audits','chapter-identity','identity-certificates']){
+@@ -76,7 +85,7 @@
+  const hasRecovery=recoveryArtifacts.length>0||Object.values(recovery).some(value=>value!==null);
+  writeJsonAtomic(path.join(dir,'recovery-state.json'),recovery);
+  const snapshot=path.join(dir,'recovery-state.json');artifacts.push({id:'recovery-state',file:path.relative(root,snapshot),bytes:fs.statSync(snapshot).size,sha256:digest(fs.readFileSync(snapshot)),use:'recovery-evidence-not-approval'});
+- const sourceValue=read(source),extractionValue=fresh?freshSeed:read(extraction);
++ const sourceValue=read(source);
+  const authorIds=value=>[value?.agentId,value?.run?.agentId,...(value?.run?.chunks??[]).map(c=>c.agentId)].filter(Boolean);
+  const partialAuthors=recoveryArtifacts.filter(a=>/generated\/(chunk-extractions|rejected-chunk-extractions|openrouter-extractions)\//.test(a.file)&&a.file.endsWith('.json')).flatMap(a=>authorIds(read(path.join(root,a.file))));
+  const job={schemaVersion:1,id,book,chapter,lane,worker,status:'prepared',revision:0,createdAt:new Date().toISOString(),
+diff --git a/scripts/test-people-chapter-owner.mjs b/scripts/test-people-chapter-owner.mjs
+index 472427a6595614246c23f5976de11ac19ee4d48e..cb8038ee90d139249f301c9346b7a2580e3fbcb7 100644
+--- a/scripts/test-people-chapter-owner.mjs
++++ b/scripts/test-people-chapter-owner.mjs
+@@ -59,6 +59,27 @@
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))),seed);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'editorial.json'))).reviews[0].id,'retained-review');
+ });
++test('retained owner preparation reports missing chunk authors before creating a job',t=>{
++ const {root}=fixture(t),canonical=path.join(root,'data/people/extractions/test/001.json');
++ const jobs=path.join(root,'data/people/generated/chapter-owners');
++ const before=fs.readdirSync(jobs).sort();
++ const input={people:[{id:'p001'}],run:{agentId:'original-owner',chunks:[{agentId:null}]}};
++ const bytes=JSON.stringify(input);
++ fs.writeFileSync(canonical,bytes);
++ const ledger={schemaVersion:1,claims:{'test/001':{lane:'grokbot',status:'submitted',worker:'old-grokbot'}}};
++ const ledgerBytes=JSON.stringify(ledger);
++ const options={book:'test',chapter:'001',lane:'cursor-sdk',worker:'new-owner',ledger};
++ assert.throws(()=>prepareChapterOwner(root,options),/before reserving a new owner job/u);
++ assert.equal(fs.readFileSync(canonical,'utf8'),bytes);
++ assert.equal(JSON.stringify(ledger),ledgerBytes);
++ assert.deepEqual(fs.readdirSync(jobs).sort(),before);
++
++ input.run.chunks[0].agentId='verified-original-chunk-author';
++ fs.writeFileSync(canonical,JSON.stringify(input));
++ const job=prepareChapterOwner(root,options);
++ assert(job.authors.includes('verified-original-chunk-author'));
++});
++
+ test('fresh compiler preserves absent canonical extraction and rejects a new competing install',t=>{
+  const {root,job,dir}=fixture(t),native=nativeFixture(root);
+  const canonical=path.join(root,'data/people/extractions/test/001.json');fs.unlinkSync(canonical);
+diff --git a/PEOPLE_CHAPTER_OWNER_PROCESS.md b/PEOPLE_CHAPTER_OWNER_PROCESS.md
+index 79fe9921ba6e848bae9861708497789b9a4f4eeb..2c2791aed099692af209c7dc65c431e2b90ecc15 100644
+--- a/PEOPLE_CHAPTER_OWNER_PROCESS.md
++++ b/PEOPLE_CHAPTER_OWNER_PROCESS.md
+@@ -48,6 +48,13 @@
+ source witnesses or provenance. If a native recorder requires later publication
+ ordering, retain this review and let the same reviewer supply only the missing
+ bindings. Do not buy another full read because a recorder is inconvenient.
++
++Before reserving a new owner for a retained nonempty extraction, check the actual
++extractor identity on the accepted artifact and every contributing chunk. When
++identity is missing, retain the extraction and its existing reviews while
++recovering provenance from exact artifacts. A stable worker label and a chapter
++submission summary establish neither chunk authorship nor independent review.
++The no-extraction path still preserves previous work as input to a fresh draft.
+ 
+ For focused identity review, prepare exact witness choices with
+ `scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
