@@ -1,0 +1,59 @@
+--- a/scripts/lib/people-corpus-reader.mjs
++++ b/scripts/lib/people-corpus-reader.mjs
+@@ -6,17 +6,25 @@
+ import { visitValidatedPeopleCorpus } from './people-corpus.mjs';
+ import { loadValidatedPeopleChapter } from './people-validated-chapter.mjs';
+ 
+-const fileHash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++const bytesHash = bytes => createHash('sha256').update(bytes).digest('hex');
++const fileHash = file => bytesHash(fs.readFileSync(file));
+ 
+ export function loadPinnedPeopleChapter(pin, properNounMatcher) {
+   const key = `${pin.book}:${pin.chapter}`;
+-  const matches = () => fileHash(pin.file) === pin.extractionHash && fileHash(pin.source) === pin.sourceHash;
+-  if (!matches()) throw new Error(`Validated chapter inputs changed: ${key}`);
+-  // Match visitValidatedPeopleCorpus: global alias debt is reported separately;
+-  // focused chapter validation and publication retain their existing strict gates.
+-  const value = loadValidatedPeopleChapter(pin.book, pin.chapter, { properNounMatcher, strictAliasDispositions: false });
+-  if (!matches()) throw new Error(`Validated chapter inputs changed while reading: ${key}`);
+-  return value;
++  const sourceBytes = fs.readFileSync(pin.source);
++  const extractionBytes = fs.readFileSync(pin.file);
++  if (bytesHash(sourceBytes) !== pin.sourceHash || bytesHash(extractionBytes) !== pin.extractionHash) {
++    throw new Error(`Validated chapter inputs changed: ${key}`);
++  }
++  // Validate the same bytes that matched the pin. The compiler's final corpus
++  // seal separately detects changes to the on-disk inputs before publication.
++  // Match visitValidatedPeopleCorpus: global alias debt is reported separately.
++  return loadValidatedPeopleChapter(pin.book, pin.chapter, {
++    properNounMatcher,
++    strictAliasDispositions: false,
++    chapterData: JSON.parse(sourceBytes),
++    raw: JSON.parse(extractionBytes),
++  });
+ }
+ 
+ // Catalog-only read-through access does not change dossier-registry construction.
+--- a/scripts/lib/people-validated-chapter.mjs
++++ b/scripts/lib/people-validated-chapter.mjs
+@@ -16,10 +16,17 @@
+   return people;
+ }
+ 
+-export function loadValidatedPeopleChapter(book, chapter, { properNounMatcher, strictAliasDispositions = true } = {}) {
+-  const raw = readJson(extractionPath(book, chapter));
++export function loadValidatedPeopleChapter(book, chapter, {
++  properNounMatcher,
++  strictAliasDispositions = true,
++  raw = readJson(extractionPath(book, chapter)),
++  chapterData,
++} = {}) {
++  if (chapterData !== undefined && (!chapterData || typeof chapterData !== 'object' || Array.isArray(chapterData))) {
++    throw new Error(`Invalid source chapter snapshot: ${book}:${chapter}`);
++  }
+   if (raw.book !== book || raw.chapter !== chapter) throw new Error(`Extraction scope mismatch: ${book}:${chapter}`);
+-  const packet = buildPeopleExtractionPacket(book, chapter, { properNounMatcher });
++  const packet = buildPeopleExtractionPacket(book, chapter, { properNounMatcher, chapterData });
+   const options = { strictAliasDispositions };
+   const { normalized: extraction } = isCompactPeopleExtraction(raw)
+     ? validateCompactPeopleExtraction(raw, packet, options) : validatePeopleExtraction(raw, packet, options);
