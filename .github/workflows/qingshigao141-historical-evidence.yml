@@ -1,0 +1,43 @@
+name: Reproduce Qingshigao 141 original identity evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=3584
+      HISTORICAL_REVISION: a420e47ce0671c45a9cad463401c071c96bff460
+      ORIGINAL_SOURCE_PACKET_SHA256: fe68372ce77915ad490151ba2cd7a55fc3413c87bd584c356274715678798441
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a420e47ce0671c45a9cad463401c071c96bff460
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Reproduce the original source packet with the historical hosted registry
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          node scripts/people-identity-registry-worker.mjs --out "$RUNNER_TEMP/historical-registry" --revision "$HISTORICAL_REVISION"
+          node scripts/prepare-people-chapter-identity.mjs --book qingshigao --chapter 141 --registry "$RUNNER_TEMP/historical-registry" --out "$RUNNER_TEMP/historical-identity-evidence"
+          printf '%s  %s\n' "$ORIGINAL_SOURCE_PACKET_SHA256" "$RUNNER_TEMP/historical-identity-evidence/source-review-packet.json" | sha256sum -c -
+          transport_sha=4e823e33878be057ce2a3aec5c30f84253340bd2215b006d50fd68479eaadfb4
+          printf '%s  %s\n' "$transport_sha" "$RUNNER_TEMP/historical-identity-evidence/transport-packet.json" | sha256sum -c -
+          test "$(du -sb "$RUNNER_TEMP/historical-identity-evidence" | cut -f1)" -lt 8388608
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qingshigao141-exact-historical-identity-evidence
+          path: ${{ runner.temp }}/historical-identity-evidence/
+          if-no-files-found: error
+          retention-days: 3
