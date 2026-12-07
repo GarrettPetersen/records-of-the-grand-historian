@@ -1,70 +1,81 @@
-name: Remote people registry
-
+name: Reconcile exact Liaoshi 101 retained canonical proof
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: liaoshi101-retained-identity-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_PARENT: 9cd3a9a09a8c97886cc244ccd2f8b188d8562c2d
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify hosted evidence and reconcile retained canonical proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          mkdir "$RUNNER_TEMP/retained"
+          cp research/people/liaoshi101-temporary-reconciliation/prior-composition.json "$RUNNER_TEMP/retained/"
+          cp research/people/liaoshi101-temporary-reconciliation/hosted-dispatch.json "$RUNNER_TEMP/retained/"
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16116987649/zip > "$RUNNER_TEMP/retained.zip"
+          test "$(sha256sum "$RUNNER_TEMP/retained.zip" | cut -d' ' -f1)" = f404149e6b83b6e3dd8518978334921a15dc63a4829a273ecdd8e943bd91559d
+          unzip -o -q "$RUNNER_TEMP/retained.zip" -d "$RUNNER_TEMP/retained"
+          (cd "$RUNNER_TEMP/retained" && sha256sum -c SHA256SUMS)
+          node --input-type=module - "$RUNNER_TEMP/retained" <<'NATIVE'
+          
+          import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+          import {readJson,writeJsonAtomic} from './scripts/lib/people-content.mjs';
+          import {loadPrivateIdentityCandidate} from './scripts/lib/people-private-identity-inputs.mjs';
+          import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';
+          import {loadValidatedPeopleChapter} from './scripts/lib/people-validated-chapter.mjs';
+          import {validatePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          import {reconcileIdentityProofComposition} from './scripts/lib/people-identity-proof-composition.mjs';
+          const p=process.argv[2], hosted=p+'/liaoshi-101/';
+          const previous=readJson(p+'/prior-composition.json');
+          const cfg=readJson(p+'/hosted-dispatch.json'), current=readJson(hosted+'plan.json');
+          const oldPlans=[...previous.sourcePlans,previous.plan].filter((q,i,arr)=>arr.findIndex(x=>x.fingerprint===q.fingerprint)===i&&q.fingerprint!==current.fingerprint);
+          const components=previous.components;
+          for(const c of components)assert.equal(c.receipt.actualReviewerAgentId,'bc-b3b8cc9e-6778-4c03-8d8d-f8ac067e8e9e');
+          const packet=readJson(hosted+'source-review-packet.json'), receipt=readJson(hosted+'preparation-receipt.json'), transport=readJson(hosted+'transport-packet.json');
+          const parts=(receipt.reviewParts??[]).map(r=>readJson(hosted+r.file));
+          validatePreparedIdentityReviewArtifacts({packet,transport,receipt,reviewParts:parts});
+          assert.deepEqual(packet.plan,current);assert.equal(current.cases.flatMap(x=>x.localPeople).length,24);
+          const a=readJson(hosted+'accepted-scope-view.json');assert.equal(a.sourceParent,cfg.sourceParent);assert.equal(a.registryRevision,cfg.head);assert.equal(a.plan,current.fingerprint);assert.equal(a.packetSeal,receipt.sourcePacketSha256);
+          const view={localPersonMap:new Map(Object.entries(a.localPersonMap)),canonicalByKnownId:new Map(Object.entries(a.canonicalByKnownId))};
+          const matcher=loadProperNounMatcher();
+          const local={own:loadValidatedPeopleChapter('liaoshi','101',{strictAliasDispositions:true,properNounMatcher:matcher})};
+          const scopes=new Set(['liaoshi:101',...packet.people.map(q=>q.localId.split(':').slice(0,2).join(':')),...components.flatMap(c=>c.receipt.sourcePeople.map(q=>q.localId.split(':').slice(0,2).join(':')))]);
+          const sources=new Map([...scopes].sort().map(key=>[key,key==='liaoshi:101'?local.own:loadValidatedPeopleChapter(...key.split(':'),{strictAliasDispositions:false,properNounMatcher:matcher})]));
+          const r=reconcileIdentityProofComposition(view,sources,current,oldPlans,components);
+          const result={scope:packet.scope,sourceParent:cfg.sourceParent,sourcePlans:oldPlans,plan:current,components,selections:r.selections,held:r.held,invalidated:r.invalidated,retained:r.eligible.size,remaining:r.remainingCaseIds,sources:[...sources.keys()]};
+          writeJsonAtomic(p+'/liaoshi101-hosted-current-native-reconciliation.json',result);
+          console.log(JSON.stringify({retained:r.eligible.size,total:current.cases.length,remaining:r.remainingCaseIds.map(id=>current.cases.find(x=>x.id===id).localPeople),holds:r.held.length,invalidated:r.invalidated.length,sources:sources.size}));
+          NATIVE
+          mkdir "$RUNNER_TEMP/retained-result"
+          cp "$RUNNER_TEMP/retained/liaoshi101-hosted-current-native-reconciliation.json" "$RUNNER_TEMP/retained-result/"
+          (cd "$RUNNER_TEMP/retained-result" && sha256sum liaoshi101-hosted-current-native-reconciliation.json > SHA256SUMS)
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: liaoshi101-native-canonical-reconciliation
+          path: ${{ runner.temp }}/retained-result/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
