@@ -29,3 +29,36 @@ export function inferredSpouseWitness(person, sourceId, quote, text, sourcePeopl
   }
   return matches.length === 1;
 }
+
+// A ritual list can attest each empress through her named spouse while
+// supplying no separate name span for either empress.
+export function collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople) {
+  if (!(sourcePeople instanceof Map) || typeof quote !== 'string' || typeof text !== 'string' ||
+      !person?.mentionException?.trim() || person.mentions.length) return false;
+  const paired = /^(\p{Script=Han}[祖宗])、(\p{Script=Han}[祖宗])[與与]其([後后])$/u.exec(quote);
+  const counted = /^(\p{Script=Han}[祖宗])(\p{Script=Han}[祖宗])二([後后])$/u.exec(quote);
+  const phrase = paired ?? counted;
+  const offset = text.indexOf(quote);
+  if (!phrase || offset < 0 || phrase[1] === phrase[2] || text.indexOf(quote, offset + quote.length) !== -1) return false;
+  const before = text[offset - 1];
+  if (offset > 0 && !(paired ? /[。；「：]/u : /[。、，；「：]/u).test(before)) return false;
+
+  const prefix = sourceId.slice(0, sourceId.lastIndexOf(':') + 1);
+  if (!person.localId.startsWith(prefix)) return false;
+  const atSource = claim => claim.subject === person.localId && claim.evidence.includes(sourceId);
+  const relations = person.claims.filter(claim => claim.predicate === 'family-relationship' &&
+    claim.value.relation === 'spouse-of' && atSource(claim));
+  if (relations.length !== 1) return false;
+  const { value, certainty } = relations[0];
+  if (value.personId === person.localId || !value.personId.startsWith(prefix) ||
+      value.unionCategory !== 'marriage' || value.subjectRole !== 'wife' || value.objectRole !== 'husband' ||
+      value.kinshipTerm?.zh !== phrase[3] ||
+      !(certainty === 'explicit' || (paired && certainty === 'strongly-inferred'))) return false;
+  const spouse = sourcePeople.get(value.personId);
+  const titles = phrase.slice(1, 3).filter(title => spouse?.mentions.some(mention =>
+    mention.unit.id === sourceId.slice(prefix.length) &&
+    mention.spans.zh.some(span => span.exact === title)));
+  if (titles.length !== 1) return false;
+  return person.claims.some(claim => claim.predicate === 'name' && claim.value.kind === 'descriptive-kinship' &&
+    claim.certainty === 'explicit' && atSource(claim) && claim.value.zh === titles[0] + '…' + phrase[3]);
+}
