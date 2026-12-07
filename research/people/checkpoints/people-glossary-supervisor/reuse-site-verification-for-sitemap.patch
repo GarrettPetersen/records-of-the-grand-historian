@@ -1,0 +1,253 @@
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,7 @@
+     "people:storage:compact-git": "node scripts/compact-people-git-storage.mjs",
+     "people:storage:self-test": "node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs && python3 scripts/test-people-recovery-archive.py",
+     "test": "echo \"Error: no test specified\" && exit 1",
+-    "build": "node scripts/assert-people-production-build.mjs && node scripts/test-people-production-build.mjs && node scripts/test-site-urls.mjs && node scripts/test-kindle-availability.mjs && node scripts/sync-publication-descriptions.mjs && node scripts/sync-data-to-public.mjs && node generate-manifest.js && node --max-old-space-size=4608 scripts/compile-people-catalog.mjs && node scripts/test-people-progress.mjs && node scripts/scan-placeholder-translations.mjs --out data/quality/placeholder-translations.json --summary --limit=0 && node generate-progress.js && node scripts/generate-book-covers.mjs && node generate-static-pages.js && node scripts/generate-people-pages.mjs && node scripts/verify-people-site.mjs && node scripts/build-book-search-corpus.mjs && node scripts/generate-sitemap.mjs && node generate-og-images.js --incremental && node scripts/verify-og-assets.mjs",
++    "build": "node scripts/assert-people-production-build.mjs && node scripts/test-people-production-build.mjs && node scripts/test-site-urls.mjs && node scripts/test-kindle-availability.mjs && node scripts/sync-publication-descriptions.mjs && node scripts/sync-data-to-public.mjs && node generate-manifest.js && node --max-old-space-size=4608 scripts/compile-people-catalog.mjs && node scripts/test-people-progress.mjs && node scripts/scan-placeholder-translations.mjs --out data/quality/placeholder-translations.json --summary --limit=0 && node generate-progress.js && node scripts/generate-book-covers.mjs && node generate-static-pages.js && node scripts/generate-people-pages.mjs && node scripts/verify-people-site.mjs --write-sitemap && node scripts/build-book-search-corpus.mjs && node generate-og-images.js --incremental && node scripts/verify-og-assets.mjs",
+     "people:production-build:self-test": "node scripts/test-people-production-build.mjs",
+     "test:site-urls": "node scripts/test-site-urls.mjs",
+     "test:kindle-availability": "node scripts/test-kindle-availability.mjs",
+--- a/scripts/generate-sitemap.mjs
++++ b/scripts/generate-sitemap.mjs
+@@ -5,14 +5,14 @@
+  */
+ import fs from 'node:fs';
+ import { REPO_ROOT } from './lib/people-content.mjs';
+-import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
++import { assertPeopleRenderingInputs, assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
++import { peopleDigest } from './lib/people-identity-seal.mjs';
+ import path from 'node:path';
++import { pathToFileURL } from 'node:url';
+ import { canonicalUrlForHtmlFile } from './lib/site-urls.mjs';
+ 
+ const root = REPO_ROOT;
+-const publicDir = path.join(root, 'public');
+ const manifestPath = path.join(root, 'data', 'manifest.json');
+-const peopleStatusPath = path.join(publicDir, 'data', 'people', 'site-status.json');
+ 
+ const origin = (process.env.SITE_URL || 'https://24histories.com').replace(/\/$/, '');
+ 
+@@ -26,10 +26,17 @@
+ 
+ /** @typedef {{ loc: string, lastmod?: string }} UrlEntry */
+ 
+-function main() {
++export function generateSitemap({ outputRoot = path.join(root, 'public'), verifiedPeople = null } = {}) {
++  const publicDir = outputRoot;
++  const peopleStatusPath = path.join(publicDir, 'data', 'people', 'site-status.json');
+   if (!fs.existsSync(manifestPath)) {
+-    console.error('generate-sitemap: missing data/manifest.json (run make manifest / generate-manifest.js first).');
+-    process.exit(1);
++    throw new Error('generate-sitemap: missing data/manifest.json (run make manifest / generate-manifest.js first).');
++  }
++  const status = fs.existsSync(peopleStatusPath) ? JSON.parse(fs.readFileSync(peopleStatusPath, 'utf8')) : null;
++  if (verifiedPeople && (!status?.published || !status.certificate || !verifiedPeople.certificate ||
++      peopleDigest(status.certificate) !== peopleDigest(verifiedPeople.certificate) ||
++      peopleDigest({ catalog: verifiedPeople.catalog, siteIndex: verifiedPeople.siteIndex }) !== verifiedPeople.certificate.projection)) {
++    throw new Error('Published people output changed after site verification');
+   }
+ 
+   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+@@ -76,45 +83,44 @@
+     }
+   }
+ 
+-  if (fs.existsSync(peopleStatusPath)) {
+-    const status = JSON.parse(fs.readFileSync(peopleStatusPath, 'utf8'));
+-    if (status.published) {
+-      if (status.preview || status.publication?.mode !== 'certified-scope') {
+-        throw new Error('Published people sitemap requires a certified non-preview scope');
+-      }
+-      const certified = assertPeopleSiteCertificate(status.certificate);
+-      if (certified && (status.people !== certified.publication.publishedPeople ||
+-          status.publication.publishedChapters !== certified.publication.publishedChapters || status.preview)) {
+-        throw new Error('Published people status differs from its current certificate');
+-      }
+-      const expectedSlugs = new Set(certified.catalog.people.map(person => person.slug));
+-      const seenSlugs = new Set();
+-      const peopleDir = path.join(publicDir, 'people');
+-      const indexPath = path.join(peopleDir, 'index.html');
+-      if (!fs.existsSync(indexPath)) {
+-        throw new Error('Published people-site status is inconsistent with generated people pages');
+-      }
+-      const peopleLastmod = typeof status.generatedAt === 'string' ? status.generatedAt.slice(0, 10) : lastmod;
+-      urls.push({ loc: `${origin}/people/`, lastmod: peopleLastmod });
+-      const searchDir = path.join(publicDir, 'data', 'people', 'search');
+-      const searchIndex = JSON.parse(fs.readFileSync(path.join(searchDir, 'index.json'), 'utf8'));
+-      let peopleFound = 0;
+-      for (const part of searchIndex.parts ?? []) {
+-        const data = JSON.parse(fs.readFileSync(path.join(searchDir, part.file), 'utf8'));
+-        for (const entry of data.entries ?? []) {
+-          if (seenSlugs.has(entry[0]) || (expectedSlugs && !expectedSlugs.has(entry[0]))) {
+-            throw new Error('People sitemap search contains duplicate or uncertified person');
+-          }
+-          seenSlugs.add(entry[0]);
+-          urls.push({ loc: `${origin}/people/${encodeURIComponent(entry[0])}.html`, lastmod: peopleLastmod });
+-          peopleFound += 1;
++  if (status?.published) {
++    if (status.preview || status.publication?.mode !== 'certified-scope') {
++      throw new Error('Published people sitemap requires a certified non-preview scope');
++    }
++    const certified = verifiedPeople ?? assertPeopleSiteCertificate(status.certificate);
++    if (certified && (status.people !== certified.publication.publishedPeople ||
++        status.publication.publishedChapters !== certified.publication.publishedChapters || status.preview)) {
++      throw new Error('Published people status differs from its current certificate');
++    }
++    const expectedSlugs = new Set(certified.catalog.people.map(person => person.slug));
++    const seenSlugs = new Set();
++    const peopleDir = path.join(publicDir, 'people');
++    const indexPath = path.join(peopleDir, 'index.html');
++    if (!fs.existsSync(indexPath)) {
++      throw new Error('Published people-site status is inconsistent with generated people pages');
++    }
++    const peopleLastmod = typeof status.generatedAt === 'string' ? status.generatedAt.slice(0, 10) : lastmod;
++    urls.push({ loc: `${origin}/people/`, lastmod: peopleLastmod });
++    const searchDir = path.join(publicDir, 'data', 'people', 'search');
++    const searchIndex = JSON.parse(fs.readFileSync(path.join(searchDir, 'index.json'), 'utf8'));
++    let peopleFound = 0;
++    for (const part of searchIndex.parts ?? []) {
++      const data = JSON.parse(fs.readFileSync(path.join(searchDir, part.file), 'utf8'));
++      for (const entry of data.entries ?? []) {
++        if (seenSlugs.has(entry[0]) || (expectedSlugs && !expectedSlugs.has(entry[0]))) {
++          throw new Error('People sitemap search contains duplicate or uncertified person');
+         }
+-      }
+-      if (peopleFound !== status.people) {
+-        throw new Error(`People sitemap expected ${status.people} person URLs, found ${peopleFound}`);
++        seenSlugs.add(entry[0]);
++        urls.push({ loc: `${origin}/people/${encodeURIComponent(entry[0])}.html`, lastmod: peopleLastmod });
++        peopleFound += 1;
+       }
+     }
++    if (peopleFound !== status.people) {
++      throw new Error(`People sitemap expected ${status.people} person URLs, found ${peopleFound}`);
++    }
+   }
++
++  if (verifiedPeople) assertPeopleRenderingInputs(verifiedPeople.certificate);
+ 
+   urls.sort((a, b) => (a.loc < b.loc ? -1 : a.loc > b.loc ? 1 : 0));
+ 
+@@ -158,4 +164,11 @@
+   console.log(`generate-sitemap: wrote ${path.relative(root, sitemapPath)} (${urls.length} URLs) and public/robots.txt`);
+ }
+ 
+-main();
++if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
++  try {
++    generateSitemap();
++  } catch (error) {
++    console.error(error instanceof Error ? error.message : error);
++    process.exit(1);
++  }
++}
+--- a/scripts/verify-people-site.mjs
++++ b/scripts/verify-people-site.mjs
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env node
+ 
+ import fs from 'node:fs';
++import { generateSitemap } from './generate-sitemap.mjs';
+ import { hasPersonLinks } from './lib/people-html-link-detection.mjs';
+ import { indexNestedNameLinks, loadPeopleSiteContext } from './lib/people-site.mjs';
+ import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
+@@ -27,6 +28,7 @@
+     outputRoot: path.join(REPO_ROOT, 'public'),
+     allowPreview: false,
+     skipChapterLinks: false,
++    writeSitemap: false,
+   };
+   for (let index = 0; index < argv.length; index += 1) {
+     const arg = argv[index];
+@@ -36,6 +38,7 @@
+       options.outputRoot = path.resolve(REPO_ROOT, value);
+     } else if (arg === '--allow-preview') options.allowPreview = true;
+     else if (arg === '--skip-chapter-links') options.skipChapterLinks = true;
++    else if (arg === '--write-sitemap') options.writeSitemap = true;
+     else throw new Error(`Unknown option ${arg}`);
+   }
+   return options;
+@@ -177,6 +180,7 @@
+       const staleIndex = path.join(options.outputRoot, 'people', 'index.html');
+       if (fs.existsSync(staleIndex)) throw new Error('Incomplete catalog left stale published people pages');
+       console.log('people site verification: publication correctly gated while catalog is incomplete');
++      if (options.writeSitemap) generateSitemap({ outputRoot: options.outputRoot });
+       return { people: 0, searchEntries: 0, gated: true };
+     }
+     throw new Error('Missing generated people site status');
+@@ -184,7 +188,7 @@
+   const status = readJson(statusPath);
+   // This reconstructs and checks the current certified scope. Use that exact
+   // context for the artifact checks instead of qualifying the corpus twice.
+-  const context = assertPeopleSiteCertificate(status.certificate);
++  const context = assertPeopleSiteCertificate(status.certificate, { trackRenderingInputs: options.writeSitemap && status.published });
+   const { catalog, siteIndex } = context;
+   assert(status.generatedAt === catalog.generatedAt, 'People site status is stale relative to catalog', errors);
+   assert(status.people === catalog.people.length, 'People site status count differs from catalog', errors);
+@@ -387,6 +391,7 @@
+     `people site verification passed: ${catalog.people.length} edge-rendered records, ${searchEntries.length} search entries, ` +
+     `${Object.keys(siteIndex.chapters).length} annotated chapters${options.skipChapterLinks ? ' (chapter links skipped)' : ''}`,
+   );
++  if (options.writeSitemap) generateSitemap({ outputRoot: options.outputRoot, verifiedPeople: status.published ? context : null });
+   return { people: catalog.people.length, searchEntries: searchEntries.length };
+ }
+ 
+--- a/scripts/lib/people-certified-site.mjs
++++ b/scripts/lib/people-certified-site.mjs
+@@ -69,8 +69,8 @@
+   }
+ }
+ 
+-export function assertPeopleSiteCertificate(certificate) {
+-  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs });
++export function assertPeopleSiteCertificate(certificate, { trackRenderingInputs = false } = {}) {
++  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs, trackRenderingInputs });
+   if (!certificate || stableJson(certificate) !== stableJson(fresh.certificate)) {
+     throw new Error('Website people certificate is missing or stale; regenerate the certified publication');
+   }
+--- a/scripts/test-people-qualified-site.mjs
++++ b/scripts/test-people-qualified-site.mjs
+@@ -443,6 +443,41 @@
+   const xml = fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8');
+   for (const person of context.catalog.people) assert(xml.includes(`/people/${person.slug}.html`));
+   assert(!xml.includes('outside-alias'));
++  fs.unlinkSync(path.join(outputRoot, 'sitemap.xml'));
++  const logs = [], priorTiming = process.env.PEOPLE_SITE_QUALIFICATION_TIMING, originalLog = console.error;
++  process.env.PEOPLE_SITE_QUALIFICATION_TIMING = '1';
++  console.error = message => logs.push(JSON.parse(message));
++  try {
++    assert.equal(verifyPeopleSite({ outputRoot, writeSitemap: true }).people, 2);
++  } finally {
++    console.error = originalLog;
++    if (priorTiming === undefined) delete process.env.PEOPLE_SITE_QUALIFICATION_TIMING;
++    else process.env.PEOPLE_SITE_QUALIFICATION_TIMING = priorTiming;
++  }
++  assert.equal(logs.filter(row => row.phase === 'certified-people-site').length, 1);
++  assert.equal(logs.filter(row => row.phase === 'certified-people-site-input-recheck').length, 1);
++  assert.equal(fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8'), xml);
++  // Change a native input after site verification, before the sitemap write.
++  const driftDate = path.join(root, 'data/people/date-audits/jinshu/001.json');
++  const originalDate = fs.readFileSync(driftDate);
++  const readFile = fs.readFileSync;
++  let driftInjected = false;
++  fs.readFileSync = (file, ...args) => {
++    if (!driftInjected && file === path.join(root, 'data/manifest.json')) {
++      driftInjected = true;
++      fs.appendFileSync(driftDate, '\n');
++    }
++    return readFile(file, ...args);
++  };
++  try {
++    assert.throws(() => verifyPeopleSite({ outputRoot, writeSitemap: true }),
++      /Website people qualification inputs changed during rendering/);
++    assert(driftInjected);
++  } finally {
++    fs.readFileSync = readFile;
++    fs.writeFileSync(driftDate, originalDate);
++  }
++  assert.equal(fs.readFileSync(path.join(outputRoot, 'sitemap.xml'), 'utf8'), xml);
+   const search = read('public/data/people/search/index.json');
+   assert.equal(search.people, 2);
+   assert(JSON.stringify(search).includes('not yet established'));

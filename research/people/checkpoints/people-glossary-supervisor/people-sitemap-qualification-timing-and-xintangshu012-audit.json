@@ -1,0 +1,160 @@
+{
+  "observedAt": "2026-12-07T12:53:25.991447+00:00",
+  "earlierComparison": {
+    "run": 47809598703,
+    "revision": "4496e5085947d0ce2b67a2d0ba074e7ee633be6b",
+    "conclusion": "success",
+    "buildSeconds": 2363.0,
+    "qualification": [
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-static-pages.js",
+        "use": "load",
+        "qualificationMs": 159529,
+        "totalMs": 161873,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-static-pages.js",
+        "use": "recheck",
+        "qualificationMs": 160634,
+        "totalMs": 162952,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-people-pages.mjs",
+        "use": "load",
+        "qualificationMs": 157251,
+        "totalMs": 159620,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-people-pages.mjs",
+        "use": "recheck",
+        "qualificationMs": 161497,
+        "totalMs": 163839,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "verify-people-site.mjs",
+        "use": "recheck",
+        "qualificationMs": 159857,
+        "totalMs": 162208,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-sitemap.mjs",
+        "use": "recheck",
+        "qualificationMs": 163985,
+        "totalMs": 166449,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      }
+    ]
+  },
+  "toolingPull": 5814,
+  "toolingCandidate": {
+    "run": 47817739865,
+    "revision": "93482e9a9ea89bbb3230257aaf6217f44232ac33",
+    "conclusion": "success",
+    "buildSeconds": 1554.0,
+    "qualification": [
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-static-pages.js",
+        "use": "load",
+        "inputSnapshotMs": 3413,
+        "qualificationMs": 104137,
+        "totalMs": 108948,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site-input-recheck",
+        "caller": "generate-static-pages.js",
+        "totalMs": 3304
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-people-pages.mjs",
+        "use": "load",
+        "inputSnapshotMs": 3160,
+        "qualificationMs": 104250,
+        "totalMs": 109071,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site-input-recheck",
+        "caller": "generate-people-pages.mjs",
+        "totalMs": 3211
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "verify-people-site.mjs",
+        "use": "recheck",
+        "inputSnapshotMs": 0,
+        "qualificationMs": 118666,
+        "totalMs": 120386,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      },
+      {
+        "phase": "certified-people-site",
+        "caller": "generate-sitemap.mjs",
+        "use": "recheck",
+        "inputSnapshotMs": 0,
+        "qualificationMs": 118341,
+        "totalMs": 120007,
+        "scopes": 4099,
+        "qualified": 164,
+        "people": 9334
+      }
+    ]
+  },
+  "sitemapFollowup": {
+    "head": "3c82b57a0af0248da67875b03be776d38989e610",
+    "branch": "codex/people-sitemap-verified-projection-20261207",
+    "base": "93482e9a9ea89bbb3230257aaf6217f44232ac33",
+    "workflowRun": 47824311085,
+    "state": "in_progress",
+    "conclusion": null
+  },
+  "chapterAudit": {
+    "scope": "xintangshu/012",
+    "head": "f8c4f3bd85640ff4d7e264fe545b861e8f6b086c",
+    "plan": "sha256:e00ae30196d900a6e4d7596b7895528d7b940a9af64d39c71668dae24c49feb7",
+    "chapterPeople": 40,
+    "certifiedCases": 34,
+    "sourceChapters": 8,
+    "dateStatus": "audited",
+    "editorial": "validated",
+    "ordinalPatchUsed": false,
+    "pull": 5816,
+    "protectedRun": 47823574722,
+    "live": false
+  },
+  "notes": [
+    "Hosted wall-clock results vary by runner and include work outside qualification. The completed candidate log directly shows two full rechecks replaced with input seals.",
+    "The sitemap follow-up validates native inputs again before writing and leaves standalone certification intact. Expected savings are estimated from the candidate sitemap pass."
+  ]
+}
