@@ -1,0 +1,54 @@
+--- a/scripts/lib/people-identity-ordinal-proof.mjs
++++ b/scripts/lib/people-identity-ordinal-proof.mjs
+@@ -41,8 +41,12 @@
+ }
+ 
+ export function replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters) {
+-  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval, ...historicalCase } = beforeCase;
+-  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval, ...currentCase } = afterCase;
++  // Generated claim ordinals also affect target member versions. Recompute both
++  // version maps from their exact full dossier contracts in verify() below.
++  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval,
++    memberVersions: historicalMemberVersions, ...historicalCase } = beforeCase;
++  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval,
++    memberVersions: currentMemberVersions, ...currentCase } = afterCase;
+   assert.deepEqual(currentCase, historicalCase, 'Changed case, local evidence, proposal or candidate dossier window');
+   const { canonicalPersonId } = beforeCase;
+   const { protectedLocalPeople: members, anchorLocalId } = historicalMembership;
+--- a/scripts/test-people-identity-proof-composition.mjs
++++ b/scripts/test-people-identity-proof-composition.mjs
+@@ -181,10 +181,10 @@
+  const g=singletonFixture(),n=g.next();n.plan.cases[0].canonicalMembership.protectedLocalPeople.push('fixture:002:p001');const {fingerprint,...body}=n.plan;n.plan={...body,fingerprint:peopleDigest(body)};assert.equal(reconcileIdentityProofComposition(n.view,g.sources,n.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
+ });
+ 
+-function ordinalReplayFixture() {
++function ordinalReplayFixture({ targetMember = false } = {}) {
+   const f = fixture();
+   const original = f.plan.cases[0];
+-  const anchor = f.people.get(original.canonicalMembership.anchorLocalId);
++  const anchor = f.people.get(targetMember ? original.localPeople[0] : original.canonicalMembership.anchorLocalId);
+   const originalId = anchor.claims[0].id;
+   const current = `${anchor.book}:${anchor.chapter}:c0080`;
+   anchor.claims[0].id = current;
+@@ -209,6 +209,21 @@
+   assert.equal(validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs).retained.length, 2);
+   assert.deepEqual(b.components.map(component => component.reportText), originalText);
+   assert(chapterIdentityEvidenceScopes(b).some(s => s.chapter === f.anchor.chapter));
++});
++
++test('target-local claim ordinals can change without releasing unverified member or dossier versions', () => {
++  const f = ordinalReplayFixture({ targetMember: true }), b = f.bundle;
++  const current = b.plan.cases.find(item => item.id === f.original.id);
++  const localId = f.original.localPeople[0];
++  assert.notEqual(current.memberVersions[localId], f.original.memberVersions[localId]);
++  const reconcile = plan =>
++    reconcileIdentityProofComposition(f.view, f.sources, plan, b.sourcePlans, b.components, b.ordinalReplays);
++  b.selections = reconcile(b.plan).selections;
++  assert.equal(validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs).retained.length, 2);
++
++  const { fingerprint, ...forged } = structuredClone(b.plan);
++  forged.cases.find(item => item.id === current.id).memberVersions[localId] = f.original.memberVersions[localId];
++  assert.throws(() => reconcile({ ...forged, fingerprint: peopleDigest(forged) }), /Target member version did not reproduce/);
+ });
+ 
+ test('ordinal replay fails for changed retrieval, missing membership, witness drift or a retained hold', () => {
