@@ -1,0 +1,33 @@
+name: Rehearse protected Pages output reuse
+on:
+  push:
+    branches: [codex/people-protected-output-reuse-rehearsal-20261207]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            .github/scripts
+            scripts/lib
+            functions/lib
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify historical protected output without building
+        run: python3 .github/scripts/rehearse-people-protected-output.py "$RUNNER_TEMP/people-protected-output-rehearsal.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: people-protected-output-rehearsal
+          path: ${{ runner.temp }}/people-protected-output-rehearsal.json
+          if-no-files-found: error
+          retention-days: 14
