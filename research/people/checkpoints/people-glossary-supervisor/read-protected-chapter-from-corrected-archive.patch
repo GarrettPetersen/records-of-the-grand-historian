@@ -1,0 +1,415 @@
+diff --git a/.github/scripts/read-protected-chapter-website.py b/.github/scripts/read-protected-chapter-website.py
+new file mode 100644
+index 000000000000..d404705a99c4
+--- /dev/null
++++ b/.github/scripts/read-protected-chapter-website.py
+@@ -0,0 +1,135 @@
++#!/usr/bin/env python3
++"""Read the exact chapter website proof from an already verified Pages archive."""
++
++import argparse
++import hashlib
++import json
++import re
++import subprocess
++import tarfile
++from pathlib import Path
++
++
++REVISION = re.compile(r"[a-f0-9]{40}")
++OTHER_REVIEW = re.compile(r"data/people/identity-reviews/([a-z0-9_-]+/\d{3})\.json")
++SLUG = re.compile(r"[a-z0-9-]+")
++PERSON = re.compile(r"per_([0-9A-HJKMNP-TV-Z]{20})")
++STATUS = "public/data/people/site-status.json"
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def digest(value):
++    return hashlib.sha256(value).hexdigest()
++
++
++def person_shard(slug):
++    # Same FNV-1a over the ASCII canonical slug as functions/lib/people-shards.js.
++    result = 0x811C9DC5
++    for char in slug.encode("ascii"):
++        result = ((result ^ char) * 0x01000193) & 0xFFFFFFFF
++    return f"{result % 1024:04d}"
++
++
++def verify_review_only_delta(previous, current, scope):
++    require(REVISION.fullmatch(previous) and REVISION.fullmatch(current), "Expected two exact Git revisions")
++    files = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", "-z", previous, current, "--"])
++    paths = [path.decode("utf-8") for path in files.split(b"\0") if path]
++    require(all((match := OTHER_REVIEW.fullmatch(path)) and match[1] != scope for path in paths),
++            "Historical chapter proof requires unchanged chapter and product inputs")
++    return paths
++
++
++def read_archive(archive_path, transfer, prior, expected_scope):
++    scope = prior["scope"]
++    name = scope["book"] + "/" + scope["chapter"]
++    require(name == expected_scope and OTHER_REVIEW.fullmatch(f"data/people/identity-reviews/{name}.json"),
++            "Prior receipt has the wrong scope")
++    require(transfer["verified"] is True and REVISION.fullmatch(transfer["revision"]),
++            "Expected the protected master archive transfer receipt")
++    require(archive_path.stat().st_size == transfer["archiveBytes"], "Protected archive size differs")
++    require(prior["dataQualified"] is True and prior["ebookContribution"]["verified"] is True,
++            "Prior receipt has no verified native chapter and ebook contribution")
++
++    shards = {}
++    seen_ids, seen_slugs = set(), set()
++    for row in prior["personTargets"]:
++        person, slug = row["id"], row["slug"]
++        match = PERSON.fullmatch(person)
++        require(match and SLUG.fullmatch(slug) and slug.split("-")[-1] == match[1][:8].lower(),
++                "Invalid canonical person target")
++        require(person not in seen_ids and slug not in seen_slugs, "Duplicate canonical person target")
++        seen_ids.add(person)
++        seen_slugs.add(slug)
++        shards.setdefault(f"public/data/people/pages/{person_shard(slug)}.json", []).append(row)
++    require(0 < prior["people"] == len(seen_ids), "Incomplete prior person targets")
++
++    certificate = dict(inputs=transfer["identityInputs"], projection=transfer["projection"])
++    chapter_path = f"public/{name}.html"
++    required = {STATUS, chapter_path, *shards}
++    seen = set()
++    pages = {}
++    chapter_hash = None
++    with tarfile.open(archive_path, "r|gz") as archive:
++        for entry in archive:
++            if entry.name not in required:
++                continue
++            require(entry.name not in seen and entry.isfile() and 0 < entry.size <= 25 * 1024 * 1024,
++                    f"Invalid protected archive member {entry.name}")
++            seen.add(entry.name)
++            body = archive.extractfile(entry).read()
++            if entry.name == STATUS:
++                require(digest(body) == transfer["checkedStatusSha256"], "Archive site status differs from the protected receipt")
++                status = json.loads(body)
++                current = status["certificate"]
++                require(status["published"] is True and status["preview"] is False and
++                        current["kind"] == "certified-website-people" and
++                        {key: current[key] for key in certificate} == certificate, "Archive certificate differs")
++                gates = [gate for gate in current["gates"] if gate["book"] == scope["book"] and gate["chapter"] == scope["chapter"]]
++                require(gates == prior["qualifiedGateEvidence"] and len(gates) == 1 and
++                        gates[0]["personCount"] == prior["people"], "Chapter gate changed since the prior contribution")
++            elif entry.name == chapter_path:
++                chapter_hash = f"sha256:{digest(body)}"
++            else:
++                shard = json.loads(body)
++                require(shard["v"] == 2 and shard["certification"] == certificate, "Profile shard certificate differs")
++                for row in shards[entry.name]:
++                    html = shard["pages"][row["slug"]]
++                    require(isinstance(html, str) and html, f"Empty protected profile {row['id']}")
++                    pages[row["id"]] = {**row, "htmlSha256": f"sha256:{digest(html.encode('utf-8'))}"}
++    require(seen == required and seen_ids == pages.keys(), "Missing protected chapter assets")
++    return {"scope": scope, "revision": transfer["revision"], "chapterHtmlSha256": chapter_hash,
++            "websiteContribution": {**certificate, "pages": [pages[row["id"]] for row in prior["personTargets"]]},
++            "qualifiedGateEvidence": prior["qualifiedGateEvidence"], "livePublished": False}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--scope", required=True)
++    parser.add_argument("--archive", required=True, type=Path)
++    parser.add_argument("--archive-sha256", required=True, help="Exact website.tar.gz digest from verified SHA256SUMS")
++    parser.add_argument("--transfer-receipt", required=True, type=Path)
++    parser.add_argument("--previous-revision", required=True)
++    parser.add_argument("--previous-receipt", required=True, type=Path)
++    parser.add_argument("--previous-receipt-sha256", required=True)
++    args = parser.parse_args()
++    prior_bytes = args.previous_receipt.read_bytes()
++    prior_hash = digest(prior_bytes)
++    require(prior_hash == args.previous_receipt_sha256, "Historical native receipt digest differs")
++    transfer = json.loads(args.transfer_receipt.read_bytes())
++    changes = verify_review_only_delta(args.previous_revision, transfer["revision"], args.scope)
++    with args.archive.open("rb") as archive:
++        archive_hash = hashlib.file_digest(archive, "sha256").hexdigest()
++    require(args.archive_sha256 == archive_hash, "Protected archive digest differs")
++    proof = read_archive(args.archive, transfer, json.loads(prior_bytes), args.scope)
++    print(json.dumps({**proof, "priorContributionRevision": args.previous_revision,
++                      "priorContributionSha256": prior_hash, "archiveSha256": archive_hash,
++                      "archiveArtifactId": transfer["artifactId"], "protectedMasterWorkflow": transfer["workflowRun"],
++                      "otherReviewFilesChanged": changes}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/.github/scripts/test-read-protected-chapter-website.py b/.github/scripts/test-read-protected-chapter-website.py
+new file mode 100644
+index 000000000000..b5d42595ff20
+--- /dev/null
++++ b/.github/scripts/test-read-protected-chapter-website.py
+@@ -0,0 +1,63 @@
++import hashlib
++import io
++import json
++import runpy
++import tarfile
++import tempfile
++import unittest
++from pathlib import Path
++
++
++MODULE = runpy.run_path(str(Path(__file__).with_name("read-protected-chapter-website.py")))
++read_archive = MODULE["read_archive"]
++person_shard = MODULE["person_shard"]
++
++
++class WebsiteProofFixture(unittest.TestCase):
++    def run_fixture(self, mutate=lambda status, shard: None):
++        scope = {"book": "qingshigao", "chapter": "141"}
++        gate = {**scope, "personCount": 1, "identityReview": "review-digest"}
++        target = {"id": "per_01234567890123456789", "slug": "person-01234567"}
++        certificate = {"inputs": "input-seal", "projection": "projection-seal"}
++        status = {"published": True, "preview": False, "certificate": {
++            **certificate, "kind": "certified-website-people", "gates": [gate.copy()]}}
++        profile = "<html>人物</html>"
++        shard = {"v": 2, "certification": certificate.copy(), "pages": {target["slug"]: profile}}
++        prior = {"scope": scope, "personTargets": [target], "people": 1, "qualifiedGateEvidence": [gate],
++                 "dataQualified": True, "ebookContribution": {"verified": True}}
++        mutate(status, shard)
++        payload = json.dumps(status).encode()
++        with tempfile.TemporaryDirectory() as directory:
++            filename = Path(directory) / "website.tar.gz"
++            with tarfile.open(filename, "w:gz") as archive:
++                for name, contents in {
++                    "public/data/people/site-status.json": payload,
++                    "public/qingshigao/141.html": b"<html>chapter</html>",
++                    f"public/data/people/pages/{person_shard(target['slug'])}.json": json.dumps(shard).encode(),
++                }.items():
++                    entry = tarfile.TarInfo(name)
++                    entry.size = len(contents)
++                    archive.addfile(entry, io.BytesIO(contents))
++            transfer = {"verified": True, "revision": "a" * 40, "archiveBytes": filename.stat().st_size,
++                        "identityInputs": certificate["inputs"], "projection": certificate["projection"],
++                        "checkedStatusSha256": hashlib.sha256(payload).hexdigest()}
++            return read_archive(filename, transfer, prior, "qingshigao/141"), profile
++
++    def test_extracts_exact_website_hash_without_rewriting_prior_receipt(self):
++        proof, profile = self.run_fixture()
++        self.assertEqual(proof["websiteContribution"]["pages"][0]["htmlSha256"],
++                         "sha256:" + hashlib.sha256(profile.encode()).hexdigest())
++        self.assertFalse(proof["livePublished"])
++        self.assertNotIn("ebookContribution", proof)
++
++    def test_rejects_changed_chapter_gate(self):
++        with self.assertRaisesRegex(ValueError, "Chapter gate changed"):
++            self.run_fixture(lambda status, shard: status["certificate"]["gates"][0].update(identityReview="stale"))
++
++    def test_rejects_stale_shard_certification(self):
++        with self.assertRaisesRegex(ValueError, "shard certificate differs"):
++            self.run_fixture(lambda status, shard: shard["certification"].update(projection="stale"))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/verify-live-people-chapter-release.mjs b/scripts/verify-live-people-chapter-release.mjs
+new file mode 100644
+index 000000000000..d9a5b54e0589
+--- /dev/null
++++ b/scripts/verify-live-people-chapter-release.mjs
+@@ -0,0 +1,199 @@
++#!/usr/bin/env node
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { parseArgs } from 'node:util';
++import { load } from 'cheerio';
++import { personIdSlugSuffix, personPageSlugSuffix } from '../functions/lib/people-shards.js';
++import { buildPeopleExtractionPacket } from './build-people-extraction-packet.mjs';
++import { loadProperNounMatcher } from './lib/people-candidates.mjs';
++import { REPO_ROOT, readJson, sha256 } from './lib/people-content.mjs';
++import { validateDateAuditScope } from './lib/people-date-audit.mjs';
++import { peopleDigest } from './lib/people-identity-seal.mjs';
++import { personPageHtmlHash, verifiedInferredScopeBacklinks } from './lib/people-release-web-proof.mjs';
++import { validateCompactPeopleExtraction, validatePeopleExtraction } from './validate-people-extraction.mjs';
++import { verifyPeopleReleaseSearch } from './verify-people-release-search.mjs';
++import { directChapterLinkErrors } from './verify-people-site.mjs';
++
++const { values, positionals } = parseArgs({ options: {
++  revision: { type: 'string' }, receipt: { type: 'string' }, 'website-proof': { type: 'string' },
++} });
++const { revision, receipt } = values;
++assert(!positionals.length && /^[a-f0-9]{40}$/u.test(revision ?? '') && receipt,
++  'Usage: --revision EXACT_MASTER_SHA --receipt PROTECTED_CHAPTER_CONTRIBUTION.json [--website-proof PROTECTED_ARCHIVE_CHAPTER_WEBSITE.json]');
++
++const receiptBytes = fs.readFileSync(receipt);
++const contribution = JSON.parse(receiptBytes);
++const { book, chapter } = contribution.scope;
++validateDateAuditScope(book, chapter);
++const scope = `${book}/${chapter}`;
++const origin = 'https://24histories.com';
++const readAtRevision = file => execFileSync('git', ['show', `${revision}:${file}`], {
++  cwd: REPO_ROOT, maxBuffer: 8 * 1024 * 1024,
++});
++const pinnedJson = file => JSON.parse(readAtRevision(file));
++const currentWebProof = values['website-proof'] ? readJson(values['website-proof']) : null;
++if (currentWebProof) {
++  const { priorContributionRevision, priorContributionSha256, qualifiedGateEvidence, otherReviewFilesChanged } = currentWebProof;
++  assert.equal(currentWebProof.revision, revision, 'Wrong protected archive revision');
++  assert.deepEqual(currentWebProof.scope, contribution.scope, 'Wrong protected archive chapter');
++  assert.deepEqual(qualifiedGateEvidence, contribution.qualifiedGateEvidence, 'Chapter gates differ from the prior contribution');
++  assert.equal(`sha256:${priorContributionSha256}`, sha256(receiptBytes), 'Prior contribution digest differs');
++  assert(/^[0-9a-f]{40}$/u.test(priorContributionRevision) && /^[0-9a-f]{64}$/u.test(currentWebProof.archiveSha256),
++    'Missing exact archive or historic contribution provenance');
++  assert(Number.isSafeInteger(currentWebProof.archiveArtifactId) && currentWebProof.archiveArtifactId > 0 &&
++    Number.isSafeInteger(currentWebProof.protectedMasterWorkflow) && currentWebProof.protectedMasterWorkflow > 0,
++  'Missing protected master build provenance');
++  const paths = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', priorContributionRevision, revision, '--'],
++    { cwd: REPO_ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
++  assert.deepEqual(paths, otherReviewFilesChanged, 'Unexpected changes since the protected contribution');
++  assert(paths.every(file => /^data\/people\/identity-reviews\/[a-z0-9_-]+\/\d{3}\.json$/u.test(file) &&
++    file !== `data/people/identity-reviews/${scope}.json`), 'Local chapter or product inputs changed since the protected contribution');
++}
++
++async function get(route, accept, allowChapterRedirect = false) {
++  const options = { signal: AbortSignal.timeout(15000), redirect: 'manual', headers: { accept } };
++  const url = new URL(route, origin);
++  assert.equal(url.origin, origin, 'Public verification requires the release origin');
++  let response = await fetch(url, options);
++  if (allowChapterRedirect && [301, 302, 307, 308].includes(response.status)) {
++    const location = new URL(response.headers.get('location'), url);
++    assert.equal(location.href, `${origin}/${scope}`, 'Unexpected chapter redirect');
++    response = await fetch(location, options);
++  }
++  assert(response.ok, `Public verification returned HTTP ${response.status} for ${route}`);
++  return response;
++}
++
++const status = async () => (await get('/data/people/site-status.json', 'application/json')).json();
++const initial = await status();
++const hold = initial.publication?.holds?.find(row => row.book === book && row.chapter === chapter);
++const liveCertificate = initial.certificate;
++assert(initial.published && !initial.preview && initial.publication?.mode === 'certified-scope' &&
++  liveCertificate?.kind === 'certified-website-people' && !hold, `${scope} is not certified in production${hold ? ` (${hold.reason})` : ''}`);
++
++const files = {
++  source: `data/${scope}.json`, extraction: `data/people/extractions/${scope}.json`,
++  editorial: `data/people/editorial-decisions/${scope}.json`, dateAudit: `data/people/date-audits/${scope}.json`,
++};
++for (const [kind, file] of Object.entries(files)) {
++  // The native contribution contract explicitly seals missing editorial history as null.
++  const noEditorialHistory = kind === 'editorial' && !execFileSync('git', ['ls-tree', '-z', revision, '--', file], {
++    cwd: REPO_ROOT, encoding: 'utf8',
++  });
++  const bytes = noEditorialHistory ? Buffer.from('null') : readAtRevision(file);
++  assert.equal(sha256(bytes), contribution.inputs[kind], `Protected contribution input differs for ${kind}`);
++}
++const proof = pinnedJson(`data/people/identity-reviews/${scope}.json`);
++const gates = liveCertificate.gates.filter(row => row.book === book && row.chapter === chapter);
++assert(gates.length === 1 && gates[0].identityReview === peopleDigest(proof), 'Missing or stale production identity gate');
++assert.deepEqual(gates, contribution.qualifiedGateEvidence, 'Protected and production chapter gates differ');
++const website = currentWebProof?.websiteContribution ?? contribution.websiteContribution;
++assert(contribution.dataQualified && contribution.ebookContribution?.verified && contribution.people > 0 &&
++  website?.inputs === liveCertificate.inputs && website?.projection === liveCertificate.projection,
++  'Protected website and private ebook proof must match production');
++
++const source = pinnedJson(files.source);
++const raw = pinnedJson(files.extraction);
++const packet = buildPeopleExtractionPacket(book, chapter, { chapterData: source, properNounMatcher: loadProperNounMatcher() });
++const validate = raw.schemaVersion === 2 ? validateCompactPeopleExtraction : validatePeopleExtraction;
++const extraction = validate(raw, packet, { strictAliasDispositions: true }).normalized;
++const roster = new Map(proof.plan.cases.flatMap(row => row.localPeople.map(id => [id, row.canonicalPersonId])));
++assert(roster.size === extraction.people.length && extraction.people.every(person => roster.has(person.localId)),
++  'Exact chapter extraction does not match canonical coverage');
++
++const slugs = new Map(contribution.personTargets.map(row => [row.id, row.slug]));
++const seals = new Map(website.pages.map(row => [row.id, row]));
++assert(contribution.personTargets.length === contribution.people && slugs.size === contribution.people &&
++  website.pages.length === contribution.people && seals.size === contribution.people, 'Invalid protected profile inventory');
++for (const [id, slug] of slugs) {
++  assert(/^[a-z0-9-]+$/u.test(slug) && personPageSlugSuffix(slug) && personPageSlugSuffix(slug) === personIdSlugSuffix(id) &&
++    seals.get(id)?.slug === slug && /^sha256:[a-f0-9]{64}$/u.test(seals.get(id)?.htmlSha256 ?? ''), `Invalid protected profile for ${id}`);
++}
++
++const html = load(await (await get(`/${scope}.html`, 'text/html', true)).text());
++const chapterAnchors = new Map();
++for (const node of html('[id^="zh-"],[id^="en-"]')) {
++  const anchor = html(node).attr('id');
++  chapterAnchors.set(anchor, (chapterAnchors.get(anchor) ?? 0) + 1);
++}
++const expectedAnchors = new Map();
++function addBacklink(id, anchor) {
++  assert(slugs.has(id), `Missing protected person target ${id}`);
++  if (!expectedAnchors.has(id)) expectedAnchors.set(id, new Set());
++  expectedAnchors.get(id).add(`../${scope}.html#${anchor}`);
++}
++const mentions = extraction.mentions.map(mention => {
++  const personId = roster.get(mention.person);
++  for (const language of ['en', 'zh']) {
++    if (mention.spans[language]?.length) addBacklink(personId, `${language}-${mention.unit.id}`);
++  }
++  return { ...mention, personId, slug: slugs.get(personId) };
++});
++const errors = directChapterLinkErrors(html, { book, chapter, mentions });
++for (const element of html('a[data-person-id]')) {
++  const link = html(element), slug = slugs.get(link.attr('data-person-id'));
++  if (!slug || link.attr('href') !== `../people/${slug}.html`) errors.push('Invalid canonical person link');
++}
++
++const nestedKey = (unit, language, person) => JSON.stringify([unit, language, person]);
++const nested = new Set((contribution.nestedNameTargets ?? []).map(row => nestedKey(row.unitId, row.language, row.personId)));
++for (const element of html('a[data-nested-person-id]')) {
++  const link = html(element), person = link.attr('data-nested-person-id');
++  const anchor = link.closest('[id^="zh-"],[id^="en-"]').attr('id') ?? '';
++  if (!nested.delete(nestedKey(anchor.slice(3), anchor.slice(0, 2), person)) ||
++      link.attr('href') !== `../people/${slugs.get(person)}.html`) {
++    errors.push(`Invalid nested name link ${anchor} ${person}`);
++    continue;
++  }
++  addBacklink(person, anchor);
++}
++for (const key of nested) errors.push(`Missing expected nested name link ${key}`);
++
++let profiles = 0, backlinks = 0, inferredPassageLinks = 0, offset = 0;
++const targets = [...slugs];
++await Promise.all(Array.from({ length: Math.min(6, targets.length) }, async () => {
++  while (offset < targets.length) {
++    const [id, slug] = targets[offset++], route = `/people/${slug}.html`;
++    try {
++      // Cloudflare may inject its browser analytics script for text/html requests.
++      const body = await (await get(route, '*/*')).text();
++      assert.equal(personPageHtmlHash(body), seals.get(id).htmlSha256, 'Profile differs from its protected HTML seal');
++      const page = load(body);
++      assert(page('h1').length === 1 && page('link[rel=canonical]').attr('href') === origin + route, 'Invalid canonical profile markup');
++      inferredPassageLinks += verifiedInferredScopeBacklinks(page, scope, chapterAnchors,
++        { required: !expectedAnchors.has(id) });
++      const links = new Set([...page('a.person-reference-zh, a.person-reference-en')].map(node => page(node).attr('href')));
++      for (const reference of expectedAnchors.get(id) ?? []) {
++        if (links.has(reference)) backlinks++;
++        else errors.push(`Missing reciprocal link ${id} ${reference}`);
++      }
++      profiles++;
++    } catch (error) {
++      errors.push(`${id}: ${error.message}`);
++    }
++  }
++}));
++
++const sitemap = load(await (await get('/sitemap.xml', 'application/xml')).text(), { xmlMode: true });
++const urls = new Map();
++for (const node of sitemap('url > loc')) {
++  const url = sitemap(node).text().trim();
++  urls.set(url, (urls.get(url) ?? 0) + 1);
++}
++const expectedUrls = [`${origin}/${scope}`, ...targets.map(([, slug]) => `${origin}/people/${slug}.html`)];
++for (const url of expectedUrls) if (urls.get(url) !== 1) errors.push(`Expected one sitemap entry for ${url}`);
++const search = await verifyPeopleReleaseSearch(async route => (await get(route, 'application/json')).text(), {
++  projection: liveCertificate.projection, slugs: [...slugs.values()],
++});
++const final = await status();
++assert(final.published && !final.preview && final.certificate?.inputs === liveCertificate.inputs &&
++  final.certificate?.projection === liveCertificate.projection, 'Production changed during chapter verification');
++
++console.log(JSON.stringify({ scope, revision, projection: liveCertificate.projection, profilesWithExactHtml: profiles,
++  directLinks: html('a[data-person-id]').length, nestedLinks: html('a[data-nested-person-id]').length, backlinks, inferredPassageLinks, search,
++  sitemapUrlsVerified: expectedUrls.filter(url => urls.get(url) === 1).length, privateEbookContributionVerified: true,
++  ...(currentWebProof ? { privateEbookContributionRevision: currentWebProof.priorContributionRevision,
++    websiteProofSourceRun: currentWebProof.protectedMasterWorkflow } : {}),
++  verified: errors.length === 0, errors: errors.slice(0, 10), errorCount: errors.length }, null, 2));
++if (errors.length) process.exitCode = 1;
