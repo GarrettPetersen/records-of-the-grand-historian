@@ -92,8 +92,9 @@ def verify_artifact():
             assert all(scope_of(v['scope']) == scope for v in (plan, receipt, view, packet))
             assert view['registryRevision'] == REVISION and view['sourceParent'] == SOURCE
             assert plan == packet['plan'] and plan['fingerprint'] == receipt['planFingerprint'] == view['plan'] == notes[scope]['pin']
-            assert seals[prefix+'source-review-packet.json'] == receipt['sourcePacketSha256'] == view['packetSeal']
-            assert seals[prefix+'transport-packet.json'] == receipt['transportSha256']
+            assert seals[prefix+'source-review-packet.json'] == 'sha256:' + receipt['sourcePacketSha256']
+            assert receipt['sourcePacketSha256'] == view['packetSeal']
+            assert seals[prefix+'transport-packet.json'] == 'sha256:' + receipt['transportSha256']
             assert plan['inputs'] == receipt['inputs']
             refs = dict(zip(('source','extraction','dateAudit','editorial'), ('data/','data/people/extractions/','data/people/date-audits/','data/people/editorial-decisions/')))
             assert all(plan['inputs'][key] == prior['pins'][path+scope+'.json'] for key,path in refs.items())
@@ -103,25 +104,37 @@ def verify_artifact():
             assert len(plan['cases']) == notes[scope]['actualCases']
             cases = {row['id'] for row in plan['cases']}
             assert len(cases) == len(plan['cases'])
+            full_transport = content('transport-packet.json')
+            target_units = [u for u in full_transport['units'] if scope_of(u) == scope]
+            assert target_units
+            duplicated_primary_bytes = 0
             parts = receipt.get('reviewParts', [])
             if parts:
                 assert {case for part in parts for case in part['caseIds']} == cases
                 assert sum(len(part['caseIds']) for part in parts) == len(cases)
                 for part in parts:
                     name = prefix + part['file']
-                    assert part['sha256'] == seals[name] and part['bytes'] == len(archive.read(name))
+                    assert 'sha256:' + part['sha256'] == seals[name] and part['bytes'] == len(archive.read(name))
+                    part_body = json.loads(archive.read(name))
+                    assert [u for u in part_body['units'] if scope_of(u) == scope] == target_units
+                primary_bytes = len(json.dumps(target_units,ensure_ascii=False,separators=(',',':')).encode())
+                duplicated_primary_bytes = (len(parts) - 1) * primary_bytes
             footprints[scope] = {'canonical':{row['canonicalPersonId'] for row in plan['cases']},
                                  'anchors':{row['canonicalMembership']['anchorLocalId'] for row in plan['cases']},
                                  'targetPeople':{id for row in plan['cases'] for id in row['localPeople']},
                                  'protectedPeople':{id for row in plan['cases'] for id in row['canonicalMembership']['protectedLocalPeople']},
                                  'candidates':{c['id'] for row in plan['cases'] for c in row['candidateDossiers']}}
             rows.append({'scope':scope,'caseCount':len(cases),'reviewParts':len(parts) or 1,
-                         'fullTransportBytes':receipt['transportBytes'],'totalSentPacketBytes':sum(part['bytes'] for part in parts) if parts else receipt['transportBytes'],
-                         'proofSealed':True})
+                         'fullTransportBytes':receipt['transportBytes'],'totalPreparedPartBytes':sum(part['bytes'] for part in parts) if parts else receipt['transportBytes'],
+                         'repeatedTargetSourceBytes':duplicated_primary_bytes,'proofSealed':True})
     result = {'workflowRun':RUN,'sourceRevision':SOURCE,'registryRevision':REVISION,'artifactId':artifact['id'],
               'artifactDigest':artifact['digest'],'scopes':rows,'totalCases':sum(row['caseCount'] for row in rows),
               'sourceRegistryIndexBytes':manifest['metadata']['bytes'],'dependencyOverlaps':overlap(footprints),
               'newIdentityApprovals':0,'claimMutation':False}
+    totals = {key: sum(row[key] for row in rows) for key in ('reviewParts','fullTransportBytes','totalPreparedPartBytes','repeatedTargetSourceBytes')}
+    totals['partitionOverheadBytes'] = totals['totalPreparedPartBytes'] - totals['fullTransportBytes']
+    totals['modelInputUsageVerified'] = False
+    result['transportTotals'] = totals
     (ROOT/'six-retained-packet-admission-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(result,ensure_ascii=False))
 
