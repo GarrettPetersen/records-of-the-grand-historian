@@ -1,0 +1,140 @@
+{
+  "scope": "shiji/050",
+  "proposal": {
+    "sourceHash": "sha256:e5e3968ef1ba3f05068b8501ad935da7836c653e3b8449e6099e2f0b2b1b761d",
+    "extractionHash": "sha256:1d7154943e28f108e4649d3e81625ec8280b4b998b5130b182e535d837da1fd0",
+    "changes": [
+      {
+        "kind": "replace",
+        "id": "claim-130",
+        "before": [
+          "p020",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "拜禮為楚王…文王立三年"
+            },
+            "westernInterval": {
+              "start": {
+                "era": "BC",
+                "year": 154,
+                "precision": "year"
+              },
+              "end": {
+                "era": "BC",
+                "year": 151,
+                "precision": "year"
+              }
+            }
+          },
+          "explicit",
+          [
+            "s0023",
+            "s0024"
+          ]
+        ],
+        "after": [
+          "p020",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "乃拜禮為楚王"
+            },
+            "westernInterval": {
+              "start": {
+                "era": "BC",
+                "year": 154,
+                "precision": "year"
+              },
+              "end": {
+                "era": "BC",
+                "year": 151,
+                "precision": "year"
+              }
+            },
+            "event": "The emperor appointed Liu Li King of Chu. The chapter records his death in his third numbered year."
+          },
+          "explicit",
+          [
+            "s0023",
+            "s0024"
+          ]
+        ],
+        "reason": "Hanshu 006 places the appointment itself before Jing year four. Shiji 017 and Hanshu 014 place the first numbered year in BC 153, and the Shiji table places the death in BC 151. Keep the existing appointment-to-death bounds under separate, exact source quotations."
+      },
+      {
+        "kind": "replace",
+        "id": "claim-140",
+        "before": [
+          "p029",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "孝文帝即位二年…立十三年"
+            },
+            "westernInterval": {
+              "start": {
+                "era": "BC",
+                "year": 178,
+                "precision": "year"
+              },
+              "end": {
+                "era": "BC",
+                "year": 166,
+                "precision": "year"
+              }
+            }
+          },
+          "explicit",
+          [
+            "s0032",
+            "s0033"
+          ]
+        ],
+        "after": [
+          "p029",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "孝文帝即位二年"
+            },
+            "westernInterval": {
+              "start": {
+                "era": "BC",
+                "year": 178,
+                "precision": "year"
+              },
+              "end": {
+                "era": "BC",
+                "year": 166,
+                "precision": "year"
+              }
+            },
+            "event": "Emperor Wen installed Pi Qiang as King of Hejian in his second year. Pi Qiang died in his thirteenth regnal year."
+          },
+          "explicit",
+          [
+            "s0032",
+            "s0033"
+          ]
+        ],
+        "reason": "Shiji 017 and Hanshu 014 support the BC 178 appointment and the thirteenth-year endpoint in BC 166. Keep the earlier era wording contiguous and cite the endpoint passage separately."
+      }
+    ]
+  },
+  "candidateExtractionHash": "sha256:4c491606dc127f3e25157e9f4e965c49df125938ce7d6d608cfa58d0d512d2c1",
+  "routeSeal": "sha256:b035e861575a70d8a5b91f56d82b3b8686d26b45b56cb5546a2586156ec4b01f",
+  "status": "read-only native preview",
+  "independentApproval": false,
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "legacyAudit": {
+    "rows": 67,
+    "originalExactCitations": 75,
+    "withNoSubjectInAnyCitedUnit": 0,
+    "nonContiguousSourceDateRows": [
+      "claim-130",
+      "claim-140"
+    ]
+  },
+  "routing": "These two rows belong to the held legacy remainder. Preserve the active 33-item delta run on its existing seal. Recheck the before values at an idle boundary and independently confirm both interval endpoints with separate exact references. The Western interval endpoints and all other rows are unchanged."
+}
