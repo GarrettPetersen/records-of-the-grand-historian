@@ -1,0 +1,224 @@
+diff --git a/scripts/lib/grok-build-date-worker.mjs b/scripts/lib/grok-build-date-worker.mjs
+index 991f38d9d3d2..ec300392fd81 100644
+--- a/scripts/lib/grok-build-date-worker.mjs
++++ b/scripts/lib/grok-build-date-worker.mjs
+@@ -35,7 +35,7 @@ export function grokBuildDateTools(input, kind) {
+     tool('save_finding', 'Save an actionable date defect or research hold. Correct or remove it by reusing the same key; a repair needs fresh independent review.', object({ key: text, items: array(ownedEnum([...input.items, ...input.contextItems ?? []].map(item=>item.id).concat(input.people.map(person => person.id)))), problem: text, action: text })),
+     tool('remove_finding', 'Remove a finding only after the source evidence resolves it; explain in the supported check.', object({ key: text })),
+   ];
+-  const claims = ownedEnum(input.claims.map(claim => claim.id));
++  const claims = ownedEnum(Object.keys(input.claims));
+   const person = ownedEnum(input.people.map(person => person.id));
+   return [...common,
+     tool('remove_change', 'Withdraw a saved repair operation by its exact key; original extraction bytes are untouched. Use this to undo an invalid proposed edit, not erase source evidence.', object({ key:text, reason:text })),
+@@ -156,7 +156,8 @@ export function grokBuildDateWorker(options, { request = grokBuildSubscriptionCo
+         }, checkpoint: save,
+         execute: async (state, name, args) => {
+           if (name === 'read_evidence') {
+-            const values = input[args.section];
++            const values = args.section === 'claims' && task.kind === 'repair'
++              ? Object.entries(input.claims).map(([id, row]) => ({ id, row })) : input[args.section];
+             if (!Array.isArray(values) || !Number.isSafeInteger(args.start) || args.start < 0 || !Number.isSafeInteger(args.count) || args.count < 1 || args.count > 10) throw new Error('Invalid evidence section or slice');
+             const rows = values.slice(args.start, args.start + args.count);
+             if (args.section === 'units') state.readUnits = [...new Set([...state.readUnits, ...rows.map(row => row.id)])];
+@@ -223,7 +224,7 @@ export function grokBuildDateWorker(options, { request = grokBuildSubscriptionCo
+           }
+           let change, key;
+           if (name === 'revise_claim' || name === 'remove_claim') {
+-            const row = input.claims.find(claim => claim.id === args.id)?.row;
++            const row = Object.hasOwn(input.claims, args.id) ? input.claims[args.id] : null;
+             if (!row) throw new Error('Repair claim is outside its evidence scope');
+             key = args.id;
+             change = name === 'remove_claim' ? { kind: 'remove', id: args.id, before: row, reason: args.reason }
+diff --git a/scripts/lib/people-date-worker.mjs b/scripts/lib/people-date-worker.mjs
+index d4a91de2b95f..c6e8a1171a33 100644
+--- a/scripts/lib/people-date-worker.mjs
++++ b/scripts/lib/people-date-worker.mjs
+@@ -23,8 +23,15 @@ function repairReferences(references, people) {
+   });
+ }
+ 
++export function dateReviewDelivery(job) {
++  if (!job.reviewTransport) return job;
++  if (job.reviewTransport !== 'compact-v1') throw new Error('Unknown date review transport');
++  const reviewerItem = ({ claimHash, claimIndex, ...item }) => item;
++  return { ...job, items: job.items.map(reviewerItem), contextItems: job.contextItems.map(reviewerItem) };
++}
++
+ export function dateWorkerInput(task) {
+-  if (task.kind === 'review') return { instructions: prompt, phase: 'independent-review', ...task.job };
++  if (task.kind === 'review') return { instructions: prompt, phase: 'independent-review', ...dateReviewDelivery(task.job) };
+   if (task.kind !== 'repair') throw new Error(`Unknown date worker phase: ${task.kind}`);
+   // Repairs are intentionally submitted in small, independently resumable
+   // finding groups.  A whole review report can contain every temporal claim in
+diff --git a/scripts/lib/people-date-workflow.mjs b/scripts/lib/people-date-workflow.mjs
+index c7a02c26fcd3..88c5f417c040 100644
+--- a/scripts/lib/people-date-workflow.mjs
++++ b/scripts/lib/people-date-workflow.mjs
+@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
+ import { PEOPLE_DIR, readJson, sha256, writeJsonAtomic, writeTextAtomic } from './people-content.mjs';
+ import { serializeCompactPeopleExtraction } from './people-compact.mjs';
+ import { normalizeExtractionDateHints } from './people-date-hints.mjs';
+-import { dateWorkerInput } from './people-date-worker.mjs';
++import { dateReviewDelivery, dateWorkerInput } from './people-date-worker.mjs';
+ import { mapDateReviewJobs } from './people-date-concurrency.mjs';
+ import { reconcileRetrospectiveValue, reconcileRetrospectiveProposal } from './people-reception-reconciliation.mjs';
+ import { buildDateAuditPacket, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport, dateAuditReferencesCurrent, unresolvedDateAuditItems } from './people-date-audit.mjs';
+@@ -332,8 +332,9 @@ export function dateWorkflowDirectory(book, chapter, peopleDir = PEOPLE_DIR) {
+ 
+ // Jobs own disjoint checks. All source units are read once for omissions; remote
+ // evidence and adjacent narrative remain read-only context for each owned check.
+-export function dateReviewJobs(packet, { maxUnits = 40, maxBytes = 48 * 1024 } = {}) {
++export function dateReviewJobs(packet, { maxUnits = 40, maxBytes = 48 * 1024, reviewTransport = 'compact-v1' } = {}) {
+   if (!Number.isInteger(maxUnits) || maxUnits < 1 || !Number.isInteger(maxBytes) || maxBytes < 1024) throw new Error('Invalid date chunk ceilings');
++  if (reviewTransport !== null && reviewTransport !== 'compact-v1') throw new Error('Unknown date review transport');
+   const units = packet.units;
+   const indices = new Map(units.map((u, i) => [u.id, i]));
+   const personAnchor = new Map(packet.people.map(p => [p.id, packet.items.find(i => i.personId === p.id && i.evidence.length)?.evidence[0] ?? units.find(u=>packet.unitPeople?.[u.id]?.includes(p.id))?.id ?? units[0]?.id]));
+@@ -352,6 +353,7 @@ export function dateReviewJobs(packet, { maxUnits = 40, maxBytes = 48 * 1024 } =
+     const identities = new Set([...items.map(i => i.personId), ...people.map(p => p.id)]);
+     for(const id of context) for(const person of packet.unitPeople?.[id]??[])identities.add(person);
+     const job = { schemaVersion: 1, workflowVersion: DATE_WORKFLOW_VERSION, book: packet.book, chapter: packet.chapter,
++      ...(reviewTransport ? { reviewTransport } : {}),
+       sourceHash: packet.sourceHash, extractionHash: packet.extractionHash, sourceUrl: packet.sourceUrl,
+       ownedUnits: [...owned], ownedItems: items.map(i => i.id), ownedPeople: people.map(p => p.id),
+       people: packet.people.filter(p => identities.has(p.id)), items, contextItems,
+@@ -363,7 +365,7 @@ export function dateReviewJobs(packet, { maxUnits = 40, maxBytes = 48 * 1024 } =
+   const jobs = [];
+   const split = (start, end) => {
+     const job = make(start, end);
+-    if (Buffer.byteLength(JSON.stringify(job)) <= maxBytes && end - start <= maxUnits) { jobs.push(job); return; }
++    if (Buffer.byteLength(JSON.stringify(dateReviewDelivery(job))) <= maxBytes && end - start <= maxUnits) { jobs.push(job); return; }
+     if (end - start === 1) throw new Error(`Date evidence at ${units[start].id} exceeds ${maxBytes} bytes; increase the explicit ceiling after inspecting this packet`);
+     const middle = start + Math.floor((end-start)/2); split(start, middle); split(middle, end);
+   };
+@@ -380,12 +382,14 @@ export function retainedDateReviewJobs(packet,state,options={}) {
+   const key=`${state.phase}-${state.round}`;
+   state.reviewPlans??={};
+   const prior=state.reviewPlans[key];
+-  const ceilings=prior??{maxUnits:options.maxUnits??40,maxBytes:options.maxBytes??48*1024};
++  const existing=Object.keys(state.jobs).filter(id=>id.startsWith(`${key}-`)).map(id=>id.slice(key.length+1));
++  const ceilings=prior?{...prior,reviewTransport:prior.reviewTransport??null}:{maxUnits:options.maxUnits??40,
++    maxBytes:options.maxBytes??48*1024,reviewTransport:existing.length?null:'compact-v1'};
+   const jobs=dateReviewJobs(packet,ceilings),jobIds=jobs.map(job=>job.id);
+   if(prior && !same(prior.jobIds,jobIds))throw new Error('Retained date ownership changed; reconcile protocol before restarting');
+-  const existing=Object.keys(state.jobs).filter(id=>id.startsWith(`${key}-`)).map(id=>id.slice(key.length+1));
+   if(existing.some(id=>!jobIds.includes(id)))throw new Error('Current ceilings do not match retained date jobs; restore their original limits');
+-  state.reviewPlans[key]={maxUnits:ceilings.maxUnits,maxBytes:ceilings.maxBytes,jobIds};
++  state.reviewPlans[key]={maxUnits:ceilings.maxUnits,maxBytes:ceilings.maxBytes,jobIds,
++    ...(ceilings.reviewTransport ? { reviewTransport:ceilings.reviewTransport } : {})};
+   return {key,plan:state.reviewPlans[key],jobs};
+ }
+ 
+diff --git a/scripts/run-people-date-workflow.mjs b/scripts/run-people-date-workflow.mjs
+index 8a1d308eca57..bfd9b51769dd 100644
+--- a/scripts/run-people-date-workflow.mjs
++++ b/scripts/run-people-date-workflow.mjs
+@@ -8,7 +8,7 @@ import { PEOPLE_DIR, REPO_ROOT, readJson, writeJsonAtomic } from './lib/people-c
+ import { peopleExtractionFiles } from './lib/people-corpus.mjs';
+ import { buildDateAuditPacket, unresolvedDateAuditItems, dateAuditStatus } from './lib/people-date-audit.mjs';
+ import { CompletedDateGenerationHold, assertCompletedGenerationSafe, completedDateClaimEvidence, dateReviewJobs, dateWorkflowDirectory, deriveDateRepairEditorialAmendment, resolvedDatePreflight, runDateWorkflow } from './lib/people-date-workflow.mjs';
+-import { cursorDateWorker, attachmentDateWorker, openRouterDateWorker } from './lib/people-date-worker.mjs';
++import { cursorDateWorker, attachmentDateWorker, dateReviewDelivery, openRouterDateWorker } from './lib/people-date-worker.mjs';
+ import { DEFAULT_OPENROUTER_FREE_MODEL, verifyOpenRouterFreeModel } from './lib/openrouter-free.mjs';
+ import { mutateRemotePeopleWorkLedger, extractionClaimBlocksDateAudit, dateExecutorIsBusy } from './lib/people-work-queue.mjs';
+ import { acquireProcessRunLock } from './lib/process-run-lock.mjs';
+@@ -121,7 +121,7 @@ while(named.length || empty.length) {
+ }
+ targets=[...sticky,...ordered];
+ if (o['dry-run']) {
+-  const selected=targets.slice(0,limit).map(t=>{const p=buildDateAuditPacket(t.book,t.chapter);const jobs=dateReviewJobs(p,options),unresolved=unresolvedDateAuditItems(p);return {book:t.book,chapter:t.chapter,items:p.items.length,units:p.units.length,jobs:jobs.length,maxJobBytes:Math.max(...jobs.map(j=>Buffer.byteLength(JSON.stringify(j)))),unresolvedDateItems:unresolved.length,unresolvedItemIds:unresolved.map(item=>item.id)};});
++  const selected=targets.slice(0,limit).map(t=>{const p=buildDateAuditPacket(t.book,t.chapter);const jobs=dateReviewJobs(p,options),unresolved=unresolvedDateAuditItems(p);return {book:t.book,chapter:t.chapter,items:p.items.length,units:p.units.length,jobs:jobs.length,maxJobBytes:Math.max(...jobs.map(j=>Buffer.byteLength(JSON.stringify(dateReviewDelivery(j))))),unresolvedDateItems:unresolved.length,unresolvedItemIds:unresolved.map(item=>item.id)};});
+   console.log(JSON.stringify({paidCalls:0,eligibleChapters:targets.length,concurrency,jobConcurrency,selected},null,2));
+ } else {
+   loadDotenv(REPO_ROOT);
+diff --git a/scripts/test-grok-build-review-workers.mjs b/scripts/test-grok-build-review-workers.mjs
+index 632b28347cfd..f8d10a630957 100644
+--- a/scripts/test-grok-build-review-workers.mjs
++++ b/scripts/test-grok-build-review-workers.mjs
+@@ -47,7 +47,7 @@ test('Grok Build date-context tools use the staging sealed-container contract',a
+   writeJsonAtomic(path.join(paths.peopleDir,'extractions/fixture/001.json'),extraction);
+   const packet=buildDateAuditPacket('fixture','001',paths);
+   const after={...before,westernYear:{era:'AD',year:1,precision:'year'}};
+-  let turn=0;const batches=[[['read_evidence',{section:'units',start:0,count:10}]],
++  let turn=0;const batches=[[['read_evidence',{section:'units',start:0,count:10}],['read_evidence',{section:'claims',start:0,count:10}]],
+     [['revise_claim',{kind:'date-context',id:'claim-1',value:after,certainty:'explicit',evidence:['s0001'],reason:'Correct only the erroneous first-year conversion; preserve the person and campaign content.'}]],
+     [['finish_date',{summary:'The scoped date container now preserves source chronology and all non-date event fields.',blocked:false,reason:''}]]];
+   const state={};const proposal=await grokBuildDateWorker({maxWorkerBytes:64000,maxRunTokens:1000,maxToolTurns:5,validateExtraction:()=>{}},{request:async()=>response(batches[turn++])})({kind:'repair',key:'date-context-fixture',directory,state,packet,extraction,report:{findings:[{items:['claim-1']}],references:[],itemChecks:[],personChecks:[]},save:async patch=>Object.assign(state,patch)});
+diff --git a/scripts/test-people-date-preflight-diagnostics.mjs b/scripts/test-people-date-preflight-diagnostics.mjs
+index 1a39e18cbd55..c6293a02691b 100644
+--- a/scripts/test-people-date-preflight-diagnostics.mjs
++++ b/scripts/test-people-date-preflight-diagnostics.mjs
+@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
+ import { test } from 'node:test';
+ import { unresolvedDateAuditItems, validateDateAuditReport } from './lib/people-date-audit.mjs';
+ import { dateReviewJobs } from './lib/people-date-workflow.mjs';
++import { dateReviewDelivery } from './lib/people-date-worker.mjs';
+ 
+ const year={era:'AD',year:301,precision:'year'};
+ const unresolved={sourceDate:{text:'少時'},unresolved:true,unresolvedReason:'The source states childhood without resolving a Western date.'};
+@@ -38,6 +39,6 @@ test('actual dry-run selector reports complete unresolved IDs and still plans in
+   const source=fs.readFileSync(fileURLToPath(new URL('./run-people-date-workflow.mjs',import.meta.url)),'utf8'),marker='const selected=targets.slice(0,limit).map(t=>{',start=source.indexOf(marker),end=source.indexOf('});',start);
+   assert.ok(start>=0&&end>start,'production dry-run selector anchors must exist');assert.equal(source.indexOf(marker,start+1),-1,'selector must be unambiguous');
+   const p=packet([unresolved,{dateContext:unresolved},{value:unresolved},bounded,undated]),before=JSON.stringify(p);
+-  const select=new Function('buildDateAuditPacket','dateReviewJobs','options','unresolvedDateAuditItems',`return t=>{${source.slice(start+marker.length,end)}}`)(()=>p,dateReviewJobs,{maxUnits:1,maxBytes:64000},unresolvedDateAuditItems);
++  const select=new Function('buildDateAuditPacket','dateReviewJobs','dateReviewDelivery','options','unresolvedDateAuditItems',`return t=>{${source.slice(start+marker.length,end)}}`)(()=>p,dateReviewJobs,dateReviewDelivery,{maxUnits:1,maxBytes:64000},unresolvedDateAuditItems);
+   const result=select({book:'fixture',chapter:'001'});assert.equal(result.unresolvedDateItems,3);assert.deepEqual(result.unresolvedItemIds,['claim-1','claim-2','claim-3']);assert.equal(result.items,5);assert.equal(result.units,1);assert.ok(result.jobs>0,'initial independent audit remains planned');assert.ok(result.maxJobBytes>0);assert.equal(JSON.stringify(p),before);
+ });
+diff --git a/scripts/test-people-date-workflow.mjs b/scripts/test-people-date-workflow.mjs
+index 042766e97402..8156d7b04597 100644
+--- a/scripts/test-people-date-workflow.mjs
++++ b/scripts/test-people-date-workflow.mjs
+@@ -6,6 +6,7 @@ import { test } from 'node:test';
+ import { writeJsonAtomic, readJson, sha256 } from './lib/people-content.mjs';
+ import { buildDateAuditPacket, dateAuditStatus, dateAuditReferencesCurrent } from './lib/people-date-audit.mjs';
+ import { completedDateClaimEvidence, dateReviewJobs, retainedDateReviewJobs, dateRepairJobs, applyDateRepairProposal, applyDateRepairEditorialAmendment, dateRepairDifference, runDateWorkflow, dateWorkflowDirectory, publishDateRepair, validateDateJobResult, revisePendingDateRepair, resolvedDatePreflight, sealedDateRepairProposalHash, validateStagedDateRepairReview } from './lib/people-date-workflow.mjs';
++import { dateReviewDelivery } from './lib/people-date-worker.mjs';
+ import { editorialDecisionSeed } from './lib/people-editorial-decisions.mjs';
+ import { createDateWorkerPool } from './lib/people-date-concurrency.mjs';
+ import { validatePeopleWorkLedger, reservePeopleTargetsInLedger, dateExecutorIsBusy, extractionClaimBlocksDateAudit } from './lib/people-work-queue.mjs';
+@@ -497,6 +498,28 @@ test('retained review plans reuse exact ownership despite changed invocation cei
+   const changed=structuredClone(f.packet);changed.items[0].value.westernYear.year=7;
+   assert.throws(()=>retainedDateReviewJobs(changed,state,f.options),/ownership changed/);
+ });
++test('compact date review keeps native evidence and ownership while old review packets resume byte-for-byte', t => {
++  const f = fixture(t);
++  const ceilings = { maxUnits: 2, maxBytes: 64000 };
++  const legacy = dateReviewJobs(f.packet, { ...ceilings, reviewTransport: null });
++  const state = { phase: 'audit', round: 0, jobs: {}, reviewPlans: {
++    'audit-0': { ...ceilings, jobIds: legacy.map(job => job.id) },
++  } };
++  state.jobs['audit-0-' + legacy[0].id] = { agentId: 'retained-legacy-reviewer' };
++  assert.deepEqual(retainedDateReviewJobs(f.packet, state).jobs, legacy);
++  assert(legacy.every(job => dateReviewDelivery(job) === job));
++  const fresh = dateReviewJobs(f.packet, ceilings);
++  assert(fresh.some(job => job.items.some(item => item.claimHash)));
++  for (const job of fresh) {
++    const delivery = dateReviewDelivery(job);
++    assert.equal(delivery.id, job.id);
++    assert.deepEqual(delivery.units, job.units);
++    for (const key of ['items', 'contextItems']) {
++      assert.deepEqual(delivery[key], job[key].map(({ claimHash, claimIndex, ...item }) => item));
++    }
++    assert(Buffer.byteLength(JSON.stringify(delivery)) <= Buffer.byteLength(JSON.stringify(job)));
++  }
++});
+ test('same worker and host cannot reuse another live executor token',()=>{
+   const claim={worker:'same-worker',executorHost:'same-host',executorToken:'first-checkout',executorExpiresAt:new Date(2000).toISOString()};
+   assert.equal(dateExecutorIsBusy(claim,{executorToken:'second-checkout',now:1000}),true);
+diff --git a/PEOPLE_DATE_AUDIT.md b/PEOPLE_DATE_AUDIT.md
+--- a/PEOPLE_DATE_AUDIT.md
++++ b/PEOPLE_DATE_AUDIT.md
+@@ -146,6 +146,12 @@
+ `data/people/generated/date-workflow/`. They are ignored recovery assets, not
+ disposable caches. Review-phase ceilings and exact job IDs are pinned locally and
+ in the shared queue; changing invocation limits cannot replace retained ownership.
++New review plans pin the `compact-v1` transport. The reviewer receives the same
++owned IDs, evidence, and context with host-only claim hashes and array offsets
++omitted. The planner checks the delivered job body against the chunk ceiling.
++The worker checks the full payload, including the prompt, against `--max-worker-kib`.
++Existing plans without a transport marker retain their original job IDs and
++delivery bytes. Use the existing plan when resuming a saved conversation.
+ Cursor resumes each retained conversation and downloads any
+ completed artifact before asking for another turn. Run limits stop that job;
+ account usage limits stop all new launches and drain active work. Record usage
