@@ -66,6 +66,14 @@ dependencies still pass. Otherwise, send the retained reviewer the cases the
 validator marks as remaining, their prior reasoning, and the exact new evidence.
 Record the distinct affected case count and the cause before retrying.
 
+For compact identity review, prepare a sealed witness deck with
+`node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
+Offer exact witness locations and quotes for each local person and canonical
+anchor alongside the source context. The reviewer can select witness IDs bound
+to the deck or supply exact native witnesses. Use the same helper with
+`--deck` and `--review` to expand the captured selections. Preserve the raw
+reviewer output and run the existing native case and publication validators.
+
 Return all substantive defects together to the original owner. The same independent
 reviewer checks the patch and affected dependencies, retaining supported unchanged
 proofs. Preserve native loop limits and held evidence. Do not rereview the entire

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { expandIdentityWitnessChoices, prepareIdentityWitnessChoices } from './prepare-people-identity-witness-choices.mjs';
+import { peopleDigest } from './lib/people-identity-seal.mjs';
+
+const people = ['fixture:001:p001', 'fixture:001:p002'];
+const scope = { book: 'fixture', chapter: '001' };
+const plan = { scope, cases: people.map((id, i) => ({ id: `case-${i}`, localPeople: [id],
+  canonicalMembership: { anchorLocalId: id } })) };
+const packet = Buffer.from(JSON.stringify({ kind: 'source-chapter-dossier-review-packet', scope,
+  plan: { ...plan, fingerprint: peopleDigest(plan) }, people: people.map(localId => ({ localId })),
+  units: [{ ...scope, id: 's0001', zh: '程顥雲' }, { ...scope, id: 's0002', zh: '文宗即位' }] }));
+const offers = [{ caseId: 'case-0', localId: people[0], unitId: 's0001', quote: '程顥' },
+  { caseId: 'case-1', localId: people[1], unitId: 's0002', quote: '文宗' }];
+
+test('an independent choice supplies exact native coordinates without rewriting the verdict or prose', () => {
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const response = { choiceDeckSha256: deck.choiceDeckSha256, planFingerprint: deck.planFingerprint,
+    reviews: deck.choices.map(choice => ({ caseId: choice.caseId, verdict: 'hold', reason: 'A specific attribution needs review.',
+      witnessChoiceIds: [choice.id] })) };
+  const report = expandIdentityWitnessChoices(packet, deck, response);
+  assert.deepEqual(report.reviews[0].sourceWitnesses, [deck.choices[0].witness]);
+  assert.deepEqual(report.reviews.map(r => [r.verdict, r.reason]), response.reviews.map(r => [r.verdict, r.reason]));
+  assert(!Object.hasOwn(report, 'choiceDeckSha256'));
+});
+
+test('typos, substituted cases, duplicate response rows and edited decks fail closed', () => {
+  assert.throws(() => prepareIdentityWitnessChoices(packet, [{ ...offers[0], quote: '程颢' }]), /exact substring/u);
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const response = { choiceDeckSha256: deck.choiceDeckSha256, planFingerprint: deck.planFingerprint,
+    reviews: deck.choices.map(choice => ({ caseId: choice.caseId, witnessChoiceIds: [choice.id] })) };
+  const changed = { ...response, reviews: [{ ...response.reviews[0], witnessChoiceIds: [deck.choices[1].id] }, response.reviews[1]] };
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck, changed), /belongs to another case/u);
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck, { ...response, reviews: [...response.reviews, response.reviews[0]] }), /Duplicate identity/u);
+  const forgedDeck = { ...deck, choiceDeckSha256: 'forged' };
+  assert.throws(() => expandIdentityWitnessChoices(packet, forgedDeck, response), /differs from the sealed/u);
+});
