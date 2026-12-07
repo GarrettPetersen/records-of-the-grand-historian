@@ -1,0 +1,69 @@
+--- a/scripts/lib/people-inferred-spouse-witness.mjs
++++ b/scripts/lib/people-inferred-spouse-witness.mjs
+@@ -1,14 +1,53 @@
++function hasOnlyInferredSpouseName(person) {
++  const names = person.claims.filter(claim => claim.predicate === 'name');
++  return typeof person.mentionException === 'string' && person.mentionException.trim() &&
++    names.length && names.every(claim => claim.subject === person.localId &&
++      claim.certainty === 'strongly-inferred' && !claim.value.zh &&
++      ['personal', 'personal-name', 'descriptive-kinship'].includes(claim.value.kind)) &&
++    !person.mentions.some(mention => (mention.spans?.zh ?? []).length);
++}
++
++// Two named rulers and an explicit collective of their empresses can attest
++// two distinct spouse records, while supplying no individual Chinese name span.
++function collectiveEmpressWitness(person, sourceId, quote, sourcePeople, sourceNames, normalize) {
++  const prefix = sourceId.slice(0, sourceId.lastIndexOf(':') + 1);
++  if (!/(?:與其|二)[后後]$/u.test(quote)) return false;
++  const pairs = [];
++  for (const wife of sourcePeople.values()) {
++    if (!wife.localId.startsWith(prefix) || !hasOnlyInferredSpouseName(wife)) continue;
++    for (const claim of wife.claims) {
++      const { value } = claim;
++      if (claim.subject !== wife.localId || claim.predicate !== 'family-relationship' ||
++          !['explicit', 'strongly-inferred'].includes(claim.certainty) || !claim.evidence.includes(sourceId) ||
++          value.relation !== 'spouse-of' || value.unionCategory !== 'marriage' ||
++          !['后', '後'].includes(value.kinshipTerm?.zh) || value.subjectRole !== 'wife' || value.objectRole !== 'husband' ||
++          value.personId === wife.localId || !value.personId?.startsWith(prefix)) continue;
++      const husband = sourcePeople.get(value.personId);
++      if (!husband || husband.localId !== value.personId) continue;
++      const witnessedNames = [...sourceNames(husband)].filter(name => typeof name === 'string' && /\p{Script=Han}/u.test(name));
++      if (witnessedNames.length) pairs.push({ wife: wife.localId, husband: husband.localId, names: witnessedNames });
++    }
++  }
++  const matches = [];
++  const exactQuote = normalize(quote);
++  for (const [index, a] of pairs.entries()) for (const b of pairs.slice(index + 1)) {
++    if (a.wife === b.wife || a.husband === b.husband ||
++        a.wife === b.husband || b.wife === a.husband) continue;
++    const matchesQuote = (first, second) => first.names.some(x => second.names.some(y =>
++      normalize(x) !== normalize(y) && ['后', '後'].some(suffix =>
++        [`${x}、${y}與其${suffix}`, `${x}${y}二${suffix}`].some(phrase => exactQuote === normalize(phrase)))));
++    if (matchesQuote(a, b) || matchesQuote(b, a)) matches.push([a.wife, b.wife]);
++  }
++  return matches.length === 1 && matches[0].includes(person.localId);
++}
++
+ // Bind an unnamed spouse's individuality, never their inferred English identity.
+ // The explicit relationship must quote the named endpoint followed by 作儷.
+ export function inferredSpouseWitness(person, sourceId, quote, text, sourcePeople, sourceNames, normalize) {
+   if (!(sourcePeople instanceof Map) || !person || typeof person.mentionException !== 'string' ||
+       !person.mentionException.trim() || typeof sourceId !== 'string' || typeof quote !== 'string' ||
+       typeof text !== 'string' || !text.includes(quote)) return false;
+-  const names = person.claims.filter(claim => claim.predicate === 'name');
+-  if (!names.length || !names.every(claim => claim.subject === person.localId &&
+-      claim.certainty === 'strongly-inferred' && !claim.value.zh &&
+-      ['personal', 'personal-name', 'descriptive-kinship'].includes(claim.value.kind)) ||
+-      person.mentions.some(mention => (mention.spans?.zh ?? []).length)) return false;
++  if (!hasOnlyInferredSpouseName(person)) return false;
+   const prefix = sourceId.slice(0, sourceId.lastIndexOf(':') + 1);
+   if (!person.localId.startsWith(prefix)) return false;
+   const matches = [];
+@@ -27,5 +66,6 @@
+       if (bound) matches.push(claim);
+     }
+   }
+-  return matches.length === 1;
++  return matches.length === 1 ||
++    collectiveEmpressWitness(person, sourceId, quote, sourcePeople, sourceNames, normalize);
+ }
