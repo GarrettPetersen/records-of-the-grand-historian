@@ -1,0 +1,36 @@
+{
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "integratedToolingPullRequest": 5826,
+  "integratedToolingHead": "894fe1930545013305601e88e591dceec15728b1",
+  "overlayFiles": {
+    "scripts/lib/people-chapter-owner.mjs": {
+      "requiredHostSha256": "434ce5c39839f9756b0ce9ab3554dccd73a37cd2de296f9e878894f24d644275",
+      "candidateSha256": "b23887d684738bcfaf9f92a6304bc432eb6e944f7108d15608e84edbf0104ba3"
+    },
+    "scripts/lib/people-chapter-mcp.mjs": {
+      "requiredHostSha256": "18c448d59a5934d5ee0f3bf4cb3bcb37e0891f981b4544fbe3d2e073fbf683ac",
+      "candidateSha256": "35defcc0434e454534b552944bd2843e334aa19d93edabc87a1e509af2a0ca26"
+    },
+    "scripts/test-people-chapter-owner.mjs": {
+      "requiredHostSha256": "3ff9ea96bc49dce03d542df6aca8cd6557340b07c996ceaf103019d59825b312",
+      "candidateSha256": "48214587ef7109eb59c3e05b5c29cf91e9892722d3443068ac159d4031282e5c"
+    },
+    "scripts/audit-people-chapter-access.mjs": {
+      "requiredHostSha256": "37f9e58055141e6b987588427555a4be782cb0119145317b582143f62e26316b",
+      "candidateSha256": "7e48d1ae9f18d4c76ed5ac54ce71c550d686ac78793d96a77a5c1f20470dfc23"
+    },
+    "scripts/test-people-chapter-access.mjs": {
+      "requiredHostSha256": "a3056aa2bcdcca1598a3ad97f458f7a5eaa4b8c6d5c631134040f8740030a12d",
+      "candidateSha256": "a8b4c2595705ad3ece31118ed7cb3a8058ef54dbd61a1a10ca6f50e21f3fcdde"
+    }
+  },
+  "patchSha256": "42194c0ba6ea48084d1ea6ff56f066d240d4458b511dfd919d539db68e1e9529",
+  "checks": {
+    "chapterOwner": 22,
+    "accessAudit": 6,
+    "allPassed": true,
+    "gitApplyCheck": true
+  },
+  "coverage": "Authenticated multi-pointer MCP read, atomic exact-before writes, single draft revision, response byte telemetry for returned and rejected reads, and separate accounting for distinct batch routes.",
+  "routing": "Tested candidate only. Reconfirm all required host hashes and adopt it at a coordinator-owned idle boundary. This overlay reconciles the chapter-owner portion of PR 5826. Catalog and certified-site reconciliations remain separate. No chapter dispatch, host activation, or release was performed."
+}

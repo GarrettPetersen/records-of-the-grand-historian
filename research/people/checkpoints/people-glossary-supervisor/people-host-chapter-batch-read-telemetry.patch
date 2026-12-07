@@ -1,0 +1,205 @@
+--- a/scripts/lib/people-chapter-owner.mjs
++++ b/scripts/lib/people-chapter-owner.mjs
+@@ -124,6 +124,25 @@
+    const text=bytes.toString('utf8');value=/\.json$/.test(item.file)?JSON.parse(text):text;
+    fileInfo={file:target,bytes:bytes.length,sha256:item.sha256};
+   }
++  if(args.pointers!==undefined){
++   need(args.pointer===undefined&&args.offset===undefined&&args.metadataOnly!==true,
++    'Use pointers without pointer, offset, or metadataOnly');
++   const pointers=args.pointers;
++   need(Array.isArray(pointers)&&pointers.length>0&&pointers.length<=16&&
++    pointers.every(p=>typeof p==='string'&&p.startsWith('/'))&&new Set(pointers).size===pointers.length,
++    'Use between one and 16 distinct non-root JSON pointers');
++   const rows=[];
++   let bytes=2;
++   for(const p of pointers){
++    const row=JSON.stringify({pointer:p,value:pointer(value,p).value});
++    bytes+=Buffer.byteLength(row)+(rows.length?1:0);
++    need(bytes<=16000,'Batch exceeds 16,000 bytes; request fewer pointers or page one value');
++    rows.push(row);
++   }
++   const text='['+rows.join(',')+']';
++   return {...fileInfo,revision:job.revision,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),
++    documentHash:digest(text),text,offset:0,nextOffset:null,totalCharacters:text.length};
++  }
+   if(args.pointer!==undefined)value=pointer(value,args.pointer).value;
+   const metadata={...fileInfo,revision:job.revision,...(Array.isArray(value)?{arrayLength:value.length}:{})};
+   if(args.metadataOnly===true){
+@@ -141,12 +160,14 @@
+  const accessEvent={at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,revision:job.revision,
+   artifact:typeof args.artifact==='string'&&args.artifact?args.artifact:undefined,
+   pointer:typeof args.pointer==='string'?args.pointer:undefined};
++ if(operation==='read'&&Array.isArray(args.pointers)&&args.pointers.length>0&&args.pointers.length<=16&&
++  args.pointers.every(p=>typeof p==='string'&&p.length<=256))accessEvent.pointers=args.pointers;
+  if(operation==='read'&&Number.isSafeInteger(args.offset??0))accessEvent.offset=args.offset??0;
+  if(operation==='read'&&args.metadataOnly===true)accessEvent.metadataOnly=true;
+  const recordAccess=()=>fs.appendFileSync(access,JSON.stringify(accessEvent)+'\n',{mode:0o600});
+  if(operation!=='read')recordAccess();
+  if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
+-  instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads. '+chapterDraftWriteGuidance+' Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
++  instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads. Use chapter_read pointers for several exact values from the same draft revision. '+chapterDraftWriteGuidance+' Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
+  if(operation==='read'){
+   try{
+    const result=readChapterArtifact(root,dir,job,args);
+--- a/scripts/lib/people-chapter-mcp.mjs
++++ b/scripts/lib/people-chapter-mcp.mjs
+@@ -35,7 +35,7 @@
+   const mcp=new McpServer({name:'24histories-chapter-owner',version:'1.0.0'},{instructions:'Own your sealed chapter end to end. Read manifest and recover prior work. Use chapter_append, chapter_replace or chapter_remove for batches of records in the same draft array. Use chapter_patch for an isolated field and chapter_repair for a source-backed English replacement. Never clone or create a worktree. Publication is host-owned and approvals require independent review.'});
+   const run=(op,args)=>{try{return{content:[{type:'text',text:JSON.stringify(chapterOperation(root,id,role,op,args))}]};}catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}};
+   mcp.registerTool('chapter_manifest',{description:'Read scope, revision, recovery artifact index, covered units and blockers. Page artifacts with nextArtifactOffset. No approval implied.',inputSchema:z.object({artifactOffset:z.number().int().nonnegative().optional()})},args=>run('manifest',args));
+-  mcp.registerTool('chapter_read',{description:'Read sealed artifact or draft:TARGET. Optional JSON pointer retrieves a subtree. Set metadataOnly to get its revision and full arrayLength with no row text. Page evidence with nextOffset. Max 16000 characters.',inputSchema:z.object({artifact:z.string(),pointer:z.string().optional(),offset:z.number().int().nonnegative().optional(),metadataOnly:z.boolean().optional()})},args=>run('read',args));
++  mcp.registerTool('chapter_read',{description:'Read sealed artifact or draft:TARGET. Optional JSON pointer retrieves a subtree. Use pointers for up to 16 exact paths from one snapshot. Batch text contains JSON {pointer,value} rows capped at 16,000 bytes. Set metadataOnly to get its revision and full arrayLength with no row text. Page evidence with nextOffset. Max 16000 characters.',inputSchema:z.object({artifact:z.string(),pointer:z.string().optional(),pointers:z.array(z.string()).min(1).max(16).optional(),offset:z.number().int().nonnegative().optional(),metadataOnly:z.boolean().optional()})},args=>run('read',args));
+   mcp.registerTool('chapter_patch',{description:'Record one isolated exact-before draft patch. For draft arrays, use chapter_append, chapter_replace or chapter_remove to record up to 32 records per call. Owner targets extraction/materialization/editorial-proposals; independent reviewer targets editorial/identity-review/date-report/review-validation/input-seal. Retained editorial history is preserved, not recreated or owner-approved. No canonical writes.',inputSchema:z.object({revision:z.number().int(),target:z.string(),pointer:z.string(),before:z.unknown().optional(),after:z.unknown(),add:z.boolean().optional()})},args=>run('patch',args));
+   mcp.registerTool('chapter_repair',{description:'Record one complete source-backed English replacement and explicit confidence. The host compiles final per-field deltas into native repair/proposal records before review. Check both English fields and repetitions. No canonical writes.',inputSchema:z.object({revision:z.number().int(),unitId:z.string(),field:z.enum(['idiomatic','literal']),before:z.string(),after:z.string(),reason:z.string(),confidence:z.enum(['high','medium','low'])})},args=>run('repair',args));
+   mcp.registerTool('chapter_coverage',{description:'Record units actually reviewed in Chinese and both English fields. Existing source review can be reused only after checking its pins.',inputSchema:z.object({revision:z.number().int(),unitIds:z.array(z.string()),bothEnglishFields:z.literal(true)})},args=>run('coverage',args));
+--- a/scripts/test-people-chapter-owner.mjs
++++ b/scripts/test-people-chapter-owner.mjs
+@@ -269,7 +269,7 @@
+  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
+ });
+ 
+-test('a metadata-only chapter read returns the real array cursor without report text',async t=>{
++test('chapter reads return metadata or batched exact before values at one revision',async t=>{
+  const {root,job,dir}=fixture(t);
+  const artifact='draft:extraction',pointer='/claims';
+  const records=Array.from({length:32},(_,i)=>['c'+i,'證'.repeat(600)]);
+@@ -304,4 +304,55 @@
+  const stale={revision:1,target:'extraction',pointer,expectedLength:13,records:[['wrong']]};
+  assert.throws(()=>chapterOperation(root,job.id,'owner','append',stale),/expectedLength 32 at revision 1/);
+  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true}).arrayLength,32);
+-});
++
++ const pointers=['/claims/3','/claims/0/0','/claims/31'];
++ const batched=await fetch(`http://127.0.0.1:${server.address().port}`,{
++  method:'POST',headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
++  body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'chapter_read',arguments:{artifact,pointers}}}),
++ });
++ assert.equal(batched.status,200);
++ const batchedText=await batched.text(), batchedData=batchedText.split('\n').filter(line=>line.startsWith('data:')).at(-1);
++ const batch=JSON.parse(JSON.parse(batchedData?batchedData.slice(5):batchedText).result.content[0].text);
++ assert.deepEqual(JSON.parse(batch.text),[
++  {pointer:'/claims/3',value:records[3]}, {pointer:'/claims/0/0',value:'c0'}, {pointer:'/claims/31',value:records[31]},
++ ]);
++ assert.equal(batch.revision,1);
++ assert.equal(batch.nextOffset,null);
++ const readBatch=args=>chapterOperation(root,job.id,'owner','read',{artifact,...args});
++ assert.throws(()=>readBatch({pointers,pointer}),/without pointer/);
++ assert.throws(()=>readBatch({pointers,offset:0}),/without offset|without pointer/);
++ assert.throws(()=>readBatch({pointers,metadataOnly:true}),/without pointer/);
++ for(const invalid of [[],[''],['/claims/0','/claims/0'],Array.from({length:17},(_,i)=>`/claims/${i}`)])
++  assert.throws(()=>readBatch({pointers:invalid}),/distinct non-root/);
++ assert.throws(()=>readBatch({pointers:['/claims/0','/claims/99']}),/Unknown pointer/);
++ assert.throws(()=>readBatch({pointers:['/claims/__proto__']}),/Unsafe JSON pointer/);
++ assert.throws(()=>readBatch({pointers:['/claims']}),/Batch exceeds 16,000 bytes/);
++ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims,records);
++ assert.equal(chapterOperation(root,job.id,'owner','manifest').revision,1);
++ const exactBefore=JSON.parse(batch.text)[0].value;
++ const replacement={target:'extraction',pointer,expectedLength:32,
++  replacements:[{index:3,before:exactBefore,after:['corrected']}]};
++ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',{...replacement,revision:0}),/Stale draft revision/);
++ assert.equal(chapterOperation(root,job.id,'owner','replace',{...replacement,revision:batch.revision}).revision,2);
++ const edited=JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims;
++ const expected=records.map((row,index)=>index===3?['corrected']:row);
++ assert.deepEqual(edited,expected);
++});
++
++test('bounded batch reads preserve response telemetry, including rejected batches', t=>{
++ const {root,job,dir}=fixture(t);
++ const artifact='draft:extraction',pointers=['/people','/claims'];
++ const result=chapterOperation(root,job.id,'owner','read',{artifact,pointers});
++ assert.equal(result.revision,job.revision);
++ assert.deepEqual(JSON.parse(result.text),pointers.map(pointer=>({pointer,value:[]})));
++ assert.throws(()=>chapterOperation(root,job.id,'owner','read',{artifact,pointers:['/unavailable']}),/Unknown pointer/);
++ const [returned,rejected]=fs.readFileSync(path.join(dir,'access.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
++ assert.deepEqual(returned.pointers,pointers);
++ assert.equal(returned.readOutcome,'returned');
++ assert.equal(returned.responseBytes,Buffer.byteLength(JSON.stringify(result)));
++ assert.equal(returned.textBytes,Buffer.byteLength(result.text));
++ assert.match(returned.pageHash,/^sha256:[a-f0-9]{64}$/u);
++ assert.deepEqual(rejected.pointers,['/unavailable']);
++ assert.equal(rejected.readOutcome,'rejected');
++ assert(!Object.hasOwn(rejected,'responseBytes'));
++});
+--- a/scripts/audit-people-chapter-access.mjs
++++ b/scripts/audit-people-chapter-access.mjs
+@@ -17,12 +17,13 @@
+   tally.calls++;
+   if (event.operation !== 'read') return;
+   tally.reads++;
++  const selector = event.pointers ?? event.pointer ?? '';
+   if (event.readOutcome === 'returned') {
+     tally.returned++;
+     tally.responseBytes += event.responseBytes;
+     if (event.pageHash) {
+       tally.textBytes += event.textBytes;
+-      const page = JSON.stringify([event.agentId, event.artifact, event.pointer, event.offset, event.pageHash]);
++      const page = JSON.stringify([event.agentId, event.artifact, selector, event.offset, event.pageHash]);
+       if (tally.returnedPages.has(page)) tally.repeatedTextBytes += event.textBytes;
+       tally.returnedPages.add(page);
+     }
+@@ -32,17 +33,16 @@
+     tally.metadataReads++;
+     return;
+   }
+-  if (!event.pointer) tally.rootReads++;
++  if (selector === '') tally.rootReads++;
+   if (!Number.isSafeInteger(event.revision) || !Number.isSafeInteger(event.offset) || !event.agentId || !event.artifact) {
+     tally.fullReadsWithoutPageIdentity++;
+     return;
+   }
+   tally.fullReadsWithPageIdentity++;
+-  const pointer = event.pointer ?? '';
+-  const key = JSON.stringify([event.agentId, event.revision, event.artifact, pointer, event.offset]);
++  const key = JSON.stringify([event.agentId, event.revision, event.artifact, selector, event.offset]);
+   if (tally.pages.has(key)) {
+     tally.repeatedPageAttempts++;
+-    const route = JSON.stringify([event.artifact, pointer]);
++    const route = JSON.stringify([event.artifact, selector]);
+     tally.repeatedRoutes.set(route, (tally.repeatedRoutes.get(route) ?? 0) + 1);
+   }
+   tally.pages.add(key);
+@@ -57,8 +57,8 @@
+     distinctPageAttempts: pageIdentityAvailable ? pages.size : null,
+     topRepeatedRoutes: [...repeatedRoutes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+       .slice(0, 12).map(([route, count]) => {
+-        const [artifact, pointer] = JSON.parse(route);
+-        return { artifact, pointer, count };
++        const [artifact, selector] = JSON.parse(route);
++        return { artifact, ...(Array.isArray(selector) ? { pointers: selector } : { pointer: selector }), count };
+       }) };
+ }
+ 
+@@ -117,6 +117,8 @@
+         (event.operation === 'read' && (((typeof event.artifact !== 'string' || !event.artifact) && event.readOutcome !== 'rejected') ||
+           !validReadResponse(event) ||
+           (event.pointer !== undefined && typeof event.pointer !== 'string') ||
++          (event.pointers !== undefined && (!Array.isArray(event.pointers) || !event.pointers.length ||
++            event.pointers.length > 16 || event.pointers.some(pointer => typeof pointer !== 'string' || pointer.length > 256))) ||
+           (event.revision !== undefined && (!Number.isSafeInteger(event.revision) || event.revision < 0)) ||
+           (event.offset !== undefined && (!Number.isSafeInteger(event.offset) || event.offset < 0))))) {
+       throw new Error(`Invalid access journal event on line ${index + 1}`);
+--- a/scripts/test-people-chapter-access.mjs
++++ b/scripts/test-people-chapter-access.mjs
+@@ -62,3 +62,21 @@
+   assert.deepEqual(report.byRun.map(row => row.readResponses.repeatedTextBytes), [0, 0]);
+   assert.throws(() => auditPeopleChapterAccess(journal(read(1, { ...page, responseBytes: 1 }))), /Invalid access journal event/);
+ });
++
++test('distinguishes batched routes from root reads and from different pointer lists', () => {
++  const pointers = ['/claims/0', '/claims/1'];
++  const payload = { readOutcome: 'returned', responseBytes: 80, textBytes: 42, pageHash: 'sha256:' + 'b'.repeat(64) };
++  const report = auditPeopleChapterAccess(journal(
++    read(1, { ...payload, pointer: undefined, pointers }),
++    read(2, { ...payload, pointer: undefined, pointers: ['/claims/0', '/claims/2'] }),
++    read(3, { ...payload, pointer: undefined, pointers }),
++    read(4, { ...payload, pointer: undefined }),
++  ));
++  const owner = report.byRole.owner;
++  assert.equal(owner.rootReads, 1);
++  assert.equal(owner.distinctPageAttempts, 3);
++  assert.equal(owner.repeatedPageAttempts, 1);
++  assert.equal(owner.readResponses.repeatedTextBytes, 42);
++  assert.deepEqual(owner.topRepeatedRoutes, [{ artifact: 'draft:extraction', pointers, count: 1 }]);
++  assert.throws(() => auditPeopleChapterAccess(journal(read(5, { pointers: 'invalid' }))), /Invalid access journal event/);
++});
