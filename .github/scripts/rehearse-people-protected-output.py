@@ -85,8 +85,7 @@ with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as tmp:
     require(downloaded.stat().st_size == asset['size_in_bytes']
             and 'sha256:' + consumer['digest_file'](downloaded) == asset['digest'], 'Archive ZIP checksum mismatch')
     started = time.monotonic()
-    proof,status = consumer['verify_zip'](downloaded,verified,old_master)
-    continuity=consumer['verify_published_chapter_continuity'](consumer['read_live_status'](),status)
+    proof = consumer['verify_zip'](downloaded,verified,old_master)
     verify_seconds = time.monotonic() - started
     node_input = stage/'contribution.json'
     node_input.write_text(json.dumps(master_record))
@@ -96,7 +95,8 @@ import { personPageShardName } from './functions/lib/people-shards.js';
 const { personTargets }=JSON.parse(fs.readFileSync(process.argv[1]));
 console.log(JSON.stringify(personTargets.map(({slug})=>'public/data/people/pages/'+personPageShardName(slug)+'.json')));
 ''',str(node_input)])))
-    expected.add(consumer['PUBLIC_STATUS'])
+    status_path = 'public/data/people/site-status.json'
+    expected.add(status_path)
     require(len(expected) <= len(master_record['personTargets'])+1, 'Unexpected requested shard inventory')
     selected=stage/'selected'
     started = time.monotonic()
@@ -123,10 +123,36 @@ assert.deepEqual(actual,d.websiteContribution);
 ''',str(node_input),str(selected/'public')],check=True)
     profile_replay_seconds=time.monotonic()-started
 
+    def certified_gates(metadata):
+        publication,certificate=metadata['publication'],metadata['certificate']
+        require(metadata['published'] is True and metadata['preview'] is False
+                and publication['mode']=='certified-scope'
+                and certificate['kind']=='certified-website-people','Expected certified public chapters')
+        indexed={}
+        for row in certificate['gates']:
+            scope=(row['book'],row['chapter'])
+            require(scope not in indexed and type(row['personCount']) is int and row['personCount']>=0,
+                    'Invalid or duplicate chapter count')
+            indexed[scope]=row['personCount']
+        require(len(indexed)==publication['qualifiedChapters']
+                and sum(total>0 for total in indexed.values())==publication['publishedNonemptyChapters'],
+                'Certified chapter inventory disagrees with publication totals')
+        return indexed
+
+    status=json.loads((selected/status_path).read_bytes())
+    live=json.loads(subprocess.check_output(['curl','--proto','=https','--fail','--silent','--show-error',
+         '--max-time','20','--max-filesize','8388608','--header','Cache-Control: no-cache',
+         'https://24histories.com/data/people/site-status.json']))
+    before,after=certified_gates(live),certified_gates(status)
+    require(before.keys()<=after.keys() and all(not count or after[key] for key,count in before.items()),
+            'Historic archive cannot retain the current live chapter inventory')
+    continuity={'liveProjection':live['certificate']['projection'],'retainedQualifiedChapters':len(before),
+                'candidateQualifiedChapters':len(after)}
+
 record={'rehearsalOnly':True,'deploymentAuthorized':False,'sourceCommit':old_master,'sameProtectedPrCheckoutTree':pr_commit['tree']['sha'],
         'protectedPrCheckout':pr_checkout,'protectedPrRun':pr_run,'historicMasterRun':previous_master_run,
         'archive':archive_id,'archiveDigest':asset['digest'],'archiveBytes':asset['size_in_bytes'],
-        'downloadSeconds':round(download_seconds,3),'verifyAndContinuitySeconds':round(verify_seconds,3),
+        'downloadSeconds':round(download_seconds,3),'archiveVerifierSeconds':round(verify_seconds,3),
         'profileReplaySeconds':round(profile_replay_seconds,3),'scope':master_record['scope'],
         'verifiedProfileHtmlSeals':len(master_record['websiteContribution']['pages']),
         'matchingRecordedPrivateEbookContribution':True,'freshEbookRenderRun':False,
