@@ -1,0 +1,21 @@
+--- a/scripts/prepare-people-chapter-identity.mjs
++++ b/scripts/prepare-people-chapter-identity.mjs
+@@ -55,6 +55,9 @@
+   const editorialFile = editorialDecisionPath(book, chapter);
+   if (!candidate) assertChapterGates(own.extraction, (pinned ? pinned.config : readJson(path.join(PEOPLE_DIR, 'config.json'))).promptVersion,
+     pinned ? pinned.dates(book, chapter) : dateAuditStatus(book, chapter), pinned ? pinned.editorial(book, chapter) : fs.existsSync(editorialFile) ? readJson(editorialFile) : null);
++  // Check reviewer independence before opening an indexed registry or
++  // gathering dossiers. Missing historical authorship requires recovery.
++  const authorAgentIds = extractionAuthorAgentIds(own.extraction);
+   const index = await readIdentityDossierStore(registry, new Map());
+   try {
+     const projectedSources = new Map([[book+':'+chapter,own]]);
+@@ -105,7 +108,7 @@
+     const candidateIds = [...new Set(plan.cases.flatMap(item => item.candidateDossiers.map(row => row.id)))];
+     const packet = { schemaVersion: 1, kind: 'source-chapter-dossier-review-packet', scope, plan,
+       ...(retainedIdentityProof ? {retainedIdentityProof,retainedHolds,reviewCaseIds:remainingCaseIds,transportPolicy:identityReviewTransportPolicy()} : {}),
+-      authorAgentIds: extractionAuthorAgentIds(own.extraction), registryProvenance: index.provenance,
++      authorAgentIds, registryProvenance: index.provenance,
+       ...(candidate ? {privateCandidate:candidate.metadata,privateProjection} : {}),
+       ...(registryReuse ? { registryReuse } : {}),
+       acceptedMembershipAuthority: candidate ? 'PRIVATE preview only: projected membership is not yet an accepted canonical record. Review exact source people and proposed anchors conservatively. Publication requires normal source/date/editorial approval and actual installed membership; native proof composition must prove every unchanged case against that accepted view. Preserve unresolvedIdentity:true; never infer merges or separations from missing candidates.' : 'Existing native validated and source-reviewed canonical membership is the baseline. Review this chapter and current anchor; hold concrete contradictions. This report cannot merge, split or separate records.',
