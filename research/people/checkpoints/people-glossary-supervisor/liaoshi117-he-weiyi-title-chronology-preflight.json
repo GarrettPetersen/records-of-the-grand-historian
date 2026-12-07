@@ -1,0 +1,141 @@
+{
+  "scope": "liaoshi/117",
+  "observedAt": "2026-12-07T20:36:40.774363+00:00",
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "fault": "Existing scoped transition rejected the exact p011 reading correction because the approved English surface included Councilor. Same owner, same Chinese surface, same English title and same chronology.",
+  "fix": "Accept an exact name edit inside the same full English mention, anchored to both exact English fields and the Chinese personal-name surface. Require unchanged surrounding mention bytes. A changed title or partial word cannot establish the witness.",
+  "adoption": "Apply the supplemental patch after the existing preferred-name patch is adopted, using the exact source/test base blobs below. No shared worktree files were changed.",
+  "patchBases": {
+    "scripts/prepare-people-english-date-transition.mjs": {
+      "base": "3ba0ca709214cdcd6c11390cdc6ca9a2532278ac",
+      "tested": "f553493a76fd5ccef3b301dd42ce6e36b360f2e0"
+    },
+    "scripts/test-people-english-date-transition.mjs": {
+      "base": "cb6a6035521afe3f70a64f313f147a3cf37e5009",
+      "tested": "eb63a5212e46f5bdc083fefef107ecb8f621ed00"
+    }
+  },
+  "scanner": {
+    "removed": [
+      [
+        "cand_40f747628aae544c",
+        {
+          "id": "liaoshi:117:cand_40f747628aae544c",
+          "unit": "s0037",
+          "language": "en",
+          "exact": "Councilor He Wei",
+          "occurrence": 0,
+          "startCodePoint": 202,
+          "endCodePoint": 218,
+          "detectors": [
+            {
+              "kind": "english-capitalized-expression"
+            }
+          ]
+        }
+      ]
+    ],
+    "added": [
+      [
+        "cand_68c0b97b2323273c",
+        {
+          "id": "liaoshi:117:cand_68c0b97b2323273c",
+          "unit": "s0037",
+          "language": "en",
+          "exact": "Councilor He Weiyi",
+          "occurrence": 0,
+          "startCodePoint": 202,
+          "endCodePoint": 220,
+          "detectors": [
+            {
+              "kind": "english-capitalized-expression"
+            }
+          ]
+        }
+      ]
+    ],
+    "invalid": []
+  },
+  "validation": {
+    "validated": true,
+    "mentions": 49,
+    "linked": [
+      {
+        "id": "liaoshi:117:cand_68c0b97b2323273c",
+        "person": "liaoshi:117:p011",
+        "unit": "s0037"
+      }
+    ]
+  },
+  "nativePreflight": {
+    "preflightHash": "sha256:c1692e8e5037cbd6ad46ee810616e100efd36826358192856f0a380f93016089",
+    "candidate": {
+      "sourceHash": "sha256:1cac8c66e77d690a5709eb632db85bc1a8f1c123986658ac1bc0b7f0c8516899",
+      "extractionHash": "sha256:f3b5249326bedad41758857197a6783d839ef5236398a89d329e90564b1a496a"
+    },
+    "preserved": {
+      "chineseUnits": 49,
+      "dateItems": 47,
+      "people": 19
+    },
+    "editedUnits": [
+      "s0037"
+    ],
+    "checkItems": [
+      "claim-2",
+      "claim-13",
+      "claim-42",
+      "claim-44",
+      "claim-54",
+      "claim-62",
+      "claim-70",
+      "claim-78",
+      "claim-85",
+      "claim-94",
+      "hints-p001",
+      "hints-p007",
+      "hints-p010",
+      "hints-p011",
+      "hints-p012",
+      "hints-p013",
+      "hints-p014",
+      "hints-p015"
+    ],
+    "checkPeople": [
+      "p001",
+      "p007",
+      "p010",
+      "p011",
+      "p012",
+      "p013",
+      "p014",
+      "p015"
+    ],
+    "nameChanges": [
+      {
+        "id": "p011",
+        "before": [
+          "He Wei",
+          "賀惟一",
+          "Hè Wéiyī"
+        ],
+        "after": [
+          "He Weiyi",
+          "賀惟一",
+          "Hè Wéiyī"
+        ],
+        "witnessUnitIds": [
+          "s0037"
+        ]
+      }
+    ],
+    "needsIndependentReview": true
+  },
+  "regressionResults": {
+    "englishTransitionFixture": "passed, including accepted title and rejected different title or prefix",
+    "sourceOnlyChronology": "9 passed",
+    "jiuwudaishi122": "identical existing native preflight hash"
+  },
+  "ownership": "Legacy manual date reservation remains active in ledger. Its actual owner state is unverified.",
+  "grantsApproval": false
+}

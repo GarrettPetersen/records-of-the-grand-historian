@@ -1,0 +1,82 @@
+diff --git a/scripts/prepare-people-english-date-transition.mjs b/scripts/prepare-people-english-date-transition.mjs
+index 3ba0ca709214cdcd6c11390cdc6ca9a2532278ac..f553493a76fd5ccef3b301dd42ce6e36b360f2e0 100644
+--- a/scripts/prepare-people-english-date-transition.mjs
++++ b/scripts/prepare-people-english-date-transition.mjs
+@@ -18,6 +18,29 @@
+     personId === id && kind === 'personal-name' && lang === language && surface === exact
+       ? occurrences.map(([unitId]) => unitId)
+       : []));
++}
++
++function englishSpanPattern(text) {
++  const escaped = text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
++  return new RegExp('(?<![\\p{L}\\p{M}\\p{N}])' + escaped + '(?![\\p{L}\\p{M}\\p{N}])', 'gu');
++}
++
++function englishNameSurfaces(extraction, id, unitId) {
++  return extraction.surfaces.flatMap(([personId, kind, language, surface, occurrences]) =>
++    personId === id && kind === 'personal-name' && language === 'en' &&
++    occurrences.some(([unit]) => unit === unitId) ? [surface] : []);
++}
++
++function englishNameWitness(beforeExtraction, candidate, id, repair, beforeName, nextName) {
++  const nextSurfaces = new Set(englishNameSurfaces(candidate, id, repair.unitId));
++  return englishNameSurfaces(beforeExtraction, id, repair.unitId).some(surface => {
++    const matches = [...surface.matchAll(englishSpanPattern(beforeName))];
++    if (matches.length !== 1) return false;
++    const index = matches[0].index;
++    const replacement = surface.slice(0, index) + nextName + surface.slice(index + beforeName.length);
++    return nextSurfaces.has(replacement) && englishSpanPattern(surface).test(repair.before) &&
++      englishSpanPattern(replacement).test(repair.after);
++  });
+ }
+ 
+ // Scope the independent review of a materialized English repair. The former
+@@ -69,11 +92,10 @@
+     assert(validName(before) && validName(names) && before[1] === names[1] && before[0] !== names[0],
+       `Chronology dependency changed: preferred name for ${id}`);
+     const boundUnits = [compactNameUnits(beforeExtraction, id, 'zh', names[1]),
+-      compactNameUnits(candidate, id, 'zh', names[1]), compactNameUnits(beforeExtraction, id, 'en', before[0]),
+-      compactNameUnits(candidate, id, 'en', names[0])];
++      compactNameUnits(candidate, id, 'zh', names[1])];
+     const witnesses = exactRepairs.filter(repair => boundUnits.every(units => units.has(repair.unitId)) &&
+       previousUnits.get(repair.unitId).zh.includes(names[1]) &&
+-      repair.before.includes(before[0]) && repair.after.includes(names[0]));
++      englishNameWitness(beforeExtraction, candidate, id, repair, before[0], names[0]));
+     assert(witnesses.length, `English preferred name change lacks an edited Chinese name witness for ${id}`);
+     return [{ id, before, after: names, witnessUnitIds: [...new Set(witnesses.map(repair => repair.unitId))] }];
+   });
+diff --git a/scripts/test-people-english-date-transition.mjs b/scripts/test-people-english-date-transition.mjs
+index cb6a6035521afe3f70a64f313f147a3cf37e5009..eb63a5212e46f5bdc083fefef107ecb8f621ed00 100644
+--- a/scripts/test-people-english-date-transition.mjs
++++ b/scripts/test-people-english-date-transition.mjs
+@@ -80,4 +80,29 @@
+   wrongWitnessOwner.surfaces.find(([id, , language]) => id === 'p001' && language === 'en')[0] = 'p002';
+   assert.throws(() => prepareEnglishDateTransition({ ...renamedInput, candidate: wrongWitnessOwner }),
+     /lacks an edited Chinese name witness for p001/u);
++  const titledSource = structuredClone(beforeSource);
++  titledSource.content[0].sentences[0].idiomatic = 'Minister Jia and Yi.';
++  const titledExtraction = structuredClone(beforeExtraction);
++  titledExtraction.surfaces.find(([id, , language]) => id === 'p001' && language === 'en')[3] = 'Minister Jia';
++  const titledPacket = combinedDatePacket(book, chapter, titledSource, titledExtraction);
++  const titledReport = { ...JSON.parse(beforeReportBytes),
++    sourceHash: titledPacket.sourceHash, extractionHash: titledPacket.extractionHash };
++  const titledNext = structuredClone(titledSource);
++  titledNext.content[0].sentences[0].idiomatic = 'Minister Ka and Yi.';
++  const titledCandidate = structuredClone(renamed);
++  titledCandidate.surfaces.find(([id, , language]) => id === 'p001' && language === 'en')[3] = 'Minister Ka';
++  const titledInput = { ...renamedInput, beforeSource: titledSource, beforeExtraction: titledExtraction,
++    beforeReportBytes: Buffer.from(JSON.stringify(titledReport)), source: titledNext, candidate: titledCandidate,
++    repairs: [{ ...renamedInput.repairs[0], before: 'Minister Jia and Yi.', after: 'Minister Ka and Yi.' }] };
++  assert.deepEqual(prepareEnglishDateTransition(titledInput).nameChanges, preflight.nameChanges);
++
++  const wrongTitle = structuredClone(titledCandidate);
++  wrongTitle.surfaces.find(([id, , language]) => id === 'p001' && language === 'en')[3] = 'Commander Ka';
++  assert.throws(() => prepareEnglishDateTransition({ ...titledInput, candidate: wrongTitle }),
++    /lacks an edited Chinese name witness/u);
++  const namePrefix = structuredClone(titledCandidate);
++  namePrefix.people[0][1][0] = 'K';
++  assert.throws(() => prepareEnglishDateTransition({ ...titledInput, candidate: namePrefix }),
++    /lacks an edited Chinese name witness/u);
++
+ });
