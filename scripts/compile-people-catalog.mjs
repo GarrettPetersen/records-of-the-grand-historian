@@ -860,6 +860,64 @@ function compileCanonicalRecordsInSourceBatches(clusters, localPeople, makeRecor
   return people.sort((left, right) => left.id.localeCompare(right.id));
 }
 
+function compileCanonicalRecords(clusters, localPeople, makeRecord, {
+  maxRetainedMembers = 16384, maxRetainedBytes = 96 * 1024 * 1024,
+} = {}) {
+  const sources = clusters.flatMap(cluster => cluster.localPeople.map((id, index) => ({ id, index, cluster })));
+  sources.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+  const people = [], pending = new Map(), deferred = new Set();
+  let retainedMembers = 0, retainedBytes = 0, peakRetainedMembers = 0, peakRetainedBytes = 0;
+
+  // Finish a cluster as soon as its last source member arrives. Keep a hard
+  // bound on cross-chapter state while allowing local records to use one read.
+  const release = (cluster, state) => {
+    pending.delete(cluster);
+    retainedMembers -= state.count;
+    retainedBytes -= state.bytes;
+  };
+  for (const { id, index, cluster } of sources) {
+    if (deferred.has(cluster)) continue;
+    const member = localPeople.get(id);
+    if (!member) throw new Error(`Missing validated canonical source member ${id}`);
+    if (cluster.localPeople.length === 1) {
+      people.push(makeRecord(cluster, [member]));
+      continue;
+    }
+
+    const state = pending.get(cluster) ?? { members: [], count: 0, bytes: 0 };
+    if (state.count + 1 === cluster.localPeople.length) {
+      state.members[index] = member;
+      people.push(makeRecord(cluster, state.members));
+      release(cluster, state);
+      continue;
+    }
+
+    const bytes = Buffer.byteLength(JSON.stringify(member));
+    if (retainedMembers >= maxRetainedMembers || retainedBytes + bytes > maxRetainedBytes) {
+      // Revisit this complete cluster through the existing bounded assembler.
+      // No partial canonical record or prior source approval is written.
+      deferred.add(cluster);
+      release(cluster, state);
+      continue;
+    }
+    state.members[index] = member;
+    state.count++;
+    state.bytes += bytes;
+    retainedMembers++;
+    retainedBytes += bytes;
+    peakRetainedMembers = Math.max(peakRetainedMembers, retainedMembers);
+    peakRetainedBytes = Math.max(peakRetainedBytes, retainedBytes);
+    pending.set(cluster, state);
+  }
+  assert.equal(pending.size, 0, 'Incomplete source-ordered canonical assembly');
+  assert.equal(retainedMembers, 0);
+  assert.equal(retainedBytes, 0);
+  for (const person of compileCanonicalRecordsInSourceBatches(deferred, localPeople, makeRecord)) people.push(person);
+  assert.equal(people.length, clusters.length, 'Canonical assembly lost a record');
+  people.sort((left, right) => left.id.localeCompare(right.id));
+  return { people, recordAssemblyMetrics: { deferredClusters: deferred.size, peakRetainedMembers, peakRetainedBytes } };
+}
+
 export function compilePeopleCatalog(corpus, resolutionDocuments = [], curationOverrides = {}, { getDateStatus = dateAuditStatus } = {}) {
   if (!corpus.coverage || !Number.isInteger(corpus.coverage.sourceChapters) ||
       !Number.isInteger(corpus.coverage.extractedChapters) || !Array.isArray(corpus.coverage.missingChapterIds)) {
@@ -922,7 +980,8 @@ export function compilePeopleCatalog(corpus, resolutionDocuments = [], curationO
       unsupportedPreferredNames.map((error) => `- ${error}`).join('\n'),
     );
   }
-  const people = compileCanonicalRecordsInSourceBatches(resolved.clusters, corpus.localPeople, (cluster, members) =>
+  const assemblyStartedAt = performance.now(), chapterLoadsBeforeAssembly = corpus.metrics?.chapterLoads;
+  const { people, recordAssemblyMetrics } = compileCanonicalRecords(resolved.clusters, corpus.localPeople, (cluster, members) =>
     canonicalRecord(
       cluster,
       members,
@@ -933,6 +992,10 @@ export function compilePeopleCatalog(corpus, resolutionDocuments = [], curationO
       resolvedCurationOverrides[cluster.canonicalPersonId] ?? null,
     )
   );
+  recordAssemblyMetrics.elapsedMs = Math.round(performance.now() - assemblyStartedAt);
+  if (chapterLoadsBeforeAssembly !== undefined) {
+    recordAssemblyMetrics.recordChapterLoads = corpus.metrics.chapterLoads - chapterLoadsBeforeAssembly;
+  }
   const peopleBySlug = new Map();
   for (const person of people) {
     const existing = peopleBySlug.get(person.slug);
@@ -1007,6 +1070,7 @@ export function compilePeopleCatalog(corpus, resolutionDocuments = [], curationO
   }
   return {
     catalog,
+    recordAssemblyMetrics,
     identityReviewMetrics: { generatedPairs: 0, pendingChapters: identityReviews.pendingChapters, reviewedAmbiguousPeople: identityReviews.reviewedAmbiguousPeople },
     siteIndex: buildPeopleSiteIndex(corpus, catalog, getDateStatus),
   };
@@ -1099,6 +1163,25 @@ function writeCompiledPeopleOutputs(result, options, writers = {
 }
 
 function selfTest() {
+  const membersById = new Map(['test:001:p001','test:001:p002','test:002:p001','test:003:p001','test:003:p002']
+    .map(id => [id, { localId: id, mentions: [{ id: id + ':m001' }] }]));
+  const assemblyClusters = [
+    { canonicalPersonId: 'cross', localPeople: ['test:003:p001', 'test:001:p001', 'test:002:p001'] },
+    { canonicalPersonId: 'another', localPeople: ['test:001:p002', 'test:003:p002'] },
+  ];
+  const makeAssemblyRecord = (cluster, members) => ({ id: cluster.canonicalPersonId, members });
+  const expectedAssembly = compileCanonicalRecordsInSourceBatches(assemblyClusters, membersById, makeAssemblyRecord);
+  const streamedAssembly = compileCanonicalRecords(assemblyClusters, membersById, makeAssemblyRecord);
+  assert.deepEqual(streamedAssembly.people, expectedAssembly);
+  assert.equal(streamedAssembly.recordAssemblyMetrics.deferredClusters, 0);
+  for (const limits of [{ maxRetainedMembers: 1 }, { maxRetainedBytes: 1 }]) {
+    const boundedAssembly = compileCanonicalRecords(assemblyClusters, membersById, makeAssemblyRecord, limits);
+    assert.deepEqual(boundedAssembly.people, expectedAssembly);
+    assert(boundedAssembly.recordAssemblyMetrics.deferredClusters > 0);
+    if (limits.maxRetainedMembers) assert.equal(boundedAssembly.recordAssemblyMetrics.peakRetainedMembers, 1);
+    if (limits.maxRetainedBytes) assert.equal(boundedAssembly.recordAssemblyMetrics.peakRetainedBytes, 0);
+  }
+
   const referenceMap = new Map([['fixture:001:p001', 'per_fixture_1']]);
   const resolvedValue = rewriteLocalPersonRefs({ relatedPersonIds: ['fixture:001:p001'], text: 'fixture:002:p001' }, referenceMap);
   if (resolvedValue.relatedPersonIds[0] !== 'per_fixture_1' || resolvedValue.text !== 'fixture:002:p001') {
@@ -1478,7 +1561,7 @@ function compileCurrentPeopleCatalog() {
     }
   }
   const result = compilePeopleCatalog(corpus, resolutions, curation.people);
-  console.log(JSON.stringify({ phase: 'compiled-catalog', chapterLoads: corpus.metrics.chapterLoads, ...process.memoryUsage() }));
+  console.log(JSON.stringify({ phase: 'compiled-catalog', chapterLoads: corpus.metrics.chapterLoads, ...result.recordAssemblyMetrics, ...process.memoryUsage() }));
   return { result, inputSeal };
 }
 

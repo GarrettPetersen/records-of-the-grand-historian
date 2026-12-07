@@ -7,6 +7,7 @@ import { loadValidatedPeopleChapter } from './people-validated-chapter.mjs';
 import { ChapterIdentityReviewError, acceptedCatalogIdentityView, chapterIdentityInputs, readChapterIdentityBundle, chapterIdentityEvidenceScopes, validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty } from './people-chapter-identity.mjs';
 import { DATA_DIR, PEOPLE_DIR, extractionPath, readJson } from './people-content.mjs';
 import { DATE_AUDIT_VERSION, dateAuditStatus } from './people-date-audit.mjs';
+import { assertPeopleReleaseChronology } from './people-release-chronology.mjs';
 import { editorialDecisionPath, validateAppliedEditorialDecisions } from './people-editorial-decisions.mjs';
 import { assertPeopleCatalogPublicationState } from './people-publication.mjs';
 import { readPeopleCatalog, readPeopleSiteIndex } from './people-generated-data.mjs';
@@ -80,10 +81,6 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBoo
         holds.push({ book, chapter, reason: 'missing-or-legacy-compiled-chapter' });
         continue;
       }
-      if (compiled.mentions.length && !fs.existsSync(path.join(PEOPLE_DIR, 'identity-reviews', book, `${chapter}.json`))) {
-        holds.push({ book, chapter, reason: 'missing-independent-person-dossier-review' });
-        continue;
-      }
       const dateFile = path.join(PEOPLE_DIR, 'date-audits', book, `${chapter}.json`);
       if (!fs.existsSync(dateFile)) {
         holds.push({ book, chapter, reason: 'missing-independent-date-audit' });
@@ -92,6 +89,19 @@ function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBoo
       const report = readJson(dateFile);
       if (report.auditVersion !== DATE_AUDIT_VERSION || report.status !== 'audited') {
         holds.push({ book, chapter, reason: `independent-date-audit-${report.status ?? 'invalid'}-v${report.auditVersion ?? 'missing'}` });
+        continue;
+      }
+      if (compiled.mentions.length && !fs.existsSync(path.join(PEOPLE_DIR, 'identity-reviews', book, `${chapter}.json`))) {
+        // Expose prerequisite failures for excluded chapters without changing
+        // the validation or certification of any release candidate.
+        try {
+          assertPeopleReleaseChronology(book, chapter, report);
+        } catch (error) {
+          if (error.code && error.code !== 'ENOENT') throw error;
+          holds.push({ book, chapter, reason: 'independent-date-audit-requires-repair' });
+          continue;
+        }
+        holds.push({ book, chapter, reason: 'missing-independent-person-dossier-review' });
         continue;
       }
     }
