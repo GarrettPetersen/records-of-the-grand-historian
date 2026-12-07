@@ -57,7 +57,7 @@ if (!['--fixture-child', '--preview-fixture-child', '--reuse-fixture-child'].inc
   const { validatePeopleExtraction } = await import('./validate-people-extraction.mjs');
   const { buildDateAuditPacket, recordDateAudit } = await import('./lib/people-date-audit.mjs');
   const { editorialDecisionSeed, editorialDecisionPath } = await import('./lib/people-editorial-decisions.mjs');
-  const { loadCertifiedPeopleSite, assertPeopleSiteCertificate } = await import('./lib/people-certified-site.mjs');
+  const { loadCertifiedPeopleSite, assertPeopleSiteCertificate, assertPeopleRenderingInputs } = await import('./lib/people-certified-site.mjs');
   const { loadPeopleSiteContext, chapterPeopleContext, renderUnitWithPeople } = await import('./lib/people-site.mjs');
   const { generatePeoplePages } = await import('./generate-people-pages.mjs');
   const { onRequestGet } = await import('../functions/people/[slug].js');
@@ -472,18 +472,30 @@ assert.deepEqual(fs.readFileSync(path.join(root,'data/people/date-audits/jinshu/
     if (!changedGate) { changedGate = true; fs.unlinkSync(heldDateFile); }
     return result;
   };
-  try { assert.throws(() => generatePeoplePages({ outputRoot }), /missing or stale/); }
+  try { assert.throws(() => generatePeoplePages({ outputRoot }), /qualification inputs changed/); }
   finally { fs.copyFileSync = copy; fs.writeFileSync(heldDateFile, heldDateBytes); }
   assert(changedGate);
   assert.equal((await request(person.slug)).status, 200);
   const cert = context.certificate;
   assert.doesNotThrow(() => assertPeopleSiteCertificate(cert));
+  const tracked = loadCertifiedPeopleSite({ trackRenderingInputs: true }).certificate;
+  assert.deepEqual(tracked, cert);
+  assert.doesNotThrow(() => assertPeopleRenderingInputs(tracked));
+  assert.throws(() => assertPeopleRenderingInputs(structuredClone(tracked)), /qualification inputs changed/);
+  const manifest = read('data/people/generated/catalog.json');
+  const shard = path.join(root, 'data/people/generated', manifest.shards.people[0].file);
+  const shardBytes = fs.readFileSync(shard);
+  fs.appendFileSync(shard, '\n');
+  try { assert.throws(() => assertPeopleRenderingInputs(tracked), /qualification inputs changed/); }
+  finally { fs.writeFileSync(shard, shardBytes); }
+  assert.doesNotThrow(() => assertPeopleRenderingInputs(tracked));
   assert.throws(() => loadCertifiedPeopleSite({ expectedInputs: 'stale' }), /expected input pin/);
   const dateFile = 'data/people/date-audits/jinshu/001.json';
   const date = read(dateFile);
   fs.unlinkSync(path.join(root, dateFile));
   assert.equal(loadCertifiedPeopleSite().publication.qualifiedChapters, 1);
   assert.throws(() => assertPeopleSiteCertificate(cert), /missing or stale/);
+  assert.throws(() => assertPeopleRenderingInputs(tracked), /qualification inputs changed/);
   writeAt(dateFile, date);
   const editorFile = editorialDecisionPath('jinshu','001');
   const editor = JSON.parse(fs.readFileSync(editorFile, 'utf8'));
