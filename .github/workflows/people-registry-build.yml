@@ -1,70 +1,87 @@
-name: Remote people registry
-
+name: Verify Xintangshu 012 protected archive continuity
 on:
   workflow_dispatch:
-
+    inputs:
+      master_build_run:
+        description: Successful protected master push
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  continuity:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      MASTER_RUN: ${{ inputs.master_build_run }}
+      RELEASE_SHA: 925a6add9d068566d50138c38889404c3ee354f2
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify exact protected master archive and published scope continuity
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$RELEASE_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/people-registry-build.yml'
+          mkdir "$RUNNER_TEMP/evidence"
+          curl --fail --silent --show-error --proto '=https' --max-time 30 -H 'Cache-Control: no-cache' \
+            "https://24histories.com/data/people/site-status.json?xintangshu-continuity=$RELEASE_SHA" > "$RUNNER_TEMP/live-status.json"
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$RELEASE_SHA" \
+            --workflow-run "$MASTER_RUN" --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/evidence/transfer-receipt.json"
+          python3 - <<'B87_VERIFY'
+          import hashlib, json, os, pathlib, tarfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          evidence = root / "evidence"
+          revision = os.environ["RELEASE_SHA"]
+          transfer = json.loads((evidence / "transfer-receipt.json").read_bytes())
+          assert transfer["verified"] and transfer["revision"] == revision
+          assert transfer["workflowRun"] == int(os.environ["MASTER_RUN"])
+          before = json.loads((root / "live-status.json").read_bytes())
+          with tarfile.open(root / "verified-pages/website.tar.gz", "r|gz") as tar:
+              for entry in tar:
+                  if entry.name == "public/data/people/site-status.json":
+                      assert entry.isfile() and 0 < entry.size < 2 * 1024 * 1024
+                      raw = tar.extractfile(entry).read()
+                      break
+              else:
+                  raise AssertionError("Verified archive lacks the certified site status")
+          assert hashlib.sha256(raw).hexdigest() == transfer["checkedStatusSha256"]
+          after = json.loads(raw)
+          def gates(s):
+              assert s["published"] is True and s["preview"] is False
+              assert s["certificate"]["kind"] == "certified-website-people"
+              assert s["publication"]["mode"] == "certified-scope"
+              values = s["certificate"]["gates"]
+              out = {f'{g["book"]}/{g["chapter"]}': g for g in values}
+              assert len(out) == len(values) == s["publication"]["qualifiedChapters"]
+              return out
+          old, new = gates(before), gates(after)
+          assert before["certificate"]["projection"] == "sha256:a4e45469c786ce0d6a70a15af55e844a59f9ffef54f1541e2515cf702ad01b8c"
+          assert len(old) == 164
+          assert after["certificate"]["projection"] == transfer["projection"]
+          assert after["certificate"]["inputs"] == transfer["identityInputs"]
+          dropped = {k for k in old if k not in new or old[k]["personCount"] and not new[k]["personCount"]}
+          assert not dropped, sorted(dropped)
+          added = set(new) - set(old)
+          assert added == {"xintangshu/012"}, sorted(added)
+          assert new["xintangshu/012"]["personCount"] == 40
+          changed = {k for k in old if old[k] != new[k]}
+          assert not changed, sorted(changed)
+          proof = {"revision": revision, "workflowRun": transfer["workflowRun"], "artifactId": transfer["artifactId"],
+                   "oldProjection": before["certificate"]["projection"], "projection": after["certificate"]["projection"],
+                   "oldGateCount": len(old), "newGateCount": len(new), "added": sorted(added), "changed": sorted(changed), "dropped": [],
+                   "sitePeople": after["publication"]["publishedPeople"], "gate": new["xintangshu/012"]}
+          (evidence / "continuity-proof.json").write_text(json.dumps(proof, indent=2) + "\n")
+          print(json.dumps(proof))
+          B87_VERIFY
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: xintangshu012-protected-pages-continuity
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 30
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
