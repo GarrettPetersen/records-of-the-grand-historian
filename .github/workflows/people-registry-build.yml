@@ -1,70 +1,150 @@
-name: Remote people registry
-
+name: Verify Qingshigao 141 continuity and exact archive profile seals
 on:
   workflow_dispatch:
-
+    inputs:
+      master_build_run:
+        description: Successful protected master-build run ID
+        required: true
+        type: string
 permissions:
-  contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  registry:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      MASTER_RUN: ${{ inputs.master_build_run }}
+      RELEASE_SHA: 364546ecc5bd8aa546496a51f4d916e508c75c82
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/scripts/
+            /.node-version
+            /scripts/lib/
+            /functions/lib/
+            /data/qingshigao/141.json
+            /data/people/date-audits/qingshigao/141.json
+            /data/people/extractions/qingshigao/141.json
+            /data/people/editorial-decisions/qingshigao/141.json
+            /data/people/identity-reviews/qingshigao/141.json
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify the protected archive and scoped product evidence
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$RELEASE_SHA"
+          evidence="$RUNNER_TEMP/release-evidence"
+          mkdir "$evidence"
+          curl --fail --silent --show-error --proto '=https' --max-time 30 -H 'Cache-Control: no-cache' \
+            "https://24histories.com/data/people/site-status.json?scope-audit=$RELEASE_SHA" \
+            > "$RUNNER_TEMP/live-site-status.json"
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$RELEASE_SHA" \
+            --workflow-run "$MASTER_RUN" --out "$RUNNER_TEMP/verified-pages" > "$evidence/transfer-receipt.json"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {readChapterWebsiteProof} from './scripts/lib/people-release-web-proof.mjs';
+          import {personPageShardName} from './functions/lib/people-shards.js';
+          const folder=process.env.RUNNER_TEMP, evidence=path.join(folder,'release-evidence');
+          const read=f=>JSON.parse(fs.readFileSync(f)), write=(name,x)=>fs.writeFileSync(path.join(evidence,name),JSON.stringify(x,null,2)+'\n',{flag:'wx'});
+          const hash=b=>'sha256:'+createHash('sha256').update(b).digest('hex');
+          const originalRun=47732673994, originalRevision='9358bcbe7681250777207a8d901064489438e06e', current=process.env.RELEASE_SHA;
+          const gh=(route,limit=5*1024*1024)=>execFileSync('gh',['api','repos/'+process.env.GITHUB_REPOSITORY+'/'+route],{maxBuffer:limit});
+          const r=JSON.parse(gh('actions/runs/'+originalRun));
+          assert.equal(r.conclusion,'success');assert.equal(r.event,'push');assert.equal(r.head_branch,'master');assert.equal(r.head_sha,originalRevision);assert.equal(r.path,'.github/workflows/master-build-gate.yml');
+          const list=JSON.parse(gh('actions/runs/'+originalRun+'/artifacts?per_page=50')).artifacts.filter(a=>a.name==='changed-people-chapter-contributions'&&!a.expired);
+          assert.equal(list.length,1);
+          const [asset]=list;assert.equal(asset.workflow_run.head_sha,originalRevision);assert.ok(asset.size_in_bytes>0&&asset.size_in_bytes<5*1024*1024);
+          const z=gh('actions/artifacts/'+asset.id+'/zip');
+          assert.equal(hash(z),asset.digest);assert.equal(z.length,asset.size_in_bytes);
+          const original=execFileSync('python3',['-c',`import io,sys,zipfile
+          with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as archive:
+              members=[r for r in archive.infolist() if r.filename=='qingshigao-141/qualification-and-contribution.json']
+              assert len(members)==1 and members[0].file_size<2000000
+              sys.stdout.buffer.write(archive.read(members[0]))
+          `],{input:z,maxBuffer:2*1024*1024});
+          const qualification=JSON.parse(original);
+          assert.deepEqual(qualification.scope,{book:'qingshigao',chapter:'141'});assert.equal(qualification.people,35);assert.equal(qualification.reviewedCases,35);
+          assert.equal(qualification.dataQualified,true);assert.equal(qualification.ebookContribution.verified,true);
+          assert.equal(qualification.ebookContribution.wholeBookCertified,false);
+          assert.equal(qualification.qualifiedGateEvidence.length,1);assert.equal(qualification.personTargets.length,35);
+          const filePaths={source:'data/qingshigao/141.json',extraction:'data/people/extractions/qingshigao/141.json',editorial:'data/people/editorial-decisions/qingshigao/141.json',dateAudit:'data/people/date-audits/qingshigao/141.json'};
+          for(const [field,f] of Object.entries(filePaths)){
+           const raw=execFileSync('git',['show',current+':'+f],{maxBuffer:3*1024*1024});
+           assert.equal(hash(raw),qualification.inputs[field],field);
+          }
+          for(const f of ['data/people/identity-reviews/qingshigao/141.json',...Object.values(filePaths)]){
+           const raw=execFileSync('git',['show',current+':'+f],{maxBuffer:3*1024*1024});
+           const old=execFileSync('git',['show',originalRevision+':'+f],{maxBuffer:3*1024*1024});
+           assert.ok(raw.equals(old),f);
+          }
+          const required=[
+           'public/data/people/site-status.json',
+           ...[...new Set(qualification.personTargets.map(x=>personPageShardName(x.slug)))].map(n=>'public/data/people/pages/'+n+'.json'),
+          ];
+          const extracted=path.join(folder,'verified-scope');
+          execFileSync('python3',['-c',`import json, pathlib, sys, tarfile
+          base=pathlib.Path(sys.argv[1]); target=pathlib.Path(sys.argv[2])
+          wanted=set(sys.argv[3:]); found=set()
+          with tarfile.open(base,"r|gz") as a:
+              for record in a:
+                  if record.name not in wanted: continue
+                  assert record.name not in found and 0<record.size<25*1024*1024
+                  payload=a.extractfile(record).read(); json.loads(payload)
+                  file=target/record.name; file.parent.mkdir(parents=True,exist_ok=True)
+                  file.write_bytes(payload); found.add(record.name)
+                  if found==wanted: break
+          assert wanted==found,sorted(wanted-found)
+          `,path.join(folder,'verified-pages','website.tar.gz'),extracted,...required]);
+          const rawCurrent=fs.readFileSync(path.join(extracted,required[0])), status=JSON.parse(rawCurrent);
+          const transfer=read(path.join(evidence,'transfer-receipt.json'));
+          assert.equal(hash(rawCurrent),'sha256:'+transfer.checkedStatusSha256);
+          assert.equal(transfer.revision,current);assert.equal(transfer.projection,status.certificate.projection);
+          const baseline=read(path.join(folder,'live-site-status.json'));
+          const gateMap=s=>{
+           assert.equal(s.published,true);assert.equal(s.preview,false);assert.equal(s.certificate.kind,'certified-website-people');
+           const m=new Map(s.certificate.gates.map(g=>[g.book+'/'+g.chapter,g]));assert.equal(m.size,s.certificate.gates.length);return m;
+          };
+          const old=gateMap(baseline), newest=gateMap(status);
+          assert.equal(baseline.certificate.projection,'sha256:f80e466a52a3c4300a9144986e1f78efba50d0f47aaf2c90d95c8174a98721f2');
+          assert.equal(old.size,160);
+          const dropped=[...old.keys()].filter(k=>!newest.has(k)||old.get(k).personCount>0&&newest.get(k).personCount===0);
+          assert.deepEqual(dropped,[]);
+          const changed=[...old.keys()].filter(k=>JSON.stringify(old.get(k))!==JSON.stringify(newest.get(k))).sort();
+          assert.deepEqual(changed,['qingshigao/377','qingshigao/378','qingshigao/391']);
+          for(const k of changed){
+           const {identityReview:before,...b}=old.get(k),{identityReview:after,...a}=newest.get(k);
+           assert.notEqual(before,after);assert.deepEqual(b,a,k);
+          }
+          const added=[...newest.keys()].filter(k=>!old.has(k));
+          assert.deepEqual(added,['qingshigao/141']);
+          assert.equal(status.certificate.inputs,transfer.identityInputs);
+          assert.deepEqual(execFileSync('git',['diff','--name-only',originalRevision,current],{encoding:'utf8'}).trim().split('\n').sort(),['data/people/identity-reviews/qingshigao/377.json','data/people/identity-reviews/qingshigao/378.json','data/people/identity-reviews/qingshigao/391.json']);
+          const web=readChapterWebsiteProof({outputRoot:path.join(extracted,'public'),identityInputs:transfer.identityInputs,
+           gateEvidence:qualification.qualifiedGateEvidence[0],personTargets:qualification.personTargets});
+          assert.equal(web.pages.length,35);assert.equal(web.projection,transfer.projection);
+          const prior={revision:originalRevision,workflowRun:originalRun,artifactId:asset.id,archiveSha256:asset.digest,receiptSha256:hash(original)};
+          const proof={...qualification,websiteContribution:web,protectedContinuity:{revision:current,priorPrivateChapterContribution:prior,
+           protectedArchiveWorkflowRun:transfer.workflowRun,protectedArchiveArtifactId:transfer.artifactId,oldProjection:baseline.certificate.projection,
+           currentProjection:status.certificate.projection,oldGates:old.size,newGates:newest.size,oldPeople:baseline.publication.publishedPeople,currentPeople:status.publication.publishedPeople,
+           changed,added,dropped},checkedAt:new Date().toISOString()};
+          write('qualification-and-contribution.json',proof);
+          write('continuity-proof.json',proof.protectedContinuity);
+          console.log(JSON.stringify({...proof.protectedContinuity,webSeals:web.pages.length}));
+          JS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: qingshigao141-verified-release-continuity
+          path: ${{ runner.temp }}/release-evidence/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 30
