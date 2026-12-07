@@ -119,6 +119,12 @@ that continuation, that is an adapter gap, not permission for a synthetic approv
 
 ## Preserve work with explicit dependency-scoped review
 
+When a retained report contains an unsupported primary witness, native
+reconciliation records the affected case and carries forward the other cases
+that pass current validation. Return the affected case to the independent
+reviewer for correction. The original report remains intact, and publication
+requires complete current coverage and resolution of every applicable hold.
+
 Never overwrite old reports or change their hashes to make them current. Each review
 component needs exact source units/fields, person/claim/mention IDs, date evidence,
 canonical dossier/member versions, approved schema version and actual reviewer
