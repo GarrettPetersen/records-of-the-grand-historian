@@ -1,0 +1,97 @@
+--- a/scripts/plan-people-release-contributions.mjs
++++ b/scripts/plan-people-release-contributions.mjs
+@@ -20,7 +20,9 @@
+   return targets.sort((a, b) => a.file.localeCompare(b.file)).map(({ file, match: [, book, chapter] }) => {
+     const scope = `${book}/${chapter}`;
+     const matchingGates = gates.get(scope);
+-    assert.equal(matchingGates?.length, 1, `Changed identity report requires one certified chapter gate: ${scope}`);
++    const hold = certificate.holds?.find(row => row.book === book && row.chapter === chapter);
++    const reason = hold?.reason ? `; qualification hold: ${JSON.stringify(hold.reason)}` : '';
++    assert.equal(matchingGates?.length, 1, `Changed identity report requires one certified chapter gate: ${scope}${reason}`);
+     const [gate] = matchingGates;
+     assert(Number.isSafeInteger(gate.personCount) && gate.personCount > 0,
+       `Changed identity report requires a nonempty chapter: ${scope}`);
+@@ -29,12 +31,9 @@
+   });
+ }
+ 
+-function main(args) {
+-  const [baseFlag, base, headFlag, head, statusFlag, statusPath] = args;
++export function planCommittedReleaseContributions({ base, head, builtStatus }) {
+   const revision = /^(?!0{40}$)[a-f0-9]{40}$/u;
+-  assert(args.length === 6 && baseFlag === '--base' && revision.test(base) && headFlag === '--head' &&
+-    revision.test(head) && statusFlag === '--status' && statusPath,
+-  'Usage: --base FULL_GIT_SHA --head FULL_GIT_SHA --status BUILT_SITE_STATUS.json');
++  assert(revision.test(base) && revision.test(head), 'Exact release base and head revisions are required');
+   const git = (gitArgs, maxBuffer = 1024 * 1024) => {
+     const result = spawnSync('git', gitArgs, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer });
+     assert(!result.error && result.status === 0,
+@@ -49,9 +48,20 @@
+     assert(Number.isSafeInteger(bytes) && bytes > 0, `Invalid report size: ${file}`);
+     return JSON.parse(git(['cat-file', 'blob', object], bytes));
+   };
+-  const scopes = files.some(file => identityPath.test(file))
+-    ? planReleaseContributions(files, readJson(statusPath), readIdentityReport)
++  return files.some(file => identityPath.test(file))
++    ? planReleaseContributions(files, builtStatus(), readIdentityReport)
+     : [];
++}
++
++function main(args) {
++  const [baseFlag, base, headFlag, head, statusFlag, statusPath] = args;
++  const revision = /^(?!0{40}$)[a-f0-9]{40}$/u;
++  assert(args.length === 6 && baseFlag === '--base' && revision.test(base) && headFlag === '--head' &&
++    revision.test(head) && statusFlag === '--status' && statusPath,
++  'Usage: --base FULL_GIT_SHA --head FULL_GIT_SHA --status BUILT_SITE_STATUS.json');
++  const scopes = planCommittedReleaseContributions({
++    base, head, builtStatus: () => readJson(statusPath),
++  });
+   console.log(JSON.stringify(scopes));
+ }
+ 
+--- a/scripts/test-people-release-contributions.mjs
++++ b/scripts/test-people-release-contributions.mjs
+@@ -27,6 +27,9 @@
+ test('fail for stale identities, missing or duplicate gates, zero-person results and previews', () => {
+   assert.throws(() => plan(files, status([{ ...gates[0], identityReview: 'old' }, gates[1]])), /stale: jinshu\/032/u);
+   assert.throws(() => plan(files, status([gates[1]])), /one certified chapter gate: jinshu\/032/u);
++  const held = status([gates[1]]);
++  held.certificate.holds = [{ book: 'jinshu', chapter: '032', reason: 'Source witness differs from reviewed bytes' }];
++  assert.throws(() => plan(files, held), /jinshu\/032; qualification hold: "Source witness differs from reviewed bytes"/u);
+   assert.throws(() => plan(files, status([...gates, gates[0]])), /one certified chapter gate: jinshu\/032/u);
+   assert.throws(() => plan(files, status([{ ...gates[0], personCount: 0 }, gates[1]])), /nonempty chapter: jinshu\/032/u);
+   assert.throws(() => plan(files, { ...status(), preview: true }), /certified production website build/u);
+--- a/generate-static-pages.js
++++ b/generate-static-pages.js
+@@ -21,6 +21,7 @@
+ import { REPO_ROOT } from './scripts/lib/people-content.mjs';
+ import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
+ import { assertPeopleRenderingInputs } from './scripts/lib/people-certified-site.mjs';
++import { planCommittedReleaseContributions } from './scripts/plan-people-release-contributions.mjs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { defaultStaticGenConcurrency, hardwareConcurrency } from './scripts/build-parallelism.mjs';
+@@ -50,6 +51,13 @@
+   fs.readFileSync(path.join(__dirname, 'ebooks', 'publication-descriptions.json'), 'utf8')
+ );
+ const PEOPLE_SITE = loadPeopleSiteContext({ trackRenderingInputs: true });
++const releaseBase = process.env.PEOPLE_SITE_RELEASE_BASE;
++if (releaseBase) {
++  planCommittedReleaseContributions({
++    base: releaseBase, head: process.env.GITHUB_SHA,
++    builtStatus: () => ({ ...PEOPLE_SITE, published: PEOPLE_SITE.active }),
++  });
++}
+ 
+ function getTableCellEnglish(cell) {
+   if (!cell) return '';
+--- a/.github/workflows/master-build-gate.yml
++++ b/.github/workflows/master-build-gate.yml
+@@ -105,6 +105,7 @@
+       - name: Build and validate the full site
+         env:
+           PEOPLE_SITE_QUALIFICATION_TIMING: '1'
++          PEOPLE_SITE_RELEASE_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+         run: npm run build
+ 
+       - name: Verify changed people chapters using the protected build
