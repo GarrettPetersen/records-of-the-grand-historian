@@ -8,17 +8,24 @@ function nestedReviewedName(name, unit) {
   };
 }
 
-function embeddedMotherReference(person, chapter, localPeople, name, sourceId, unit) {
-  const phrase = `${name}母`;
-  if (!unit.zh.includes(phrase)) return null;
-  const relation = chapter.extraction.claims.find(claim => claim.predicate === 'family-relationship' &&
-    claim.certainty === 'explicit' && claim.evidence.includes(sourceId) && claim.value.relation === 'parent-of' &&
-    claim.value.personId === person.localId && claim.value.subjectRole === 'mother' &&
-    claim.value.objectRole === 'son' && claim.value.kinshipTerm?.zh === phrase);
-  if (!relation) return null;
-  const mother = localPeople.get(relation.subject);
-  return mother?.mentions.some(mention => mention.unit.id === unit.id &&
-    mention.spans.zh.some(span => span.exact === phrase)) ? phrase : null;
+function embeddedTitleKinshipReference(person, chapter, localPeople, title, sourceId, unit) {
+  const patterns = [
+    { phrase: title + '母', relation: 'parent-of', subjectRole: 'mother', objectRole: 'son', reference: 'mother' },
+    { phrase: title + '子', relation: 'child-of', subjectRole: 'son', objectRole: 'father', reference: 'son', parentage: 'biological' },
+  ];
+  for (const { phrase, relation, subjectRole, objectRole, reference, parentage } of patterns) {
+    if (!unit.zh.includes(phrase)) continue;
+    const edge = chapter.extraction.claims.find(claim => claim.predicate === 'family-relationship' &&
+      claim.subject !== person.localId && claim.certainty === 'explicit' && claim.evidence.includes(sourceId) &&
+      claim.value.relation === relation && claim.value.personId === person.localId &&
+      claim.value.subjectRole === subjectRole && claim.value.objectRole === objectRole &&
+      claim.value.kinshipTerm?.zh === phrase && (!parentage || claim.value.parentage === parentage) &&
+      claim.value.negated !== true);
+    const relative = edge && localPeople.get(edge.subject);
+    if (relative?.mentions.some(mention => mention.unit.id === unit.id &&
+      mention.spans.zh.some(span => span.exact === phrase))) return { phrase, reference };
+  }
+  return null;
 }
 
 function embeddedNamedRelativeReference(person, chapter, localPeople, name, sourceId, unit) {
@@ -143,7 +150,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       const embeddedName = names.find(claim => claim.certainty === 'explicit' && claim.value.kind === 'title' &&
         claim.value.zh === witness.quote && claim.evidence.includes(sourceId));
       const embeddedKinship = unit && embeddedName
-        ? embeddedMotherReference(person, chapter, corpus.localPeople, embeddedName.value.zh, sourceId, unit)
+        ? embeddedTitleKinshipReference(person, chapter, corpus.localPeople, embeddedName.value.zh, sourceId, unit)
         : null;
       const embeddedPersonalName = names.find(claim => claim.certainty === 'explicit' &&
         ['personal', 'personal-name'].includes(claim.value.kind) && claim.value.zh === witness.quote && claim.evidence.includes(sourceId));
@@ -179,7 +186,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       const kinship = !autobiography && (inferredKinship || embeddedKinship || namedRelative ||
         (citedNames.length > 0 && citedNames.every(claim => claim.value.kind === 'descriptive-kinship')));
       let inference = 'This person is identified through an independently reviewed collective or kinship reference in this passage.';
-      if (embeddedKinship) inference = 'This person is named within a reference to his mother in this passage.';
+      if (embeddedKinship) inference = 'This person is named within a reference to his ' + embeddedKinship.reference + ' in this passage.';
       else if (namedRelative) inference = `This person is named within a reference to his ${namedRelative.relationship} in this passage.`;
       else if (inferredKinship) inference = 'This unnamed relative is inferred from the kinship described in this passage.';
       else if (edict) inference = 'The source introduces an imperial edict in the preceding passage. The speaker is identified by independently reviewed attribution.';
@@ -189,7 +196,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
         kinds:[kinship ? 'inferred-kinship' : 'reviewed-allusion'],languages:['zh','en'].filter(language => unit[language]?.trim()),
-        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
+        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship?.phrase ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
         ...(embeddedKinship || namedRelative ? { nestedName: nestedReviewedName(
           embeddedKinship ? embeddedName.value : embeddedPersonalName.value, unit) } : {})});
     }

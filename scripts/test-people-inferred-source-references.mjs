@@ -403,3 +403,35 @@ test('Feng Dao’s reviewed first-person witness cites the autobiography without
   author.value.provenance.sourcePersonId = 'jiuwudaishi:126:p001';
   assert.deepEqual(run(),[]);
 });
+
+
+test('a reviewed father title within his son’s linked phrase supplies a separate source reference', () => {
+  const fixture = () => {
+    const f = embeddedTitleFixture();
+    f.source.zh = '孝景帝欲以德侯子續吳。';
+    f.source.en = 'Emperor Jing wished to restore Wu through the son of the Marquis of De.';
+    f.person.claims[0].value = {kind:'title', zh:'德侯', en:'Marquis of De'};
+    f.mother.mentions[0].spans.zh[0].exact = '德侯子';
+    f.relation.value = {relation:'child-of', parentage:'biological', subjectRole:'son', objectRole:'father',
+      personId:f.person.localId, kinshipTerm:{zh:'德侯子'}};
+    f.certificate.retained[0].sourceWitnesses[0].quote = '德侯';
+    return f;
+  };
+  const [current] = fixture().run();
+  assert.deepEqual(current.nestedName, {zh:'德侯', en:'Marquis of De'});
+  assert.equal(current.sourceQuote, '德侯子');
+  assert.match(current.inference, /reference to his son/u);
+  assert.deepEqual(current.mentionRefs, []);
+  for (const change of [
+    f => { f.relation.value.parentage = 'adoptive'; },
+    f => { f.relation.value.negated = true; },
+    f => { f.relation.value.objectRole = 'mother'; },
+    f => { f.relation.evidence = ['fixture:001:s0002']; },
+    f => { f.mother.mentions[0].spans.zh[0].exact = '子'; },
+    f => { f.certificate.retained[0].sourceWitnesses[0].quote = '侯'; },
+  ]) {
+    const candidate = fixture();
+    change(candidate);
+    assert.deepEqual(candidate.run(), []);
+  }
+});
