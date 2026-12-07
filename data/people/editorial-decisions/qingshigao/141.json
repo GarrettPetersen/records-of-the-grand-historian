@@ -1,127 +1,204 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "141",
-  "input": {
-    "chapterFingerprint": "sha256:c25396180e26b3d661d4130c05591c2aaf3b13fa2a516a8fb470282caaa21a3d",
-    "proposalsFingerprint": "sha256:5be68299d73fa92bf14f559aa771b2542048029635544706d17615757e7ded44"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-89d4ed71-543f-4c4a-8e93-0c0ea666823f",
-    "runId": "run-c7069914-c08a-4bc8-a092-92975c68d3a3",
-    "completedAt": "2026-08-12T20:06:48.360Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:141:r0001",
-      "unit": {
-        "id": "s0080",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 13
+      "input": {
+        "chapterFingerprint": "sha256:c25396180e26b3d661d4130c05591c2aaf3b13fa2a516a8fb470282caaa21a3d",
+        "proposalsFingerprint": "sha256:5be68299d73fa92bf14f559aa771b2542048029635544706d17615757e7ded44"
       },
-      "field": "idiomatic",
-      "before": "Xianfeng 4 (1854) Yong Fu's memorial let garrisons sell Ili and Tarbagatai stock locally and buy replacements themselves.",
-      "after": "Xianfeng 4 (1854) Gengfu's memorial let garrisons sell Ili and Tarbagatai stock locally and buy replacements themselves.",
-      "reason": "Chinese 賡福 is Gengfu (賡 = gēng); the idiomatic rendering Yong Fu misreads the surname/given name.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-89d4ed71-543f-4c4a-8e93-0c0ea666823f",
+        "runId": "run-c7069914-c08a-4bc8-a092-92975c68d3a3",
+        "completedAt": "2026-08-12T20:06:48.360Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:141:r0001",
+          "unit": {
+            "id": "s0080",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Xianfeng 4 (1854) Yong Fu's memorial let garrisons sell Ili and Tarbagatai stock locally and buy replacements themselves.",
+          "after": "Xianfeng 4 (1854) Gengfu's memorial let garrisons sell Ili and Tarbagatai stock locally and buy replacements themselves.",
+          "reason": "Chinese 賡福 is Gengfu (賡 = gēng); the idiomatic rendering Yong Fu misreads the surname/given name.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:141:r0002",
+          "unit": {
+            "id": "s0080",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "In the fourth year of Xianfeng, following Yong Fu's request, horses at Ili and Tarbagatai were sold locally at adjusted prices and each garrison ordered to purchase on its own.",
+          "after": "In the fourth year of Xianfeng, following Gengfu's request, horses at Ili and Tarbagatai were sold locally at adjusted prices and each garrison ordered to purchase on its own.",
+          "reason": "Same error as idiomatic: 賡福 should be Gengfu, not Yong Fu.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:141:r0003",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 22
+          },
+          "field": "idiomatic",
+          "before": "Thereafter Setsen Khan banners and others supplied horses and camels for the war effort; soon came donations of 2,100 horses and 1,200 from Xilin Gol—some accepted, some refused.",
+          "after": "Thereafter Sain Noyan banners and others supplied horses and camels for the war effort; soon came donations of 2,100 horses and 1,200 from Xilin Gol—some accepted, some refused.",
+          "reason": "Chinese 三音諾顏 is Sain Noyan (Sain Noyon), not Setsen Khan (車臣); the idiomatic gloss confuses two distinct Khalkha titles.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:141:r0004",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 22
+          },
+          "field": "literal",
+          "before": "From then the Setsen Khan departments and others, for military affairs, supplied horses and camels; soon two thousand one hundred horses were donated, Xilin Gol league one thousand two hundred—some kept, some declined.",
+          "after": "From then the Sain Noyan departments and others, for military affairs, supplied horses and camels; soon two thousand one hundred horses were donated, Xilin Gol league one thousand two hundred—some kept, some declined.",
+          "reason": "Same mistranslation of 三音諾顏 as Setsen Khan instead of Sain Noyan.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:141:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0080 has 用賡福請: 賡 is gēng, so the personal name is Gengfu, not Yong Fu (as if 永福). The proposed idiomatic correctly restores that reading while leaving the rest of the sentence intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0080",
+            "excerpt": "用賡福請"
+          }
+        },
+        {
+          "repairId": "qingshigao:141:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same focus unit 用賡福請 requires Gengfu in the literal field as well; replacing Yong Fu with Gengfu corrects the misreading without altering the surrounding wording.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0080",
+            "excerpt": "用賡福請"
+          }
+        },
+        {
+          "repairId": "qingshigao:141:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0104 names 三音諾顏部, the Sain Noyan (Sain Noyon) Khalkha aimag, not Setsen Khan (車臣). The prior idiomatic confuses two distinct titles; Sain Noyan is the accurate replacement.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "三音諾顏部"
+          }
+        },
+        {
+          "repairId": "qingshigao:141:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal must track the same 三音諾顏部. Replacing Setsen Khan with Sain Noyan restores the correct Khalkha designation named in the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "三音諾顏部"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "qingshigao:141:r0002",
-      "unit": {
-        "id": "s0080",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 13
+      "input": {
+        "chapterFingerprint": "sha256:864e91a9c8e4f7b3fb1907fbcb0a4f6ca10a3133f8a41474ff1c8d474f16154a",
+        "proposalsFingerprint": "sha256:9f98916605fe109777412698a5d0a2b3c16c35fb1a13969f12450643c3da6e21"
       },
-      "field": "literal",
-      "before": "In the fourth year of Xianfeng, following Yong Fu's request, horses at Ili and Tarbagatai were sold locally at adjusted prices and each garrison ordered to purchase on its own.",
-      "after": "In the fourth year of Xianfeng, following Gengfu's request, horses at Ili and Tarbagatai were sold locally at adjusted prices and each garrison ordered to purchase on its own.",
-      "reason": "Same error as idiomatic: 賡福 should be Gengfu, not Yong Fu.",
-      "confidence": "high"
-    },
-    {
-      "id": "qingshigao:141:r0003",
-      "unit": {
-        "id": "s0104",
-        "kind": "paragraph-sentence",
-        "blockIndex": 7,
-        "collection": "sentences",
-        "itemIndex": 22
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "cursor-nov24-native-first-date-w1-r8",
+        "model": null,
+        "agentId": "bc-d24118c6-cdc5-4dfd-b0ff-63ec5f6408e2",
+        "runId": "run-d8a69732-9efe-4726-a515-dc4e0a617a4d",
+        "completedAt": "2026-12-07T00:33:01.166Z"
       },
-      "field": "idiomatic",
-      "before": "Thereafter Setsen Khan banners and others supplied horses and camels for the war effort; soon came donations of 2,100 horses and 1,200 from Xilin Gol—some accepted, some refused.",
-      "after": "Thereafter Sain Noyan banners and others supplied horses and camels for the war effort; soon came donations of 2,100 horses and 1,200 from Xilin Gol—some accepted, some refused.",
-      "reason": "Chinese 三音諾顏 is Sain Noyan (Sain Noyon), not Setsen Khan (車臣); the idiomatic gloss confuses two distinct Khalkha titles.",
-      "confidence": "high"
-    },
-    {
-      "id": "qingshigao:141:r0004",
-      "unit": {
-        "id": "s0104",
-        "kind": "paragraph-sentence",
-        "blockIndex": 7,
-        "collection": "sentences",
-        "itemIndex": 22
-      },
-      "field": "literal",
-      "before": "From then the Setsen Khan departments and others, for military affairs, supplied horses and camels; soon two thousand one hundred horses were donated, Xilin Gol league one thousand two hundred—some kept, some declined.",
-      "after": "From then the Sain Noyan departments and others, for military affairs, supplied horses and camels; soon two thousand one hundred horses were donated, Xilin Gol league one thousand two hundred—some kept, some declined.",
-      "reason": "Same mistranslation of 三音諾顏 as Setsen Khan instead of Sain Noyan.",
-      "confidence": "high"
+      "proposals": [
+        {
+          "id": "qingshigao:141:r0005",
+          "unit": {
+            "id": "s0174",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "idiomatic",
+          "before": "Tongzhi 2 (1863) fixed that private horses seized at Gubeikou in lots over 30 were sent to the capital; smaller lots were rewarded to soldiers—permanent law.",
+          "after": "In Tongzhi 2 (1863), a regulation required private horses seized at Gubeikou to be sent to the capital when they numbered more than thirty. If there were fewer than thirty, the horses were awarded to the soldiers.",
+          "reason": "定…著為令 is reign-dated institutional routing, not a 諭 attributing personal edict authorship to Emperor Tongzhi; “a regulation required” preserves the thirty-head threshold and soldier reward without false personal pairing.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:141:r0006",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "Daoguang 2 (1822) Nayancheng's memorial cut Qinghai Yushu Tibetan tribute by household count at one horse per twenty able-bodied men.",
+          "after": "Daoguang 2 (1822): following Nayancheng's memorial, Qinghai Yushu Tibetan tribes had their annual tribute horses progressively reduced by household registers at one horse per twenty able-bodied men.",
+          "reason": "從那彥成奏 is adoption following a memorial, not “Nayancheng's memorial cut”; 按數遞裁 requires “progressively reduced,” not a single undifferentiated cut.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:141:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 定…著為令 is reign-dated institutional routing; accepted wording avoids attributing a personal 諭 to Emperor Tongzhi.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0174",
+            "excerpt": "同治二年，定古北口盤獲私馬逾三十匹者送京，不及三十匹賞與兵丁，著為令。"
+          }
+        },
+        {
+          "repairId": "qingshigao:141:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "從那彥成奏 requires adoption-following-memorial framing; 按數遞裁 requires progressively reduced, not a single undifferentiated cut.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0096",
+            "excerpt": "道光二年，從那彥成奏，青海屬玉樹番族歲納貢馬，據丁口數，依二十壯丁貢馬一匹例，按數遞裁。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:141:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0080 has 用賡福請: 賡 is gēng, so the personal name is Gengfu, not Yong Fu (as if 永福). The proposed idiomatic correctly restores that reading while leaving the rest of the sentence intact.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0080",
-        "excerpt": "用賡福請"
-      }
-    },
-    {
-      "repairId": "qingshigao:141:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The same focus unit 用賡福請 requires Gengfu in the literal field as well; replacing Yong Fu with Gengfu corrects the misreading without altering the surrounding wording.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0080",
-        "excerpt": "用賡福請"
-      }
-    },
-    {
-      "repairId": "qingshigao:141:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0104 names 三音諾顏部, the Sain Noyan (Sain Noyon) Khalkha aimag, not Setsen Khan (車臣). The prior idiomatic confuses two distinct titles; Sain Noyan is the accurate replacement.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0104",
-        "excerpt": "三音諾顏部"
-      }
-    },
-    {
-      "repairId": "qingshigao:141:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal must track the same 三音諾顏部. Replacing Setsen Khan with Sain Noyan restores the correct Khalkha designation named in the Chinese.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0104",
-        "excerpt": "三音諾顏部"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
