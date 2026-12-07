@@ -356,6 +356,14 @@ assert.deepEqual(fs.readFileSync(path.join(root,'data/people/date-audits/jinshu/
   assert.equal(context.publication.publishedPeople, 2);
   assert.equal(context.globalStats.dateAuditPendingChapters, 65);
   assert.equal(context.certificate.holds.length, 65);
+  assert.deepEqual(context.certificate.holds.find(row => row.book === 'shiji' && row.chapter === '001'),
+    { book: 'shiji', chapter: '001', reason: 'missing-independent-date-audit' });
+  writeAt(staleOutsideAudit, { ...read('data/people/date-audits/jinshu/001.json'), book: 'shiji' });
+  const staleChronology = loadPeopleSiteContext();
+  fs.unlinkSync(path.join(root, staleOutsideAudit));
+  assert.deepEqual(staleChronology.certificate.holds.find(row => row.book === 'shiji' && row.chapter === '001'),
+    { book: 'shiji', chapter: '001', reason: 'independent-date-audit-requires-repair' });
+  assert.deepEqual(staleChronology.certificate.gates, context.certificate.gates);
   assert.deepEqual(context.publication.qualificationWorkload, { scopeChapters: 67, candidateChapters: 2, validatedChapters: 2 });
   assert(!JSON.stringify(context.catalog.people).includes('Outside'));
   assert(context.catalog.people.every(person => person.life.birth.length === 0 && person.references.every(ref => ref.book === 'jinshu')));
