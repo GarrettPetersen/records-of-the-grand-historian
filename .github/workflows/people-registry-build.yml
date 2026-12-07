@@ -1,70 +1,87 @@
-name: Remote people registry
-
+name: Recover four original retained identity plans from the archived registry
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  historical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"revision":"110c2f92a0e7994af8d9218f76c80ccd72b98d5c","registryArtifact":15648215079,"assignments":[{"scope":"liangshu-008","book":"liangshu","chapter":"008","files":{"source-review-packet.json":"4beb3f72d592abc413ac5f405d85f66f504aeb063f90b10cae19123ed2b3110f","transport-packet.json":"3260a2b23b9493b696110dee0a2b5ae3851906c8b6f9202bf55b66be5da1200a"},"plan":"sha256:ddcbb8d406d095b7dcd0924fbc9442ea9ddaf14d6c71c59ce82ac747d90038aa","transportMaxBytes":393216},{"scope":"liaoshi-101","book":"liaoshi","chapter":"101","files":{"source-review-packet.json":"065b23c7bd086ec05fda86acbc77a633b2a031d7407be01949460b12a22171b7","transport-packet.json":"a80355c7debcf79a6cc0bb390cb5848dc0db0e682b53c7fd57e3ed4f504e9f6a"},"plan":"sha256:f8d7f0ef758407f2edc6af2b15f39ffe1ff64d349253a04e76da670fd45da56c","transportMaxBytes":393216},{"scope":"xintangshu-012","book":"xintangshu","chapter":"012","files":{"source-review-packet.json":"ea3c2b851b5dc8f7ee8a5219ab02d85e502b77d8a65b0227e9d98856ef4ab4ff","transport-packet.json":"f5718dc678e4d4fa80469ac02c116c91facb0a2952ede85c6c0a54f375c9a178"},"plan":"sha256:e876c7a2dbaaf718152a263037d164d811adcbb6e7c6242d8f20575550530a06","transportMaxBytes":393216},{"scope":"songshu-096","book":"songshu","chapter":"096","files":{"source-review-packet.json":"b3c150e3fb5bd73fbdf9f493ef897e6eb56578a426ff6a833f67db173654af9a","transport-packet.json":"dd956c096abaa2b9c2789f12fef2bf523ab3c7710f64fbf54720f8f9bf9f6c76"},"plan":"sha256:399514e1976c0a7dc76a27c6cd649ca3830eab5c88fe659459d67e49f46d038b","transportMaxBytes":393216}]}]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      GIT_NO_LAZY_FETCH: '1'
+      SOURCE_REV: ${{ matrix.revision }}
+      ORIGINAL_ASSIGNMENTS: ${{ toJSON(matrix.assignments) }}
+      ORIGINAL_REGISTRY_ARTIFACT: ${{ matrix.registryArtifact }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Recover the original bounded source packet exactly
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REV"
+          test -z "$(git config --get-regexp 'remote\..*\.promisor' || true)"
+          git ls-tree -r -l -z "$SOURCE_REV" >/dev/null
+          parent="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          mkdir -p "$parent"
+          export ORIGINAL_REGISTRY="$parent/$SOURCE_REV"
+          export ORIGINAL_OUT="$RUNNER_TEMP/original-native-evidence"
+          if [ "$ORIGINAL_REGISTRY_ARTIFACT" = "15648215079" ]; then
+            test "$SOURCE_REV" = 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
+            meta=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ORIGINAL_REGISTRY_ARTIFACT")
+            digest=$(jq -er '.digest' <<< "$meta")
+            test "$digest" = sha256:df223628b1bad46e7878dac92275b5e72fd24f3a72f29d0b174b3dd3e3f61fc9
+            jq -e --arg name "people-registry-$SOURCE_REV" '.name==$name and .expired==false and .workflow_run.id==45331566653 and .workflow_run.head_sha=="72f3d830f4e8a08031ae259f08c4a5df999e5ff0"' <<< "$meta" >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/45331566653" | jq -e '.conclusion=="success" and .head_sha=="72f3d830f4e8a08031ae259f08c4a5df999e5ff0"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ORIGINAL_REGISTRY_ARTIFACT/zip" > "$RUNNER_TEMP/registry.zip"
+            printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/registry.zip" | sha256sum -c -
+            dir="$RUNNER_TEMP/expected-registry"
+            mkdir "$dir"
+            for file in manifest.json registry.tar.gz SHA256SUMS; do unzip -p "$RUNNER_TEMP/registry.zip" "$file" > "$dir/$file"; done
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            tar -xzf "$dir/registry.tar.gz" -C "$parent" --no-same-owner --no-same-permissions
+            cmp "$dir/manifest.json" "$ORIGINAL_REGISTRY/manifest.json"
+          else
+            test "$ORIGINAL_REGISTRY_ARTIFACT" = "0"
+            node scripts/people-identity-registry-worker.mjs --out "$ORIGINAL_REGISTRY" --revision "$SOURCE_REV"
+          fi
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          fs.mkdirSync(process.env.ORIGINAL_OUT);
+          const notes=[];
+          for(const a of JSON.parse(process.env.ORIGINAL_ASSIGNMENTS)){
+            const dir=process.env.ORIGINAL_OUT+'/'+a.scope;
+            const options={book:a.book,chapter:a.chapter,registry:process.env.ORIGINAL_REGISTRY,sourceRevision:process.env.SOURCE_REV,transportMaxBytes:a.transportMaxBytes};
+            const prepared=await buildChapterIdentityReviewPacket(options);
+            writePreparedIdentityReviewArtifacts(dir,prepared);
+            for(const [file,sha] of Object.entries(a.files))assert.equal(createHash('sha256').update(fs.readFileSync(dir+'/'+file)).digest('hex'),sha,a.scope+'/'+file);
+            assert.equal(prepared.plan.fingerprint,a.plan);
+            notes.push({scope:a.scope,plan:a.plan,cases:prepared.plan.cases.length,files:a.files});
+          }
+          fs.writeFileSync(process.env.ORIGINAL_OUT+'/recovered-original-plans.json',JSON.stringify(notes,null,2)+'\n');
+          console.log(JSON.stringify(notes));
+          NATIVE
+          cd "$ORIGINAL_OUT"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: four-retained-original-native-dossier-review-evidence
+          path: ${{ runner.temp }}/original-native-evidence/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
