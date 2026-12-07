@@ -50,7 +50,7 @@ const site = {
     { book: 'shiji', chapter: '002', personCount: 0 },
   ] },
 };
-context.testApi.renderPublishedGlossary(site);
+const publishedScopes = context.testApi.renderPublishedGlossary(site);
 const publishedMetrics = elements.get('published-glossary-metrics').children;
 assert.deepEqual(publishedMetrics.map(metric => metric.children.slice(0, 2).map(child => child.textContent)), [
   ['Chapters with people', '1'], ['Zero-person reviews', '1'], ['Person pages', '4'],
@@ -71,6 +71,21 @@ const book = context.testApi.createBookSection('fixture', {
 assert.match(book.children[1].children[0].children[1].textContent, /preliminary checks passed/);
 assert.match(book.children[2].children[0].title, /completion unverified/);
 assert.match(book.children[2].children[0].title, /Attestations:/);
+const state = { glossaryState: 'current', state: 'current', dateAudit: { status: 'audited' } };
+const published = context.testApi.createBookSection('shiji', {
+  name: 'Shiji',
+  chapters: ['001', '002', '003'].map(chapter => ({ chapter, peopleGlossary: state })),
+}, publishedScopes);
+const [live, zeroPerson, preliminary] = published.children[2].children;
+assert.equal(live.className, 'chapter-progress-square published');
+assert.match(live.title, /Published glossary · 4 people/);
+assert.doesNotMatch(live.title, /completion unverified/);
+assert.equal(zeroPerson.className, 'chapter-progress-square zero-person');
+assert.match(zeroPerson.title, /Reviewed, no named people/);
+assert.equal(preliminary.className, 'chapter-progress-square current');
+assert.match(preliminary.title, /completion unverified/);
+assert.match(published.children[1].children[0].children[1].textContent, /1 with a published glossary/);
+assert.match(published.children[1].children[1].children[1].textContent, /1 reviewed without named people/);
 assert.doesNotMatch(book.children[2].children[0].title, /Dated attestations/);
 assert.equal(metrics[4].children[0].textContent, 'No accepted extraction');
 assert.match(metrics[6].children[2].textContent, /attestations recorded/);

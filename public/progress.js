@@ -102,14 +102,14 @@ function renderPublishedGlossary(status) {
     for (const field of ['sourceChapters', 'publishedChapters', 'publishedNonemptyChapters', 'zeroPersonReviews', 'publishedPeople']) {
         requireCondition(Number.isInteger(publication[field]) && publication[field] >= 0, `invalid publication ${field}`);
     }
-    const scopes = new Set();
+    const scopes = new Map();
     let nonempty = 0;
     for (const gate of certificate.gates) {
         requireCondition(/^[a-z0-9_-]+$/.test(gate?.book ?? '') && /^\d{3}$/.test(gate.chapter ?? '') &&
             Number.isInteger(gate.personCount) && gate.personCount >= 0, 'invalid published chapter gate');
         const scope = `${gate.book}/${gate.chapter}`;
         requireCondition(!scopes.has(scope), `duplicate published chapter gate ${scope}`);
-        scopes.add(scope);
+        scopes.set(scope, gate.personCount);
         if (gate.personCount > 0) nonempty += 1;
     }
     requireCondition(nonempty > 0 && publication.sourceChapters >= scopes.size && publication.publishedChapters === scopes.size &&
@@ -125,14 +125,16 @@ function renderPublishedGlossary(status) {
         metric('Person pages', publication.publishedPeople)
     );
     document.getElementById('published-glossary-status').textContent = '';
+    return scopes;
 }
 
 async function loadPublishedGlossary() {
     try {
-        renderPublishedGlossary(await loadJson('data/people/site-status.json'));
+        return renderPublishedGlossary(await loadJson('data/people/site-status.json'));
     } catch (error) {
         console.error(error);
         document.getElementById('published-glossary-status').textContent = 'Published glossary counts could not be verified.';
+        return null;
     }
 }
 
@@ -229,10 +231,12 @@ function chapterTitle(chapter) {
     return chapter.title?.en || chapter.title?.zh || `Chapter ${chapter.chapter}`;
 }
 
-function chapterTooltip(chapter, people) {
+function chapterTooltip(chapter, people, publishedPeople) {
+    const glossary = publishedPeople === undefined ? STATE_LABELS[people.glossaryState] :
+        publishedPeople === 0 ? 'Reviewed, no named people' : `Published glossary · ${formatInteger(publishedPeople)} people`;
     const lines = [
         `${chapter.chapter}: ${chapterTitle(chapter)}`,
-        `Glossary: ${STATE_LABELS[people.glossaryState]}`,
+        `Glossary: ${glossary}`,
         `Date audit: ${people.dateAudit.status}`
     ];
     if (people.state !== 'missing') {
@@ -276,7 +280,7 @@ function statItem(state, text) {
     return item;
 }
 
-function createBookSection(bookId, book) {
+function createBookSection(bookId, book, publishedScopes = null) {
     requireCondition(Array.isArray(book.chapters), `${bookId} has no chapter list`);
     const stats = bookStats(book);
     const percent = stats.total > 0 ? (stats.current / stats.total) * 100 : 0;
@@ -301,6 +305,15 @@ function createBookSection(bookId, book) {
 
     const statsRow = document.createElement('div');
     statsRow.className = 'book-progress-stats';
+    if (publishedScopes) {
+        const publishedCounts = book.chapters.map(chapter => publishedScopes.get(`${bookId}/${chapter.chapter}`));
+        const published = publishedCounts.filter(count => count > 0).length;
+        const zero = publishedCounts.filter(count => count === 0).length;
+        statsRow.append(
+            statItem('published', `${formatInteger(published)} with a published glossary`),
+            statItem('zero-person', `${formatInteger(zero)} reviewed without named people`)
+        );
+    }
     statsRow.append(
         statItem('current', `${formatInteger(stats.current)} preliminary checks passed`),
         statItem('date-review', `${formatInteger(stats['date-review'])} date review`),
@@ -317,9 +330,12 @@ function createBookSection(bookId, book) {
     grid.className = 'chapter-progress-grid';
     for (const chapter of book.chapters) {
         const people = chapter.peopleGlossary;
-        const tooltip = chapterTooltip(chapter, people);
+        const publishedPeople = publishedScopes?.get(`${bookId}/${chapter.chapter}`);
+        const tooltip = chapterTooltip(chapter, people, publishedPeople);
+        const state = publishedPeople === undefined ? people.glossaryState :
+            publishedPeople === 0 ? 'zero-person' : 'published';
         const square = document.createElement('a');
-        square.className = `chapter-progress-square ${people.glossaryState}`;
+        square.className = `chapter-progress-square ${state}`;
         square.href = `${bookId}/${chapter.chapter}.html`;
         square.dataset.tooltip = tooltip;
         square.title = tooltip.replaceAll('\n', ' | ');
@@ -331,14 +347,14 @@ function createBookSection(bookId, book) {
     return section;
 }
 
-function appendBookGroup(container, heading, bookIds, books) {
+function appendBookGroup(container, heading, bookIds, books, publishedScopes) {
     const groupHeading = document.createElement('h3');
     groupHeading.className = 'progress-group-heading';
     groupHeading.textContent = heading;
     container.append(groupHeading);
     for (const bookId of bookIds) {
         requireCondition(books.has(bookId), `missing progress chunk for ${bookId}`);
-        container.append(createBookSection(bookId, books.get(bookId)));
+        container.append(createBookSection(bookId, books.get(bookId), publishedScopes));
     }
 }
 
@@ -346,7 +362,7 @@ async function init() {
     const loading = document.getElementById('loading');
     const progressContent = document.getElementById('progress-content');
     const loadingStatus = document.getElementById('books-loading-status');
-    loadPublishedGlossary();
+    const publishedGlossary = loadPublishedGlossary();
     try {
         const index = await loadJson('data/progress.json');
         requireCondition(index.chunked === true && index.bookChunks, 'progress index is not chunked');
@@ -369,8 +385,9 @@ async function init() {
 
         const books = new Map(entries);
         const container = document.getElementById('books-container');
-        appendBookGroup(container, 'Twenty-Four Histories', CHRONOLOGICAL_ORDER, books);
-        appendBookGroup(container, 'Other Works', OTHER_WORKS_ORDER, books);
+        const publishedScopes = await publishedGlossary;
+        appendBookGroup(container, 'Twenty-Four Histories', CHRONOLOGICAL_ORDER, books, publishedScopes);
+        appendBookGroup(container, 'Other Works', OTHER_WORKS_ORDER, books, publishedScopes);
         loadingStatus.textContent = '';
 
         const updated = new Date(index.generatedAt);

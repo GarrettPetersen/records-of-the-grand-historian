@@ -26,7 +26,13 @@ the complete chapter is ready: source/translation corrections, every person and
 mention, names, relationships, supported chronology, canonical memberships and explicit
 uncertainty. No separate extraction, editorial, date-repair or identity-author agents.
 
-The owner records findings and corrections through bounded tool calls. The host
+The owner records findings and corrections through bounded tool calls. When several
+exact before values are needed from one draft, send their JSON paths in one
+`chapter_read` call with `pointers`. The result gives each value from the same
+revision, up to 16 paths and 16,000 bytes in total. Use the paged `pointer`
+read for a larger value and the metadata-only read for an array length.
+
+The host
 assembles one coherent candidate and gives deterministic schema, coverage, date and
 reference errors back to that owner. IDs, paths, hashes, native report wrappers and
 checklist inventories are mechanical host work, not another model assignment.
@@ -78,6 +84,27 @@ After current independent approval and deterministic checks, the host publishes 
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
 Completion means a verified released chapter, not a draft or a successful tool call.
+
+### Check product curation before the full build
+
+Once the independent identity proof is staged, run the bounded product curation
+preflight on the exact candidate revision and planned chapter scopes. It checks
+the website and each chapter’s private ebook projection using their separate
+display rules. Supply the current published `site-status.json` for website
+evidence already qualified in other chapters. Run the normal host resource guard
+first. Save the status input with the release receipt.
+
+```sh
+node scripts/check-people-product-curation.mjs \
+  --revision EXACT_CANDIDATE_SHA --published-baseline SITE_STATUS.json \
+  --scope suishu:052
+```
+
+Use one `--scope` per chapter in the planned batch. Resolve unsupported overrides
+before a full build, preserving existing URL slugs and source and review records.
+A clean preflight counts as a display check on the planned identity coverage.
+The compiler and protected release checks still verify canonical membership,
+retired IDs, source, date and identity authority, and the actual rendered output.
 
 ### Check hosted preflight changes
 
