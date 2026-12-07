@@ -1,0 +1,73 @@
+{
+  "observation": "Provider trace user turns match host routing seals for both single-case follow-ups. Trace includes Git-related calls. Recorded token delivery and context lifetime are not recoverable from the visible trace. Host packet sizes are separate artifact observations.",
+  "conclusion": "Initial prompt was already small. Evaluate new repo-free reviewer conversation started with the exact unresolved case and paged lookup, compared with resuming a retained reviewer. The evidence does not attribute cache reads to a particular file or determine subscription allowance.",
+  "perScope": {
+    "liangshu-008": {"visibleToolCalls":8,"promptBytes":4269,"hostSourcePacketBytes":1132573,"providerInputTokens":67613,"providerCacheReadTokens":401792},
+    "songshu-096": {"visibleToolCalls":5,"promptBytes":3621,"hostSourcePacketBytes":872624,"providerInputTokens":121861,"providerCacheReadTokens":361472}
+  },
+  "providerTraceSummaries": [
+    {
+      "scope": "liangshu-008",
+      "run": "run-385c6fb2-022b-47c0-95be-6d14652e1f74",
+      "observedTraceSha256": "d8ac1eb6be4144511c1133ebe116e0c1e2fef13d6a60fb9ad54da544c4973539",
+      "traceBytes": 19577,
+      "promptBytes": 4269,
+      "focusedCases": 1,
+      "offeredCitationCount": 5,
+      "hostArtifacts": [
+        {"name":"part-1-prompt.txt","bytes":4270},
+        {"name":"part-1-native-transport.json","bytes":88874},
+        {"name":"part-1-routing.json","bytes":4783},
+        {"name":"pending-native-source-packet.json","bytes":1132573}
+      ],
+      "steps": [
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":951,"referencedFiles":[],"commandClass":[]},
+        {"type":"assistantMessage","fields":["type","message"],"traceBytes":168,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":921,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":400,"referencedFiles":[],"commandClass":["git"]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":2487,"referencedFiles":[],"commandClass":[]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":721,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":2093,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":556,"referencedFiles":[],"commandClass":[]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":570,"referencedFiles":[],"commandClass":[]},
+        {"type":"assistantMessage","fields":["type","message"],"traceBytes":148,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":2257,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":719,"referencedFiles":[],"commandClass":["node"]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":136,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":851,"referencedFiles":[],"commandClass":["cat","git"]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":130,"referencedFiles":[],"commandClass":[]},
+        {"type":"assistantMessage","fields":["type","message"],"traceBytes":1819,"referencedFiles":[],"commandClass":[]}
+      ],
+      "usage": {"inputTokens":67613,"outputTokens":2975,"cacheWriteTokens":0,"cacheReadTokens":401792,"totalTokens":472380}
+    },
+    {
+      "scope": "songshu-096",
+      "run": "run-187c84d6-191b-4449-bfe2-0c1c988f1eba",
+      "observedTraceSha256": "4692b5b20f306223a8e787f4bb2e7e5949ec1797a6dd9bf66b169d44597c7908",
+      "traceBytes": 15473,
+      "promptBytes": 3621,
+      "focusedCases": 1,
+      "offeredCitationCount": 3,
+      "hostArtifacts": [
+        {"name":"part-1-prompt.txt","bytes":3622},
+        {"name":"part-1-native-transport.json","bytes":56739},
+        {"name":"part-1-routing.json","bytes":3745},
+        {"name":"pending-native-source-packet.json","bytes":872624}
+      ],
+      "steps": [
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":1201,"referencedFiles":[],"commandClass":[]},
+        {"type":"assistantMessage","fields":["type","message"],"traceBytes":183,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":2790,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":644,"referencedFiles":[],"commandClass":["git"]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":556,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":936,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":2057,"referencedFiles":[],"commandClass":[]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":413,"referencedFiles":[],"commandClass":[]},
+        {"type":"toolCall","fields":["type","message"],"traceBytes":1008,"referencedFiles":[],"commandClass":["cat","git"]},
+        {"type":"thinkingMessage","fields":["type","message"],"traceBytes":124,"referencedFiles":[],"commandClass":[]},
+        {"type":"assistantMessage","fields":["type","message"],"traceBytes":1644,"referencedFiles":[],"commandClass":[]}
+      ],
+      "usage": {"inputTokens":121861,"outputTokens":2356,"cacheWriteTokens":0,"cacheReadTokens":361472,"totalTokens":485689}
+    }
+  ]
+}
