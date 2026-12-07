@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto';
+import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
 import assert from 'node:assert/strict';
 import { createPeopleCorpusReader, loadValidatedPeopleCorpusOnDemand } from './lib/people-corpus-reader.mjs';
 import { identityInputSeal, peopleDigest } from './lib/people-identity-seal.mjs';
@@ -1035,14 +1036,8 @@ export function projectPeopleProduct(corpus, globalCatalog, roleLabels, override
     if (overrideEntries.length > 1) throw new Error(`Multiple scoped curation overrides for ${id}`);
     const override = overrideEntries.length ? structuredClone(overrides[overrideEntries[0]]) : {};
     const members = localPeople.map(localId => corpus.localPeople.get(localId));
-    if (override.preferredDescription && !members.some(member => member.descriptorSuggestion === override.preferredDescription)) {
-      throw new Error(`Preferred description for ${id} lacks scoped source support`);
-    }
-    if (override.preferredName && !members.flatMap(member => member.claims).some(claim =>
-      claim.predicate === 'name' && ['en', 'zh', 'pinyin'].every(key =>
-        !override.preferredName[key] || claim.value?.[key] === override.preferredName[key]))) {
-      throw new Error(`Preferred name for ${id} lacks scoped source support`);
-    }
+    const overrideErrors = scopedProductOverrideErrors(id, members, override);
+    if (overrideErrors.length) throw new Error(overrideErrors.join('\n'));
     const person = canonicalRecord(cluster, members, localMap, roleLabels, new Set(),
       globalCatalog.currentPromptVersion, override);
     const inferred = reviewedInferredSourceReferences(members, corpus, id, identityCertificates);

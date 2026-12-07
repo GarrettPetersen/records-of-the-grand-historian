@@ -79,6 +79,27 @@ chapter, canonical records, backlinks/search and ebook eligibility through norma
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
 Completion means a verified released chapter, not a draft or a successful tool call.
 
+### Check product curation before the full build
+
+Once the independent identity proof is staged, run the bounded product curation
+preflight on the exact candidate revision and planned chapter scopes. It checks
+the website and each chapter’s private ebook projection using their separate
+display rules. Supply the current published `site-status.json` for website
+evidence already qualified in other chapters. Run the normal host resource guard
+first. Save the status input with the release receipt.
+
+```sh
+node scripts/check-people-product-curation.mjs \
+  --revision EXACT_CANDIDATE_SHA --published-baseline SITE_STATUS.json \
+  --scope suishu:052
+```
+
+Use one `--scope` per chapter in the planned batch. Resolve unsupported overrides
+before a full build, preserving existing URL slugs and source and review records.
+A clean preflight counts as a display check on the planned identity coverage.
+The compiler and protected release checks still verify canonical membership,
+retired IDs, source, date and identity authority, and the actual rendered output.
+
 ### Check hosted preflight changes
 
 Use Node 22.13 or later in the Node 22 release line, or Node 24 or later. Install
