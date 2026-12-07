@@ -1,0 +1,30 @@
+name: Audit the retained chronology frontier
+on:
+  push:
+    branches: [codex/people-chronology-frontier-audit-20261207]
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data
+            research/people
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci --no-audit --no-fund
+      - name: Apply exact protected chronology checks
+        run: node scripts/audit-people-chronology-frontier.mjs research/people/chronology-frontier-audit-input.json "$RUNNER_TEMP/frontier.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retained-chronology-frontier-audit
+          path: ${{ runner.temp }}/frontier.json
+          if-no-files-found: error
+          retention-days: 14
