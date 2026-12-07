@@ -1,70 +1,93 @@
-name: Remote people registry
-
+name: Verify Jinshi 131 and collateral proofs protected archive continuity
 on:
   workflow_dispatch:
-
+    inputs:
+      master_build_run:
+        description: Successful protected master push
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  continuity:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      MASTER_RUN: ${{ inputs.master_build_run }}
+      RELEASE_SHA: 4c9eed6ff85ad1e383bbdedcb2d5227325c48b42
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify exact protected master archive and published scope continuity
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$RELEASE_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/people-registry-build.yml'
+          mkdir "$RUNNER_TEMP/evidence"
+          curl --fail --silent --show-error --proto '=https' --max-time 30 -H 'Cache-Control: no-cache' \
+            "https://24histories.com/data/people/site-status.json?jinshi131-continuity=$RELEASE_SHA" > "$RUNNER_TEMP/live-status.json"
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$RELEASE_SHA" \
+            --workflow-run "$MASTER_RUN" --out "$RUNNER_TEMP/verified-pages" > "$RUNNER_TEMP/evidence/transfer-receipt.json"
+          python3 - <<'B87_VERIFY'
+          import hashlib, json, os, pathlib, tarfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          evidence = root / "evidence"
+          revision = os.environ["RELEASE_SHA"]
+          transfer = json.loads((evidence / "transfer-receipt.json").read_bytes())
+          assert transfer["verified"] and transfer["revision"] == revision
+          assert transfer["workflowRun"] == int(os.environ["MASTER_RUN"])
+          before = json.loads((root / "live-status.json").read_bytes())
+          with tarfile.open(root / "verified-pages/website.tar.gz", "r|gz") as tar:
+              for entry in tar:
+                  if entry.name == "public/data/people/site-status.json":
+                      assert entry.isfile() and 0 < entry.size < 2 * 1024 * 1024
+                      raw = tar.extractfile(entry).read()
+                      break
+              else:
+                  raise AssertionError("Verified archive lacks the certified site status")
+          assert hashlib.sha256(raw).hexdigest() == transfer["checkedStatusSha256"]
+          after = json.loads(raw)
+          def gates(s):
+              assert s["published"] is True and s["preview"] is False
+              assert s["certificate"]["kind"] == "certified-website-people"
+              assert s["publication"]["mode"] == "certified-scope"
+              values = s["certificate"]["gates"]
+              out = {f'{g["book"]}/{g["chapter"]}': g for g in values}
+              assert len(out) == len(values) == s["publication"]["qualifiedChapters"]
+              return out
+          old, new = gates(before), gates(after)
+          assert before["certificate"]["projection"] == "sha256:40e6302dcba6fb1a60a135ddb3fc1c94dba7836746c45fbe0f65259b6b469a8c"
+          assert len(old) == 166
+          assert after["certificate"]["projection"] == transfer["projection"]
+          assert after["certificate"]["inputs"] == transfer["identityInputs"]
+          dropped = {k for k in old if k not in new or old[k]["personCount"] and not new[k]["personCount"]}
+          assert not dropped, sorted(dropped)
+          added = set(new) - set(old)
+          assert added == {"jinshi/131"}, sorted(added)
+          assert new["jinshi/131"]["personCount"] == 59
+          changed = {k for k in old if old[k] != new[k]}
+          assert changed == {"jiuwudaishi/050","jiuwudaishi/060"}, sorted(changed)
+          for key in changed:
+              a, b = old[key], new[key]
+              assert a["identityReview"] != b["identityReview"]
+              assert {k:v for k,v in a.items() if k != "identityReview"} == {k:v for k,v in b.items() if k != "identityReview"}, key
+          expected = json.loads('{"jinshi/131":{"book":"jinshi","chapter":"131","personCount":59,"inputFingerprint":"sha256:91228d302872e0a51e2f76bc24682bebcf6f2b32a7dddd766d6b682ce93a2931","inputUnitCount":177,"extraction":"sha256:478f8ccf6dc26cc3a8129427af584691922575b970989c2074dafbea67681ef2","source":"sha256:4a1edd801aec42f1c1b151a1dabca0719dfd750df6f4363734ff0ce76043b1cc","editorial":"sha256:85617eff73d8511e360a738f7e1576aaba24fd7d2eef6e5a464b808aaa41b248","dateAudit":"sha256:b16df5661c744fecf7a97705081ab5e17293fe769926d973d26f1c93af6c8f5e","identityReview":"sha256:18f9eba25be22381c506811a8ec30b208a72d241e89eefe25bc9323b16249f88"},"jiuwudaishi/050":{"book":"jiuwudaishi","chapter":"050","personCount":71,"inputFingerprint":"sha256:b46a28490d5b0cb789ca8c1dc71d1001bb5a7fa5b49f34651070f17cc00cc01b","inputUnitCount":123,"extraction":"sha256:0c850332bcbc19801cd122bdae27c936a956c29c8f4d507488cebe0bcb68d8e0","source":"sha256:74355bd20c95554a8fb1cec197337b47254c6aed41e930d10688500d1ad5a92a","editorial":"sha256:c6d78791fdde1f086f8a906e08c1cfe8d146aa892e055f02f876ea206e7f7feb","dateAudit":"sha256:16e09e9d7149cb74bc2c9e308ded70b10fe924e9749d0dcb59d450f6cbcd240f","identityReview":"sha256:71b958dedb964a6e1dcdf0f78d0dedfd96afe17b5e5b04129566daa42a3cec87"},"jiuwudaishi/060":{"book":"jiuwudaishi","chapter":"060","personCount":114,"inputFingerprint":"sha256:c7b636d2c12556315b31c93eff04c0f0d677f4430cf54d8a519a502b32bdc76d","inputUnitCount":236,"extraction":"sha256:dfcabfc642d42c24a2ea9ba3ee8857c7ffed7eb07fb96dacbe2456f8515a0e24","source":"sha256:aa4696cd63186cb3ca765e01281e5d785288ddadc520d82295bfa09ef84f3008","editorial":"sha256:37be269436f96f341261815a4b55c48083357ca1d184cc04206aedce8aa066e2","dateAudit":"sha256:f090672ee315956d5488484253a3b550a15b77cc8e8ab3ec9ede899c89a88668","identityReview":"sha256:742318b1c21b55a97bb13d91e86f240a0ea1d713a57e8095851336b39507026c"}}')
+          assert all(new[key] == gate for key, gate in expected.items()), "Archive gate differs from its authenticated master contribution"
+          proof = {"revision": revision, "workflowRun": transfer["workflowRun"], "artifactId": transfer["artifactId"],
+                   "oldProjection": before["certificate"]["projection"], "projection": after["certificate"]["projection"],
+                   "oldGateCount": len(old), "newGateCount": len(new), "added": sorted(added), "changed": sorted(changed), "dropped": [],
+                   "sitePeople": after["publication"]["publishedPeople"], "gate": new["jinshi/131"]}
+          (evidence / "continuity-proof.json").write_text(json.dumps(proof, indent=2) + "\n")
+          print(json.dumps(proof))
+          B87_VERIFY
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshi131-protected-pages-continuity
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 30
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
