@@ -1,44 +1,52 @@
 diff --git a/scripts/lib/people-identity-ordinal-proof.mjs b/scripts/lib/people-identity-ordinal-proof.mjs
 new file mode 100644
-index 000000000000..3713a643eb1b
+index 000000000000..6b4159138fcf
 --- /dev/null
 +++ b/scripts/lib/people-identity-ordinal-proof.mjs
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,94 @@
 +import assert from 'node:assert/strict';
 +import { peopleDigest } from './people-identity-seal.mjs';
 +
-+function claimAdapter(before, after) {
-+  assert.equal(after.claims.length, before.claims.length, `Changed claim count for ${before.localId}`);
-+  const originalIds = new Set();
-+  const currentToOriginal = new Map();
-+  const prefix = before.localId.split(':').slice(0, 2).join(':');
++function restoreClaimOrdinals(contract, pairs) {
++  const prefix = contract.localId.split(':').slice(0, 2).join(':');
 +  const isOrdinal = id => typeof id === 'string' && id.startsWith(`${prefix}:`) &&
 +    /^c\d{4,}$/u.test(id.slice(prefix.length + 1));
-+  const restoredClaims = after.claims.map((current, i) => {
-+    const original = before.claims[i];
-+    assert(!originalIds.has(original.id) && !currentToOriginal.has(current.id),
-+      `Duplicate claim ID for ${before.localId}`);
-+    if (original.id !== current.id) {
-+      assert(isOrdinal(original.id) && isOrdinal(current.id), `Changed non-ordinal claim ID for ${before.localId}`);
-+    }
-+    originalIds.add(original.id);
-+    currentToOriginal.set(current.id, original.id);
-+    return { ...current, id: original.id };
-+  });
-+  const restoredNames = after.names.map(name => ({
++  const currentIds = new Set(contract.claims.map(claim => claim.id));
++  assert.equal(currentIds.size, contract.claims.length, `Duplicate current claim ID for ${contract.localId}`);
++  assert(Array.isArray(pairs) && pairs.length > 0, `Missing ordinal mappings for ${contract.localId}`);
++  const mapping = new Map();
++  for (const { current, original } of pairs) {
++    assert(isOrdinal(current) && isOrdinal(original) && current !== original,
++      `Changed non-ordinal claim ID for ${contract.localId}`);
++    assert(currentIds.has(current) && !mapping.has(current), `Missing or duplicate ordinal mapping for ${contract.localId}`);
++    mapping.set(current, original);
++  }
++  const claims = contract.claims.map(claim => ({ ...claim, id: mapping.get(claim.id) ?? claim.id }));
++  assert.equal(new Set(claims.map(claim => claim.id)).size, claims.length,
++    `Duplicate restored claim ID for ${contract.localId}`);
++  const names = contract.names.map(name => ({
 +    ...name,
 +    sources: name.sources.map(id => {
-+      assert(id === 'preferred' || currentToOriginal.has(id), `Unknown name source ${id} for ${before.localId}`);
-+      return currentToOriginal.get(id) ?? id;
++      assert(id === 'preferred' || currentIds.has(id), `Unknown name source ${id} for ${contract.localId}`);
++      return mapping.get(id) ?? id;
 +    }).sort(),
 +  }));
-+  assert.deepEqual({ ...after, names: restoredNames, claims: restoredClaims }, before,
-+    `Changed claim or name evidence for ${before.localId}`);
-+  return [...currentToOriginal].filter(([current, original]) => current !== original)
-+    .map(([current, original]) => ({ current, original }));
++  return { ...contract, names, claims };
 +}
 +
-+export function proveDossierClaimOrdinals(beforeCase, afterCase, beforeContracts, afterContracts) {
++function claimAdapter(before, after) {
++  assert.equal(after.claims.length, before.claims.length, `Changed claim count for ${before.localId}`);
++  const pairs = after.claims.flatMap(({ id: current }, i) => {
++    const original = before.claims[i].id;
++    return current === original ? [] : [{ current, original }];
++  });
++  assert(pairs.length, `Changed claim or name evidence for ${before.localId}`);
++  assert.deepEqual(restoreClaimOrdinals(after, pairs), before,
++    `Changed claim or name evidence for ${before.localId}`);
++  return pairs;
++}
++
++export function replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters) {
 +  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval, ...historicalCase } = beforeCase;
 +  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval, ...currentCase } = afterCase;
 +  assert.deepEqual(currentCase, historicalCase, 'Changed case, local evidence, proposal or candidate dossier window');
@@ -62,30 +70,43 @@ index 000000000000..3713a643eb1b
 +      return [id, versions.get(id)];
 +    })), 'Target member version did not reproduce');
 +  };
-+  verify(beforeCase, beforeContracts);
 +  verify(afterCase, afterContracts);
 +
-+  const adapters = beforeContracts.flatMap((before, i) => {
-+    if (peopleDigest(before) === peopleDigest(afterContracts[i])) return [];
-+    const pairs = claimAdapter(before, afterContracts[i]);
-+    return [{ localId: before.localId, pairs }];
-+  });
++  const mapping = new Map();
++  for (const { localId, pairs } of adapters) {
++    assert(members.includes(localId) && !mapping.has(localId), `Unknown or duplicate mapped member ${localId}`);
++    mapping.set(localId, pairs);
++  }
 +  assert(adapters.length > 0 && historicalVersion !== currentVersion, 'No dossier claim ordinal drift to prove');
++  const historicalContracts = afterContracts.map(contract => mapping.has(contract.localId)
++    ? restoreClaimOrdinals(contract, mapping.get(contract.localId)) : contract);
++  verify(beforeCase, historicalContracts);
 +  // Even with identical candidate windows, posting inventory can change. Surface
 +  // that separately. This proof grants no authority to reuse either review.
 +  const retrievalChanged = peopleDigest(historicalRetrieval) !== peopleDigest(currentRetrieval);
 +  return { caseId: beforeCase.id, canonicalPersonId, historicalVersion, currentVersion,
 +    members: members.length, adapters, retrievalChanged, grantsReviewReuse: false };
 +}
++
++export function proveDossierClaimOrdinals(beforeCase, afterCase, beforeContracts, afterContracts) {
++  assert.deepEqual(beforeContracts.map(contract => contract.localId),
++    afterContracts.map(contract => contract.localId), 'Changed supplied dossier member order');
++  const adapters = beforeContracts.flatMap((before, i) => {
++    const after = afterContracts[i];
++    if (peopleDigest(before) === peopleDigest(after)) return [];
++    return [{ localId: before.localId, pairs: claimAdapter(before, after) }];
++  });
++  return replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters);
++}
 diff --git a/scripts/lib/people-identity-ordinal-proof.test.mjs b/scripts/lib/people-identity-ordinal-proof.test.mjs
 new file mode 100644
-index 000000000000..d5e732a6ad85
+index 000000000000..bed8776cd2f6
 --- /dev/null
 +++ b/scripts/lib/people-identity-ordinal-proof.test.mjs
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,84 @@
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
-+import { proveDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
++import { proveDossierClaimOrdinals, replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
 +import { peopleDigest } from './people-identity-seal.mjs';
 +
 +const target = { localId: 'shiji:003:p001', promptVersion: 7, names: [], claims: [] };
@@ -130,7 +151,7 @@ index 000000000000..d5e732a6ad85
 +});
 +
 +test('rejects duplicate or foreign claim IDs', () => {
-+  assert.throws(() => prove([target, anchor(2, 2)]), /Duplicate claim ID/);
++  assert.throws(() => prove([target, anchor(2, 2)]), /Duplicate current claim ID/);
 +  const foreign = after();
 +  foreign[1].claims[1].id = 'shiji:005:c0003';
 +  assert.throws(() => prove(foreign), /Changed non-ordinal claim ID/);
@@ -151,18 +172,34 @@ index 000000000000..d5e732a6ad85
 +  assert.equal(result.retrievalChanged, true);
 +  assert.equal(result.grantsReviewReuse, false);
 +});
++
++test('replays a retained mapping with current contracts alone', () => {
++  const current = after();
++  const proof = prove(current);
++  assert.deepEqual(replayDossierClaimOrdinals(seal(before), seal(current), current, proof.adapters), proof);
++});
++
++test('rejects incomplete mappings, unknown members and collisions during replay', () => {
++  const current = after();
++  const run = adapters => replayDossierClaimOrdinals(seal(before), seal(current), current, adapters);
++  const [adapter] = prove(current).adapters;
++  assert.throws(() => run([{ ...adapter, pairs: [adapter.pairs[0]] }]), /Dossier version did not reproduce/);
++  assert.throws(() => run([{ ...adapter, localId: 'shiji:004:p999' }]), /Unknown or duplicate mapped member/);
++  assert.throws(() => run([{ ...adapter, pairs: [{ current: claimId(3), original: claimId(2) }] }]), /Duplicate restored claim ID/);
++  assert.throws(() => run([adapter, adapter]), /Unknown or duplicate mapped member/);
++});
 diff --git a/scripts/prove-people-identity-claim-ordinals.mjs b/scripts/prove-people-identity-claim-ordinals.mjs
 new file mode 100644
-index 000000000000..8d8e9f90dab6
+index 000000000000..21a3a778e583
 --- /dev/null
 +++ b/scripts/prove-people-identity-claim-ordinals.mjs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,113 @@
 +#!/usr/bin/env node
 +import assert from 'node:assert/strict';
 +import { parseArgs } from 'node:util';
 +import { readJson, REPO_ROOT } from './lib/people-content.mjs';
 +import { memberContract } from './lib/people-identity-dossiers.mjs';
-+import { proveDossierClaimOrdinals } from './lib/people-identity-ordinal-proof.mjs';
++import { proveDossierClaimOrdinals, replayDossierClaimOrdinals } from './lib/people-identity-ordinal-proof.mjs';
 +import { peopleDigest } from './lib/people-identity-seal.mjs';
 +import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
 +import { localNameKeys } from './lib/people-resolution.mjs';
@@ -171,17 +208,19 @@ index 000000000000..8d8e9f90dab6
 +  help: { type: 'boolean' },
 +  'historical-plan': { type: 'string' }, 'current-plan': { type: 'string' },
 +  'historical-revision': { type: 'string' }, 'current-revision': { type: 'string' },
-+  case: { type: 'string', multiple: true },
++  case: { type: 'string', multiple: true }, replay: { type: 'string' },
 +} });
 +if (values.help) {
 +  console.log(`Usage: node scripts/prove-people-identity-claim-ordinals.mjs \\
 +  --historical-revision EXACT_SHA --historical-plan NATIVE_PLAN_OR_PACKET \\
 +  --current-revision EXACT_SHA --current-plan NATIVE_PLAN_OR_PACKET \\
-+  --case NATIVE_CASE_ID [--case NATIVE_CASE_ID ...]
++  --case NATIVE_CASE_ID [--case NATIVE_CASE_ID ...] [--replay PROOF_JSON]
 +
 +Reproduces both complete dossier seals from pinned Git data and emits JSON
 +with the claim ID mapping and any retrieval change. The output is a diagnostic
-+for focused recovery and carries no review or publication authority.`);
++for focused recovery and carries no review or publication authority.
++With --replay, verify the mappings from current Git data and both sealed plans.
++Replay requires only the current Git revision to be locally available.`);
 +  process.exit(0);
 +}
 +assert(values['historical-plan'] && values['current-plan'], 'Supply both native plans; use --help for usage');
@@ -206,11 +245,20 @@ index 000000000000..8d8e9f90dab6
 +assert.deepEqual(currentPlan.inputs, historicalPlan.inputs, 'Changed target chapter inputs');
 +assert.deepEqual(currentPlan.limits, historicalPlan.limits, 'Changed retrieval limits');
 +
-+const before = pinnedIdentityChapterContext(REPO_ROOT, historicalRevision);
++const replay = values.replay ? readJson(values.replay) : null;
++const before = replay ? null : pinnedIdentityChapterContext(REPO_ROOT, historicalRevision);
 +const after = pinnedIdentityChapterContext(REPO_ROOT, currentRevision);
 +const { book, chapter } = historicalPlan.scope;
-+assert.deepEqual(before.inputs(book, chapter), historicalPlan.inputs, 'Historical revision does not pin the target');
++if (before) assert.deepEqual(before.inputs(book, chapter), historicalPlan.inputs, 'Historical revision does not pin the target');
 +assert.deepEqual(after.inputs(book, chapter), currentPlan.inputs, 'Current revision does not pin the target');
++const header = { schemaVersion: 1, kind: 'dossier-claim-ordinal-proof', historicalRevision,
++  currentRevision, scope: historicalPlan.scope, historicalPlan: historicalPlan.fingerprint,
++  currentPlan: currentPlan.fingerprint };
++if (replay) {
++  for (const [key, value] of Object.entries(header)) {
++    assert.deepEqual(replay[key], value, `Replay differs from requested ${key}`);
++  }
++}
 +
 +const pairs = caseIds.map(id => [historicalPlan, currentPlan].map(plan => {
 +  const matches = plan.cases.filter(item => item.id === id);
@@ -230,10 +278,13 @@ index 000000000000..8d8e9f90dab6
 +for (const [scope, ids] of byScope) {
 +  const [book, chapter] = scope.split(':');
 +  const files = [`data/${book}/${chapter}.json`, `data/people/extractions/${book}/${chapter}.json`];
-+  const same = files.every(file => before.snapshot.files.get(file)?.oid === after.snapshot.files.get(file)?.oid);
-+  const previous = before.load(book, chapter, options).localPeople;
-+  const current = same ? previous : after.load(book, chapter, options).localPeople;
-+  for (const [people, contracts] of [[previous, beforeContracts], [current, afterContracts]]) {
++  const current = after.load(book, chapter, options).localPeople;
++  const sources = [[current, afterContracts]];
++  if (before) {
++    const same = files.every(file => before.snapshot.files.get(file)?.oid === after.snapshot.files.get(file)?.oid);
++    sources.push([same ? current : before.load(book, chapter, options).localPeople, beforeContracts]);
++  }
++  for (const [people, contracts] of sources) {
 +    for (const id of ids) {
 +      const person = people.get(id);
 +      assert(person, `Missing pinned source person ${id}`);
@@ -246,8 +297,13 @@ index 000000000000..8d8e9f90dab6
 +  assert(contracts.has(id), `Missing native contract for ${id}`);
 +  return contracts.get(id);
 +});
-+const results = pairs.map(([historical, current]) => proveDossierClaimOrdinals(historical, current,
-+  contractsFor(historical, beforeContracts), contractsFor(current, afterContracts)));
-+console.log(JSON.stringify({ schemaVersion: 1, kind: 'dossier-claim-ordinal-proof', historicalRevision,
-+  currentRevision, scope: historicalPlan.scope, historicalPlan: historicalPlan.fingerprint,
-+  currentPlan: currentPlan.fingerprint, sourceScopes: byScope.size, results }, null, 2));
++const results = pairs.map(([historical, current]) => {
++  const currentContracts = contractsFor(current, afterContracts);
++  if (before) return proveDossierClaimOrdinals(historical, current, contractsFor(historical, beforeContracts), currentContracts);
++  const rows = replay.results.filter(row => row.caseId === current.id);
++  assert.equal(rows.length, 1, `Expected one ordinal map for ${current.id}`);
++  const result = replayDossierClaimOrdinals(historical, current, currentContracts, rows[0].adapters);
++  assert.deepEqual(result, rows[0], `Replay summary differs for ${current.id}`);
++  return result;
++});
++console.log(JSON.stringify({ ...header, sourceScopes: byScope.size, results }, null, 2));
