@@ -1,70 +1,81 @@
-name: Remote people registry
-
+name: Prepare six retained People Glossary identity reviews
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: retained-six-identity-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_PARENT: 2e7469a6eca340ec4c7ec2d95f17041a44bf56ea
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Build one immutable registry and scope the six retained packets
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/people-registry-build.yml
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export RETAINED_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export RETAINED_OUT="$RUNNER_TEMP/retained-native-identities"
+          mkdir "$RETAINED_OUT"
+          node scripts/people-identity-registry-worker.mjs --out "$RETAINED_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {digest} from './scripts/lib/people-chapter-owner.mjs';
+          const assignments=[{"scope":"liangshu/008","oldCount":26,"localPeople":28,"authors":2,"pins":{"data/liangshu/008.json":"sha256:94526ee187ec760c3bbcae203440a331b8fd28102845f9d8ab8622797b6742f5","data/people/extractions/liangshu/008.json":"sha256:ca3ce84afb61c1f92cb9435e92f6c4f452b1f3430726c328e95e976bc2d6ebd9","data/people/date-audits/liangshu/008.json":"sha256:01efc870b4a1ea1ba73c6ae968b3b42db3e9445334526ba0b8cca51b5bda30ce","data/people/editorial-decisions/liangshu/008.json":"sha256:6b95d94a55b7b24d1e4e1d43913396e7220b44ee95508a32d5edf63ea9838917"}},{"scope":"liaoshi/101","oldCount":29,"localPeople":29,"authors":1,"pins":{"data/liaoshi/101.json":"sha256:a22f25a7cda1e19801791d0afbfa8e15382799d46e7fe99978acc056aee12772","data/people/extractions/liaoshi/101.json":"sha256:840f74c956fc90100484d93f443eea8dd488af2a0a6b42b3ecb7608c53ddfccd","data/people/date-audits/liaoshi/101.json":"sha256:b1650a6d27044f13fb942073fa332f3bee939758cdf307adbd0e520a7abcc7a4","data/people/editorial-decisions/liaoshi/101.json":"sha256:27913f70b71c2f1257559faa3de739b3f5b27479bc1b80cd9a0b6f8165c93934"}},{"scope":"xintangshu/012","oldCount":36,"localPeople":42,"authors":6,"pins":{"data/xintangshu/012.json":"sha256:a48bdcbd5280ff2a6db7d46656d1a27d0d0bfc97f18386a296db901ab968ee29","data/people/extractions/xintangshu/012.json":"sha256:60adaf71c3250cecd17a1f74b215dd9c5015f69f9b7419053befc2e7654679d7","data/people/date-audits/xintangshu/012.json":"sha256:65db9a36cb3114b9be63eb9d071bb2b4b541e1c7d4a78681fdfe70c00a5e68cf","data/people/editorial-decisions/xintangshu/012.json":"sha256:e03cbcffc5559fcc453bc3c37458ce130684d0b316962f41f3e5b60a97d0abe7"}},{"scope":"shiji/050","oldCount":39,"localPeople":39,"authors":1,"pins":{"data/shiji/050.json":"sha256:fb24630c2347f5d6db27ce4f16064fc64941de6bf5cb59ee96c353e11ae6587a","data/people/extractions/shiji/050.json":"sha256:38b9b83b67f335fed2f96f03cf8ec5255a8bbf11bc2fd34ba9c9e084af66788c","data/people/date-audits/shiji/050.json":"sha256:c61ee57cd6ff4825883090538defc3eaaa7c8f3195ddfa7e7d744fac09a349d0","data/people/editorial-decisions/shiji/050.json":"sha256:bb99ebbc0969ded7165cb23344f4f8a2817ac7f810a5e3973e7fdef7c0615d75"}},{"scope":"songshu/096","oldCount":40,"localPeople":40,"authors":1,"pins":{"data/songshu/096.json":"sha256:66c794bda4ab55555bc19b4a6e84cc868e3141c4a24e30be5a7bcf73cf16af33","data/people/extractions/songshu/096.json":"sha256:af04ff08ddecefc101ee8fefabe9952e377b43e82fec626e8f374a6c8c6caff9","data/people/date-audits/songshu/096.json":"sha256:7024262b5ad43a3ff0ca913e1152412309cc5c227f92e67f9b6beeea3677b236","data/people/editorial-decisions/songshu/096.json":"sha256:8a957b435bfcca89f3b6536e6f9c1514a69e3c6f49b290e84dca5cc8b91cb73c"}},{"scope":"beiqishu/036","oldCount":46,"localPeople":46,"authors":1,"pins":{"data/beiqishu/036.json":"sha256:11390e1e9a460e685fafa560f2d4035225876452995ecee737385f6f1d0de480","data/people/extractions/beiqishu/036.json":"sha256:15e4c2a6e1fa0adc3e7519027768dd61b0161f3e6726da920a87b3d471978c51","data/people/date-audits/beiqishu/036.json":"sha256:8f896981fa7d1236b40d0976e9e7fdb92e819496d30ab7a5c4235cce57452160","data/people/editorial-decisions/beiqishu/036.json":"sha256:63041401779331d524df243f45f3c7b1b9004755851cc80f7fc4f54895cc72c9"}}];
+          const output=process.env.RETAINED_OUT, registry=process.env.RETAINED_REGISTRY;
+          const idx=await readIdentityDossierStore(registry,new Map());
+          const notes=[];
+          try{
+            assert.equal(idx.provenance.revision,process.env.GITHUB_SHA);
+            for(const a of assignments){
+              const [book,chapter]=a.scope.split('/');
+              for(const [file,seal] of Object.entries(a.pins))assert.equal(digest(fs.readFileSync(file)),seal,file);
+              assert.equal(fs.existsSync('data/people/identity-reviews/'+a.scope+'.json'),false);
+              const p=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:200*1024});
+              const dir=output+'/'+book+'-'+chapter;
+              writePreparedIdentityReviewArtifacts(dir,p);
+              assert.equal(p.plan.cases.flatMap(c=>c.localPeople).length,a.localPeople);
+              assert.equal(p.packet.authorAgentIds.length,a.authors);
+              const localIds=[...new Set([...p.packet.people.map(q=>q.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
+              const canonical=[...new Set(p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(q=>q.id)]))].sort();
+              const localPersonMap=Object.fromEntries(localIds.map(id=>{const value=idx.localPersonMap.get(id);assert.ok(value,id);return [id,value];}));
+              const canonicalByKnownId=Object.fromEntries(canonical.map(id=>[id,idx.canonicalByKnownId.get(id)??null]));
+              const view={scope:p.packet.scope,sourceParent:process.env.SOURCE_PARENT,registryRevision:process.env.GITHUB_SHA,plan:p.plan.fingerprint,packetSeal:p.receipt.sourcePacketSha256,localPersonMap,canonicalByKnownId};
+              fs.writeFileSync(dir+'/accepted-scope-view.json',JSON.stringify(view,null,2)+'\n',{flag:'wx'});
+              notes.push({scope:a.scope,sourcePeople:a.localPeople,priorCaseEstimate:a.oldCount,actualCases:p.plan.cases.length,authors:p.packet.authorAgentIds,parts:p.reviewParts.length||1,pin:p.plan.fingerprint});
+            }
+          }finally{idx.close();}
+          fs.writeFileSync(output+'/batch-index.json',JSON.stringify({sourceParent:process.env.SOURCE_PARENT,registryRevision:process.env.GITHUB_SHA,notes},null,2)+'\n');
+          console.log(JSON.stringify(notes));
+          NATIVE
+          cp "$RETAINED_REGISTRY/manifest.json" "$RETAINED_OUT/registry-manifest.json"
+          (cd "$RETAINED_OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(du -sb "$RETAINED_OUT" | cut -f1)" -lt 25165824
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: six-retained-current-native-identity-packets
+          path: ${{ runner.temp }}/retained-native-identities/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
