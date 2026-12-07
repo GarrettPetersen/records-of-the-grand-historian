@@ -1,0 +1,202 @@
+diff --git a/scripts/audit-people-chapter-access.mjs b/scripts/audit-people-chapter-access.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/audit-people-chapter-access.mjs
+@@ -0,0 +1,128 @@
++#!/usr/bin/env node
++import { readFile } from 'node:fs/promises';
++import { resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const roles = ['owner', 'reviewer'];
++
++function newTally() {
++  return { calls: 0, reads: 0, metadataReads: 0, rootReads: 0,
++    lengthPointerReads: 0, fullReadsWithPageIdentity: 0, fullReadsWithoutPageIdentity: 0,
++    repeatedPageAttempts: 0, repeatedRoutes: new Map(), pages: new Set() };
++}
++
++function tallyAccess(tally, event) {
++  tally.calls++;
++  if (event.operation !== 'read') return;
++  tally.reads++;
++  if (event.pointer?.endsWith('/length')) tally.lengthPointerReads++;
++  if (event.metadataOnly === true) {
++    tally.metadataReads++;
++    return;
++  }
++  if (!event.pointer) tally.rootReads++;
++  if (!Number.isSafeInteger(event.revision) || !Number.isSafeInteger(event.offset) || !event.agentId) {
++    tally.fullReadsWithoutPageIdentity++;
++    return;
++  }
++  tally.fullReadsWithPageIdentity++;
++  const pointer = event.pointer ?? '';
++  const key = JSON.stringify([event.agentId, event.revision, event.artifact, pointer, event.offset]);
++  if (tally.pages.has(key)) {
++    tally.repeatedPageAttempts++;
++    const route = JSON.stringify([event.artifact, pointer]);
++    tally.repeatedRoutes.set(route, (tally.repeatedRoutes.get(route) ?? 0) + 1);
++  }
++  tally.pages.add(key);
++}
++
++function summarize({ pages, repeatedRoutes, ...counts }) {
++  const pageIdentityAvailable = counts.fullReadsWithPageIdentity > 0;
++  return { ...counts,
++    repeatedPageAttempts: pageIdentityAvailable ? counts.repeatedPageAttempts : null,
++    distinctPageAttempts: pageIdentityAvailable ? pages.size : null,
++    topRepeatedRoutes: [...repeatedRoutes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
++      .slice(0, 12).map(([route, count]) => {
++        const [artifact, pointer] = JSON.parse(route);
++        return { artifact, pointer, count };
++      }) };
++}
++
++function readWindows(input) {
++  if (!Array.isArray(input)) throw new Error('Expected an array of run windows');
++  const ids = new Set();
++  const byActor = new Map();
++  for (const { runId, agentId, role, startedAt, endedAt } of input) {
++    const start = Date.parse(startedAt), end = Date.parse(endedAt);
++    if (!runId || ids.has(runId) || !agentId || !roles.includes(role) ||
++        !Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
++      throw new Error('Expected unique run IDs, agent IDs, roles, and finite, increasing run times');
++    }
++    ids.add(runId);
++    const actor = JSON.stringify([agentId, role]);
++    const windows = byActor.get(actor) ?? [];
++    windows.push({ runId, agentId, role, startedAt, endedAt, start, end, tally: newTally() });
++    byActor.set(actor, windows);
++  }
++  for (const windows of byActor.values()) {
++    windows.sort((a, b) => a.start - b.start);
++    if (windows.some((window, i) => i > 0 && window.start < windows[i - 1].end)) {
++      throw new Error(`Overlapping run windows for ${windows[0].agentId} / ${windows[0].role}`);
++    }
++  }
++  return byActor;
++}
++
++export function auditPeopleChapterAccess(journal, runWindows = []) {
++  const windowsByActor = readWindows(runWindows);
++  const roleTallies = new Map(roles.map(role => [role, newTally()]));
++  let unassignedCalls = 0;
++  const lines = journal.split(/\r?\n/u);
++  if (lines.at(-1) === '') lines.pop();
++  for (const [index, line] of lines.entries()) {
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      throw new Error(`Invalid access journal JSON on line ${index + 1}`);
++    }
++    const at = Date.parse(event?.at);
++    if (!Number.isFinite(at) || !roleTallies.has(event.role) ||
++        typeof event.operation !== 'string' || !event.operation ||
++        (event.operation === 'read' && (typeof event.artifact !== 'string' || !event.artifact ||
++          (event.pointer !== undefined && typeof event.pointer !== 'string') ||
++          (event.revision !== undefined && (!Number.isSafeInteger(event.revision) || event.revision < 0)) ||
++          (event.offset !== undefined && (!Number.isSafeInteger(event.offset) || event.offset < 0))))) {
++      throw new Error(`Invalid access journal event on line ${index + 1}`);
++    }
++    tallyAccess(roleTallies.get(event.role), event);
++    const actor = JSON.stringify([event.agentId, event.role]);
++    const window = windowsByActor.get(actor)?.find(w => w.start <= at && at < w.end);
++    if (window) tallyAccess(window.tally, event);
++    else unassignedCalls++;
++  }
++  return {
++    scope: 'One chapter journal. Counts are tool call attempts recorded before validation or response.',
++    byRole: Object.fromEntries([...roleTallies].map(([role, tally]) => [role, summarize(tally)])),
++    byRun: [...windowsByActor.values()].flat().map(({ start, end, tally, ...window }) =>
++      ({ ...window, ...summarize(tally) })),
++    unassignedCalls,
++  };
++}
++
++async function main(args) {
++  if (args.length < 1 || args.length > 2) {
++    throw new Error('Usage: node scripts/audit-people-chapter-access.mjs ACCESS.jsonl [RUN-WINDOWS.json]');
++  }
++  const [journalFile, windowsFile] = args;
++  const journal = await readFile(journalFile, 'utf8');
++  const windows = windowsFile ? JSON.parse(await readFile(windowsFile, 'utf8')) : [];
++  console.log(JSON.stringify(auditPeopleChapterAccess(journal, windows), null, 2));
++}
++
++if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
++  main(process.argv.slice(2)).catch(error => {
++    console.error(error.message);
++    process.exitCode = 1;
++  });
++}
+diff --git a/scripts/test-people-chapter-access.mjs b/scripts/test-people-chapter-access.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-chapter-access.mjs
+@@ -0,0 +1,51 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { auditPeopleChapterAccess } from './audit-people-chapter-access.mjs';
++
++const at = seconds => `2026-12-07T00:00:${String(seconds).padStart(2, '0')}Z`;
++const read = (seconds, edits = {}) => ({
++  at: at(seconds), agentId: 'active-owner', role: 'owner', operation: 'read',
++  artifact: 'draft:extraction', pointer: '/claims', revision: 10, offset: 0, ...edits,
++});
++const journal = (...events) => events.map(event => JSON.stringify(event)).join('\n') + '\n';
++const run = (runId, start, end) => ({
++  runId, agentId: 'active-owner', role: 'owner', startedAt: at(start), endedAt: at(end),
++});
++
++test('counts repeated page attempts only with exact revision, offset, route and agent', () => {
++  const report = auditPeopleChapterAccess(journal(
++    read(1), read(2), read(3, { offset: 16_000 }), read(4, { revision: 11 }),
++    read(5, { agentId: 'retained-owner' }), read(6, { metadataOnly: true }),
++    read(7, { revision: undefined, offset: undefined, pointer: '/claims/length' }),
++    read(8, { offset: undefined }),
++  ));
++  assert.deepEqual(report.byRole.owner, {
++    calls: 8, reads: 8, metadataReads: 1, rootReads: 0, lengthPointerReads: 1,
++    fullReadsWithPageIdentity: 5, fullReadsWithoutPageIdentity: 2,
++    repeatedPageAttempts: 1, distinctPageAttempts: 4,
++    topRepeatedRoutes: [{ artifact: 'draft:extraction', pointer: '/claims', count: 1 }],
++  });
++});
++
++test('attributes each attempt to at most one provider run and excludes cross-run repeats', () => {
++  const report = auditPeopleChapterAccess(journal(
++    read(0), read(1), read(2), read(3, { role: 'reviewer' }), read(4),
++  ), [run('second', 2, 4), run('first', 0, 2)]);
++  assert.deepEqual(report.byRun.map(({ runId, calls, repeatedPageAttempts }) =>
++    [runId, calls, repeatedPageAttempts]), [['first', 2, 1], ['second', 1, 0]]);
++  assert.equal(report.byRole.owner.repeatedPageAttempts, 3);
++  assert.equal(report.unassignedCalls, 2);
++});
++
++test('rejects ambiguous run windows and malformed journal lines', () => {
++  assert.throws(() => auditPeopleChapterAccess('', [run('first', 1, 4), run('second', 3, 5)]),
++    /Overlapping run windows/u);
++  assert.throws(() => auditPeopleChapterAccess(journal(read(1)) + '{\n'), /JSON on line 2/u);
++  assert.throws(() => auditPeopleChapterAccess(journal(read(1, { offset: -1 }))), /event on line 1/u);
++});
++
++test('reports unknown repetition for a historical journal with no page identity', () => {
++  const report = auditPeopleChapterAccess(journal(read(1, { revision: undefined, offset: undefined })));
++  assert.equal(report.byRole.owner.fullReadsWithoutPageIdentity, 1);
++  assert.equal(report.byRole.owner.repeatedPageAttempts, null);
++});
+diff --git a/scripts/lib/people-chapter-owner.mjs b/scripts/lib/people-chapter-owner.mjs
+--- a/scripts/lib/people-chapter-owner.mjs
++++ b/scripts/lib/people-chapter-owner.mjs
+@@ -110,5 +110,8 @@
+  const access=path.join(dir,'access.jsonl');
+  need(!fs.existsSync(access)||fs.statSync(access).size<8*1024*1024,'Chapter access journal reached its bound; host reconciliation required');
+- fs.appendFileSync(access,JSON.stringify({at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,artifact:args.artifact,pointer:args.pointer,...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})})+'\n',{mode:0o600});
++ const accessEvent={at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,revision:job.revision,artifact:args.artifact,pointer:args.pointer};
++ if(operation==='read'&&Number.isSafeInteger(args.offset??0))accessEvent.offset=args.offset??0;
++ if(operation==='read'&&args.metadataOnly===true)accessEvent.metadataOnly=true;
++ fs.appendFileSync(access,JSON.stringify(accessEvent)+'\n',{mode:0o600});
+  if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
+   instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-07T00:11:50.013925+00:00",
+  "observedAt": "2026-12-07T00:14:42.948514+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -22523,6 +22523,31 @@
       "scope": "Jinshu 074 native chapter-tool call attempts, before final hosted canonical review.",
       "comparisonMethod": "Compare equivalent stages and work volumes. For modern reads with revision and offset, compare repeated same-role, agent, revision, artifact, pointer, offset and mode inside exact provider run windows. Historical reads cannot establish repeated pages. Keep provider tokens and access attempts separate.",
       "requiredQuality": "Record validator pass, independent review coverage, exact run usage and live outcome with the comparison."
+    },
+    "chapterAccessAuditTool": {
+      "observedAt": "2026-12-07T00:14:42.948514+00:00",
+      "patchPath": "research/people/checkpoints/people-glossary-supervisor/patches/chapter-access-audit.patch",
+      "patchSha256": "821bf24bbcadf53a8391dfa0ef5b867c2df0224336760145fa10f54b50dac613",
+      "usage": "node scripts/audit-people-chapter-access.mjs ACCESS.jsonl [RUN-WINDOWS.json]",
+      "runWindowFields": [
+        "runId",
+        "agentId",
+        "role",
+        "startedAt",
+        "endedAt"
+      ],
+      "purpose": "Quantify repeated exact-revision page attempts per provider run and metadata read uptake.",
+      "recordingChange": "Log chapter revision and the read offset without recording any evidence bytes or changing validation.",
+      "verified": {
+        "unitTestsPassed": 4,
+        "cleanPatchAgainstProtectedHead": true,
+        "historicalJournalCalls": 6665,
+        "historicalJournalReads": 4192,
+        "historicalRunWindowsVerified": 8,
+        "largestRunReads": 240
+      },
+      "limit": "Historical page repetition is unknown. Audited tool attempts do not reveal response size or allowance consumption.",
+      "productionDeployed": false
     }
   }
 }
