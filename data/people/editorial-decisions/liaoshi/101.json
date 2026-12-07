@@ -1,101 +1,303 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "101",
-  "input": {
-    "chapterFingerprint": "sha256:d47747a9c4cd0975a610123d11367ef44d4b5e50376b7b3b70fa5abed044785c",
-    "proposalsFingerprint": "sha256:a5293aaf6b0a91b082ef067d4bf6b30cf6932bb7ef8132948ea5be645ba94482"
-  },
-  "reviewer": {
-    "kind": "codex",
-    "name": "Codex",
-    "model": "GPT-5",
-    "agentId": null,
-    "runId": null,
-    "completedAt": "2026-08-12T03:03:41Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:101:r0001",
-      "unit": {
-        "id": "s0026",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 10
+      "input": {
+        "chapterFingerprint": "sha256:d47747a9c4cd0975a610123d11367ef44d4b5e50376b7b3b70fa5abed044785c",
+        "proposalsFingerprint": "sha256:a5293aaf6b0a91b082ef067d4bf6b30cf6932bb7ef8132948ea5be645ba94482"
       },
-      "field": "idiomatic",
-      "before": "The Bohai people of Raozhou rose at a subordinate city under Goutou, fielding more than thirty thousand infantry and cavalry; no summons could make them submit.",
-      "after": "The Bohai people of Raozhou organized touxia subordinate cities in rebellion, fielding more than thirty thousand infantry and cavalry; no summons could make them submit.",
-      "reason": "結構頭下城 means organizing/joining touxia (頭下) cities, not a personal name Goutou; the idiomatic reading invents a person absent from the Chinese.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "codex",
+        "name": "Codex",
+        "model": "GPT-5",
+        "agentId": null,
+        "runId": null,
+        "completedAt": "2026-08-12T03:03:41Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:101:r0001",
+          "unit": {
+            "id": "s0026",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "The Bohai people of Raozhou rose at a subordinate city under Goutou, fielding more than thirty thousand infantry and cavalry; no summons could make them submit.",
+          "after": "The Bohai people of Raozhou organized touxia subordinate cities in rebellion, fielding more than thirty thousand infantry and cavalry; no summons could make them submit.",
+          "reason": "結構頭下城 means organizing/joining touxia (頭下) cities, not a personal name Goutou; the idiomatic reading invents a person absent from the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0002",
+          "unit": {
+            "id": "s0032",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "He later retired as Grand Mentor of the Heir Apparent and died in office.",
+          "after": "He later retired as Grand Mentor of the Heir Apparent and died.",
+          "reason": "Chinese 以致仕，卒 records retirement then death, not death while still in office; \"died in office\" contradicts 致仕.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0003",
+          "unit": {
+            "id": "s0073",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "For his merit he was made chancellor of the Northern Prefecture, with the additional title of left vice director and concurrent commander of the Eastern Route army.",
+          "after": "For his merit he was made chancellor of the Northern Prefecture, with the additional title of left vice director and concurrent commander of the Northeast Route army.",
+          "reason": "東北路 is the Northeast Route, not Eastern Route; the idiomatic omits 北.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:101:r0001",
+          "decision": "revise",
+          "after": "The Bohai people of Raozhou joined forces with a touxia appanage city in rebellion, fielding more than thirty thousand infantry and cavalry; summonses failed to bring them to submit.",
+          "reason": "頭下城 is a Liao touxia appanage city, not a person named Goutou, and 結構 means to conspire or join forces. The revision restores the institution and natural syntax without turning the city type into a plural organizer.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0026",
+            "excerpt": "結構頭下城以叛"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "後以太子太傅致仕，卒 records retirement from office (致仕) followed by death (卒); \"died in office\" contradicts 致仕. The proposed English correctly separates retirement and death.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0032",
+            "excerpt": "後以太子太傅致仕，卒"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "兼東北路都統 names the Northeast Route (東北路), not an Eastern Route; the idiomatic English dropped 北. The proposed replacement restores the full route name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0073",
+            "excerpt": "兼東北路都統"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:101:r0002",
-      "unit": {
-        "id": "s0032",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 16
+      "input": {
+        "chapterFingerprint": "sha256:061906886630e9f4f413f5d2007e28c2a2079df89156e90e9a6c6adeb1b31f84",
+        "proposalsFingerprint": "sha256:8b5cf4611a25f45984630445ed5830aab7995e003f1c4323d37640ff216b12a0"
       },
-      "field": "idiomatic",
-      "before": "He later retired as Grand Mentor of the Heir Apparent and died in office.",
-      "after": "He later retired as Grand Mentor of the Heir Apparent and died.",
-      "reason": "Chinese 以致仕，卒 records retirement then death, not death while still in office; \"died in office\" contradicts 致仕.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liaoshi 101 reviewer",
+        "model": null,
+        "agentId": "bc-b3b8cc9e-6778-4c03-8d8d-f8ac067e8e9e",
+        "runId": "run-32c7289e-d553-45bc-a8f0-3e05187e2309",
+        "completedAt": "2026-12-07T23:03:12.283Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:101:r0004",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "His uncle Liuge had been stripped of his post for an offense; when word came of Chongyuan's revolt, he took his household to the emperor's camp.",
+          "after": "His father's elder brother Liuge had been stripped of his post for an offense; when word came of Chongyuan's revolt, he took his household to the emperor's camp.",
+          "reason": "伯父 requires father’s elder brother, not generic uncle.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0005",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "His uncle Liuge was dismissed from office on account of an offense; hearing of Chongyuan's rebellion, he took his family to join the imperial procession.",
+          "after": "His father's elder brother Liuge was dismissed from office on account of an offense. Hearing of Chongyuan's rebellion, he took his household to the emperor's temporary residence.",
+          "reason": "伯父 kinship; 挈家赴行在 is movement of household to 行在, not joining a procession.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:101:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "伯父 requires father’s elder brother, not generic uncle.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "伯父留哥坐事免官，聞重元亂，挈家赴行在。"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "伯父 kinship; 挈家赴行在 is movement of household to 行在, not joining a procession.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "伯父留哥坐事免官，聞重元亂，挈家赴行在。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "liaoshi:101:r0003",
-      "unit": {
-        "id": "s0073",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 8
+      "input": {
+        "chapterFingerprint": "sha256:061906886630e9f4f413f5d2007e28c2a2079df89156e90e9a6c6adeb1b31f84",
+        "proposalsFingerprint": "sha256:c70ad7f0903a11f75c1365d8f039929ce28ea1cb28b92e1b32f44f9fb293de06"
       },
-      "field": "idiomatic",
-      "before": "For his merit he was made chancellor of the Northern Prefecture, with the additional title of left vice director and concurrent commander of the Eastern Route army.",
-      "after": "For his merit he was made chancellor of the Northern Prefecture, with the additional title of left vice director and concurrent commander of the Northeast Route army.",
-      "reason": "東北路 is the Northeast Route, not Eastern Route; the idiomatic omits 北.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liaoshi 101 reviewer",
+        "model": null,
+        "agentId": "bc-b3b8cc9e-6778-4c03-8d8d-f8ac067e8e9e",
+        "runId": "run-0b5cbe75-71b0-414c-b6f0-fecad9785454",
+        "completedAt": "2026-12-07T23:17:16.966Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:101:r0006",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "The Jin armies had just risen in force and taken Ningjiang Prefecture.",
+          "after": "At that time, the Jin armies had just risen in force and taken Ningjiang Prefecture.",
+          "reason": "時 at the head of s0017 ties Jin’s rise to the immediately preceding 天慶四年 frame.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0007",
+          "unit": {
+            "id": "s0019",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Ever since they took our defector Xiao Hai'li into their ranks, their strength has only swelled.",
+          "after": "Ever since they captured our defector Xiao Hai’li, their strength has only grown.",
+          "reason": "執 is capture/seizure; “entered their ranks” over-translates the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0008",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "At this time Prince Chun of Wei had usurped a royal title and repeatedly sent envoys with letters to win him over.",
+          "after": "At this time Prince Chun of Wei had claimed the imperial title and repeatedly sent envoys with letters to win him over.",
+          "reason": "僭號 in Baoda-2 enthronement context matches annals 立帝 language, not merely a noble title.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:101:r0009",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "At this time Prince Chun of Wei had assumed a royal title unlawfully and repeatedly sent men with letters to recruit him.",
+          "after": "At this time Prince Chun of Wei had assumed the imperial title unlawfully and repeatedly sent men with letters to recruit him.",
+          "reason": "Literal repair aligns 僭號 with imperial-title assumption parallel to 立秦晉王/國王淳為帝.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:101:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "時 at the head of s0017 ties Jin’s rise to the immediately preceding 天慶四年 frame.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0017",
+            "excerpt": "時金兵初起，攻陷寧江州。"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "執 is capture/seizure; “entered their ranks” over-translates the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0019",
+            "excerpt": "自執我叛人蕭海裏，勢益張。"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "僭號 in Baoda-2 enthronement context matches annals 立帝 language, not merely a noble title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "是時，魏王淳僭號，屢遣人以書來招。"
+          }
+        },
+        {
+          "repairId": "liaoshi:101:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal repair aligns 僭號 with imperial-title assumption parallel to 立秦晉王/國王淳為帝.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "是時，魏王淳僭號，屢遣人以書來招。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:101:r0001",
-      "decision": "revise",
-      "after": "The Bohai people of Raozhou joined forces with a touxia appanage city in rebellion, fielding more than thirty thousand infantry and cavalry; summonses failed to bring them to submit.",
-      "reason": "頭下城 is a Liao touxia appanage city, not a person named Goutou, and 結構 means to conspire or join forces. The revision restores the institution and natural syntax without turning the city type into a plural organizer.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0026",
-        "excerpt": "結構頭下城以叛"
-      }
-    },
-    {
-      "repairId": "liaoshi:101:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "後以太子太傅致仕，卒 records retirement from office (致仕) followed by death (卒); \"died in office\" contradicts 致仕. The proposed English correctly separates retirement and death.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0032",
-        "excerpt": "後以太子太傅致仕，卒"
-      }
-    },
-    {
-      "repairId": "liaoshi:101:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "兼東北路都統 names the Northeast Route (東北路), not an Eastern Route; the idiomatic English dropped 北. The proposed replacement restores the full route name.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0073",
-        "excerpt": "兼東北路都統"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
