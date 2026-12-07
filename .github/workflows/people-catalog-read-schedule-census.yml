@@ -1,0 +1,29 @@
+name: Measure catalog source read schedules
+on:
+  push:
+    branches: [codex/people-catalog-read-schedule-census-20261207]
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Compare canonical source read schedules
+        run: node scripts/audit-people-catalog-read-schedules.mjs "$RUNNER_TEMP/people-catalog-read-schedules.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: people-catalog-read-schedules
+          path: ${{ runner.temp }}/people-catalog-read-schedules.json
+          if-no-files-found: error
+          retention-days: 14
