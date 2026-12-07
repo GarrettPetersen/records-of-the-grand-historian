@@ -1,0 +1,16 @@
+--- a/scripts/lib/people-chapter-owner.mjs
++++ b/scripts/lib/people-chapter-owner.mjs
+@@ -132,7 +132,12 @@
+   }
+   const text=typeof value==='string'?value:JSON.stringify(value,null,2),offset=args.offset??0;
+   need(Number.isSafeInteger(offset)&&offset>=0&&offset<=text.length,'Invalid artifact offset');
+-  return{...metadata,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
++  const splitsCharacter=index=>index>0&&index<text.length&&
++    /[\uD800-\uDBFF]/u.test(text[index-1])&&/[\uDC00-\uDFFF]/u.test(text[index]);
++  need(!splitsCharacter(offset),'Artifact offset splits a Unicode character; use nextOffset');
++  let end=Math.min(offset+16000,text.length);
++  if(splitsCharacter(end))end--;
++  return{...metadata,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,end),offset,nextOffset:end<text.length?end:null,totalCharacters:text.length};
+ }
+ export function chapterOperation(root,id,role,operation,args={}){
+  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
