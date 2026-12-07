@@ -1,0 +1,332 @@
+{
+  "runId": "run-84dd6d4d-1de4-4817-bba4-f1a7878db8fa",
+  "routeSeal": "sha256:18cf4c768a1f813404bada9bf2a10d149bdd1835837e5e23655c0abbafc02bf0",
+  "promptBytes": 14155,
+  "usage": {
+    "runId": "run-84dd6d4d-1de4-4817-bba4-f1a7878db8fa",
+    "usage": {
+      "inputTokens": 9183,
+      "outputTokens": 5259,
+      "cacheWriteTokens": 0,
+      "cacheReadTokens": 148864,
+      "totalTokens": 163306
+    },
+    "cost": {
+      "rawCostCents": 18.0866,
+      "chargedCents": 0
+    }
+  },
+  "reviewFindings": [
+    {
+      "items": [
+        "hints-p011",
+        "claim-59"
+      ],
+      "problem": "咸雍五年 in s0009 dates 遷崇德宮使 for Taosuwo, but claim-59 and hint attribute AD 1069 attestation to p011 without a Chinese year on Asi.",
+      "action": "Remove AD 1069 from p011 active hints; retain undated opposition role from s0010–s0011 or add evidence that explicitly dates Asi if discovered outside this assignment."
+    },
+    {
+      "items": [
+        "hints-p013",
+        "claim-73"
+      ],
+      "problem": "claim-73 uses s0016 天慶四年 for Hai'li though s0016 appoints the biography subject; s0019 names 蕭海裏 without a year.",
+      "action": "Clear p013 AD 1114 hint unless a unit explicitly couples 海裏 to 天慶四年."
+    },
+    {
+      "items": [
+        "hints-p014",
+        "claim-79"
+      ],
+      "problem": "claim-79 leans on s0016 for Delidi though s0016 lacks 得裏底; s0022 speech has no calendar.",
+      "action": "Clear p014 AD 1114 hint or re-anchor to a unit that names 得裏底 with a reign year."
+    },
+    {
+      "items": [
+        "hints-p012",
+        "claim-66",
+        "claim-68"
+      ],
+      "problem": "claim-66 cites 天慶四年 at s0018 but supplied s0018 has no such text; claim-68 leans on s0058 出獄 for Tianzuo though s0058 centers on the prisoner’s release.",
+      "action": "Hold Tianzuo Western years without s0018 天慶四年 and without treating s0058 as Tianzuo’s dated action; keep s0048–s0050 for 1116 and narrative-context 保大 for s0062 only with explicit uncertainty."
+    }
+  ],
+  "scope": "liaoshi/101",
+  "observedAt": "2026-12-07T23:06:56.621374+00:00",
+  "candidate": {
+    "sourceHash": "sha256:57ff7fc13b8564c249c5dde526e3eea90cee89a7a95a5dfc868f3f2d04d6c732",
+    "extractionHash": "sha256:7875a33a657b31ab912a26b9130dd87498367feb3c0a35392bf6ba2add65a69e"
+  },
+  "targetedReview": [
+    {
+      "checks": [
+        "claim-66",
+        "claim-79"
+      ],
+      "evidence": [
+        "s0016",
+        "s0017",
+        "s0018",
+        "s0022",
+        "s0024"
+      ],
+      "issue": "s0017 explicitly joins the military setting to the Tianqing 4 context with 時. Tianzuo summons the meeting and Delidi responds in the same debate. Evidence need not repeat the year in each speech. Review a narrowly amended witness set and contextual certainty before clearing either 1114 attestation."
+    },
+    {
+      "checks": [
+        "claim-73"
+      ],
+      "evidence": [
+        "s0016",
+        "s0017",
+        "s0018",
+        "s0019"
+      ],
+      "issue": "自執 describes a prior capture of Xiao Hai’li recalled at the debate. This provides sequence but no precise year of capture. Review source-supported relative chronology after rejecting a forced AD 1114 point date."
+    },
+    {
+      "checks": [
+        "claim-59"
+      ],
+      "evidence": [
+        "s0009",
+        "s0010",
+        "s0011",
+        "s0012"
+      ],
+      "issue": "Asi opposes Taosuwo in s0010–s0011. 會 introduces the incident after the fifth-year promotion. The next explicitly dated event is in the eighth year. Check whether those adjacent dates support a bounded interval; do not infer an exact year from the previous appointment alone."
+    },
+    {
+      "checks": [
+        "claim-68"
+      ],
+      "evidence": [
+        "s0058",
+        "s0059",
+        "s0060",
+        "s0061",
+        "s0062"
+      ],
+      "issue": "Preserve the explicit Tianzuo action in s0062. Baoda II, then 尋, 是時, and 及 establish sequence without repeating a year. Review the narrowest defensible bounds versus a precise AD 1122 attestation. Preserve approved AD 1116 as an independent item."
+    }
+  ],
+  "items": [
+    {
+      "id": "claim-59",
+      "claimIndex": 58,
+      "personId": "p011",
+      "predicate": "attestation",
+      "value": {
+        "sourceDate": {
+          "text": "咸雍五年"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 1069,
+          "precision": "year"
+        }
+      },
+      "certainty": "explicit-event-contextual-date",
+      "evidence": [
+        "s0009",
+        "s0010"
+      ],
+      "claimHash": "sha256:e38925eb6890c9176df5799c6dd520c7cd6d9878f1e6f3de9012dc04dbfbeee1"
+    },
+    {
+      "id": "claim-66",
+      "claimIndex": 65,
+      "personId": "p012",
+      "predicate": "attestation",
+      "value": {
+        "sourceDate": {
+          "text": "天慶四年"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 1114,
+          "precision": "year"
+        }
+      },
+      "certainty": "explicit",
+      "evidence": [
+        "s0018"
+      ],
+      "claimHash": "sha256:4fff386324bbf83c492447b896cf3655f407e496fb016ff4fc7fcce783f5e3b8"
+    },
+    {
+      "id": "claim-68",
+      "claimIndex": 67,
+      "personId": "p012",
+      "predicate": "attestation",
+      "value": {
+        "sourceDate": {
+          "text": "保大二年前後"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 1122,
+          "precision": "year"
+        }
+      },
+      "certainty": "explicit-event-contextual-date",
+      "evidence": [
+        "s0058",
+        "s0062"
+      ],
+      "claimHash": "sha256:858a942dc553039ed2411bb3a905db6feb5840bfc83cf9f4f6b2fd42c39d9fe1"
+    },
+    {
+      "id": "claim-73",
+      "claimIndex": 72,
+      "personId": "p013",
+      "predicate": "attestation",
+      "value": {
+        "sourceDate": {
+          "text": "天慶四年"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 1114,
+          "precision": "year"
+        }
+      },
+      "certainty": "explicit-event-contextual-date",
+      "evidence": [
+        "s0016",
+        "s0019"
+      ],
+      "claimHash": "sha256:bfd8fe7481a81879d5b48aedfa597ac29c31b7142a2013aef77237528fa8de57"
+    },
+    {
+      "id": "claim-79",
+      "claimIndex": 78,
+      "personId": "p014",
+      "predicate": "attestation",
+      "value": {
+        "sourceDate": {
+          "text": "天慶四年"
+        },
+        "westernYear": {
+          "era": "AD",
+          "year": 1114,
+          "precision": "year"
+        }
+      },
+      "certainty": "explicit-event-contextual-date",
+      "evidence": [
+        "s0016",
+        "s0022"
+      ],
+      "claimHash": "sha256:d97b1908d2f8fe23621c05c3eaf262c307d6f5a5cfb7fe2fc1c1a8fbea03e85a"
+    }
+  ],
+  "units": [
+    {
+      "id": "s0009",
+      "zh": "咸雍五年，遷崇德宮使。",
+      "en": "In the fifth year of the Xianyong era, he was appointed director of the Chongde Palace.",
+      "literal": "In the fifth year of Xianyong, he was transferred to Director of the Chongde Palace.",
+      "blockIndex": 1
+    },
+    {
+      "id": "s0010",
+      "zh": "會有訴北南院聽訟不直者，事下，陶蘇斡悉改正之，為耶律阿思所忌。",
+      "en": "When a petitioner alleged that the North and South Councils had heard cases unfairly, the matter came before Taosuwo, who corrected every ruling—earning the enmity of Yelu Asi.",
+      "literal": "When someone complained that the North and South Councils had judged cases unjustly, the matter was referred down and Taosuwo corrected them all, for which he was resented by Yelu Asi.",
+      "blockIndex": 1
+    },
+    {
+      "id": "s0011",
+      "zh": "帝欲召用，輒為所沮。",
+      "en": "The emperor wished to bring him into higher office, but each time Yelu Asi blocked it.",
+      "literal": "The emperor wished to summon and employ him, but Asi repeatedly obstructed it.",
+      "blockIndex": 1
+    },
+    {
+      "id": "s0012",
+      "zh": "八年，歷漠北滑水馬群太保，數年不調，嘗曰：「用才未盡，不若閑。」",
+      "en": "In the eighth year he was posted as grand guardian of the northern Huashui horse herds beyond the desert; for years he received no promotion, and remarked, \"When one's abilities go unused, idleness is preferable.\"",
+      "literal": "In the eighth year, he served as Northern Desert Huashui Horse Herd Grand Guardian; for several years he received no transfer and once said, \"When talent is not fully used, it is better to be idle.\"",
+      "blockIndex": 1
+    },
+    {
+      "id": "s0016",
+      "zh": "天慶四年，為漢人行宮副部署。",
+      "en": "In the fourth year of Tianqing he was named deputy commissioner of the bureau for the Chinese palace.",
+      "literal": "In the fourth year of Tianqing, he became Deputy Commissioner of the Chinese Palace Bureau.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0017",
+      "zh": "時金兵初起，攻陷寧江州。",
+      "en": "The Jin armies had just risen in force and taken Ningjiang Prefecture.",
+      "literal": "At the time the Jin troops had just risen and captured Ningjiang Prefecture.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0018",
+      "zh": "天祚召群臣議，陶蘇斡曰：「女直國雖小，其人勇而善射。",
+      "en": "Emperor Tianzuo called his ministers into council; Taosuwo said, \"Small though the Jurchen realm may be, its warriors are fierce and expert archers.",
+      "literal": "Tianzuo summoned the ministers for deliberation; Taosuwo said, \"Although the Jurchen state is small, its people are brave and skilled at archery.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0019",
+      "zh": "自執我叛人蕭海裏，勢益張。",
+      "en": "Ever since they took our defector Xiao Hai'li into their ranks, their strength has only swelled.",
+      "literal": "Since they seized our rebel Xiao Hai'li, their power has grown ever greater.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0022",
+      "zh": "北院樞密使蕭得裏底曰：「如陶蘇斡之謀，徒示弱耳。",
+      "en": "Xiao Delidi, privy commissioner of the Northern Council, replied, \"A scheme like Taosuwo's would only broadcast our weakness.",
+      "literal": "Northern Council Privy Commissioner Xiao Delidi said, \"A plan like Taosuwo's would only show weakness.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0024",
+      "zh": "遂不用其計。",
+      "en": "His counsel was rejected.",
+      "literal": "They therefore did not adopt his plan.",
+      "blockIndex": 2
+    },
+    {
+      "id": "s0058",
+      "zh": "保大二年，金兵至中京，始出獄。",
+      "en": "In the second year of Baoda, when Jin forces reached Zhongjing, he was at last released from prison.",
+      "literal": "In the second year of Baoda, when Jin troops reached Zhongjing, he was first released from prison.",
+      "blockIndex": 4
+    },
+    {
+      "id": "s0059",
+      "zh": "尋為敵烈皮室詳穩。",
+      "en": "He was soon made chief of the Dilie pishi guard.",
+      "literal": "Soon after he was made Chief of the Dilie Pishi guard.",
+      "blockIndex": 4
+    },
+    {
+      "id": "s0060",
+      "zh": "是時，魏王淳僭號，屢遣人以書來招。",
+      "en": "At this time Prince Chun of Wei had usurped a royal title and repeatedly sent envoys with letters to win him over.",
+      "literal": "At this time Prince Chun of Wei had assumed a royal title unlawfully and repeatedly sent men with letters to recruit him.",
+      "blockIndex": 4
+    },
+    {
+      "id": "s0061",
+      "zh": "阿息保封書以獻，因諫曰：「東兵甚銳，未可輕敵。」",
+      "en": "Axibao sealed the letter and presented it to the throne, admonishing, \"The eastern armies are very sharp; they must not be underestimated.\"",
+      "literal": "Axibao sealed the letter and presented it, admonishing, \"The eastern troops are very sharp; they must not be treated lightly.\"",
+      "blockIndex": 4
+    },
+    {
+      "id": "s0062",
+      "zh": "及石輦鐸之敗，天祚奔竄，召阿息保，不時至，疑有貳心，並怒為淳所招，殺之。",
+      "en": "After Shinian Duo's defeat, as Tianzuo fled in disarray he summoned Axibao, who failed to arrive promptly; suspecting disloyalty and enraged that Chun had tried to recruit him, Tianzuo had him executed.",
+      "literal": "When Shinian Duo was defeated, Tianzuo fled in disarray; he summoned Axibao, who did not arrive in time; suspecting divided loyalty and also angered that Chun had tried to recruit him, [Tianzuo] had him killed.",
+      "blockIndex": 4
+    }
+  ],
+  "limits": "The focused independent return remains valid evidence of discovered problems. These exact contextual windows are for the same owner and reviewer to resolve in one batch. No new approval is asserted."
+}
