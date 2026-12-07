@@ -1,0 +1,36 @@
+--- a/scripts/lib/people-held-chronology.mjs
++++ b/scripts/lib/people-held-chronology.mjs
+@@ -62,7 +62,9 @@
+     assert.deepEqual(previous[key], native[key], 'Historical date packet differs from its extraction');
+     assert.deepEqual(current[key], native[key], 'Current chronology dependency changed: ' + key);
+   }
+-  assert.deepEqual(current.unitPeople, previous.unitPeople, 'Unit-to-person membership changed');
++  const knownPeople = new Set(native.people.map(({ id }) => id));
++  assert(afterSurfaces.every(([id]) => knownPeople.has(id)),
++    'Mention occurrence belongs to an unknown extracted person');
+   const priorMentions = occurrenceInventory(previous, { surfaces: beforeSurfaces });
+   const actualMentions = occurrenceInventory(current, { surfaces: afterSurfaces });
+   assert(actualMentions.size > priorMentions.size && [...priorMentions].every(key => actualMentions.has(key)),
+--- a/scripts/test-people-held-chronology.mjs
++++ b/scripts/test-people-held-chronology.mjs
+@@ -170,3 +170,20 @@
+   current.extractionHash = sha256(JSON.stringify(currentExtraction));
+   assert.throws(() => prepareHeldChronologyReview({ ...input, current, currentExtraction }), /occurrence additions/);
+ });
++
++test('new source unit for an existing person focuses both co-occurring people', () => {
++  const input = occurrenceFixture();
++  input.currentExtraction.surfaces.push(['p001', 'title-reference', 'zh', '丁', [['s0002', [0]]]]);
++  input.current.unitPeople = { ...input.current.unitPeople, s0002: ['p002', 'p001'] };
++  input.current.extractionHash = sha256(JSON.stringify(input.currentExtraction));
++  const preflight = prepareHeldChronologyReview(input);
++  assert.deepEqual(preflight.people.review, ['p001', 'p002']);
++  assert.deepEqual(preflight.people.retained, ['p003']);
++  assert.deepEqual(preflight.items.review, ['hints-p001', 'hints-p002']);
++  assert.deepEqual(preflight.unitsToReview, ['s0001', 's0002']);
++  assert.equal(preflight.grantsDateApproval, false);
++  input.currentExtraction.surfaces.at(-1)[0] = 'p999';
++  input.current.unitPeople.s0002 = ['p002', 'p999'];
++  input.current.extractionHash = sha256(JSON.stringify(input.currentExtraction));
++  assert.throws(() => prepareHeldChronologyReview(input), /unknown extracted person/);
++});
