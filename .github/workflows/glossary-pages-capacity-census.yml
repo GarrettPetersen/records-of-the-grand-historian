@@ -1,0 +1,26 @@
+name: Measure glossary Pages capacity
+on:
+  push:
+    branches: [codex/people-pages-capacity-census-20261207]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Measure the exact protected website archive
+        run: python3 .github/scripts/audit-glossary-pages-capacity.py "$RUNNER_TEMP/glossary-pages-capacity.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glossary-pages-capacity
+          path: ${{ runner.temp }}/glossary-pages-capacity.json
+          if-no-files-found: error
+          retention-days: 14
