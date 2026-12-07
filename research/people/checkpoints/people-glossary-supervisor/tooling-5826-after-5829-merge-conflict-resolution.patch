@@ -1,0 +1,107 @@
+diff --git a/scripts/lib/people-inferred-source-references.mjs b/scripts/lib/people-inferred-source-references.mjs
+index 4980c30d096a5ed26926c4a4131e6ec2463c43a3..fc5f6e987ce1e28b8f092a75f88b0b197be739b4 100644
+--- a/scripts/lib/people-inferred-source-references.mjs
++++ b/scripts/lib/people-inferred-source-references.mjs
+@@ -9,17 +9,24 @@
+   };
+ }
+ 
+-function embeddedMotherReference(person, chapter, localPeople, name, sourceId, unit) {
+-  const phrase = `${name}母`;
+-  if (!unit.zh.includes(phrase)) return null;
+-  const relation = chapter.extraction.claims.find(claim => claim.predicate === 'family-relationship' &&
+-    claim.certainty === 'explicit' && claim.evidence.includes(sourceId) && claim.value.relation === 'parent-of' &&
+-    claim.value.personId === person.localId && claim.value.subjectRole === 'mother' &&
+-    claim.value.objectRole === 'son' && claim.value.kinshipTerm?.zh === phrase);
+-  if (!relation) return null;
+-  const mother = localPeople.get(relation.subject);
+-  return mother?.mentions.some(mention => mention.unit.id === unit.id &&
+-    mention.spans.zh.some(span => span.exact === phrase)) ? phrase : null;
++function embeddedTitleKinshipReference(person, chapter, localPeople, title, sourceId, unit) {
++  const patterns = [
++    { phrase: title + '母', relation: 'parent-of', subjectRole: 'mother', objectRole: 'son', reference: 'mother' },
++    { phrase: title + '子', relation: 'child-of', subjectRole: 'son', objectRole: 'father', reference: 'son', parentage: 'biological' },
++  ];
++  for (const { phrase, relation, subjectRole, objectRole, reference, parentage } of patterns) {
++    if (!unit.zh.includes(phrase)) continue;
++    const edge = chapter.extraction.claims.find(claim => claim.predicate === 'family-relationship' &&
++      claim.subject !== person.localId && claim.certainty === 'explicit' && claim.evidence.includes(sourceId) &&
++      claim.value.relation === relation && claim.value.personId === person.localId &&
++      claim.value.subjectRole === subjectRole && claim.value.objectRole === objectRole &&
++      claim.value.kinshipTerm?.zh === phrase && (!parentage || claim.value.parentage === parentage) &&
++      claim.value.negated !== true);
++    const relative = edge && localPeople.get(edge.subject);
++    if (relative?.mentions.some(mention => mention.unit.id === unit.id &&
++      mention.spans.zh.some(span => span.exact === phrase))) return { phrase, reference };
++  }
++  return null;
+ }
+ 
+ function embeddedNamedRelativeReference(person, chapter, localPeople, name, sourceId, unit) {
+@@ -144,7 +151,7 @@
+       const embeddedName = names.find(claim => claim.certainty === 'explicit' && claim.value.kind === 'title' &&
+         claim.value.zh === witness.quote && claim.evidence.includes(sourceId));
+       const embeddedKinship = unit && embeddedName
+-        ? embeddedMotherReference(person, chapter, corpus.localPeople, embeddedName.value.zh, sourceId, unit)
++        ? embeddedTitleKinshipReference(person, chapter, corpus.localPeople, embeddedName.value.zh, sourceId, unit)
+         : null;
+       const embeddedPersonalName = names.find(claim => claim.certainty === 'explicit' &&
+         ['personal', 'personal-name'].includes(claim.value.kind) && claim.value.zh === witness.quote && claim.evidence.includes(sourceId));
+@@ -181,7 +188,7 @@
+       const kinship = !autobiography && (inferredKinship || embeddedKinship || namedRelative || empress ||
+         (citedNames.length > 0 && citedNames.every(claim => claim.value.kind === 'descriptive-kinship')));
+       let inference = 'This person is identified through an independently reviewed collective or kinship reference in this passage.';
+-      if (embeddedKinship) inference = 'This person is named within a reference to his mother in this passage.';
++      if (embeddedKinship) inference = 'This person is named within a reference to his ' + embeddedKinship.reference + ' in this passage.';
+       else if (namedRelative) inference = `This person is named within a reference to his ${namedRelative.relationship} in this passage.`;
+       else if (inferredKinship) inference = 'This unnamed relative is inferred from the kinship described in this passage.';
+       else if (edict) inference = 'The source introduces an imperial edict in the preceding passage. The speaker is identified by independently reviewed attribution.';
+@@ -192,7 +199,7 @@
+       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
+         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
+         kinds:[kinship ? 'inferred-kinship' : 'reviewed-allusion'],languages:['zh','en'].filter(language => unit[language]?.trim()),
+-        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
++        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship?.phrase ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
+         ...(embeddedKinship || namedRelative ? { nestedName: nestedReviewedName(
+           embeddedKinship ? embeddedName.value : embeddedPersonalName.value, unit) } : {})});
+     }
+diff --git a/scripts/test-people-inferred-source-references.mjs b/scripts/test-people-inferred-source-references.mjs
+index d59eed83dd657eb5e3810b6cc440850acbcf8c36..5fb6060bf7330d4d92a6f15b2cb8c02453732caa 100644
+--- a/scripts/test-people-inferred-source-references.mjs
++++ b/scripts/test-people-inferred-source-references.mjs
+@@ -446,3 +446,35 @@
+     }
+   }
+ });
++
++
++test('a reviewed father title within his son’s linked phrase supplies a separate source reference', () => {
++  const fixture = () => {
++    const f = embeddedTitleFixture();
++    f.source.zh = '孝景帝欲以德侯子續吳。';
++    f.source.en = 'Emperor Jing wished to restore Wu through the son of the Marquis of De.';
++    f.person.claims[0].value = {kind:'title', zh:'德侯', en:'Marquis of De'};
++    f.mother.mentions[0].spans.zh[0].exact = '德侯子';
++    f.relation.value = {relation:'child-of', parentage:'biological', subjectRole:'son', objectRole:'father',
++      personId:f.person.localId, kinshipTerm:{zh:'德侯子'}};
++    f.certificate.retained[0].sourceWitnesses[0].quote = '德侯';
++    return f;
++  };
++  const [current] = fixture().run();
++  assert.deepEqual(current.nestedName, {zh:'德侯', en:'Marquis of De'});
++  assert.equal(current.sourceQuote, '德侯子');
++  assert.match(current.inference, /reference to his son/u);
++  assert.deepEqual(current.mentionRefs, []);
++  for (const change of [
++    f => { f.relation.value.parentage = 'adoptive'; },
++    f => { f.relation.value.negated = true; },
++    f => { f.relation.value.objectRole = 'mother'; },
++    f => { f.relation.evidence = ['fixture:001:s0002']; },
++    f => { f.mother.mentions[0].spans.zh[0].exact = '子'; },
++    f => { f.certificate.retained[0].sourceWitnesses[0].quote = '侯'; },
++  ]) {
++    const candidate = fixture();
++    change(candidate);
++    assert.deepEqual(candidate.run(), []);
++  }
++});
