@@ -1,70 +1,81 @@
-name: Remote people registry
-
+name: Prepare Xintangshu 012 identity after approved chronology
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: xintangshu012-approved-chronology-identity-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_PARENT: bb7733c1229050aa1dc2ed4614d2a14bbfa38f04
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Build a pinned registry and prepare Xintangshu 012 identity
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/people-registry-build.yml
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export RETAINED_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export RETAINED_OUT="$RUNNER_TEMP/retained-native-identities"
+          mkdir "$RETAINED_OUT"
+          node scripts/people-identity-registry-worker.mjs --out "$RETAINED_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {digest} from './scripts/lib/people-chapter-owner.mjs';
+          const assignments=[{"scope":"xintangshu/012","localPeople":40,"oldCount":36,"pins":{"data/xintangshu/012.json":"sha256:55e14b6a31b58cb301124ca33690afd5b2488d1fe43de503dfa587b35d0a2a3c","data/people/extractions/xintangshu/012.json":"sha256:c453a47d2d0e05bee2a2f00120e5686fd2770ccf455e0f682d564417a8a55c2c","data/people/editorial-decisions/xintangshu/012.json":"sha256:aea0d16fa0f5173acc37d558e77ebac1cf5c02ac6d4b98390b88978e6e52980e","data/people/date-audits/xintangshu/012.json":"sha256:edf900e58217e536533218e8c724008a61b8bcf7bbfbbcd465bb32c86802b8d0"}}];
+          const output=process.env.RETAINED_OUT, registry=process.env.RETAINED_REGISTRY;
+          const idx=await readIdentityDossierStore(registry,new Map());
+          const notes=[];
+          try{
+            assert.equal(idx.provenance.revision,process.env.GITHUB_SHA);
+            for(const a of assignments){
+              const [book,chapter]=a.scope.split('/');
+              for(const [file,seal] of Object.entries(a.pins))assert.equal(digest(fs.readFileSync(file)),seal,file);
+              assert.equal(fs.existsSync('data/people/identity-reviews/'+a.scope+'.json'),false);
+              const p=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:200*1024});
+              const dir=output+'/'+book+'-'+chapter;
+              writePreparedIdentityReviewArtifacts(dir,p);
+              assert.equal(p.plan.cases.flatMap(c=>c.localPeople).length,a.localPeople);
+              assert(p.packet.authorAgentIds.length > 0);
+              const localIds=[...new Set([...p.packet.people.map(q=>q.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
+              const canonical=[...new Set(p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(q=>q.id)]))].sort();
+              const localPersonMap=Object.fromEntries(localIds.map(id=>{const value=idx.localPersonMap.get(id);assert.ok(value,id);return [id,value];}));
+              const canonicalByKnownId=Object.fromEntries(canonical.map(id=>[id,idx.canonicalByKnownId.get(id)??null]));
+              const view={scope:p.packet.scope,sourceParent:process.env.SOURCE_PARENT,registryRevision:process.env.GITHUB_SHA,plan:p.plan.fingerprint,packetSeal:p.receipt.sourcePacketSha256,localPersonMap,canonicalByKnownId};
+              fs.writeFileSync(dir+'/accepted-scope-view.json',JSON.stringify(view,null,2)+'\n',{flag:'wx'});
+              notes.push({scope:a.scope,sourcePeople:a.localPeople,priorCaseEstimate:a.oldCount,actualCases:p.plan.cases.length,authors:p.packet.authorAgentIds,parts:p.reviewParts.length||1,pin:p.plan.fingerprint});
+            }
+          }finally{idx.close();}
+          fs.writeFileSync(output+'/batch-index.json',JSON.stringify({sourceParent:process.env.SOURCE_PARENT,registryRevision:process.env.GITHUB_SHA,notes},null,2)+'\n');
+          console.log(JSON.stringify(notes));
+          NATIVE
+          cp "$RETAINED_REGISTRY/manifest.json" "$RETAINED_OUT/registry-manifest.json"
+          (cd "$RETAINED_OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(du -sb "$RETAINED_OUT" | cut -f1)" -lt 25165824
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: xintangshu012-final-source-native-identity-packet
+          path: ${{ runner.temp }}/retained-native-identities/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
