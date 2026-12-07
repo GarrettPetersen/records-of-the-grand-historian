@@ -1,0 +1,198 @@
+diff --git a/scripts/record-grokbot-extraction-chunk.mjs b/scripts/record-grokbot-extraction-chunk.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/record-grokbot-extraction-chunk.mjs
+@@ -0,0 +1,72 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { createHash } from 'node:crypto';
++import { parseArgs } from 'node:util';
++import { pathToFileURL } from 'node:url';
++import { captureGrokBotTranscript } from './capture-grokbot-transcript.mjs';
++import { validateCompactPeopleExtraction } from './validate-people-extraction.mjs';
++
++const sha256 = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('hex');
++
++export function grokbotExtractionReceiptLine(chunkId, packetBytes, extractionBytes) {
++  return `Extraction receipt: ${chunkId} ${sha256(packetBytes)} ${sha256(extractionBytes)}`;
++}
++
++export function recordGrokbotExtractionChunk({ dispatch, packetBytes, extractionBytes, transcriptDirectory }) {
++  assert.equal(dispatch.kind, 'host-grokbot-extraction-chunk-dispatch');
++  assert.equal(dispatch.schemaVersion, 1);
++  assert.match(dispatch.chunkId, /^\d{3,}$/u, 'Expected a single sealed extraction chunk');
++  assert.equal(dispatch.packetSha256, sha256(packetBytes), 'Dispatch does not match the sealed packet');
++  const packet = JSON.parse(packetBytes);
++  const extraction = JSON.parse(extractionBytes);
++  assert.deepEqual([packet.book, packet.chapter], [dispatch.book, dispatch.chapter], 'Dispatch scope differs from packet scope');
++  const capture = captureGrokBotTranscript(transcriptDirectory, {
++    agentId: dispatch.agentId,
++    requestId: dispatch.requestId,
++    responseTimestamp: dispatch.responseTimestampMs,
++  });
++  assert.equal(capture.cachedPromptSha256, dispatch.promptSha256, 'Captured request differs from the host prompt');
++  const receipt = grokbotExtractionReceiptLine(dispatch.chunkId, packetBytes, extractionBytes);
++  assert.equal(capture.responseRaw.split(/\r?\n/u).filter(line => line.trim() === receipt).length, 1,
++    'Captured response does not uniquely identify the exact chunk and output bytes');
++
++  const runId = `grokbot:${capture.requestId}`;
++  for (const [key, actual] of [['agentId', capture.agentId], ['runId', runId]]) {
++    assert(extraction.run[key] == null || extraction.run[key] === actual, `Returned extraction contains conflicting ${key}`);
++    extraction.run[key] = actual;
++  }
++  validateCompactPeopleExtraction(extraction, packet, { strictAliasDispositions: true });
++  return {
++    schemaVersion: 1,
++    kind: 'captured-grokbot-extraction-authorship',
++    originalExtractionSha256: sha256(extractionBytes),
++    packetSha256: sha256(packetBytes),
++    chunkId: dispatch.chunkId,
++    observedResponseSha256: capture.responseSha256,
++    observedResponseTimestampMs: capture.responseTimestamp,
++    requestId: capture.requestId,
++    extraction,
++  };
++}
++
++if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
++  const { values } = parseArgs({ options: {
++    dispatch: { type: 'string' },
++    packet: { type: 'string' },
++    extraction: { type: 'string' },
++    out: { type: 'string' },
++    'transcript-directory': { type: 'string' },
++  } });
++  assert(values.dispatch && values.packet && values.extraction && values.out,
++    'Usage: --dispatch FILE --packet FILE --extraction FILE --out NEW_FILE [--transcript-directory DIRECTORY]');
++  const receipt = recordGrokbotExtractionChunk({
++    dispatch: JSON.parse(fs.readFileSync(values.dispatch)),
++    packetBytes: fs.readFileSync(values.packet),
++    extractionBytes: fs.readFileSync(values.extraction),
++    transcriptDirectory: values['transcript-directory'] ??
++      path.join(os.homedir(), 'Library/Application Support/Grok Bot/sand-client-persistence'),
++  });
++  fs.writeFileSync(values.out, JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
++}
+diff --git a/scripts/test-grokbot-extraction-chunk.mjs b/scripts/test-grokbot-extraction-chunk.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-grokbot-extraction-chunk.mjs
+@@ -0,0 +1,66 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { createHash } from 'node:crypto';
++import { test } from 'node:test';
++import { buildPeopleExtractionPacket, buildCompactPeopleExtractionSeed } from './build-people-extraction-packet.mjs';
++import { grokbotExtractionReceiptLine, recordGrokbotExtractionChunk } from './record-grokbot-extraction-chunk.mjs';
++
++const agentId = '11111111-1111-4111-8111-111111111111';
++const requestId = '22222222-2222-4222-8222-222222222222';
++const now = 1780000000050;
++const digest = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('hex');
++
++function fixture(t) {
++  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'grokbot-extraction-proof-'));
++  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
++  const packet = buildPeopleExtractionPacket('shiji', '001', { chapterData: {
++    meta: { chapter: 1, title: { zh: '測試', en: 'Fixture' } },
++    content: [{ type: 'paragraph', sentences: [{ id: 's0001', zh: '無人。', idiomatic: 'There was no one.', literal: 'There was no one.' }] }],
++  } });
++  const packetBytes = Buffer.from(JSON.stringify(packet));
++  const extraction = buildCompactPeopleExtractionSeed(packet, 'Grok Bot');
++  for (const key of Object.keys(extraction.coverage)) {
++    if (typeof extraction.coverage[key] === 'boolean') extraction.coverage[key] = true;
++  }
++  const prompt = `Host dispatch for sealed chunk 001: ${digest(packetBytes)}`;
++  const dispatch = { kind: 'host-grokbot-extraction-chunk-dispatch', schemaVersion: 1, book: 'shiji', chapter: '001',
++    chunkId: '001', packetSha256: digest(packetBytes), agentId, requestId, responseTimestampMs: now, promptSha256: digest(prompt) };
++  const key = 'fixture.transcript.replicas.' + agentId;
++  const alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
++  const bits = [...Buffer.from(key)].map(byte => byte.toString(2).padStart(8, '0')).join('');
++  const filename = bits.match(/.{1,5}/gu).map(group => alphabet[parseInt(group.padEnd(5, '0'), 2)]).join('') + '.blob';
++  const save = (response) => fs.writeFileSync(path.join(directory, filename),
++    JSON.stringify({ value: { persistedAt: now + 10, entries: [
++      { requestId, seq: 1, timestampMs: now - 10, role: 'user', content: prompt },
++      { requestId, seq: 2, timestampMs: now, message: { type: 'text', content: response } },
++    ] } }));
++  return { dispatch, packetBytes, extraction, save, transcriptDirectory: directory };
++}
++
++test('binds a native-valid chunk to the actual transcript without altering original bytes', t => {
++  const f = fixture(t);
++  const extractionBytes = Buffer.from(JSON.stringify(f.extraction));
++  f.save(grokbotExtractionReceiptLine('001', f.packetBytes, extractionBytes));
++  const bound = recordGrokbotExtractionChunk({ ...f, extractionBytes });
++  assert.equal(bound.originalExtractionSha256, digest(extractionBytes));
++  assert.equal(bound.extraction.run.agentId, 'grokbot:' + agentId);
++  assert.equal(bound.extraction.run.runId, 'grokbot:' + requestId);
++  assert.equal(f.extraction.run.agentId, null);
++});
++
++test('rejects another request, changed packet or bytes, or conflicting supplied identity', t => {
++  const f = fixture(t);
++  const extractionBytes = Buffer.from(JSON.stringify(f.extraction));
++  const run = overrides => recordGrokbotExtractionChunk({ ...f, extractionBytes, ...overrides });
++  f.save(grokbotExtractionReceiptLine('001', f.packetBytes, extractionBytes));
++  assert.throws(() => run({ dispatch: { ...f.dispatch, promptSha256: digest('wrong') } }), /host prompt/u);
++  assert.throws(() => run({ dispatch: { ...f.dispatch, requestId: agentId } }), /exact dispatch prompt/u);
++  assert.throws(() => run({ packetBytes: Buffer.from('{}') }), /sealed packet/u);
++  assert.throws(() => run({ extractionBytes: Buffer.concat([extractionBytes, Buffer.from('\n')]) }), /chunk and output bytes/u);
++  f.extraction.run.agentId = 'someone-else';
++  const conflicting = Buffer.from(JSON.stringify(f.extraction));
++  f.save(grokbotExtractionReceiptLine('001', f.packetBytes, conflicting));
++  assert.throws(() => run({ extractionBytes: conflicting }), /conflicting agentId/u);
++});
+diff --git a/scripts/lib/grokbot-mcp-bridge.mjs b/scripts/lib/grokbot-mcp-bridge.mjs
+--- a/scripts/lib/grokbot-mcp-bridge.mjs
++++ b/scripts/lib/grokbot-mcp-bridge.mjs
+@@ -1,3 +1,4 @@
++import { grokbotExtractionReceiptLine } from '../record-grokbot-extraction-chunk.mjs';
+ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -420,6 +421,7 @@
+       ...(assignment.mode === 'chunked' ? { chunkId } : {}),
+     };
+     const saved = saveGrokbotExtractionData(target, options, extraction);
++    const savedBytes = fs.readFileSync(saved.output);
+     return {
+       accepted: true,
+       worker: payload.worker,
+@@ -427,8 +429,9 @@
+       chapter: target.chapter,
+       chunkId,
+       stats: saved.validated.stats,
+-      sha256: sha256(fs.readFileSync(saved.output)),
+-      next: 'Submit the next sealed chunk, or call finalize_chapter after every chunk has been accepted.',
++      sha256: sha256(savedBytes),
++      authorReceiptLine: grokbotExtractionReceiptLine(chunkId, fs.readFileSync(fileFromRepo(chunk.packet)), savedBytes),
++      next: 'Include each accepted authorReceiptLine verbatim in the terminal response. Call finalize_chapter after all chunks are accepted.',
+     };
+   }
+ 
+diff --git a/GROKBOT_PEOPLE_LANE.md b/GROKBOT_PEOPLE_LANE.md
+--- a/GROKBOT_PEOPLE_LANE.md
++++ b/GROKBOT_PEOPLE_LANE.md
+@@ -156,7 +156,17 @@
+ 
+ Use the 24histories people connector only. Call resume_or_claim with your stable worker
+ ID. Process the returned chunks in order: get_chunk, complete that sealed extraction,
+-and submit_chunk until accepted. After every chunk is accepted, call finalize_chapter.
++and submit_chunk until accepted. After every chunk is accepted, call finalize_chapter. Preserve every
++`authorReceiptLine` from the extraction tool verbatim in the terminal reply.
++The host may record a staged chunk with
++`node scripts/record-grokbot-extraction-chunk.mjs --dispatch DISPATCH.json --packet PACKET.json --extraction RETURN.json --out NEW_RECEIPT.json`.
++Use the original host dispatch, exact packet and saved output bytes. The dispatch
++records the observed conversation ID, request ID, terminal timestamp, the prompt
++digest, chunk ID and packet digest. The recorder validates against the local
++terminal transcript, derives the agent and run IDs from it, and retains the
++original artifact digest. Keep original receipts as evidence before assembling
++the attributed outputs. Native independent review and finalization still apply.
++
+ Stop after the chapter is submitted. Never combine chunks, invent a claim token, release
+ a claim, edit source translations, or perform date-audit work through this connector.
+ ```
