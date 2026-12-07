@@ -1,0 +1,200 @@
+{
+  "scope": "liaoshi/101",
+  "sourceCheckpoints": [
+    "2493dbecef2137c1c9374a6cbde2d5cd62c029a0",
+    "34ce30fa69981ea86d5f9d6e9924cb7c4a600b42"
+  ],
+  "transcriptMethod": "Retrieve exact Cursor Run.conversation for the two returned owner runs and verify the outgoing prompt bytes and route seals. Only aggregate sizes, types and bounded paths are recorded. Reasoning text and tool content are excluded.",
+  "reviewRouting": {
+    "sourceHash": "sha256:57ff7fc13b8564c249c5dde526e3eea90cee89a7a95a5dfc868f3f2d04d6c732",
+    "previousExtractionHash": "sha256:473cb7663bb29ece2df41e1cc10b0b9fe149061ef5b6499b7ff0a53ce5b21bc9",
+    "frozenExtractionHash": "sha256:7875a33a657b31ab912a26b9130dd87498367feb3c0a35392bf6ba2add65a69e",
+    "changed": [
+      "claim-197",
+      "hints-p024"
+    ],
+    "people": [
+      "p024"
+    ],
+    "reviewTasks": [
+      {
+        "part": 1,
+        "sourceUnits": 9,
+        "people": 0,
+        "closureFields": [
+          "retirement",
+          "legacyRows",
+          "english",
+          "relationship",
+          "extraDateItems",
+          "baodaUnits"
+        ]
+      },
+      {
+        "part": 2,
+        "sourceUnits": 23,
+        "people": 6,
+        "closureFields": []
+      },
+      {
+        "part": 3,
+        "sourceUnits": 15,
+        "people": 5,
+        "closureFields": []
+      },
+      {
+        "part": 4,
+        "sourceUnits": 7,
+        "people": 5,
+        "closureFields": []
+      }
+    ],
+    "independentReview": {
+      "actor": "bc-b3b8cc9e-6778-4c03-8d8d-f8ac067e8e9e",
+      "runId": "run-32c7289e-d553-45bc-a8f0-3e05187e2309",
+      "firstPromptBytes": 8801,
+      "routeSeal": "sha256:8ba906699ddc4d7a16f51b4b108bc9e0d37da62a96da8e7bd09e154c5d74b145"
+    }
+  },
+  "ownerRunTranscripts": [
+    {
+      "name": "liaoshi101-retained-owner-kinship",
+      "runId": "run-1b47aebc-4d56-411b-b5c3-1bdff9cc4224",
+      "status": "finished",
+      "turns": 1,
+      "serializedTranscriptBytes": 39309,
+      "facts": [
+        {
+          "index": 0,
+          "userBytes": 6611,
+          "verifiedPrompt": true,
+          "routeSealInUser": true,
+          "steps": {
+            "thinkingMessage": {
+              "count": 3,
+              "bytes": 4951
+            },
+            "tool:grep": {
+              "count": 4,
+              "bytes": 19485
+            },
+            "assistantMessage": {
+              "count": 1,
+              "bytes": 7494
+            }
+          },
+          "grep": [
+            {
+              "argKeys": [
+                "pattern",
+                "glob",
+                "outputMode",
+                "headLimit",
+                "offset"
+              ],
+              "scopeHints": "data/liaoshi/114.json",
+              "patternLength": 22,
+              "outputBytes": 2484
+            },
+            {
+              "argKeys": [
+                "pattern",
+                "glob",
+                "outputMode",
+                "headLimit",
+                "offset"
+              ],
+              "scopeHints": "data/people/extractions/liaoshi/101.json",
+              "patternLength": 34,
+              "outputBytes": 12625
+            },
+            {
+              "argKeys": [
+                "pattern",
+                "glob",
+                "outputMode",
+                "offset"
+              ],
+              "scopeHints": "data/people/extractions/liaoshi/114.json",
+              "patternLength": 18,
+              "outputBytes": 157
+            },
+            {
+              "argKeys": [
+                "pattern",
+                "glob",
+                "outputMode",
+                "headLimit",
+                "offset"
+              ],
+              "scopeHints": "data/people/extractions/liaoshi/114.json",
+              "patternLength": 6,
+              "outputBytes": 3568
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "liaoshi101-owner-baoda-order",
+      "runId": "run-e993e49c-cff2-4a4f-9995-01e5d717cbdb",
+      "status": "finished",
+      "turns": 1,
+      "serializedTranscriptBytes": 13540,
+      "facts": [
+        {
+          "index": 0,
+          "userBytes": 3512,
+          "verifiedPrompt": true,
+          "routeSealInUser": true,
+          "steps": {
+            "thinkingMessage": {
+              "count": 2,
+              "bytes": 2057
+            },
+            "tool:grep": {
+              "count": 1,
+              "bytes": 5943
+            },
+            "assistantMessage": {
+              "count": 1,
+              "bytes": 1547
+            }
+          },
+          "grep": [
+            {
+              "argKeys": [
+                "pattern",
+                "glob",
+                "outputMode",
+                "headLimit",
+                "offset"
+              ],
+              "scopeHints": "data/people/extractions/liaoshi/101.json",
+              "patternLength": 25,
+              "outputBytes": 5768
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ownerRunUsage": [
+    {
+      "run": "run-1b47aebc-4d56-411b-b5c3-1bdff9cc4224",
+      "totalTokens": 413194,
+      "inputTokens": 134400,
+      "cacheReadTokens": 274432,
+      "outputTokens": 4362
+    },
+    {
+      "run": "run-e993e49c-cff2-4a4f-9995-01e5d717cbdb",
+      "totalTokens": 287999,
+      "inputTokens": 137864,
+      "cacheReadTokens": 148736,
+      "outputTokens": 1399
+    }
+  ],
+  "conclusion": "The latest 3.5 KB prompt did not enforce repo-free execution. The exact conversation shows an additional read of this chapter's extraction. The earlier owner also searched a separate evidence chapter. Returned transcripts do not expose a complete provider context/token trace, so the additional returned bytes are proven but their share of input tokens remains unknown. The current retained owner and independent reviewer remain in place.",
+  "observedAt": "2026-12-07T23:03:40.620007+00:00"
+}
