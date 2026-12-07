@@ -1,70 +1,141 @@
-name: Remote people registry
-
+name: Prepare current and retained Jinshi dossier evidence
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  historical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chapter: '039'
+            revision: 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
+            source: 22c077cc7d7f754f3f6906cb64f2b5f1892f54bd9dd93d345915e1a6c001bca5
+            part1: 34e97fe849a103aa4e25a06ba6ce698737487067a542f5c3d7e9901115fae53e
+            part2: bc940e5f92ad6bf960315dc629af6b56ea473682f59649e1ec1290688dd95771
+          - chapter: '134'
+            revision: a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9
+            source: e93cccd65902a189a5df05a22db3cb7c7956642663d5927561369b7a8f6b49f7
+            part1: 96049068844cc70af6f5b43e69410d4de6abcf19659af0d3b9f4c2a0195e7767
+            part2: 5ca8bd713370af2ad3b8b63d186db719617dac1a04d833bdb97da0ffcf286155
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 37
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_REV: ${{ matrix.revision }}
+      JINSHI_CHAPTER: ${{ matrix.chapter }}
+      SOURCE_SHA256: ${{ matrix.source }}
+      PART1_SHA256: ${{ matrix.part1 }}
+      PART2_SHA256: ${{ matrix.part2 }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reproduce the captured native packet and partitions
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REV"
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export JINSHI_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$SOURCE_REV"
+          export JINSHI_EVIDENCE="$RUNNER_TEMP/historical-jinshi"
+          node scripts/people-identity-registry-worker.mjs --out "$JINSHI_REGISTRY" --revision "$SOURCE_REV"
+          node --input-type=module <<'JS'
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          const options={book:'jinshi',chapter:process.env.JINSHI_CHAPTER,registry:process.env.JINSHI_REGISTRY,sourceRevision:process.env.SOURCE_REV,transportMaxBytes:393216};
+          writePreparedIdentityReviewArtifacts(process.env.JINSHI_EVIDENCE,await buildChapterIdentityReviewPacket(options));
+          JS
+          cd "$JINSHI_EVIDENCE"
+          printf '%s  %s\n' "$SOURCE_SHA256" source-review-packet.json "$PART1_SHA256" transport-part-001.json "$PART2_SHA256" transport-part-002.json | sha256sum -c -
+          sha256sum -- *.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: jinshi-${{ matrix.chapter }}-historical-native-review-evidence
+          path: ${{ runner.temp }}/historical-jinshi/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
+  current:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NODE_OPTIONS: --max-old-space-size=3584
+      SOURCE_PARENT: a15714adeabf053aef2198a228563b1592abc87b
+      LEGACY_STAGE: ab981009ec9cb6232bbf9320e1c30ecdd6f0cb27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Build current native membership and both scoped review packets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/people-registry-build.yml"
+          git -c "http.extraHeader=AUTHORIZATION: basic $(printf '%s' "x-access-token:$GH_TOKEN" | base64 -w0)" fetch --no-tags --depth=1 origin "$LEGACY_STAGE"
+          test "$(git rev-parse FETCH_HEAD)" = "$LEGACY_STAGE"
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export JINSHI_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export JINSHI_EVIDENCE="$RUNNER_TEMP/current-jinshi"
+          mkdir "$JINSHI_EVIDENCE"
+          node scripts/people-identity-registry-worker.mjs --out "$JINSHI_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {digest} from './scripts/lib/people-chapter-owner.mjs';
+          const registry=process.env.JINSHI_REGISTRY, root=process.env.JINSHI_EVIDENCE;
+          for(const chapter of ['134','039']){
+            const prepared=await buildChapterIdentityReviewPacket({book:'jinshi',chapter,registry,transportMaxBytes:256*1024});
+            const out=root+'/'+chapter;
+            writePreparedIdentityReviewArtifacts(out,prepared);
+            const packet=JSON.parse(fs.readFileSync(out+'/source-review-packet.json')),plan=packet.plan;
+            assert.equal(plan.cases.flatMap(item=>item.localPeople).length,chapter==='134'?125:57);
+            const revision=chapter==='134'?process.env.LEGACY_STAGE:process.env.SOURCE_PARENT;
+            const oldBytes=execFileSync('git',['show',revision+':data/people/identity-reviews/jinshi/'+chapter+'.json'],{maxBuffer:12e6}),old=JSON.parse(oldBytes);
+            const allCases=[...plan.cases,...old.plan.cases];
+            const ids=new Set([...packet.people.map(p=>p.localId),...old.receipt.sourcePeople.map(p=>p.localId),...allCases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)]);
+            assert.ok(ids.size<=2500);
+            const canonical=new Set(allCases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(p=>p.id)]));
+            const idx=await readIdentityDossierStore(registry,new Map());
+            try{
+              assert.equal(idx.provenance.revision,process.env.GITHUB_SHA);
+              const localPersonMap=Object.fromEntries([...ids].sort().flatMap(id=>{const value=idx.localPersonMap.get(id);if(id==='jinshi:134:p008'){assert.equal(value,undefined);return [];}assert.ok(value,id);return [[id,value]];}));
+              const canonicalByKnownId=Object.fromEntries([...canonical].sort().map(id=>[id,idx.canonicalByKnownId.get(id)??null]));
+              const view={kind:'accepted-native-scoped-membership-view',scope:packet.scope,revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,planFingerprint:plan.fingerprint,sourcePacketSha256:prepared.receipt.sourcePacketSha256,sourceInputs:plan.inputs,originalPortalProofSha256:digest(oldBytes),provenance:idx.provenance,localPersonMap,canonicalByKnownId};
+              fs.writeFileSync(out+'/accepted-scope-view.json',JSON.stringify(view,null,2)+'\n',{flag:'wx'});
+            }finally{idx.close();}
+          }
+          JS
+          cp "$JINSHI_REGISTRY/manifest.json" "$JINSHI_EVIDENCE/registry-manifest.json"
+          (cd "$JINSHI_EVIDENCE" && sha256sum -- registry-manifest.json 039/*.json 134/*.json > SHA256SUMS)
+          test "$(du -sb "$JINSHI_EVIDENCE" | cut -f1)" -lt 25165824
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jinshi-134-and-039-current-native-review-evidence
+          path: ${{ runner.temp }}/current-jinshi/
+          if-no-files-found: error
+          retention-days: 7
