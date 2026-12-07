@@ -1,0 +1,78 @@
+{
+  "base": "4d3a31c4bf92faf29d5a7122652a2bd35f67d4a1",
+  "incoming": "894fe1930545013305601e88e591dceec15728b1",
+  "results": [
+    {
+      "path": "PEOPLE_CHAPTER_OWNER_PROCESS.md",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "PEOPLE_DATE_AUDIT.md",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "generate-static-pages.js",
+      "mode": "matches-tooling"
+    },
+    {
+      "path": "package.json",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "scripts/compile-people-catalog.mjs",
+      "mode": "conflict",
+      "conflicts": 1
+    },
+    {
+      "path": "scripts/generate-people-pages.mjs",
+      "mode": "matches-tooling"
+    },
+    {
+      "path": "scripts/lib/people-certified-site.mjs",
+      "mode": "conflict",
+      "conflicts": 1
+    },
+    {
+      "path": "scripts/lib/people-chapter-owner.mjs",
+      "mode": "conflict",
+      "conflicts": 1
+    },
+    {
+      "path": "scripts/lib/people-identity-seal.mjs",
+      "mode": "matches-tooling"
+    },
+    {
+      "path": "scripts/lib/people-qualified-scope.mjs",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "scripts/lib/people-site.mjs",
+      "mode": "matches-tooling"
+    },
+    {
+      "path": "scripts/test-people-chapter-owner.mjs",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "scripts/test-people-date-audit.mjs",
+      "mode": "clean-combined"
+    },
+    {
+      "path": "scripts/test-people-identity-seal.mjs",
+      "mode": "matches-tooling"
+    },
+    {
+      "path": "scripts/test-people-qualified-site.mjs",
+      "mode": "upstream-superset"
+    }
+  ],
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "masterDeltaOverlap": [],
+  "hostFilesChanged": false,
+  "reconciliation": {
+    "scripts/compile-people-catalog.mjs": "Keep the host\u2019s all-record display preflight and error collection. Route it through scopedProductOverrideErrors from the shared helper. Switch the local standalone preflight import at the same boundary if removing its old compiler export, so reads cannot break.",
+    "scripts/lib/people-certified-site.mjs": "Keep the rendering input guard. Add the approved trackRenderingInputs option to assertPeopleSiteCertificate and pass it to loadCertifiedPeopleSite, preserving default behaviour.",
+    "scripts/lib/people-chapter-owner.mjs": "Keep readChapterArtifact and the host\u2019s successful/rejected read journal. Integrate the pointer batch in readChapterArtifact and put validated pointer lists on the existing access record. Keep responseBytes metrics for both result forms and the same revision requirement for exact-before writes."
+  },
+  "route": "Three-way preview only. Collect fresh file hashes at an idle coordinator-owned boundary, preserve host-only work, then use focused tests and protected validation. PR 5828 is green and provides the same-row date evidence tool; neither candidate has been adopted on the shared host by this audit."
+}
