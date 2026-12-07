@@ -13,13 +13,17 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            scripts
-            functions
-            ebooks
-            data/people/schema
-            data/people/chronology
-            data/people/curation
+            /*
+            !/*/
+            /scripts/
+            /functions/
+            /ebooks/
+            /data/people/schema/
+            /data/people/chronology/
+            /data/people/curation/
+            /public/*.js
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
