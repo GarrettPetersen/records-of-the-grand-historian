@@ -1,70 +1,80 @@
-name: Remote people registry
-
+name: Audit exact protected Pages scope continuity
 on:
   workflow_dispatch:
-
 permissions:
-  contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  registry:
+  compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_SHA: 9358bcbe7681250777207a8d901064489438e06e
+      MASTER_RUN: "47732673994"
+      LIVE_INPUTS: sha256:eb08919294ee6605a2e88365e709a8ce4343839edbce7176839c93c14375952d
+      LIVE_PROJECTION: sha256:f80e466a52a3c4300a9144986e1f78efba50d0f47aaf2c90d95c8174a98721f2
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify the exact archive and compare all published chapter gates
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$RELEASE_SHA"
+          evidence="$RUNNER_TEMP/people-scope-diff"
+          mkdir "$evidence"
+          curl --fail --silent --show-error --proto '=https' --max-time 30 \
+            -H 'Cache-Control: no-cache' 'https://24histories.com/data/people/site-status.json?scope-audit=9358bcbe7681' \
+            > "$RUNNER_TEMP/live-people-site-status.json"
+          python3 .github/scripts/consume-verified-pages-output.py --revision "$RELEASE_SHA" \
+            --workflow-run "$MASTER_RUN" --out "$RUNNER_TEMP/verified-pages" > "$evidence/transfer-receipt.json"
+          python3 <<'PY' > "$evidence/gate-diff.json"
+          import os, pathlib, hashlib, json, tarfile
+          folder = pathlib.Path(os.environ['RUNNER_TEMP'])
+          live_payload = (folder / 'live-people-site-status.json').read_bytes()
+          transfer = json.loads((folder / 'people-scope-diff/transfer-receipt.json').read_bytes())
+          with tarfile.open(folder / 'verified-pages/website.tar.gz', 'r|gz') as archive:
+              for row in archive:
+                  if row.name == 'public/data/people/site-status.json':
+                      assert row.size < 15 * 1024 * 1024
+                      candidate_payload = archive.extractfile(row).read()
+                      break
+              else:
+                  raise ValueError('Protected archive has no people site status')
+          assert hashlib.sha256(candidate_payload).hexdigest() == transfer['checkedStatusSha256']
+          def unpack(payload):
+              site = json.loads(payload)
+              assert site['published'] and not site['preview']
+              cert = site['certificate']
+              assert cert['kind'] == 'certified-website-people'
+              key = lambda r: r['book'] + '/' + r['chapter']
+              gates = {key(r): r for r in cert['gates']}
+              held = {key(r): r['reason'] for r in cert['holds']}
+              assert len(gates) == len(cert['gates']) == site['publication']['qualifiedChapters']
+              assert len(held) == len(cert['holds']) and not (gates.keys() & held.keys())
+              return (cert, gates, held, site['publication']['publishedPeople'])
+          previous, old_gates, old_held, old_people = unpack(live_payload)
+          current, new_gates, new_held, new_people = unpack(candidate_payload)
+          assert previous['projection'] == os.environ['LIVE_PROJECTION']
+          assert previous['inputs'] == os.environ['LIVE_INPUTS']
+          assert current['projection'] == transfer['projection'] and current['inputs'] == transfer['identityInputs']
+          assert len(old_gates) == 160 and old_people == 9091 and old_held['qingshigao/141']
+          target = new_gates['qingshigao/141']
+          assert target['personCount'] == 35
+          removed = {key: {'priorGate': old_gates[key], 'holdReason': new_held[key]} for key in sorted(old_gates.keys() - new_gates.keys())}
+          added = {key: new_gates[key] for key in sorted(new_gates.keys() - old_gates.keys())}
+          changed = {key: {'priorGate': old_gates[key], 'currentGate': new_gates[key]} for key in sorted(new_gates.keys() & old_gates.keys()) if old_gates[key] != new_gates[key]}
+          print(json.dumps({'revision': transfer['revision'], 'projection': current['projection'], 'baselineProjection': previous['projection'],
+                            'baselineGateCount': len(old_gates), 'candidateGateCount': len(new_gates), 'baselinePeople': old_people, 'candidatePeople': new_people,
+                            'removed': removed, 'added': added, 'changed': changed, 'safeToPromote': not removed}, indent=2))
+          PY
+          jq '{candidateGateCount,baselineGateCount,candidatePeople,baselinePeople,removed:(.removed|map_values(.holdReason)),added:(.added|keys),changed:(.changed|keys),safeToPromote}' "$evidence/gate-diff.json"
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: qingshigao141-exact-pages-scope-diff
+          path: ${{ runner.temp }}/people-scope-diff/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
