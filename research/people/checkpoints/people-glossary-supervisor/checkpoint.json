@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-07T01:10:57.718553+00:00",
+  "observedAt": "2026-12-07T01:13:33.412616+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -15175,6 +15175,82 @@
         "Report elapsed savings after actual run; do not assume the 10m34s–12m19s ceiling is achieved."
       ],
       "productionBehaviorChanged": false
+    },
+    "qingshigao141ProtectedPRPublicationReferenceFailure": {
+      "observedAt": "2026-12-07T01:13:33.412616+00:00",
+      "run": 47724901348,
+      "pr": 5802,
+      "workflowConclusion": "failure",
+      "firstFatalCanonicalId": "per_2RACAQX8YGR1TE6MNREP",
+      "nativeScopedAudit": {
+        "head": "30886145fb342ff6146ca5079f27f895462bf106",
+        "scope": {"book":"qingshigao","chapter":"141"},
+        "sitesChecked": 35,
+        "direct": 32,
+        "nonDirect": [
+          {
+            "id": "per_02EQRQFN22956FRF6K3F",
+            "localPeople": ["qingshigao:141:p016"],
+            "names": [{"en":"Emperor Xianfeng","zh":"咸豐帝","pinyin":"Xianfeng Di"}],
+            "direct": 0,
+            "inferred": [],
+            "witness": [{"localId":"qingshigao:141:p016","book":"qingshigao","chapter":"141","unitId":"s0062","quote":"咸豐"}]
+          },
+          {
+            "id": "per_23KK72HNQ0GJZ2GTC63C",
+            "localPeople": ["qingshigao:141:p007"],
+            "names": [{"en":"Emperor Tongzhi","zh":"同治帝","pinyin":"Tongzhi Di"}],
+            "direct": 0,
+            "inferred": [
+              {
+                "unit": "s0027",
+                "sourceQuote": "同治元年諭曰",
+                "inference": "The source introduces an edict under this reign date. The ruler is identified by independently reviewed attribution."
+              }
+            ],
+            "witness": [{"localId":"qingshigao:141:p007","book":"qingshigao","chapter":"141","unitId":"s0027","quote":"同治"}]
+          },
+          {
+            "id": "per_2RACAQX8YGR1TE6MNREP",
+            "localPeople": ["qingshigao:141:p014"],
+            "names": [{"en":"Emperor Daoguang","zh":"道光帝","pinyin":"Daoguang Di"}],
+            "direct": 0,
+            "inferred": [],
+            "witness": [{"localId":"qingshigao:141:p014","book":"qingshigao","chapter":"141","unitId":"s0059","quote":"道光"}]
+          }
+        ],
+        "missing": [
+          {"id":"per_02EQRQFN22956FRF6K3F","people":["qingshigao:141:p016"],"names":[{"en":"Emperor Xianfeng","zh":"咸豐帝","pinyin":"Xianfeng Di"}]},
+          {"id":"per_2RACAQX8YGR1TE6MNREP","people":["qingshigao:141:p014"],"names":[{"en":"Emperor Daoguang","zh":"道光帝","pinyin":"Daoguang Di"}]}
+        ],
+        "sourceScopes": 20
+      },
+      "inMemoryCandidate": {
+        "scope": "qingshigao/141",
+        "revision": "30886145fb342ff6146ca5079f27f895462bf106",
+        "passed": true,
+        "candidateHash": "sha256:7296518e0d597f0dd2dbb63fa191b3e2480c4996edaaaec3929dfa9542618ac7",
+        "rows": [
+          ["p014","title-reference","zh","上",[["s0059",[0]]]],
+          ["p014","title-reference","en","the emperor",[["s0059",[0]]]],
+          ["p016","title-reference","zh","上",[["s0063",[0]]]],
+          ["p016","title-reference","en","The emperor",[["s0063",[0]]]],
+          ["p016","title-reference","zh","帝",[["s0102",[0]]]],
+          ["p016","title-reference","en","the emperor",[["s0102",[0]]]]
+        ],
+        "people": [
+          {"id":"qingshigao:141:p014","units":["s0059"],"references":[{"unit":"s0059","zh":[],"en":["the emperor"]},{"unit":"s0059","zh":["上"],"en":[]}]},
+          {
+            "id": "qingshigao:141:p016",
+            "units": ["s0063","s0102"],
+            "references": [{"unit":"s0063","zh":[],"en":["The emperor"]},{"unit":"s0063","zh":["上"],"en":[]},{"unit":"s0102","zh":[],"en":["the emperor"]},{"unit":"s0102","zh":["帝"],"en":[]}]
+          }
+        ]
+      },
+      "scopeOfDryRun": "The proposed exact bilingual source additions pass the strict extraction validator. Chronology and identity still need native requalification for the changed extraction. Product publication and protected build remain pending.",
+      "coordinatorNotified": true,
+      "canonicalFilesChangedBySupervisor": false,
+      "livePublished": false
     }
   }
 }
