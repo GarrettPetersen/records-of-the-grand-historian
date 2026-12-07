@@ -1,5 +1,5 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻). The person is
+// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
@@ -140,37 +140,51 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     return false;
   };
 
-  const sonInLaw = (husband, edge, term) => {
+  const sonInLaw = (husband, edge, anchored, requireUniqueSpouse = false) => {
     const { value } = edge;
     const father = get(value.personId);
     if (!father || value.relation !== 'kin-of' || value.subjectRole !== 'son-in-law' ||
-        value.objectRole !== 'father-in-law' || value.intermediaryPersonIds.length !== 1 ||
+        value.objectRole !== 'father-in-law' ||
         new Set([husband.localId, father.localId, person.localId]).size !== 3) return false;
     const sex = sexLedger();
     const parent = parentLink(father, person, true, sex);
-    if (!parent || !edges(husband).some(c => c.value.relation === 'spouse-of' &&
-        c.value.personId === person.localId && c.value.unionCategory === 'marriage' &&
-        c.value.subjectRole === 'husband' && c.value.objectRole === 'wife' && c.evidence.includes(sourceId))) return false;
+    const marriages = edges(husband).filter(c => c.value.relation === 'spouse-of' &&
+      c.value.unionCategory === 'marriage' && c.value.subjectRole === 'husband' &&
+      c.value.objectRole === 'wife' && c.evidence.includes(sourceId));
+    const wives = new Set(marriages.map(c => c.value.personId));
+    if (!parent || !wives.has(person.localId) || (requireUniqueSpouse && wives.size !== 1)) return false;
+    if (requireUniqueSpouse && (value.negated || parent.some(c => c.value.negated) || marriages.some(c => c.value.negated))) return false;
     [husband, father, person].forEach(sex.claims);
     sex.add(husband, 'male');
     sex.add(person, 'female');
     sex.add(father, 'male');
     if (!linesAgree([[father, parent]], sex) || sex.of(husband) !== 'male' ||
         sex.of(father) !== 'male' || sex.of(person) !== 'female') return false;
-    return named(husband).some(n => nq.includes(n)) &&
-      named(father).some(n => nq.includes(n + normalize('之') + term));
+    return anchored(husband, father);
   };
 
   const people = new Map([[person.localId, person]]);
   for (const p of sourcePeople.values()) if (p?.localId !== person.localId && get(p?.localId) === p) people.set(p.localId, p);
+  const clauses = text.startsWith(quote) ? /^其女婿([^，。；]+)，([^，。；]+)。?$/u.exec(quote) : null;
+  const pronounPaths = new Set();
   for (const subject of people.values()) for (const e of edges(subject)) {
     const v = e.value, zh = v.kinshipTerm?.zh;
-    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' || !quote.includes(zh) ||
-        !Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
+    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' || !quote.includes(zh)) continue;
+    if (clauses && zh === '女婿' && (v.intermediaryPersonIds === undefined ||
+        (Array.isArray(v.intermediaryPersonIds) && v.intermediaryPersonIds.length === 1 && v.intermediaryPersonIds[0] === person.localId))) {
+      const subjectClause = normalize(clauses[1]);
+      const fatherClause = normalize(clauses[2]);
+      if (sonInLaw(subject, e, (husband, father) => named(husband).some(name => subjectClause.includes(name)) &&
+          named(father).some(name => fatherClause.startsWith(name)), true)) {
+        pronounPaths.add(`${subject.localId}:${v.personId}`);
+      }
+    }
+    if (!Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
     if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
-    if (['婿', '壻'].includes(zh) && sonInLaw(subject, e, normalize(zh))) return true;
+    if (['婿', '壻'].includes(zh) && v.intermediaryPersonIds.length === 1 && sonInLaw(subject, e, (husband, father) =>
+      named(husband).some(n => nq.includes(n)) && named(father).some(n => nq.includes(n + normalize('之' + zh))))) return true;
   }
-  return false;
+  return pronounPaths.size === 1;
 }

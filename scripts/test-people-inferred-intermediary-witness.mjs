@@ -90,6 +90,43 @@ test('son-in-law evidence requires both named endpoints and the sealed marriage 
   assert.equal(witness(exact, ({ woman }) => { woman.mentionException = ''; }), false);
 });
 
+test('an opening son-in-law reference binds the unnamed daughter through both clauses and one marriage', () => {
+  const scope = 'beishi:087:';
+  const sourceId = scope + 's0200';
+  const passage = '其女婿京兆杜甯自長安省之，式誡寧無出外。';
+  const witness = (quote, mutate = () => {}) => {
+    const [husband, father, daughter] = ['p089', 'p082', 'p090'].map(id => ({ localId: scope + id, claims: [], mentions: [] }));
+    const claim = (person, predicate, value, certainty) => ({ subject: person.localId, predicate, value, certainty, evidence: [sourceId] });
+    const kin = claim(husband, 'family-relationship', { relation: 'kin-of', personId: father.localId,
+      kinshipTerm: { zh: '女婿' }, subjectRole: 'son-in-law', objectRole: 'father-in-law' }, 'explicit');
+    const marriage = claim(husband, 'family-relationship', { relation: 'spouse-of', personId: daughter.localId,
+      unionCategory: 'marriage', subjectRole: 'husband', objectRole: 'wife' }, 'strongly-inferred');
+    const parent = claim(father, 'family-relationship', { relation: 'parent-of', personId: daughter.localId,
+      parentage: 'biological', subjectRole: 'father', objectRole: 'daughter', line: 'paternal' }, 'strongly-inferred');
+    daughter.mentionException = 'Unnamed daughter identified by the son-in-law reference.';
+    daughter.claims.push(claim(daughter, 'name', { kind: 'descriptive-kinship', zh: '田式女' }, 'strongly-inferred'));
+    husband.claims.push(kin, marriage);
+    father.claims.push(parent);
+    const people = new Map([husband, father, daughter].map(person => [person.localId, person]));
+    const names = new Map([[husband, ['杜甯']], [father, ['式']]]);
+    mutate({ kin, marriage, parent, husband, father, names });
+    return inferredIntermediaryWitness(daughter, sourceId, quote, passage, people, person => names.get(person) ?? [], normalize);
+  };
+  assert.equal(witness(passage), true);
+  assert.equal(witness('其女婿京兆杜甯'), false);
+  assert.equal(witness('京兆杜甯自長安省之，式誡寧無出外'), false);
+  assert.equal(witness(passage, ({ names, father }) => names.delete(father)), false);
+  assert.equal(witness(passage, ({ marriage }) => { marriage.evidence = [scope + 's0201']; }), false);
+  assert.equal(witness(passage, ({ parent }) => { parent.value.parentage = 'adoptive'; }), false);
+  assert.equal(witness(passage, ({ kin }) => { kin.value.negated = true; }), false);
+  assert.equal(witness(passage, ({ marriage }) => { marriage.value.negated = true; }), false);
+  assert.equal(witness(passage, ({ parent }) => { parent.value.negated = true; }), false);
+  assert.equal(witness(passage, ({ kin }) => { kin.value.intermediaryPersonIds = [scope + 'p091']; }), false);
+  assert.equal(witness(passage, ({ husband, marriage }) => {
+    husband.claims.push({ ...marriage, value: { ...marriage.value, personId: scope + 'p091' } });
+  }), false);
+});
+
 test('held: p157 (Tushan mate, English-only Yu) and p049 never bind through this helper', () => {
   assert.equal(bind('p157', 's0272', '是以塗山作儷'), false);
   assert.equal(bind('p157', 's0272'), false);
