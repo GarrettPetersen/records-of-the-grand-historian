@@ -9,7 +9,7 @@ export const IDENTITY_REVIEW_LIMITS = Object.freeze({ maxDossiersPerCase: 8, max
 
 const digestPattern = /^sha256:[a-f0-9]{64}$/u;
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
-class DossierWitnessError extends Error {}
+export class DossierWitnessError extends Error {}
 const requireWitness = (condition, message) => { if (!condition) throw new DossierWitnessError(message); };
 const compare = (a, b) => a.localeCompare(b, 'en');
 const hasOnlyKeys = (object, keys) => object && Object.keys(object).sort().join('\0') === [...keys].sort().join('\0');

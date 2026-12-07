@@ -258,7 +258,7 @@ test('actual current Jinshu032 graphs pass native family integration; Shun binds
  }
 });
 
-test('a complete ritual address binds the named descendant and named ancestor in the same clause', () => {
+test('ritual self-address does not prove unnamed biological intermediaries', () => {
   const prefix = 'ritual:001:';
   const sourceId = prefix + 's0001';
   const [ancestor, grandfather, father, descendant] = ['p001', 'p002', 'p003', 'p004'].map(id => ({
@@ -270,7 +270,7 @@ test('a complete ritual address binds the named descendant and named ancestor in
   add(ancestor, 'name', { kind: 'temple-name', zh: '高祖神堯皇帝' }, 'explicit');
   add(descendant, 'name', { kind: 'title-name', zh: '開元神武皇帝' }, 'explicit');
   for (const relative of [grandfather, father]) {
-    relative.mentionException = 'Unnamed intermediary in the source-backed paternal line.';
+    relative.mentionException = 'Unnamed intermediary inferred only from the ritual address.';
     add(relative, 'name', { kind: 'descriptive-kinship', en: 'Intermediary ancestor' }, 'strongly-inferred');
   }
   for (const [parent, child] of [[ancestor, grandfather], [grandfather, father], [father, descendant]]) {
@@ -287,14 +287,7 @@ test('a complete ritual address binds the named descendant and named ancestor in
   const check = (relative, quote, passage = quote) => inferredIntermediaryWitness(relative, sourceId, quote,
     passage, people, unitNamesFor(sourceId), normalize);
   for (const relative of [grandfather, father]) {
-    assert.equal(check(relative, address, `讀祝文曰：「${address}。」`), true);
+    assert.equal(check(relative, address, `讀祝文曰：「${address}。」`), false);
+    assert.equal(check(relative, address.replace('于', '於')), false);
   }
-  assert.equal(check(father, address.replace('于', '於')), true);
-  assert.equal(check(father, '曾孫開元神武皇帝臣某', address), false);
-  assert.equal(check(father, address.replace('高祖神堯皇帝', '高宗天皇大帝')), false);
-  assert.equal(check(father, address.replace('開元神武皇帝', '太宗文武聖皇帝')), false);
-  assert.equal(check(father, address.replace('臣某，敢昭告', '臣某。另一人曰敢昭告')), false);
-  assert.equal(check(father, address.replace('臣某', '臣某及宗室')), false);
-  grandfather.claims.pop();
-  assert.equal(check(father, address), false, 'the exact biological chain is still required');
 });

@@ -258,3 +258,36 @@ test('only a fresh current-plan same-reviewer binding closes the stale hold whil
  }
  const missing=f.makeCapture(next,next.cases[0],'hold-reviewer').component;const incomplete=reconcileIdentityProofComposition(f.view,f.sources,next,[f.plan],[held.component,old,missing]);assert.deepEqual(incomplete.remainingCaseIds,[next.cases[0].id]);assert.equal(incomplete.held.length,1);
 });
+
+
+test('a defective witness in an original report leaves other cases available for composition', () => {
+  const f = fixture();
+  const packet = JSON.parse(f.captured[0].packetBytes);
+  packet.reviewCaseIds = f.plan.cases.map(item => item.id);
+  const report = JSON.parse(f.captured[0].reportBytes);
+  report.reviews.push(JSON.parse(f.captured[1].reportBytes).reviews[0]);
+  const defective = report.reviews[0];
+  const valid = report.reviews[1];
+  defective.sourceWitnesses[0].quote = '至';
+  const packetBytes = bytes(packet);
+  const reportBytes = bytes(report);
+  const transportBytes = Buffer.from(JSON.stringify(compactChapterIdentityReviewPacket(packet)) + '\n');
+  const job = { ...f.captured[0].job, sourcePacketSha256: identityArtifactHash(packetBytes),
+    reportSha256: identityArtifactHash(reportBytes), transportSha256: identityArtifactHash(transportBytes) };
+  const component = captureIdentityProofComponent(packetBytes, reportBytes, transportBytes, job,
+    identityReviewTransportPolicy()).component;
+
+  const partial = f.bundle([component]);
+  const outcome = reconcileIdentityProofComposition(f.view, f.sources, f.plan, [], [component]);
+  assert.deepEqual(outcome.remainingCaseIds, [defective.caseId]);
+  assert.deepEqual([...outcome.eligible.keys()], [valid.caseId]);
+  assert.equal(outcome.invalidated[0].componentId, component.id);
+  assert.match(outcome.invalidated[0].reason, /Invalid primary Chinese identity evidence/u);
+  assert.equal(component.reportText, reportBytes.toString());
+  assert.throws(() => validate(f, partial), /Incomplete/u);
+
+  const corrected = f.makeCapture(f.plan, f.plan.cases[0], 'reviewer-correction').component;
+  const approved = validate(f, f.bundle([component, corrected]));
+  assert.equal(approved.retained.length, 2);
+  assert.equal(approved.publicationApproval, false);
+});
