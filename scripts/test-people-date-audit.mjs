@@ -329,6 +329,22 @@ test('widely distributed citations are not rejected on boilerplate alone', t => 
   assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
 });
 
+test('substituting each person’s name does not make a shared date-hint rationale independent', t => {
+  const { packet, report, cite } = recurringWitnessFixture(t);
+  const hints = report.itemChecks.filter(check => check.id.startsWith('hints-'));
+  report.personChecks.forEach((check, index) => { check.evidence = [cite(index)]; });
+  packet.items.filter(item => item.predicate === 'active-date-hints').forEach((item, index) => {
+    const person = packet.people[index].names[0];
+    item.value = ['AD 250 or later (inferred)'];
+    hints[index].reason = `Undated or qualitative record for ${person}; no unsupported Western precision.`;
+    hints[index].evidence = [cite(0)];
+  });
+  assert.equal(new Set(hints.map(check => check.reason)).size, 10);
+  assert.throws(() => validateNewDateAuditReport(report, packet), /s0001 for 9 active-date hint owners absent/u);
+  hints.forEach((check, index) => { check.evidence.push(cite(index)); });
+  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+});
+
 test('shared contextual citations with distinct reasons do not trigger boilerplate detection', t => {
   const { packet, report } = recurringWitnessFixture(t);
   for (const check of [...report.personChecks, ...report.itemChecks]) {

@@ -186,7 +186,7 @@ export function chapterOperation(root,id,role,operation,args={}){
  const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
  const access=path.join(dir,'access.jsonl');
  need(!fs.existsSync(access)||fs.statSync(access).size<8*1024*1024,'Chapter access journal reached its bound; host reconciliation required');
- fs.appendFileSync(access,JSON.stringify({at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,artifact:args.artifact,pointer:args.pointer})+'\n',{mode:0o600});
+ fs.appendFileSync(access,JSON.stringify({at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,operation,artifact:args.artifact,pointer:args.pointer,...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})})+'\n',{mode:0o600});
  if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
   instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
  if(operation==='read'){
@@ -210,14 +210,24 @@ export function chapterOperation(root,id,role,operation,args={}){
    if(freshPage){
     need(args.pointer===undefined,'Use a unit offset for fresh-source-page');
     need(value.book===job.book&&value.chapter===job.chapter,'Fresh source packet scope changed');
-    return{packetSha256:item.sha256,...buildFreshSourcePage(value,args.offset??0)};
+    const packetMetadata={packetSha256:item.sha256,revision:job.revision};
+    if(args.metadataOnly===true){
+     need(args.offset===undefined,'Omit offset for a metadata-only read');
+     return{...packetMetadata,totalUnits:value.units.length,totalCandidates:value.preflight.candidates.length};
+    }
+    return{...packetMetadata,...buildFreshSourcePage(value,args.offset??0)};
    }
    fileInfo={file:target,bytes:bytes.length,sha256:item.sha256};
   }
   if(args.pointer!==undefined)value=pointer(value,args.pointer).value;
+  const metadata={...fileInfo,revision:job.revision,...(Array.isArray(value)?{arrayLength:value.length}:{})};
+  if(args.metadataOnly===true){
+   need(args.offset===undefined,'Omit offset for a metadata-only read');
+   return metadata;
+  }
   const text=typeof value==='string'?value:JSON.stringify(value,null,2),offset=args.offset??0;
   need(Number.isSafeInteger(offset)&&offset>=0&&offset<=text.length,'Invalid artifact offset');
-  return{...fileInfo,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
+  return{...metadata,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
  }
  if(operation==='validate'){
   const guard=spawnSync(process.execPath,['scripts/check-local-disk.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,PEOPLE_REPO_ROOT:root}});
@@ -236,6 +246,7 @@ export function chapterOperation(root,id,role,operation,args={}){
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {buildPeopleExtractionPacket} from './scripts/build-people-extraction-packet.mjs';
 import {validateCompactPeopleExtraction} from './scripts/validate-people-extraction.mjs';
+import {buildCompactInput} from './scripts/lib/people-compact.mjs';
 import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';
 const d=process.env.PEOPLE_CHAPTER_JOB_DIR,j=JSON.parse(fs.readFileSync(path.join(d,'job.json')));
 const sourceBytes=fs.readFileSync(path.join(d,'source.json')),candidateBytes=fs.readFileSync(path.join(d,'extraction.json'));
@@ -245,6 +256,27 @@ const packet=buildPeopleExtractionPacket(j.book,j.chapter,{chapterData:source,pr
 const report={sourceSha256:hash(sourceBytes),extractionSha256:hash(candidateBytes),packetInput:packet.input};
 try{const result=validateCompactPeopleExtraction(candidate,packet,{dataDir:process.env.PEOPLE_CHAPTER_DATA_DIR,strictAliasDispositions:true});report.passed=true;report.stats=result.stats;}
 catch(e){report.passed=false;report.errors=e.errors??[e.message];process.exitCode=1;}
+if(!report.passed && candidate.schemaVersion===2){
+ const expected=buildCompactInput(packet), actual=candidate.input;
+ if(JSON.stringify(actual)!==JSON.stringify(expected)){
+  const oldUnits=actual?.unitDigests;
+  const aligned=Array.isArray(oldUnits)&&oldUnits.length===expected.unitDigests.length&&
+    oldUnits.every((row,index)=>Array.isArray(row)&&row.length===2&&row[0]===expected.unitDigests[index][0]&&
+      typeof row[1]==='string'&&row[1].length<=128);
+  const scalars=Object.entries(expected).filter(([key])=>key!=='unitDigests');
+  const replaceInput=!aligned||JSON.stringify(Object.keys(actual??{}))!==JSON.stringify(Object.keys(expected))||
+    scalars.some(([key,value])=>typeof actual[key]!==typeof value||(typeof actual[key]==='string'&&actual[key].length>128));
+  const scalarChanges=replaceInput?[]:scalars.filter(([key,value])=>actual[key]!==value)
+    .map(([key,after])=>({pointer:'/input/'+key,before:actual[key],after}));
+  const unitChanges=!replaceInput?expected.unitDigests.flatMap((after,index)=>JSON.stringify(oldUnits[index])===JSON.stringify(after)?[]:
+    [{index,before:oldUnits[index],after}]):[];
+  report.compactInputChanges={scalarChanges,unitChanges:unitChanges.slice(0,32),unitChangeCount:unitChanges.length,replaceInput};
+  if(replaceInput||unitChanges.length>32){
+   report.compactInputChanges.expectedInputPointer='/expectedCompactInput';
+   report.expectedCompactInput=expected;
+  }
+ }
+}
 console.log(JSON.stringify(report));`;
    const result=spawnSync(process.execPath,['--max-old-space-size=512','--input-type=module','-'],{cwd:job.nativeRoot,input:code,encoding:'utf8',timeout:60000,maxBuffer:1024*1024,env:{...process.env,PEOPLE_REPO_ROOT:job.nativeRoot,PEOPLE_CHAPTER_JOB_DIR:dir,PEOPLE_CHAPTER_DATA_DIR:path.join(root,'data')}});
    need(!result.error,'Native validator execution failed: '+result.error?.message);
@@ -256,7 +288,7 @@ console.log(JSON.stringify(report));`;
   const priorReport=path.join(dir,'native-validation.json');
   if(fs.existsSync(priorReport)){const history=path.join(dir,'validation-history');fs.mkdirSync(history,{recursive:true});fs.renameSync(priorReport,path.join(history,Date.now()+'-'+digest(fs.readFileSync(priorReport)).slice(7,19)+'.json'));}
   writeJsonAtomic(priorReport,report);
-  return JSON.stringify(report).length<16000?report:{passed:report.passed,nativeValidationRan:report.nativeValidationRan,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',packetInput:{...report.packetInput,unitDigests:undefined}};
+  return JSON.stringify(report).length<16000?report:{passed:report.passed,nativeValidationRan:report.nativeValidationRan,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',compactInputChanges:report.compactInputChanges,packetInput:{...report.packetInput,unitDigests:undefined}};
  }
  need(Number.isSafeInteger(args.revision)&&args.revision===job.revision,'Stale draft revision; get manifest and reconcile');
  const journal=path.join(dir,'operations.jsonl');
@@ -273,7 +305,8 @@ console.log(JSON.stringify(report));`;
 
   need(Array.isArray(args.replacements)&&args.replacements.length>0&&args.replacements.length<=32,'Replace between one and 32 exact-before records');
   const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
-  need(Array.isArray(array)&&array.length===args.expectedLength,'Replacement array length changed; reconcile current draft');
+  need(Array.isArray(array),'Replacement target must be an array');
+  need(array.length===args.expectedLength,`Replacement array length changed. Use expectedLength ${array.length} at revision ${job.revision} after checking the current rows.`);
   const seen=new Set();
   for(const r of args.replacements){
    need(r&&isDeepStrictEqual(Object.keys(r).sort(),['after','before','index']),'Use exact replacement fields');
@@ -288,7 +321,8 @@ console.log(JSON.stringify(report));`;
 
   need(Array.isArray(args.records)&&args.records.length>0&&args.records.length<=32,'Append between one and 32 reviewed records');
   const target=draftWriteTarget(dir,role,args.target),document=read(target),array=pointer(document,args.pointer).value;
-  need(Array.isArray(array)&&array.length===args.expectedLength,'Append array length changed; reconcile current draft');
+  need(Array.isArray(array),'Append target must be an array');
+  need(array.length===args.expectedLength,`Append array length changed. Use expectedLength ${array.length} at revision ${job.revision} after checking the current rows.`);
   array.push(...args.records);
   requireValidDraftRows(dir,target,document,args.pointer,args.records.map((_,index)=>args.expectedLength+index));
   need(Buffer.byteLength(JSON.stringify(document))<=16*1024*1024,'Chapter draft exceeded 16 MiB');writeJsonAtomic(target,document);
