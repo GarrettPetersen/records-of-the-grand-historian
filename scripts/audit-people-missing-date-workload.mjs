@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { DATA_DIR, PEOPLE_DIR, contentUnits, readJson } from './lib/people-content.mjs';
-import { buildDateAuditPacketFromData, unresolvedDateAuditItems } from './lib/people-date-audit.mjs';
+import { PEOPLE_DIR, readJson } from './lib/people-content.mjs';
+import { buildDateAuditPacket, unresolvedDateAuditItems } from './lib/people-date-audit.mjs';
 import { loadProperNounMatcher } from './lib/people-candidates.mjs';
 import { loadValidatedPeopleChapter } from './lib/people-validated-chapter.mjs';
 import { validateAppliedEditorialDecisions } from './lib/people-editorial-decisions.mjs';
@@ -23,9 +23,8 @@ for (const { book, chapter, reason } of live.publication.holds) {
   if (fs.existsSync(path.join(PEOPLE_DIR, 'date-audits', book, name))) continue;
   const raw = readJson(path.join(PEOPLE_DIR, 'extractions', book, name));
   if (raw.run.promptVersion !== config.promptVersion || raw.people.length === 0) continue;
-  const source = readJson(path.join(DATA_DIR, book, name));
-  const packet = buildDateAuditPacketFromData(book, chapter, source, raw);
-  const chineseBytes = contentUnits(source).reduce((sum, unit) => sum + Buffer.byteLength(unit.zh), 0);
+  const packet = buildDateAuditPacket(book, chapter, { extraction: raw });
+  const chineseBytes = packet.units.reduce((sum, unit) => sum + Buffer.byteLength(unit.zh), 0);
   const dateClaims = packet.items.filter(item => item.claimIndex !== undefined).length;
   const peopleWithDateHints = packet.people.filter(person => person.hints.length > 0).length;
   rows.push({ scope, reason, people: packet.people.length, sourceUnits: packet.units.length, chineseBytes,
