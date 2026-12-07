@@ -117,7 +117,13 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     const middle = path.slice(1, -1);
     if (path.some(p => sex.of(p) === 'conflict') || !linesAgree(links, sex) ||
         (contract.line === 'paternal' ? middle.some(p => sex.of(p) === 'female') : !middle.every(p => sex.of(p) === 'female'))) return false;
-    return named(anc).some(n => nq.includes(n + term) || nq.includes(n + normalize('之') + term)) && bound(desc, subject);
+    const ancestorNames = named(anc), descendantNames = named(desc);
+    if (ancestorNames.some(n => nq.includes(n + term) || nq.includes(n + normalize('之') + term)) && bound(desc, subject)) return true;
+    // A quoted ritual address states the same relationship in the descendant's
+    // voice. Bind both complete names across the single address construction.
+    if (v.relation !== 'descendant-of' || term !== normalize('曾孫')) return false;
+    const address = /(?:^|[「『：，])曾孫([^，。；？！：」』]+)臣某，敢昭告[于於]([^，。；？！：」』]+)(?=[，。；？！：」』]|$)/u.exec(quote);
+    return Boolean(address && descendantNames.includes(normalize(address[1])) && ancestorNames.includes(normalize(address[2])));
   };
 
   const maternalUncle = (subject, e, term) => {

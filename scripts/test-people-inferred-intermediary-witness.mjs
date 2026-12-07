@@ -257,3 +257,44 @@ test('actual current Jinshu032 graphs pass native family integration; Shun binds
   assert.doesNotThrow(run,graph.personId); // A separate spouse helper binds the entailed Tushan mate.
  }
 });
+
+test('a complete ritual address binds the named descendant and named ancestor in the same clause', () => {
+  const prefix = 'ritual:001:';
+  const sourceId = prefix + 's0001';
+  const [ancestor, grandfather, father, descendant] = ['p001', 'p002', 'p003', 'p004'].map(id => ({
+    localId: prefix + id, claims: [], mentions: [],
+  }));
+  const add = (subject, predicate, value, certainty) => subject.claims.push({
+    subject: subject.localId, predicate, value, certainty, evidence: [sourceId],
+  });
+  add(ancestor, 'name', { kind: 'temple-name', zh: '高祖神堯皇帝' }, 'explicit');
+  add(descendant, 'name', { kind: 'title-name', zh: '開元神武皇帝' }, 'explicit');
+  for (const relative of [grandfather, father]) {
+    relative.mentionException = 'Unnamed intermediary in the source-backed paternal line.';
+    add(relative, 'name', { kind: 'descriptive-kinship', en: 'Intermediary ancestor' }, 'strongly-inferred');
+  }
+  for (const [parent, child] of [[ancestor, grandfather], [grandfather, father], [father, descendant]]) {
+    add(parent, 'family-relationship', { relation: 'parent-of', personId: child.localId,
+      kinshipTerm: { zh: '父' }, parentage: 'biological', line: 'paternal',
+      subjectRole: 'father', objectRole: 'son' }, 'strongly-inferred');
+  }
+  add(descendant, 'family-relationship', { relation: 'descendant-of', personId: ancestor.localId,
+    kinshipTerm: { zh: '曾孫' }, line: 'paternal', generationDistance: 3,
+    subjectRole: 'great-grandson', objectRole: 'great-grandfather',
+    intermediaryPersonIds: [grandfather.localId, father.localId] }, 'explicit');
+  const people = new Map([ancestor, grandfather, father, descendant].map(p => [p.localId, p]));
+  const address = '曾孫開元神武皇帝臣某，敢昭告于高祖神堯皇帝';
+  const check = (relative, quote, passage = quote) => inferredIntermediaryWitness(relative, sourceId, quote,
+    passage, people, unitNamesFor(sourceId), normalize);
+  for (const relative of [grandfather, father]) {
+    assert.equal(check(relative, address, `讀祝文曰：「${address}。」`), true);
+  }
+  assert.equal(check(father, address.replace('于', '於')), true);
+  assert.equal(check(father, '曾孫開元神武皇帝臣某', address), false);
+  assert.equal(check(father, address.replace('高祖神堯皇帝', '高宗天皇大帝')), false);
+  assert.equal(check(father, address.replace('開元神武皇帝', '太宗文武聖皇帝')), false);
+  assert.equal(check(father, address.replace('臣某，敢昭告', '臣某。另一人曰敢昭告')), false);
+  assert.equal(check(father, address.replace('臣某', '臣某及宗室')), false);
+  grandfather.claims.pop();
+  assert.equal(check(father, address), false, 'the exact biological chain is still required');
+});
