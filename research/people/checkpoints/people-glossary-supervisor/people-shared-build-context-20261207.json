@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-12-07T20:44:24.147095+00:00",
+  "baseline": {
+    "pull": 5826,
+    "revision": "65bcbd9",
+    "run": 47903483939,
+    "fullBuildSeconds": 1513,
+    "certifiedScopeLoadMs": {
+      "chapterRenderer": 164632,
+      "personRenderer": 166086,
+      "independentVerifier": 167247
+    }
+  },
+  "change": "Run chapter and person renderers serially with the same in-memory certified people context. Before/after rendering input seals remain. Keep the independent site verifier in its own process and let it recompute chapter qualification.",
+  "estimate": "One repeated qualification load (166 seconds on baseline) minus one seal check. Savings remain unmeasured on the proposed path.",
+  "tests": [
+    "Node syntax on both patched entry points",
+    "Stubbed actual static main passed unchanged standalone behavior, exact context object sharing, and rejection of filtered output from the combined entry point",
+    "Production command retains the independent verifier with sitemap generation and the existing people:site script"
+  ],
+  "requiredBeforeAdoption": "Stack after #5826. Run exact hosted full build, independent site verification, page and ebook release tests, and compare output projection and runtime against matched baseline. No local full generated data and no release rule change.",
+  "status": "Candidate staged for hosted validation; production unchanged."
+}

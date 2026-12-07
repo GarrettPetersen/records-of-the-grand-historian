@@ -1,0 +1,63 @@
+diff --git a/generate-static-pages.js b/generate-static-pages.js
+--- a/generate-static-pages.js
++++ b/generate-static-pages.js
+@@ -1602,6 +1602,7 @@
+   node generate-static-pages.js --book <book-id> --chapter <num>
+   node generate-static-pages.js --output-dir <path>
+   node generate-static-pages.js --people-annotated --output-dir <path>
++  node generate-static-pages.js --with-people-pages
+ 
+ Automatically discovers all books from the data directory.
+ --people-annotated emits only chapters present in the generated people site index.
+@@ -1634,7 +1635,15 @@
+     outputDir = path.resolve(__dirname, args[outputIdx + 1]);
+   }
+ 
++  const withPeoplePages = args.includes('--with-people-pages');
++  if (withPeoplePages && (bookId || chapterNum || outputIdx !== -1 || peopleAnnotatedOnly)) {
++    throw new Error('--with-people-pages requires an unfiltered build in the default output directory');
++  }
+   await generateStaticPages(bookId, chapterNum, outputDir, peopleAnnotatedOnly);
++  if (withPeoplePages) {
++    const { generatePeoplePages } = await import('./scripts/generate-people-pages.mjs');
++    generatePeoplePages(undefined, PEOPLE_SITE);
++  }
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+diff --git a/scripts/generate-people-pages.mjs b/scripts/generate-people-pages.mjs
+--- a/scripts/generate-people-pages.mjs
++++ b/scripts/generate-people-pages.mjs
+@@ -1473,8 +1473,10 @@
+ }
+ 
+ 
+-export function generatePeoplePages(options = parseArgs([])) {
+-  const context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true });
++export function generatePeoplePages(
++  options = parseArgs([]),
++  context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true }),
++) {
+   if (!context.active) {
+     cleanOwnedOutput(options.outputRoot);
+     console.log(`people pages: skipped (${context.reason})`);
+@@ -1487,6 +1489,7 @@
+   if (options.person || options.limit) {
+     throw new Error('Certified website artifacts require the complete qualified scope; person/limit subsets are unsupported');
+   }
++  assertPeopleRenderingInputs(context.certificate);
+   fs.mkdirSync(path.dirname(options.outputRoot), { recursive: true });
+   const staging = fs.mkdtempSync(path.join(path.dirname(options.outputRoot), '.people-publication-'));
+   try {
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,7 @@
+     "people:storage:compact-git": "node scripts/compact-people-git-storage.mjs",
+     "people:storage:self-test": "node --test scripts/test-people-generation-policy.mjs scripts/test-people-storage-policy.mjs scripts/test-people-git-storage.mjs scripts/test-people-recovery-checkpoint.mjs scripts/test-people-registry-deduplication.mjs && python3 scripts/test-people-recovery-archive.py",
+     "test": "echo \"Error: no test specified\" && exit 1",
+-    "build": "node scripts/assert-people-production-build.mjs && node scripts/test-people-production-build.mjs && node scripts/test-site-urls.mjs && node scripts/test-kindle-availability.mjs && node scripts/sync-publication-descriptions.mjs && node scripts/sync-data-to-public.mjs && node generate-manifest.js && node --max-old-space-size=4608 scripts/compile-people-catalog.mjs && node scripts/test-people-progress.mjs && node scripts/scan-placeholder-translations.mjs --out data/quality/placeholder-translations.json --summary --limit=0 && node generate-progress.js && node scripts/generate-book-covers.mjs && node generate-static-pages.js && node scripts/generate-people-pages.mjs && node scripts/verify-people-site.mjs --write-sitemap && node scripts/build-book-search-corpus.mjs && node generate-og-images.js --incremental && node scripts/verify-og-assets.mjs",
++    "build": "node scripts/assert-people-production-build.mjs && node scripts/test-people-production-build.mjs && node scripts/test-site-urls.mjs && node scripts/test-kindle-availability.mjs && node scripts/sync-publication-descriptions.mjs && node scripts/sync-data-to-public.mjs && node generate-manifest.js && node --max-old-space-size=4608 scripts/compile-people-catalog.mjs && node scripts/test-people-progress.mjs && node scripts/scan-placeholder-translations.mjs --out data/quality/placeholder-translations.json --summary --limit=0 && node generate-progress.js && node scripts/generate-book-covers.mjs && node generate-static-pages.js --with-people-pages && node scripts/verify-people-site.mjs --write-sitemap && node scripts/build-book-search-corpus.mjs && node generate-og-images.js --incremental && node scripts/verify-og-assets.mjs",
+     "people:production-build:self-test": "node scripts/test-people-production-build.mjs",
+     "test:site-urls": "node scripts/test-site-urls.mjs",
+     "test:kindle-availability": "node scripts/test-kindle-availability.mjs",
