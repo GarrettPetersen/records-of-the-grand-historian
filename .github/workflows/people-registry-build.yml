@@ -1,70 +1,77 @@
-name: Remote people registry
-
+name: Recover exact original Shiji and Beiqishu native identity plans
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+  historical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"book":"shiji","chapter":"050","scope":"shiji-050","revision":"a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9","files":{"transport-part-001.json":"781c757f7913c5c5628a3776ab12b3542391369bc54ca879f7432fd7f760dbaa","transport-part-002.json":"5a9177e29122e220c41d7a939ee11dbd3d7883a6216924da3f093cd713dc000f","transport-part-003.json":"f7a4d2f85feec1218fda9e4a3bebd60f87bf48a19ecd48118ead3c8682ac413c","source-review-packet.json":"f050e2f7203639f9d1eea87956b1c8e8509191787ccba455105a09c6d1fa5105"},"transportMaxBytes":393216,"registryArtifact":0},{"book":"beiqishu","chapter":"036","scope":"beiqishu-036","revision":"110c2f92a0e7994af8d9218f76c80ccd72b98d5c","files":{"transport-part-001.json":"f339ef1fc9e86310fb9d6d9fb91c1a0e69de56d0cb73df5017c73b0e5df90905","transport-part-002.json":"3aec653e44010e65640e5b17576d45707523d9cc03ac369d7e90ef2edf668e1e","source-review-packet.json":"1946fee2a1559e8a92698c905879bc7b0410fe318b62c3fe6e2f20af68181376"},"transportMaxBytes":393216,"registryArtifact":15648215079}]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      GIT_NO_LAZY_FETCH: '1'
+      SOURCE_REV: ${{ matrix.revision }}
+      ORIGINAL_BOOK: ${{ matrix.book }}
+      ORIGINAL_CHAPTER: ${{ matrix.chapter }}
+      ORIGINAL_FILES: ${{ toJSON(matrix.files) }}
+      ORIGINAL_TRANSPORT_MAX: ${{ matrix.transportMaxBytes }}
+      ORIGINAL_REGISTRY_ARTIFACT: ${{ matrix.registryArtifact }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Recover the original bounded source packet exactly
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REV"
+          test -z "$(git config --get-regexp 'remote\..*\.promisor' || true)"
+          git ls-tree -r -l -z "$SOURCE_REV" >/dev/null
+          parent="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          mkdir -p "$parent"
+          export ORIGINAL_REGISTRY="$parent/$SOURCE_REV"
+          export ORIGINAL_OUT="$RUNNER_TEMP/original-native-evidence"
+          if [ "$ORIGINAL_REGISTRY_ARTIFACT" = "15648215079" ]; then
+            test "$SOURCE_REV" = 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
+            meta=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ORIGINAL_REGISTRY_ARTIFACT")
+            digest=$(jq -er '.digest' <<< "$meta")
+            test "$digest" = sha256:df223628b1bad46e7878dac92275b5e72fd24f3a72f29d0b174b3dd3e3f61fc9
+            jq -e --arg name "people-registry-$SOURCE_REV" '.name==$name and .expired==false and .workflow_run.id==45331566653 and .workflow_run.head_sha=="72f3d830f4e8a08031ae259f08c4a5df999e5ff0"' <<< "$meta" >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/45331566653" | jq -e '.conclusion=="success" and .head_sha=="72f3d830f4e8a08031ae259f08c4a5df999e5ff0"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ORIGINAL_REGISTRY_ARTIFACT/zip" > "$RUNNER_TEMP/registry.zip"
+            printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/registry.zip" | sha256sum -c -
+            dir="$RUNNER_TEMP/expected-registry"
+            mkdir "$dir"
+            for file in manifest.json registry.tar.gz SHA256SUMS; do unzip -p "$RUNNER_TEMP/registry.zip" "$file" > "$dir/$file"; done
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            tar -xzf "$dir/registry.tar.gz" -C "$parent" --no-same-owner --no-same-permissions
+            cmp "$dir/manifest.json" "$ORIGINAL_REGISTRY/manifest.json"
+          else
+            test "$ORIGINAL_REGISTRY_ARTIFACT" = "0"
+            node scripts/people-identity-registry-worker.mjs --out "$ORIGINAL_REGISTRY" --revision "$SOURCE_REV"
+          fi
+          node --input-type=module <<'NATIVE'
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          const options={book:process.env.ORIGINAL_BOOK,chapter:process.env.ORIGINAL_CHAPTER,registry:process.env.ORIGINAL_REGISTRY,sourceRevision:process.env.SOURCE_REV,transportMaxBytes:Number(process.env.ORIGINAL_TRANSPORT_MAX)};
+          writePreparedIdentityReviewArtifacts(process.env.ORIGINAL_OUT,await buildChapterIdentityReviewPacket(options));
+          NATIVE
+          cd "$ORIGINAL_OUT"
+          jq -er 'to_entries[]|.value+"  "+.key' <<< "$ORIGINAL_FILES" | sha256sum -c -
+          sha256sum -- *.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: ${{ matrix.scope }}-original-native-dossier-review-evidence
+          path: ${{ runner.temp }}/original-native-evidence/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
