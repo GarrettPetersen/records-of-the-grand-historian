@@ -12,10 +12,11 @@ test('uses exact usage once per bound run and reports agent-list discrepancies a
   const requests = [];
   const actual = await reconcilePeopleCursorUsage({ ...input, runs: [binding, binding] }, async (agent, runId) => {
     requests.push([agent, runId]);
-    if (runId) return {
+    if (runId) return { runs: [{
+      runId,
       usage: { totalTokens: 110, inputTokens: 8, outputTokens: 2, cacheReadTokens: 96, cacheWriteTokens: 4 },
       cost: { rawCostCents: 1.4, chargedCents: 0 },
-    };
+    }] };
     return { runs: [
       { runId: boundRun, usage: { totalTokens: 100, inputTokens: 6, outputTokens: 2, cacheReadTokens: 92, cacheWriteTokens: 0 }, cost: { rawCostCents: 1, chargedCents: 0 } },
       { runId: unboundRun, usage: { totalTokens: 70 } },
@@ -34,7 +35,7 @@ test('uses exact usage once per bound run and reports agent-list discrepancies a
 
 test('leaves missing exact metrics unknown even when the agent list reports a value', async () => {
   const result = await reconcilePeopleCursorUsage(input, async (_agent, runId) => runId
-    ? { cost: { chargedCents: 0 } }
+    ? { runs: [{ runId, cost: { chargedCents: 0 } }] }
     : { runs: [{ runId: boundRun, usage: { totalTokens: 100 } }] });
   assert.deepEqual(result.totals.totalTokens, { observed: null, reportedRuns: 0, expectedRuns: 1 });
   assert.equal(result.totals.chargedCents.observed, 0);
@@ -60,8 +61,11 @@ test('fresh chapter usage includes earlier owner runs and a distinct reviewer', 
   const reviewAgentId = 'bc-00000000-0000-0000-0000-000000000004';
   const reviewerRunId = 'run-00000000-0000-0000-0000-000000000003';
   const job = {
-    ...freshJob, reviewAgentId, reviewerRunId,
-    dispatch: { ...freshJob.dispatch, reviewer: { lane: 'cursor-sdk', state: 'sent', runId: reviewerRunId } },
+    ...freshJob, status: 'published', reviewAgentId, reviewerRunId,
+    dispatch: {
+      owner: { ...freshJob.dispatch.owner, state: 'returned' },
+      reviewer: { lane: 'cursor-sdk', state: 'returned', runId: reviewerRunId },
+    },
   };
   const rows = {
     [agentId]: [{ runId: unboundRun }, { runId: boundRun }],
@@ -70,7 +74,7 @@ test('fresh chapter usage includes earlier owner runs and a distinct reviewer', 
   const requests = [];
   const result = await reconcileFreshChapterCursorUsage(job, async (agent, run) => {
     requests.push([agent, run]);
-    return run ? { usage: { totalTokens: 100 } } : { runs: rows[agent] };
+    return run ? { runs: [{ runId: run, usage: { totalTokens: 100 } }] } : { runs: rows[agent] };
   });
   assert.deepEqual(result.runs.map(row => [row.runId, row.role]), [
     [unboundRun, 'owner'], [boundRun, 'owner'], [reviewerRunId, 'reviewer'],
@@ -95,8 +99,15 @@ test('fresh usage reports additional authors without charging them to the owner'
   const result = await reconcileFreshChapterCursorUsage({ ...freshJob, authors: [agentId, childId] },
     async (agent, runId) => {
       assert.equal(agent, agentId);
-      return runId ? { usage: { totalTokens: 100 } } : { runs: [{ runId: boundRun }] };
+      return runId ? { runs: [{ runId, usage: { totalTokens: 100 } }] } : { runs: [{ runId: boundRun }] };
     });
   assert.deepEqual(result.unreconciledAuthorIds, [childId]);
   assert.equal(result.totals.totalTokens.observed, 100);
+});
+
+
+test('exact usage rejects a response attributed to a different provider run', async () => {
+  await assert.rejects(reconcilePeopleCursorUsage(input, async (_agent, runId) => runId
+    ? { runs: [{ runId: unboundRun, usage: { totalTokens: 10 } }] }
+    : { runs: [{ runId: boundRun }] }), /wrong run/);
 });

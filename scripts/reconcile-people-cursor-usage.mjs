@@ -54,6 +54,23 @@ function usageMetrics(row, runId) {
   }));
 }
 
+function exactRunMetrics(response, runId) {
+  if (response == null) return null;
+  if (!Array.isArray(response.runs)) throw new Error(`Exact usage response has no run binding for ${runId}`);
+  if (!response.runs.length) return null;
+  if (response.runs.length !== 1 || response.runs[0].runId !== runId) {
+    throw new Error(`Exact usage response identifies the wrong run for ${runId}`);
+  }
+  const metrics = usageMetrics(response.runs[0], runId);
+  const totals = usageMetrics(response, runId);
+  for (const name of metricNames) {
+    if (metrics[name] !== null && totals[name] !== null && metrics[name] !== totals[name]) {
+      throw new Error(`Conflicting exact ${name} for ${runId}`);
+    }
+  }
+  return metrics;
+}
+
 export async function reconcilePeopleCursorUsage(input, getUsage) {
   const bindings = bindingsFrom(input);
   const byAgent = Map.groupBy(bindings, binding => binding.agentId);
@@ -72,7 +89,7 @@ export async function reconcilePeopleCursorUsage(input, getUsage) {
     for (const binding of assigned) {
       const { runId } = binding;
       const exact = await getUsage(agentId, runId);
-      const metrics = usageMetrics(exact, runId);
+      const metrics = exactRunMetrics(exact, runId);
       const agentListMetrics = usageMetrics(usageByRun.get(runId), runId);
       const differingMetrics = metrics && agentListMetrics
         ? metricNames.filter(name => metrics[name] !== agentListMetrics[name]) : [];
@@ -128,7 +145,7 @@ export async function reconcileFreshChapterCursorUsage(job, getUsage) {
   for (const [role, agentId] of agents) {
     const dispatch = job.dispatch?.[role];
     const currentRun = job[role + 'RunId'];
-    if (!agentPattern.test(agentId) || dispatch?.lane !== 'cursor-sdk' || dispatch.state !== 'sent' ||
+    if (!agentPattern.test(agentId) || dispatch?.lane !== 'cursor-sdk' || !['sent', 'returned'].includes(dispatch.state) ||
         dispatch.runId !== currentRun || !runPattern.test(currentRun)) {
       throw new Error(`Missing exact Cursor dispatch receipt for the fresh chapter ${role}`);
     }
