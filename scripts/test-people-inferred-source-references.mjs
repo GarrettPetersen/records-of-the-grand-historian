@@ -403,3 +403,46 @@ test('Feng Dao’s reviewed first-person witness cites the autobiography without
   author.value.provenance.sourcePersonId = 'jiuwudaishi:126:p001';
   assert.deepEqual(run(),[]);
 });
+
+test('paired ritual empresses retain a reviewed passage without assigning either ruler’s mention', () => {
+  for (const [quote, text, title] of [
+    ['高祖、太宗與其後', '高祖、太宗與其後暨莊宗、明宗，凡六主。', '高祖'],
+    ['莊宗明宗二後', '閔皇帝、莊宗明宗二後及魯國孔夫人神主四座。', '明宗'],
+  ]) {
+    const f = fixture();
+    const { person, corpus, source, certificate } = f;
+    const spouse = corpus.localPeople.get('fixture:001:p001');
+    const sourceId = 'fixture:001:s0001';
+    source.zh = text;
+    spouse.mentions = [{ unit: { id: source.id }, spans: { zh: [{ exact: title }] } }];
+    person.mentionException = 'Named spouse in a paired ritual reference.';
+    person.claims = [
+      { id: 'descriptor', subject: person.localId, predicate: 'name', certainty: 'explicit', evidence: [sourceId],
+        value: { kind: 'descriptive-kinship', zh: title + '…後' } },
+      { id: 'spouse', subject: person.localId, predicate: 'family-relationship', certainty: 'explicit', evidence: [sourceId],
+        value: { relation: 'spouse-of', personId: spouse.localId, kinshipTerm: { zh: '後' }, unionCategory: 'marriage',
+          subjectRole: 'wife', objectRole: 'husband' } },
+    ];
+    const witness = certificate.retained[0].sourceWitnesses[0];
+    witness.quote = quote;
+    assert.deepEqual(f.run([]), []);
+    const [reference] = f.run();
+    assert.equal(reference.sourceQuote, quote);
+    assert.deepEqual(reference.mentionRefs, []);
+    assert.deepEqual(reference.claimRefs, ['descriptor', 'spouse']);
+    assert.deepEqual(reference.kinds, ['inferred-kinship']);
+
+    witness.quote = title;
+    assert.deepEqual(f.run(), []);
+    witness.quote = quote;
+    spouse.mentions[0].unit.id = 's0002';
+    assert.deepEqual(f.run(), []);
+    spouse.mentions[0].unit.id = source.id;
+    source.zh = quote + '。' + quote + '。';
+    assert.deepEqual(f.run(), []);
+    if (quote.includes('與其後')) {
+      source.zh = '太祖、' + text;
+      assert.deepEqual(f.run(), []);
+    }
+  }
+});
