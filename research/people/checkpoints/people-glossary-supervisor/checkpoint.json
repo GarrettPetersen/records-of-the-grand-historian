@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-07T00:49:37.906394+00:00",
+  "observedAt": "2026-12-07T00:52:21.209387+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -24281,6 +24281,374 @@
       "verifiedIndependentRunBeforeNativeReplay": true,
       "checks": "Exact prompt and run result hashes. Each captured native judgment retains the actual reviewer’s verdict, uncertainty, reason, and cited witnesses. Every supplied source passage matches the pinned native packet. Reconciled 35 cases in memory against the authenticated plan and current source scopes.",
       "productionReleaseVerified": false
+    },
+    "qingshigao141ProtectedReleasePRExactPins": {
+      "observedAt": "2026-12-07T00:52:21.209387+00:00",
+      "base": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+      "head": "30886145fb342ff6146ca5079f27f895462bf106",
+      "priorHostedEvidence": "7c8050c635bce978624a71c1bf851376a000064c",
+      "paths": [
+        "data/people/date-audits/qingshigao/141.json",
+        "data/people/editorial-decisions/qingshigao/141.json",
+        "data/people/extractions/qingshigao/141.json",
+        "data/people/identity-reviews/qingshigao/141.json",
+        "data/qingshigao/141.json",
+        "scripts/lib/people-date-audit.mjs",
+        "scripts/test-people-date-audit.mjs"
+      ],
+      "parts": [
+        26,
+        9
+      ],
+      "reviewers": [
+        "bc-d24118c6-cdc5-4dfd-b0ff-63ec5f6408e2"
+      ],
+      "sourceReviewRuns": [
+        "run-44aac86a-ae4f-4fcc-b91e-ea03a4ad1bef",
+        "run-f6616759-b692-433e-9fdc-d057cd8901f6"
+      ],
+      "planFingerprint": "sha256:af92744304ccbf92ff87a4a61dba588e9c032b5aeff3d176ab780132307af3f0",
+      "filesIdenticalExceptNewIdentityProof": true,
+      "pr": 5802,
+      "protectedRun": 47724901348,
+      "live": false
+    },
+    "beishi087KaihuangConquestPrimaryVariant": {
+      "observedAt": "2026-12-07T00:52:21.209387+00:00",
+      "scope": "beishi/087",
+      "stage": "ab981009ec9cb6232bbf9320e1c30ecdd6f0cb27",
+      "master": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+      "sourceHash": "sha256:b0b459c6cbe70190e3fa1891d96a04a9e9f5822fa46587d5987e5dc67ddc0e10",
+      "extractionHash": "sha256:0c53da9b021767da65b09702cef6ef9e9c6b172fdf97935a204d3eff60b97f2b",
+      "impacted": [
+        {
+          "id": "claim-893",
+          "personId": "p100",
+          "predicate": "attestation",
+          "certainty": "explicit",
+          "claimHash": "sha256:607a564be0a4b153172617e2173b9476d04855ba8f12022733d3490682e0d4b9",
+          "value": {
+            "sourceDate": {
+              "text": "開皇元年"
+            },
+            "westernYear": {
+              "era": "AD",
+              "year": 581,
+              "precision": "year"
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-893",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p100's attestation record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim-910",
+          "personId": "p100",
+          "predicate": "event-participation",
+          "certainty": "explicit-event-contextual-date",
+          "claimHash": "sha256:5fd8c6323eca7234fb6a39b2f4d7aab9590f96adad4762216501791177ecdfdf",
+          "value": {
+            "kind": "military",
+            "role": "subordinate",
+            "action": "followed the Prince of Jin in the conquest of Chen",
+            "otherPersonId": "p107",
+            "dateContext": {
+              "sourceDate": {
+                "text": "開皇元年"
+              },
+              "westernYear": {
+                "era": "AD",
+                "year": 581,
+                "precision": "year"
+              }
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-910",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p100's event-participation record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim-911",
+          "personId": "p100",
+          "predicate": "office",
+          "certainty": "explicit-event-contextual-date",
+          "claimHash": "sha256:ef95c6a2e3e1c144f0f1422f6d90585969753b39dbe91d601245cdecd94ff64a",
+          "value": {
+            "label": {
+              "en": "Superior Palace Attendant of the Same Rank",
+              "zh": "上儀同"
+            },
+            "action": "granted",
+            "dateContext": {
+              "sourceDate": {
+                "text": "開皇元年"
+              },
+              "westernYear": {
+                "era": "AD",
+                "year": 581,
+                "precision": "year"
+              }
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-911",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p100's office record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim-977",
+          "personId": "p107",
+          "predicate": "attestation",
+          "certainty": "explicit",
+          "claimHash": "sha256:358c2bc90e122a3ad2f5802b79250df0ec867596b59bac3d5b7e964f70ef5f73",
+          "value": {
+            "sourceDate": {
+              "text": "開皇元年"
+            },
+            "westernYear": {
+              "era": "AD",
+              "year": 581,
+              "precision": "year"
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-977",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p107's attestation record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim-981",
+          "personId": "p107",
+          "predicate": "noble-title",
+          "certainty": "explicit-event-contextual-date",
+          "claimHash": "sha256:99fe9f94a7e1c6b8e938d0c7ea939cb3f8f36af81650366289617513a94b0022",
+          "value": {
+            "title": {
+              "en": "Prince of Jin",
+              "zh": "晉王"
+            },
+            "action": "held",
+            "dateContext": {
+              "sourceDate": {
+                "text": "開皇元年"
+              },
+              "westernYear": {
+                "era": "AD",
+                "year": 581,
+                "precision": "year"
+              }
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-981",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p107's noble-title record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        },
+        {
+          "id": "claim-982",
+          "personId": "p107",
+          "predicate": "event-participation",
+          "certainty": "explicit-event-contextual-date",
+          "claimHash": "sha256:c88dd030c0751095d2440a26aebb3b19a16145a7a9accbedb8b8466909497784",
+          "value": {
+            "kind": "military",
+            "role": "commander",
+            "action": "led the conquest of Chen; Hongsi followed him",
+            "otherPersonId": "p100",
+            "dateContext": {
+              "sourceDate": {
+                "text": "開皇元年"
+              },
+              "westernYear": {
+                "era": "AD",
+                "year": 581,
+                "precision": "year"
+              }
+            }
+          },
+          "evidence": [
+            "s0258"
+          ],
+          "review": {
+            "id": "claim-982",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p107's event-participation record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        {
+          "person": "p100",
+          "name": [
+            "Yuan Hongsi",
+            "元弘嗣",
+            "Yuan Hongsi"
+          ],
+          "hints": [
+            "AD 581",
+            "AD 604",
+            "AD 605",
+            "AD 612-614",
+            "AD 613"
+          ],
+          "check": {
+            "id": "hints-p100",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p100's active-date-hints record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0242",
+                "quote": "時元弘嗣除幽州長史，懼辱，固辭。"
+              }
+            ]
+          }
+        },
+        {
+          "person": "p107",
+          "name": [
+            "Emperor Yang",
+            "煬帝",
+            "Yangdi"
+          ],
+          "hints": [
+            "AD 581",
+            "AD 589",
+            "AD 605",
+            "AD 612-614",
+            "AD 613"
+          ],
+          "check": {
+            "id": "hints-p107",
+            "verdict": "supported",
+            "event": "Chronology and ownership for p107's active-date-hints record.",
+            "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+            "evidence": [
+              {
+                "unit": "s0258",
+                "quote": "開皇元年，從晉王平陳，以功授上儀同。"
+              }
+            ]
+          }
+        }
+      ],
+      "parallel": [
+        {
+          "book": "beishi",
+          "chapter": "087",
+          "unit": "s0258",
+          "zh": "開皇元年，從晉王平陳，以功授上儀同。",
+          "en": "In the first year of Kaihuang he followed the Prince of Jin in the conquest of Chen and was granted Superior Palace Attendant of the Same Rank.",
+          "sha256": "sha256:3da4168283dae0214e35ee2565f1bb314b8abd6a4b61bcb4e7a0775600ebd81d"
+        },
+        {
+          "book": "suishu",
+          "chapter": "074",
+          "unit": "s0262",
+          "zh": "開皇九年，從晉王平陳，以功授上儀同。",
+          "en": "In the ninth year of Kaihuang he followed the Prince of Jin in pacifying Chen and was appointed Senior Grand Master for Court Audience.",
+          "sha256": "sha256:d5677445aaa28382c8e2cb24e63f1f3ae4ddc08bde3f2ebcfb5cec39cb47b614"
+        },
+        {
+          "book": "suishu",
+          "chapter": "052",
+          "unit": "s0101",
+          "zh": "開皇九年，平陳之役，授行軍總管。",
+          "en": "In the ninth year of Kaihuang, during the conquest of Chen, he was made Campaign Commander.",
+          "sha256": "sha256:2c241f389e57e7516cb2d38c4680b160c67efe9813e4bdd680e5c62348c8e4a3"
+        },
+        {
+          "book": "suishu",
+          "chapter": "052",
+          "unit": "s0147",
+          "zh": "開皇九年，大舉伐陳，以弼為行軍總管。",
+          "en": "In the ninth year of Kaihuang the empire launched a full-scale invasion of Chen, with Bi as Campaign Commander.",
+          "sha256": "sha256:4e7da137f6fef5b40dc6c585892cdced7ab9f99fc31aae707ea5e7ba9aa47a21"
+        },
+        {
+          "book": "suishu",
+          "chapter": "002",
+          "unit": "s0049",
+          "zh": "命晉王廣、秦王俊、清河公楊素並為行軍元帥，以伐陳。",
+          "en": "Prince of Jin Yang Guang, Prince of Qin Yang Jun, and Duke of Qinghe Yang Su were all appointed supreme commanders of the campaign against Chen.",
+          "sha256": "sha256:6d44432cca343b4f4eefb0916b6fe140aa39893f5259396b115a1d614f7fa98f"
+        },
+        {
+          "book": "suishu",
+          "chapter": "002",
+          "unit": "s0063",
+          "zh": "韓擒虎進師入建鄴，獲其將任蠻奴，[1]獲陳主叔寶。",
+          "en": "Han Qihu pressed his army into Jiankang, capturing its general Ren Mannu,[1] and capturing Chen's ruler Chen Shubao.",
+          "sha256": "sha256:002e9f98ce39899f1a4655a056ef943bb5ec9cc9c23d61e9f12f56e1e999dd40"
+        }
+      ],
+      "primaryTextDisagreement": "Beishi says first year of Kaihuang. The exact parallel Yuan Hongsi biography in Suishu says ninth year, corroborated in the same history’s campaign accounts and annals.",
+      "scopeOfRepair": "Six active date-bearing claim decisions and the two owners’ dependent hints. Preserve the literal base source reading, retain conflict provenance, and require independent chronology approval. No approved files changed.",
+      "coordinatorAlerted": true
     }
   }
 }
