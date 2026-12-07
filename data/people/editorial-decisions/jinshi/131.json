@@ -1,101 +1,178 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "jinshi",
   "chapter": "131",
-  "input": {
-    "chapterFingerprint": "sha256:649f5632fb66e33cbb0527e34c6496e90b42399337850bf5499e62d0feeea9fb",
-    "proposalsFingerprint": "sha256:c642c1b44f2d5fbea5c4f530a4d4d6159ec061af2c63ed06a8a1c714ed8f8ff3"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-9aa0f935-348e-4c4a-a7da-265167a70f6d",
-    "runId": "run-3dc1729c-d4fc-4562-a4c1-6580b59f7e90",
-    "completedAt": "2026-08-12T20:01:30.739Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "jinshi:131:r0001",
-      "unit": {
-        "id": "s0009",
-        "kind": "paragraph-sentence",
-        "blockIndex": 0,
-        "collection": "sentences",
-        "itemIndex": 8
+      "input": {
+        "chapterFingerprint": "sha256:649f5632fb66e33cbb0527e34c6496e90b42399337850bf5499e62d0feeea9fb",
+        "proposalsFingerprint": "sha256:c642c1b44f2d5fbea5c4f530a4d4d6159ec061af2c63ed06a8a1c714ed8f8ff3"
       },
-      "field": "literal",
-      "before": "Only Song Gui and Pan Shouheng were fairly able to remonstrate with the Xuande and Aizong emperors and at times were of benefit — outstanding among hirelings, ringing like iron.",
-      "after": "Only Song Gui and Pan Shouheng were fairly able to remonstrate with the Xuanzong and Aizong emperors and at times were of benefit — outstanding among hirelings, ringing like iron.",
-      "reason": "Chinese 宣、哀 refers to Xuanzong and Aizong; Xuande is a different reign name and mistranslates 宣.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-9aa0f935-348e-4c4a-a7da-265167a70f6d",
+        "runId": "run-3dc1729c-d4fc-4562-a4c1-6580b59f7e90",
+        "completedAt": "2026-08-12T20:01:30.739Z"
+      },
+      "proposals": [
+        {
+          "id": "jinshi:131:r0001",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Only Song Gui and Pan Shouheng were fairly able to remonstrate with the Xuande and Aizong emperors and at times were of benefit — outstanding among hirelings, ringing like iron.",
+          "after": "Only Song Gui and Pan Shouheng were fairly able to remonstrate with the Xuanzong and Aizong emperors and at times were of benefit — outstanding among hirelings, ringing like iron.",
+          "reason": "Chinese 宣、哀 refers to Xuanzong and Aizong; Xuande is a different reign name and mistranslates 宣.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:131:r0002",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "When Guannu went to Bo Prefecture, Gui secretly joined the palace attendant Wugusun Aishi, Nalan Geda, the guardswoman Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others in a plot to kill him.",
+          "after": "When Guannu went to Bo Prefecture, Gui secretly joined the palace attendant Wugusun Aishi, Nalan Geda, the guard Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others in a plot to kill him.",
+          "reason": "女奚烈 is a Jurchen surname, not the word woman; 護衛 marks the office of guard. Rendering Xilie Wanchu as guardswoman invents sex from a surname.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:131:r0003",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "When Guannu went to Bo Prefecture, Gui secretly plotted with the palace attendant Wugusun Aishi, Nalan Geda, the guardswoman Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others to kill him.",
+          "after": "When Guannu went to Bo Prefecture, Gui secretly plotted with the palace attendant Wugusun Aishi, Nalan Geda, the guard Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others to kill him.",
+          "reason": "Same surname/office error as in the idiomatic line: 女奚烈完出 is the personal name of a guard, not a guardswoman.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshi:131:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0009 has 諷諫宣、哀, abbreviating Jin temple names 宣宗 and 哀宗; Xuande is a different era name and wrongly renders 宣, while Xuanzong matches the Chinese and the parallel idiomatic line.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0009",
+            "excerpt": "諷諫宣、哀"
+          }
+        },
+        {
+          "repairId": "jinshi:131:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "護衛女奚烈完出 names a 護衛 (guard) whose Jurchen surname is 女奚烈; the 女 is part of the clan name, not 'woman', so 'guardswoman' invents sex and 'the guard' is the accurate repair.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0040",
+            "excerpt": "護衛女奚烈完出"
+          }
+        },
+        {
+          "repairId": "jinshi:131:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same 護衛女奚烈完出 parsing applies to the literal: office 護衛 plus personal name 女奚烈完出, so replacing 'guardswoman' with 'guard' corrects the invented sex.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0040",
+            "excerpt": "護衛女奚烈完出"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "jinshi:131:r0002",
-      "unit": {
-        "id": "s0040",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:91228d302872e0a51e2f76bc24682bebcf6f2b32a7dddd766d6b682ce93a2931",
+        "proposalsFingerprint": "sha256:893aa76e35865ac1d1eb4eae7d344f353df14a432ab50589dc74c77d1dcf2c0b"
       },
-      "field": "idiomatic",
-      "before": "When Guannu went to Bo Prefecture, Gui secretly joined the palace attendant Wugusun Aishi, Nalan Geda, the guardswoman Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others in a plot to kill him.",
-      "after": "When Guannu went to Bo Prefecture, Gui secretly joined the palace attendant Wugusun Aishi, Nalan Geda, the guard Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others in a plot to kill him.",
-      "reason": "女奚烈 is a Jurchen surname, not the word woman; 護衛 marks the office of guard. Rendering Xilie Wanchu as guardswoman invents sex from a surname.",
-      "confidence": "high"
-    },
-    {
-      "id": "jinshi:131:r0003",
-      "unit": {
-        "id": "s0040",
-        "kind": "paragraph-sentence",
-        "blockIndex": 6,
-        "collection": "sentences",
-        "itemIndex": 2
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Jinshi 131 reviewer",
+        "model": null,
+        "agentId": "bc-1d3a2ae5-6253-4324-9a83-07b28a48e9a1",
+        "runId": "run-6994650c-9d66-4922-89df-46fbe78bea04",
+        "completedAt": "2026-12-07T16:57:54.167Z"
       },
-      "field": "literal",
-      "before": "When Guannu went to Bo Prefecture, Gui secretly plotted with the palace attendant Wugusun Aishi, Nalan Geda, the guardswoman Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others to kill him.",
-      "after": "When Guannu went to Bo Prefecture, Gui secretly plotted with the palace attendant Wugusun Aishi, Nalan Geda, the guard Xilie Wanchu, Fan Chenseng, Wang Shan'er, and others to kill him.",
-      "reason": "Same surname/office error as in the idiomatic line: 女奚烈完出 is the personal name of a guard, not a guardswoman.",
-      "confidence": "high"
+      "proposals": [
+        {
+          "id": "jinshi:131:r0004",
+          "unit": {
+            "id": "s0124",
+            "kind": "paragraph-sentence",
+            "blockIndex": 25,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "His grandfather had been a grand astrologer; after Jingkang he took up farming, and later when boundaries were drawn his land fell under Jin.",
+          "after": "His grandfather had held the office of Grand Astrologer. After the Jingkang upheaval, the family took up farming. When the border was later drawn, their home fell under Jin rule.",
+          "reason": "祖官太史 is an explicit held office; 靖康後業農 and 後畫界屬金 follow with elided subjects, as in the Chinese. The proposed literal keeps office explicit, treats farming and border change as separate clauses, and avoids dating an unnamed father.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:131:r0005",
+          "unit": {
+            "id": "s0124",
+            "kind": "paragraph-sentence",
+            "blockIndex": 25,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "His grandfather had served as grand astrologer. After the Jingkang disaster the family turned to farming, and when boundaries were redrawn their land fell under Jin rule.",
+          "after": "Wu Zhen’s grandfather had served as Grand Astrologer. After the Jingkang upheaval, the family took up farming, and their home later became part of Jin territory when the border was drawn.",
+          "reason": "Wu Zhen’s grandfather correctly owns 祖; Grand Astrologer for 太史 matches the office wording; Jingkang upheaval, family farming, and Jin border change align with 靖康後業農 and 後畫界屬金 without inventing a father or a life-wide endpoint for the grandfather’s service.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshi:131:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "祖官太史 is an explicit held office; 靖康後業農 and 後畫界屬金 follow with elided subjects, as in the Chinese. The proposed literal keeps office explicit, treats farming and border change as separate clauses, and avoids dating an unnamed father.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0124",
+            "excerpt": "祖官太史，靖康後業農，後畫界屬金。"
+          }
+        },
+        {
+          "repairId": "jinshi:131:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Wu Zhen’s grandfather correctly owns 祖; Grand Astrologer for 太史 matches the office wording; Jingkang upheaval, family farming, and Jin border change align with 靖康後業農 and 後畫界屬金 without inventing a father or a life-wide endpoint for the grandfather’s service.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0124",
+            "excerpt": "祖官太史，靖康後業農，後畫界屬金。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "jinshi:131:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0009 has 諷諫宣、哀, abbreviating Jin temple names 宣宗 and 哀宗; Xuande is a different era name and wrongly renders 宣, while Xuanzong matches the Chinese and the parallel idiomatic line.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0009",
-        "excerpt": "諷諫宣、哀"
-      }
-    },
-    {
-      "repairId": "jinshi:131:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "護衛女奚烈完出 names a 護衛 (guard) whose Jurchen surname is 女奚烈; the 女 is part of the clan name, not 'woman', so 'guardswoman' invents sex and 'the guard' is the accurate repair.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0040",
-        "excerpt": "護衛女奚烈完出"
-      }
-    },
-    {
-      "repairId": "jinshi:131:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "The same 護衛女奚烈完出 parsing applies to the literal: office 護衛 plus personal name 女奚烈完出, so replacing 'guardswoman' with 'guard' corrects the invented sex.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0040",
-        "excerpt": "護衛女奚烈完出"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
