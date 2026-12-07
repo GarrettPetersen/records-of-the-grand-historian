@@ -1,0 +1,66 @@
+--- a/scripts/check-people-identity-dependencies.mjs
++++ b/scripts/check-people-identity-dependencies.mjs
+@@ -92,10 +92,23 @@
+   }
+   const { findings, comparisons: legacyComparisons } = inspectLegacyIdentityDependencies(scopes, publishedFiles, read, load);
+   let composedComparisons = 0;
++  const missingProtectedMembers = [];
+   for (const file of publishedFiles) {
+     const bundle = read(file);
++    const reviewScope = `${bundle.scope.book}:${bundle.scope.chapter}`;
++    // A protected member can be retired without appearing in the captured
++    // witness list. Check the current plan for both legacy and composed proofs.
++    for (const item of bundle.plan?.cases ?? []) {
++      for (const id of item.canonicalMembership?.protectedLocalPeople ?? []) {
++        const scope = sourceScopeOf(id);
++        if (scope === reviewScope || !scopes.has(scope)) continue;
++        if (!load(...scope.split(':'))?.localPeople.has(id)) {
++          missingProtectedMembers.push({ file, caseId: item.id, localId: id, currentFingerprint: null,
++            detail: 'missing protected canonical member' });
++        }
++      }
++    }
+     if (bundle.kind !== 'chapter-identity-review-composition') continue;
+-    const reviewScope = `${bundle.scope.book}:${bundle.scope.chapter}`;
+     const plans = new Map([bundle.plan, ...bundle.sourcePlans].map(plan => [plan.fingerprint, new Map(plan.cases.map(row => [row.id, row]))]));
+     const components = new Map(bundle.components.map(component => [component.id, component]));
+     identityOrdinalReplayMembers(bundle.plan, bundle.ordinalReplays);
+@@ -152,6 +165,10 @@
+     }
+     if (ordinalReplays.size) throw new Error(`Published ordinal replays without selected reviews in ${file}`);
+   }
++  for (const member of missingProtectedMembers) {
++    if (!findings.some(finding => finding.file === member.file && finding.caseId === member.caseId &&
++        finding.localId === member.localId && finding.currentFingerprint === null)) findings.push(member);
++  }
+   return { comparisons: legacyComparisons + composedComparisons, findings };
+ }
+ 
+--- a/scripts/test-people-identity-dependencies.mjs
++++ b/scripts/test-people-identity-dependencies.mjs
+@@ -147,3 +147,25 @@
+   sources.delete('fixture:003');
+   assert.deepEqual(check().findings, [{ file: firstReview, caseId, localId: third.localId, currentFingerprint: null }]);
+ });
++
++test('published plans surface a retired protected member with no captured source witness', () => {
++  const { source, reviews } = fixture();
++  const removed = 'fixture:002:p009';
++  const members = [localId, removed];
++  const item = { id: 'membership-case', localPeople: ['fixture:001:p001'],
++    canonicalMembership: { protectedLocalPeople: members, anchorLocalId: 'fixture:001:p001' } };
++  reviews.get(firstReview).plan = { cases: [item] };
++  reviews.set(secondReview, { kind: 'chapter-identity-review-composition', scope: { book: 'fixture', chapter: '003' },
++    plan: { fingerprint: 'composed', cases: [{ ...item, id: 'composed-membership-case',
++      localPeople: ['fixture:003:p001'] }] }, sourcePlans: [], components: [], selections: [] });
++  const baseline = { published: true, preview: false,
++    publication: { mode: 'certified-scope', qualifiedChapters: 2, publishedNonemptyChapters: 2 },
++    certificate: { kind: 'certified-website-people', gates: ['001', '003'].map(chapter => ({ book: 'fixture', chapter, personCount: 1 })) } };
++  const inspect = () => inspectPublishedIdentityDependencies(new Set(['fixture:002']), baseline, file => reviews.get(file), () => source);
++  assert.deepEqual(inspect().findings, [
++    { file: firstReview, caseId: 'membership-case', localId: removed, currentFingerprint: null, detail: 'missing protected canonical member' },
++    { file: secondReview, caseId: 'composed-membership-case', localId: removed, currentFingerprint: null, detail: 'missing protected canonical member' },
++  ]);
++  source.localPeople.set(removed, { localId: removed });
++  assert.deepEqual(inspect().findings, []);
++});
