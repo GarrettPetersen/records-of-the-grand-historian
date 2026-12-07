@@ -1,0 +1,117 @@
+--- a/scripts/compile-people-catalog.mjs
++++ b/scripts/compile-people-catalog.mjs
+@@ -2,6 +2,7 @@
+ 
+ import crypto from 'node:crypto';
+ import assert from 'node:assert/strict';
++import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
+ import { countProposedTranslationRepairs, createPeopleCorpusReader, loadValidatedPeopleCorpusOnDemand } from './lib/people-corpus-reader.mjs';
+ import { identityInputSeal, peopleDigest } from './lib/people-identity-seal.mjs';
+ import { assertRemotePeopleGeneration } from './lib/people-generation-policy.mjs';
+@@ -1012,19 +1013,6 @@
+   };
+ }
+ 
+-export function scopedPreferredDisplayErrors(id, members, override) {
+-  const errors = [];
+-  if (override.preferredDescription && !members.some(member => member.descriptorSuggestion === override.preferredDescription)) {
+-    errors.push(`Preferred description for ${id} lacks scoped source support`);
+-  }
+-  if (override.preferredName && !members.flatMap(member => member.claims).some(claim =>
+-    claim.predicate === 'name' && ['en', 'zh', 'pinyin'].every(key =>
+-      !override.preferredName[key] || claim.value?.[key] === override.preferredName[key]))) {
+-    errors.push(`Preferred name for ${id} lacks scoped source support`);
+-  }
+-  return errors;
+-}
+-
+ // Reconstruct every public fact from freshly qualified source members. The
+ // globally compiled mapping supplies identity and URL stability, never facts.
+ export function projectPeopleProduct(corpus, globalCatalog, roleLabels, overrides = {}, getDateStatus = dateAuditStatus, identityCertificates = []) {
+@@ -1049,7 +1037,7 @@
+     if (overrideEntries.length > 1) throw new Error(`Multiple scoped curation overrides for ${id}`);
+     const override = overrideEntries.length ? structuredClone(overrides[overrideEntries[0]]) : {};
+     const members = localPeople.map(localId => corpus.localPeople.get(localId));
+-    displayErrors.push(...scopedPreferredDisplayErrors(id, members, override));
++    displayErrors.push(...scopedProductOverrideErrors(id, members, override));
+     return { cluster, members, override, slug: global.slug };
+   });
+   if (displayErrors.length) throw new Error(displayErrors.join('\n'));
+--- a/scripts/preflight-people-scoped-display.mjs
++++ b/scripts/preflight-people-scoped-display.mjs
+@@ -1,6 +1,6 @@
+ import assert from 'node:assert/strict';
+ import { parseArgs } from 'node:util';
+-import { scopedPreferredDisplayErrors } from './compile-people-catalog.mjs';
++import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
+ import { loadProperNounMatcher } from './lib/people-candidates.mjs';
+ import { REPO_ROOT } from './lib/people-content.mjs';
+ import { gitIdentitySnapshot, pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
+@@ -42,7 +42,7 @@
+ 
+   const findings = [...membersById]
+     .filter(([id]) => Object.hasOwn(overrides, id))
+-    .flatMap(([id, members]) => scopedPreferredDisplayErrors(id, members, overrides[id]));
++    .flatMap(([id, members]) => scopedProductOverrideErrors(id, members, overrides[id]));
+   return { scope, people: assigned.size, findings };
+ });
+ 
+--- /dev/null
++++ b/scripts/lib/people-product-override-support.mjs
+@@ -0,0 +1,13 @@
++// Use the same exact chapter evidence for preflight and product projection.
++export function scopedProductOverrideErrors(id, members, override) {
++  const errors = [];
++  if (override.preferredDescription && !members.some(member => member.descriptorSuggestion === override.preferredDescription)) {
++    errors.push(`Preferred description for ${id} lacks scoped source support`);
++  }
++  if (override.preferredName && !members.some(member => member.claims.some(claim =>
++    claim.predicate === 'name' && ['en', 'zh', 'pinyin'].every(key =>
++      !override.preferredName[key] || claim.value?.[key] === override.preferredName[key])))) {
++    errors.push(`Preferred name for ${id} lacks scoped source support`);
++  }
++  return errors;
++}
+--- a/scripts/lib/people-certified-site.mjs
++++ b/scripts/lib/people-certified-site.mjs
+@@ -69,8 +69,8 @@
+   }
+ }
+ 
+-export function assertPeopleSiteCertificate(certificate) {
+-  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs });
++export function assertPeopleSiteCertificate(certificate, { trackRenderingInputs = false } = {}) {
++  const fresh = loadCertifiedPeopleSite({ expectedInputs: certificate?.inputs, trackRenderingInputs });
+   if (!certificate || stableJson(certificate) !== stableJson(fresh.certificate)) {
+     throw new Error('Website people certificate is missing or stale; regenerate the certified publication');
+   }
+--- a/scripts/test-people-qualified-site.mjs
++++ b/scripts/test-people-qualified-site.mjs
+@@ -478,6 +478,10 @@
+   assert.equal((await request(person.slug)).status, 200);
+   const cert = context.certificate;
+   assert.doesNotThrow(() => assertPeopleSiteCertificate(cert));
++  const rechecked = assertPeopleSiteCertificate(cert, { trackRenderingInputs: true }).certificate;
++  assert.deepEqual(rechecked, cert);
++  assert.doesNotThrow(() => assertPeopleRenderingInputs(rechecked));
++  assert.throws(() => assertPeopleRenderingInputs(assertPeopleSiteCertificate(cert).certificate), /qualification inputs changed/);
+   const tracked = loadCertifiedPeopleSite({ trackRenderingInputs: true }).certificate;
+   assert.deepEqual(tracked, cert);
+   assert.doesNotThrow(() => assertPeopleRenderingInputs(tracked));
+--- a/scripts/test-people-product-inputs.mjs
++++ b/scripts/test-people-product-inputs.mjs
+@@ -53,3 +53,14 @@
+   assert.throws(() => apply(corpus, { preferredDescription: 'Grand Ruler' }), /description lacks its exact current source support/);
+   assert.throws(() => apply(corpus, { chapterOnly: 'yes' }), /Invalid or duplicate ebook preferred name/);
+ });
++
++test('shared override preflight retains both display errors and requires one complete bilingual name', async () => {
++  const { scopedProductOverrideErrors } = await import('./lib/people-product-override-support.mjs');
++  const member = (en, zh) => ({ descriptorSuggestion: 'King', claims: [{ predicate: 'name', value: { en, zh } }] });
++  const override = { preferredDescription: 'Unsupported role', preferredName: { en: 'Liu Li', zh: '劉禮' } };
++  assert.deepEqual(scopedProductOverrideErrors('test', [member('Liu Li', '劉純'), member('Liu Chun', '劉禮')], override), [
++    'Preferred description for test lacks scoped source support',
++    'Preferred name for test lacks scoped source support',
++  ]);
++  assert.deepEqual(scopedProductOverrideErrors('test', [member('Liu Li', '劉禮')], { ...override, preferredDescription: 'King' }), []);
++});

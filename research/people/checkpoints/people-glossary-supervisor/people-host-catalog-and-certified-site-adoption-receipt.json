@@ -1,0 +1,43 @@
+{
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "toolingPr": 5826,
+  "toolingHead": "894fe1930545013305601e88e591dceec15728b1",
+  "overlayFiles": {
+    "scripts/compile-people-catalog.mjs": {
+      "requiredHostSha256": "67092970fd3614f7b1c6bd115c2e5193bdb254bb9eaef5232f475f4626e6cef0",
+      "candidateSha256": "cfaf4b0b3cd4c3295b7f2f02dda56da42b26ee4e3789cf7dd2d36e4dfee5d785"
+    },
+    "scripts/preflight-people-scoped-display.mjs": {
+      "requiredHostSha256": "561dd4888525550ced39b1b3ff7546412599c4e44358947af1c44f97f445c10f",
+      "candidateSha256": "21336601f91c904b2034530978a641c185e7c12f1b88ba6586a117ecf62126a0"
+    },
+    "scripts/lib/people-product-override-support.mjs": {
+      "requiredHostSha256": null,
+      "candidateSha256": "09f384a71f4106ed85dd3b80adf356b987517e19957cd7559edfc6bfc72277d9"
+    },
+    "scripts/lib/people-certified-site.mjs": {
+      "requiredHostSha256": "ee4c8290054c47ec5e05f0932af22be3ed12c1a51cff49f2d2df3b0183b8dc96",
+      "candidateSha256": "b5818edef23f940c01312a0a006fe798e3724296358e0eacb85eb020e1e60d41"
+    },
+    "scripts/test-people-qualified-site.mjs": {
+      "requiredHostSha256": "19c26b5911125e8c71b9769419d27cdadb7abc8a179ebd426e95d05443662d9b",
+      "candidateSha256": "bb4126ce595f9b76c037e28c295ac1ca3de8cc1f36045aa9a2d34485f611a67c"
+    },
+    "scripts/test-people-product-inputs.mjs": {
+      "requiredHostSha256": "35d32776118c3198f0e0994aa390cc9d31262cb822201009e471520ed2f3e787",
+      "candidateSha256": "7eb94fa55290bbf0d16e934835bf19a714f595a6b21e129339d67ca90c1c8f77"
+    }
+  },
+  "patchSha256": "ffdc0adf7246498e922333109354e9dee3947b061bd3083bd9d507b6f2bc04f0",
+  "checks": {
+    "productInputTestsPassed": 6,
+    "certificateForwardingAndDriftFixturePassed": true,
+    "identityReuseFixturePassed": true,
+    "pinnedJinshi131DisplayPeople": 59,
+    "pinnedJinshi131DisplayFindings": 0,
+    "gitApplyCheck": true,
+    "siteCertificateMatchesProtectedPrBytes": true,
+    "fullSiteFixturesStoppedByRemoteOnlyGuard": 2
+  },
+  "routing": "Overlay only. Reconfirm required host pins and adopt with the coordinator at a safe boundary. Keep global fixture and release generation on hosted CI. This supplies the two follow-on reconciliations for the batched-read overlay in 80801d3666408668d3a17405f7da9d9dff499db6. No native host runtime changed."
+}
