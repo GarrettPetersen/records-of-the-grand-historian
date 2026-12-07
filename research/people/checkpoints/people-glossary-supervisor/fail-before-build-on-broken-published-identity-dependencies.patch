@@ -1,0 +1,196 @@
+diff --git a/scripts/check-people-identity-dependencies.mjs b/scripts/check-people-identity-dependencies.mjs
+index 314f19da5a4e..73852a7ef559 100644
+--- a/scripts/check-people-identity-dependencies.mjs
++++ b/scripts/check-people-identity-dependencies.mjs
+@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
+ import { parseArgs } from 'node:util';
+ import { chapterPath, extractionPath, readJson, REPO_ROOT } from './lib/people-content.mjs';
+ import { identitySourceEvidenceFingerprint, legacyIdentitySourceDependencyMatches } from './lib/people-chapter-identity.mjs';
++import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
++import { semanticIdentitySourceFingerprint } from './lib/people-identity-semantic-source.mjs';
+ import { loadValidatedPeopleChapter } from './lib/people-validated-chapter.mjs';
+ 
+ const sourcePath = /^data\/(?:people\/extractions\/)?([a-z0-9_-]+)\/(\d{3})\.json$/u;
+@@ -55,30 +57,108 @@ export function inspectLegacyIdentityDependencies(scopes, reviewFiles, readRevie
+   return { comparisons, findings };
+ }
+ 
++export function inspectPublishedIdentityDependencies(scopes, status, readReview, loadChapter) {
++  const { certificate, publication } = status;
++  if (!status.published || status.preview || certificate?.kind !== 'certified-website-people' ||
++      publication?.mode !== 'certified-scope' || !Array.isArray(certificate.gates) ||
++      certificate.gates.length !== publication.qualifiedChapters) {
++    throw new Error('Expected the complete certified production chapter inventory');
++  }
++  const files = new Set();
++  for (const { book, chapter, personCount } of certificate.gates) {
++    const file = `data/people/identity-reviews/${book}/${chapter}.json`;
++    if (!reviewPath.test(file) || files.has(file) || !Number.isSafeInteger(personCount) || personCount < 0) {
++      throw new Error(`Malformed or duplicate published identity scope ${book}/${chapter}`);
++    }
++    files.add(file);
++  }
++  const reviewed = certificate.gates.filter(gate => gate.personCount > 0);
++  if (reviewed.length !== publication.publishedNonemptyChapters) throw new Error('Incomplete published nonempty chapter inventory');
++  const publishedFiles = reviewed.map(({ book, chapter }) => `data/people/identity-reviews/${book}/${chapter}.json`);
++  const sources = new Map(), fingerprints = new Map(), reviews = new Map();
++  function load(book, chapter) {
++    const key = `${book}:${chapter}`;
++    if (!sources.has(key)) sources.set(key, loadChapter(book, chapter));
++    return sources.get(key);
++  }
++  function read(file) {
++    if (!reviews.has(file)) reviews.set(file, readReview(file));
++    return reviews.get(file);
++  }
++  const { findings, comparisons: legacyComparisons } = inspectLegacyIdentityDependencies(scopes, publishedFiles, read, load);
++  let composedComparisons = 0;
++  for (const file of publishedFiles) {
++    const bundle = read(file);
++    if (bundle.kind !== 'chapter-identity-review-composition') continue;
++    const reviewScope = `${bundle.scope.book}:${bundle.scope.chapter}`;
++    const plans = new Map([bundle.plan, ...bundle.sourcePlans].map(plan => [plan.fingerprint, new Map(plan.cases.map(row => [row.id, row]))]));
++    const components = new Map(bundle.components.map(component => [component.id, component]));
++    for (const { componentId, caseIds } of bundle.selections) {
++      const component = components.get(componentId);
++      const cases = plans.get(component.sourcePlanFingerprint);
++      const rows = new Map(JSON.parse(component.reportText).reviews.map(row => [row.caseId, row]));
++      const captured = new Map(component.receipt.sourcePeople.map(row => [row.localId, row.fingerprint]));
++      for (const caseId of caseIds) {
++        const item = cases.get(caseId), row = rows.get(caseId);
++        const dependencies = new Set([...item.localPeople, item.canonicalMembership.anchorLocalId,
++          ...row.sourceWitnesses.map(witness => witness.localId)]);
++        for (const localId of dependencies) {
++          const scope = localId.split(':').slice(0, 2).join(':');
++          if (scope === reviewScope || !scopes.has(scope)) continue;
++          if (!fingerprints.has(localId)) {
++            const source = load(...scope.split(':'));
++            const person = source?.localPeople.get(localId);
++            fingerprints.set(localId, person ? semanticIdentitySourceFingerprint(person, source.packet) : null);
++          }
++          const currentFingerprint = fingerprints.get(localId);
++          const originalFingerprint = captured.get(localId);
++          if (typeof originalFingerprint !== 'string') throw new Error(`Missing captured source dependency ${localId} for ${file}`);
++          composedComparisons++;
++          if (currentFingerprint !== originalFingerprint) findings.push({ file, caseId, localId, originalFingerprint, currentFingerprint });
++        }
++      }
++    }
++  }
++  return { comparisons: legacyComparisons + composedComparisons, findings };
++}
++
+ function main() {
+-  const { values: { base, chapter, strict } } = parseArgs({ options: {
++  const { values: { base, chapter, strict, revision, 'published-baseline': baseline } } = parseArgs({ options: {
+     base: { type: 'string' }, chapter: { type: 'string', multiple: true }, strict: { type: 'boolean' },
++    revision: { type: 'string' }, 'published-baseline': { type: 'string' },
+   } });
+   if (base === undefined ? !chapter?.length || chapter.some(scope => !scopePattern.test(scope)) :
+     chapter !== undefined || !/^(?!0{40}$)[a-f0-9]{40}$/u.test(base)) {
+-    throw new Error('Usage: --base FULL_GIT_SHA or --chapter BOOK:NNN [--chapter BOOK:NNN ...] [--strict]');
++    throw new Error('Usage: --base FULL_GIT_SHA or --chapter BOOK:NNN [--chapter BOOK:NNN ...] [--strict] [--revision FULL_GIT_SHA] [--published-baseline STATUS_JSON]');
+   }
++  const pinned = revision ? pinnedIdentityChapterContext(REPO_ROOT, revision) : null;
+   const gitPaths = args => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+   const scopes = base === undefined ? new Set(chapter) : changedIdentitySourceScopes(
+-    gitPaths(['diff', '--name-only', '--no-renames', '-z', base, 'HEAD', '--', 'data']));
+-  const reviewFiles = scopes.size ? gitPaths(['ls-files', '-z', '--', 'data/people/identity-reviews']) : [];
+-  const result = inspectLegacyIdentityDependencies(scopes, reviewFiles,
+-    file => readJson(path.join(REPO_ROOT, file)), (book, number) => {
+-      if (!fs.existsSync(chapterPath(book, number)) || !fs.existsSync(extractionPath(book, number))) return null;
+-      return loadValidatedPeopleChapter(book, number, { strictAliasDispositions: false });
+-    });
+-  for (const { file, localId, currentFingerprint } of result.findings) {
++    gitPaths(['diff', '--name-only', '--no-renames', '-z', base, revision ?? 'HEAD', '--', 'data']));
++  if (scopes.size === 0) {
++    console.log('No changed chapter source or extraction files to check.');
++    return;
++  }
++  const read = file => pinned ? pinned.snapshot.json(file) : readJson(path.join(REPO_ROOT, file));
++  const load = (book, number) => {
++    if (pinned) {
++      if (!pinned.snapshot.files.has(`data/${book}/${number}.json`) ||
++          !pinned.snapshot.files.has(`data/people/extractions/${book}/${number}.json`)) return null;
++      return pinned.load(book, number, { strictAliasDispositions: false });
++    }
++    if (!fs.existsSync(chapterPath(book, number)) || !fs.existsSync(extractionPath(book, number))) return null;
++    return loadValidatedPeopleChapter(book, number, { strictAliasDispositions: false });
++  };
++  const result = baseline ? inspectPublishedIdentityDependencies(scopes, readJson(baseline), read, load) :
++    inspectLegacyIdentityDependencies(scopes, pinned ? [...pinned.snapshot.files.keys()].filter(file => reviewPath.test(file)) :
++      gitPaths(['ls-files', '-z', '--', 'data/people/identity-reviews']), read, load);
++  for (const { file, caseId, localId, currentFingerprint } of result.findings) {
+     const detail = currentFingerprint === null ? 'missing current source person' : 'changed captured source fingerprint';
+-    const message = `${file}: ${localId} has a ${detail}. Check the retained proof before a full build.`;
++    const message = `${file}: ${localId} has a ${detail}${caseId ? ` in ${caseId}` : ''}. Check the retained proof before a full build.`;
+     console.log(process.env.GITHUB_ACTIONS === 'true' ? `::warning file=${file}::${message}` : message);
+   }
+-  console.log(`Checked ${result.comparisons} external legacy identity dependencies across ${scopes.size} changed source chapters. Found ${result.findings.length} discrepancies.`);
+-  if (strict && result.findings.length) process.exitCode = 1;
++  console.log(`Checked ${result.comparisons} external ${baseline ? 'published' : 'legacy'} identity dependencies across ${scopes.size} changed source chapters. Found ${result.findings.length} discrepancies.`);
++  if ((strict || baseline) && result.findings.length) process.exitCode = 1;
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+diff --git a/scripts/test-people-identity-dependencies.mjs b/scripts/test-people-identity-dependencies.mjs
+index ad2537b483fd..03453ff7d6f3 100644
+--- a/scripts/test-people-identity-dependencies.mjs
++++ b/scripts/test-people-identity-dependencies.mjs
+@@ -1,7 +1,8 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+-import { changedIdentitySourceScopes, inspectLegacyIdentityDependencies } from './check-people-identity-dependencies.mjs';
++import { changedIdentitySourceScopes, inspectLegacyIdentityDependencies, inspectPublishedIdentityDependencies } from './check-people-identity-dependencies.mjs';
+ import { identitySourceEvidenceFingerprint } from './lib/people-chapter-identity.mjs';
++import { semanticIdentitySourceFingerprint } from './lib/people-identity-semantic-source.mjs';
+ 
+ const firstReview = 'data/people/identity-reviews/fixture/001.json';
+ const secondReview = 'data/people/identity-reviews/fixture/003.json';
+@@ -72,3 +73,31 @@ test('malformed legacy receipts fail explicitly', () => {
+   delete reviews.get(firstReview).receipt.sourcePeople;
+   assert.throws(() => inspect(), /Malformed legacy identity proof/);
+ });
++
++test('published dependency checks ignore unpublished proofs and preserve ordinal-only changes for composed reviews', () => {
++  const { source, person, packet, reviews } = fixture();
++  Object.assign(person, { book: 'fixture', chapter: '002' });
++  const caseId = 'reviewed-case';
++  const file = 'data/people/identity-reviews/fixture/004.json';
++  const local = 'fixture:004:p001';
++  const plan = { fingerprint: 'plan', cases: [{ id: caseId, localPeople: [local], canonicalMembership: { anchorLocalId: localId } }] };
++  reviews.set(file, { kind: 'chapter-identity-review-composition', scope: { book: 'fixture', chapter: '004' },
++    plan, sourcePlans: [], selections: [{ componentId: 'original', caseIds: [caseId] }], components: [{
++      id: 'original', sourcePlanFingerprint: plan.fingerprint,
++      reportText: JSON.stringify({ reviews: [{ caseId, sourceWitnesses: [] }] }),
++      receipt: { sourcePeople: [{ localId, fingerprint: semanticIdentitySourceFingerprint(person, packet) }] },
++    }] });
++  const baseline = { published: true, preview: false,
++    publication: { mode: 'certified-scope', qualifiedChapters: 2, publishedNonemptyChapters: 2 },
++    certificate: { kind: 'certified-website-people', gates: ['001', '004'].map(chapter => ({ book: 'fixture', chapter, personCount: 1 })) } };
++  const check = () => inspectPublishedIdentityDependencies(new Set(['fixture:002']), baseline,
++    file => reviews.get(file), () => source);
++  assert.deepEqual(check(), { comparisons: 2, findings: [] });
++  person.mentions[0].id = 'fixture:002:m0007';
++  assert.deepEqual(check().findings.map(row => row.file), [firstReview]);
++  packet.units[0].zh = '遷未至。';
++  assert.deepEqual(check().findings.map(row => row.file), [firstReview, file]);
++  assert.equal(check().findings[1].caseId, caseId);
++  baseline.certificate.gates[1] = baseline.certificate.gates[0];
++  assert.throws(check, /duplicate published identity scope/u);
++});
+diff --git a/.github/workflows/master-build-gate.yml b/.github/workflows/master-build-gate.yml
+--- a/.github/workflows/master-build-gate.yml
++++ b/.github/workflows/master-build-gate.yml
+@@ -48,6 +48,11 @@
+           fi
+           git fetch --no-tags --depth=1 origin "$APPROVAL_BASE"
+           node scripts/check-people-identity-dependencies.mjs --base "$APPROVAL_BASE"
++          curl --proto '=https' --fail --silent --show-error --max-time 30 --max-filesize 8388608 \
++            --header 'Cache-Control: no-cache' https://24histories.com/data/people/site-status.json \
++            --output "$RUNNER_TEMP/published-people-baseline.json"
++          node scripts/check-people-identity-dependencies.mjs --base "$APPROVAL_BASE" \
++            --revision "$GITHUB_SHA" --published-baseline "$RUNNER_TEMP/published-people-baseline.json"
+           node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
+           node scripts/inspect-people-date-witnesses.mjs --base "$APPROVAL_BASE"
+ 
