@@ -1,0 +1,137 @@
+--- a/scripts/compile-people-catalog.mjs
++++ b/scripts/compile-people-catalog.mjs
+@@ -3,7 +3,7 @@
+ import crypto from 'node:crypto';
+ import assert from 'node:assert/strict';
+ import { createPeopleCorpusReader, loadValidatedPeopleCorpusOnDemand } from './lib/people-corpus-reader.mjs';
+-import { identityInputSeal, peopleDigest } from './lib/people-identity-seal.mjs';
++import { dateAuditInputSeal, identityInputSeal, peopleDigest } from './lib/people-identity-seal.mjs';
+ import { assertRemotePeopleGeneration } from './lib/people-generation-policy.mjs';
+ import { dateAuditStatus } from './lib/people-date-audit.mjs';
+ import path from 'node:path';
+@@ -966,14 +966,21 @@
+   const pendingTranslationRepairs = corpus.chapters.reduce((count, { extraction }) =>
+     count + extraction.translationRepairs.filter((repair) => repair.status === 'proposed').length, 0);
+   const missingChapterIds = [...corpus.coverage.missingChapterIds];
++  // The input seal is checked again before writing. Reuse each native date
++  // status in both products of this compilation instead of rereading sources.
++  const dateStatuses = new Map(corpus.chapters.map(({ extraction }) => {
++    const { book, chapter } = extraction;
++    return [`${book}:${chapter}`, getDateStatus(book, chapter)];
++  }));
++  assert.equal(dateStatuses.size, corpus.chapters.length, 'Duplicate compiled chapter date scope');
+   const localPersonMap = Object.fromEntries([...localMap.entries()].sort((a, b) => a[0].localeCompare(b[0])));
+   const stats = {
+     chapters: corpus.chapters.length,
+     sourceChapters: corpus.coverage.sourceChapters,
+     extractedChapters: corpus.coverage.extractedChapters,
+     missingChapters: missingChapterIds.length,
+-    dateAuditPendingChapters: missingChapterIds.length + corpus.chapters.filter(({ extraction }) =>
+-      getDateStatus(extraction.book, extraction.chapter).status !== 'audited').length,
++    dateAuditPendingChapters: missingChapterIds.length +
++      [...dateStatuses.values()].filter(({ status }) => status !== 'audited').length,
+     localPeople: corpus.localPeople.size,
+     canonicalPeople: people.length,
+     mergedLocalPeople: corpus.localPeople.size - people.length,
+@@ -1008,7 +1015,7 @@
+   return {
+     catalog,
+     identityReviewMetrics: { generatedPairs: 0, pendingChapters: identityReviews.pendingChapters, reviewedAmbiguousPeople: identityReviews.reviewedAmbiguousPeople },
+-    siteIndex: buildPeopleSiteIndex(corpus, catalog, getDateStatus),
++    siteIndex: buildPeopleSiteIndex(corpus, catalog, (book, chapter) => dateStatuses.get(`${book}:${chapter}`)),
+   };
+ }
+ 
+@@ -1241,7 +1248,16 @@
+       spans: Object.fromEntries(Object.entries(mention.spans).map(([language, spans]) => [language, spans.map(span => ({ ...span, occurrence: 1 }))])),
+     })));
+   }
+-  const originalResult = compilePeopleCatalog(corpus, resolution);
++  const dateReads = new Map();
++  const originalResult = compilePeopleCatalog(corpus, resolution, {}, {
++    getDateStatus(book, chapter) {
++      const key = `${book}:${chapter}`;
++      dateReads.set(key, (dateReads.get(key) ?? 0) + 1);
++      return dateAuditStatus(book, chapter);
++    },
++  });
++  assert.equal(dateReads.size, corpus.chapters.length);
++  assert([...dateReads.values()].every(count => count === 1), 'Both compiler outputs must reuse the same chapter date status');
+   const result = originalResult.catalog;
+   const byChapter = new Map(corpus.chapters.map(row => [`${row.extraction.book}:${row.extraction.chapter}`, {
+     ...row, localPeople: new Map([...corpus.localPeople].filter(([, person]) => person.chapter === row.extraction.chapter)),
+@@ -1450,6 +1466,7 @@
+ // output alongside the much larger catalog and site index.
+ function compileCurrentPeopleCatalog() {
+   const inputSeal = identityInputSeal();
++  const dateSeal = dateAuditInputSeal();
+   const corpus = loadValidatedPeopleCorpusOnDemand();
+   console.log(JSON.stringify({ phase: 'validated-corpus-index', chapters: corpus.chapters.length, localPeople: corpus.localPeople.size, ...process.memoryUsage() }));
+   const resolutions = loadValidatedResolutionDocuments(corpus.localPeople);
+@@ -1479,15 +1496,17 @@
+   }
+   const result = compilePeopleCatalog(corpus, resolutions, curation.people);
+   console.log(JSON.stringify({ phase: 'compiled-catalog', chapterLoads: corpus.metrics.chapterLoads, ...process.memoryUsage() }));
+-  return { result, inputSeal };
++  return { result, inputSeal, dateSeal };
+ }
+ 
+ function main() {
+   const options = parseArgs(process.argv.slice(2));
+   if (options.selfTest) return selfTest();
+   assertRemotePeopleGeneration('Corpus catalog and site-index generation');
+-  const { result, inputSeal } = compileCurrentPeopleCatalog();
+-  if (identityInputSeal() !== inputSeal) throw new Error('Identity inputs changed during compilation; refusing publication');
++  const { result, inputSeal, dateSeal } = compileCurrentPeopleCatalog();
++  if (identityInputSeal() !== inputSeal || dateAuditInputSeal() !== dateSeal) {
++    throw new Error('Identity or date-audit inputs changed during compilation; refusing publication');
++  }
+   console.log(JSON.stringify({ phase: 'rechecked-catalog-inputs', ...process.memoryUsage() }));
+   writeCompiledPeopleOutputs(result, options);
+   console.log(JSON.stringify({ phase: 'wrote-catalog-outputs', ...process.memoryUsage() }));
+--- a/scripts/lib/people-identity-seal.mjs
++++ b/scripts/lib/people-identity-seal.mjs
+@@ -122,6 +122,25 @@
+   return fingerprintInputFiles(root, identityInputFiles(root));
+ }
+ 
++function reviewedChapterInputFiles(root, directories) {
++  const files = [];
++  const visit = directory => {
++    if (!fs.existsSync(path.join(root, directory))) return;
++    for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
++      const file = path.join(directory, entry.name);
++      if (entry.isDirectory()) visit(file);
++      else if (entry.isFile() && file.endsWith('.json')) files.push(file);
++      else if (entry.isSymbolicLink()) throw new Error(`Qualification input must be a regular file: ${file}`);
++    }
++  };
++  for (const directory of directories) visit(directory);
++  return files.sort();
++}
++
++export function dateAuditInputSeal(root = REPO_ROOT) {
++  return fingerprintInputFiles(root, reviewedChapterInputFiles(root, ['data/people/date-audits']));
++}
++
+ // A renderer may keep the certificate it just qualified while writing output.
+ // Recheck all qualification bytes, including holds and the generated inputs,
+ // before accepting that output. Do not issue certificates from this hash.
+@@ -141,16 +160,7 @@
+     }
+   }
+   files.push(path.join(generated, 'catalog.json.identity-seal.json'));
+-  const visit = directory => {
+-    if (!fs.existsSync(path.join(root, directory))) return;
+-    for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
+-      const file = path.join(directory, entry.name);
+-      if (entry.isDirectory()) visit(file);
+-      else if (entry.isFile() && file.endsWith('.json')) files.push(file);
+-      else if (entry.isSymbolicLink()) throw new Error(`Qualification input must be a regular file: ${file}`);
+-    }
+-  };
+-  for (const directory of ['data/people/date-audits', 'data/people/editorial-decisions']) visit(directory);
++  files.push(...reviewedChapterInputFiles(root, ['data/people/date-audits', 'data/people/editorial-decisions']));
+   return fingerprintInputFiles(root, files.sort());
+ }
+ 
