@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedAt": "2026-12-07T00:52:21.209387+00:00",
+  "observedAt": "2026-12-07T00:55:55.459309+00:00",
   "role": "Supervisor audits evidence and efficiency. Production orchestrator owns claims, dispatch and releases.",
   "coordinator": {
     "threadId": "01a24cac-1e3d-7a73-ac06-2a0c41de7ad6",
@@ -24649,6 +24649,71 @@
       "primaryTextDisagreement": "Beishi says first year of Kaihuang. The exact parallel Yuan Hongsi biography in Suishu says ninth year, corroborated in the same history’s campaign accounts and annals.",
       "scopeOfRepair": "Six active date-bearing claim decisions and the two owners’ dependent hints. Preserve the literal base source reading, retain conflict provenance, and require independent chronology approval. No approved files changed.",
       "coordinatorAlerted": true
+    },
+    "singleCharacterChronologyTemplateGate": {
+      "observedAt": "2026-12-07T00:55:55.459309+00:00",
+      "patchBase": "30886145fb342ff6146ca5079f27f895462bf106",
+      "patchPath": "research/people/checkpoints/people-glossary-supervisor/patches/date-audit-single-character-template.patch",
+      "patchSha256": "2510687c77eb60544bdf81b5dba6ae6edf92c2c75e1e92324585680b133f1607",
+      "unitTestsPassedOnExactProposedFiles": 30,
+      "releasePRUnchanged": 5802,
+      "pinnedControls": [
+        {
+          "scope": "jinshi/134",
+          "revision": "ab981009ec9cb6232bbf9320e1c30ecdd6f0cb27",
+          "sourceHash": "sha256:c602a2ba3af84f6556c11b37729c1e7da33c03bab7d85cf13f2d189c210f7028",
+          "extractionHash": "sha256:5cfc7b2b403c0e966f8ba717eea7732927aa79da50b2527afae0dc22107b33e4",
+          "items": 309,
+          "gateError": "Date approval uses single-character quotations with repeated reasoning for 309 of 309 chronology checks; supply source-specific chronology evidence"
+        },
+        {
+          "scope": "jinshi/127",
+          "revision": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+          "sourceHash": "sha256:fe6257e4650508927689c7074286bd2ddfff990f2246b2c6a84bfcf59e7e9511",
+          "extractionHash": "sha256:fdb33a18ec3c2366ba1b6790c550cb9385c299d1d9a59d959272e3f52ecb69ef",
+          "items": 209,
+          "gateError": "Date approval uses single-character quotations with repeated reasoning for 209 of 209 chronology checks; supply source-specific chronology evidence"
+        },
+        {
+          "scope": "jinshu/074",
+          "revision": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+          "sourceHash": "sha256:2e375b7bd52ef5659067bfbe15f15737ea44a380863dfb32116d4a649a52625d",
+          "extractionHash": "sha256:bb4db91b7e2fc9942dcca368e6f8f2759423a056ca877e114a3d38db7604af44",
+          "items": 385,
+          "gateError": null
+        },
+        {
+          "scope": "qingshigao/141",
+          "revision": "30886145fb342ff6146ca5079f27f895462bf106",
+          "sourceHash": "sha256:2e52be20ed2e452d0271be0f19603a2ea4463a86b76b2c736dd0ab7b9d43e1fe",
+          "extractionHash": "sha256:ac135869069330ad630299c65d9df3b6bc19ee06a1ab7491b88c19a1c786de0b",
+          "items": 123,
+          "gateError": null
+        },
+        {
+          "scope": "beishi/087",
+          "revision": "ab981009ec9cb6232bbf9320e1c30ecdd6f0cb27",
+          "sourceHash": "sha256:b0b459c6cbe70190e3fa1891d96a04a9e9f5822fa46587d5987e5dc67ddc0e10",
+          "extractionHash": "sha256:0c53da9b021767da65b09702cef6ef9e9c6b172fdf97935a204d3eff60b97f2b",
+          "items": 504,
+          "gateError": null
+        }
+      ],
+      "entireLiveProjectionCriteriaReplay": {
+        "master": "7e24750e625a040d9e08817dfb96f2ef6988f57c",
+        "projection": "sha256:f80e466a52a3c4300a9144986e1f78efba50d0f47aaf2c90d95c8174a98721f2",
+        "scopes": 160,
+        "flagged": [
+          {
+            "scope": "jinshi/127",
+            "count": 209,
+            "singleCharacter": 209,
+            "mostCommonReason": 209
+          }
+        ]
+      },
+      "policy": "New chronology approvals fail when a chapter-wide cluster of one-character item quotations is coupled to repeated explanations. Existing records remain readable for recovery. Isolated short quotes and specific reasoning still work.",
+      "deployed": false
     }
   }
 }

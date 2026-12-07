@@ -1,0 +1,46 @@
+diff --git a/scripts/lib/people-date-audit.mjs b/scripts/lib/people-date-audit.mjs
+--- a/scripts/lib/people-date-audit.mjs
++++ b/scripts/lib/people-date-audit.mjs
+@@ -219,6 +219,15 @@
+   validateDateAuditReport(report, packet);
+   if (report.status !== 'audited') return report;
+   const { personChecks, itemChecks } = report;
++  // An exact one-character quote can locate a passage, but a repeated generic
++  // rationale attached to almost every such quote does not document the audit.
++  const singleCharacterItems = itemChecks.filter(check =>
++    check.evidence.length > 0 && check.evidence.every(({ quote }) => [...quote.trim()].length === 1));
++  if (itemChecks.length >= 10 && singleCharacterItems.length >= Math.ceil(itemChecks.length * 0.8) &&
++      repeatsChronologyReason(singleCharacterItems)) {
++    throw new Error(`Date approval uses single-character quotations with repeated reasoning for ${singleCharacterItems.length} of ${itemChecks.length} chronology checks; supply source-specific chronology evidence`);
++  }
++
+   if (personChecks.length >= 10 && (repeatsChronologyReason(personChecks) || repeatsChronologyReason(itemChecks))) {
+     assertNoSharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
+   }
+diff --git a/scripts/test-people-date-audit.mjs b/scripts/test-people-date-audit.mjs
+--- a/scripts/test-people-date-audit.mjs
++++ b/scripts/test-people-date-audit.mjs
+@@ -345,6 +345,23 @@
+   assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
+ });
+ 
++
++test('a chapter-wide one-character chronology template fails even on the right source units', t => {
++  const { packet, report, cite } = recurringWitnessFixture(t);
++  report.personChecks.forEach((check, index) => { check.evidence = [cite(index)]; });
++  report.itemChecks.forEach((check, index) => {
++    const source = cite(index % report.personChecks.length);
++    check.evidence = [{ unit: source.unit, quote: [...source.quote][0] }];
++    check.reason = 'Cited source supports the limited chronological context.';
++  });
++  assert.doesNotThrow(() => validateDateAuditReport(report, packet));
++  assert.throws(() => validateNewDateAuditReport(report, packet), /single-character quotations with repeated reasoning/u);
++  report.itemChecks.forEach((check, index) => {
++    if (index > 0) check.evidence = [cite(index % report.personChecks.length)];
++  });
++  assert.doesNotThrow(() => validateNewDateAuditReport(report, packet));
++});
++
+ test('shared contextual citations with distinct reasons do not trigger boilerplate detection', t => {
+   const { packet, report } = recurringWitnessFixture(t);
+   for (const check of [...report.personChecks, ...report.itemChecks]) {
