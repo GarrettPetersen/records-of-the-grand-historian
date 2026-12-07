@@ -1473,8 +1473,10 @@ function generatePeoplePagesInto(options, context) {
 }
 
 
-export function generatePeoplePages(options = parseArgs([])) {
-  const context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true });
+export function generatePeoplePages(
+  options = parseArgs([]),
+  context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true }),
+) {
   if (!context.active) {
     cleanOwnedOutput(options.outputRoot);
     console.log(`people pages: skipped (${context.reason})`);
@@ -1487,6 +1489,7 @@ export function generatePeoplePages(options = parseArgs([])) {
   if (options.person || options.limit) {
     throw new Error('Certified website artifacts require the complete qualified scope; person/limit subsets are unsupported');
   }
+  assertPeopleRenderingInputs(context.certificate);
   fs.mkdirSync(path.dirname(options.outputRoot), { recursive: true });
   const staging = fs.mkdtempSync(path.join(path.dirname(options.outputRoot), '.people-publication-'));
   try {
