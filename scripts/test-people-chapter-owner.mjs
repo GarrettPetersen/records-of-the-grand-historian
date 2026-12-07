@@ -252,7 +252,7 @@ test('single-review and empty editorial hash views preserve native document shap
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
 });
 
-test('a metadata-only chapter read returns the real array cursor without report text',async t=>{
+test('chapter reads return metadata or batched exact before values at one revision',async t=>{
  const {root,job,dir}=fixture(t);
  const artifact='draft:extraction',pointer='/claims';
  const records=Array.from({length:32},(_,i)=>['c'+i,'證'.repeat(600)]);
@@ -287,4 +287,37 @@ test('a metadata-only chapter read returns the real array cursor without report 
  const stale={revision:1,target:'extraction',pointer,expectedLength:13,records:[['wrong']]};
  assert.throws(()=>chapterOperation(root,job.id,'owner','append',stale),/expectedLength 32 at revision 1/);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true}).arrayLength,32);
+
+ const pointers=['/claims/3','/claims/0/0','/claims/31'];
+ const batched=await fetch(`http://127.0.0.1:${server.address().port}`,{
+  method:'POST',headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
+  body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'chapter_read',arguments:{artifact,pointers}}}),
+ });
+ assert.equal(batched.status,200);
+ const batchedText=await batched.text(), batchedData=batchedText.split('\n').filter(line=>line.startsWith('data:')).at(-1);
+ const batch=JSON.parse(JSON.parse(batchedData?batchedData.slice(5):batchedText).result.content[0].text);
+ assert.deepEqual(JSON.parse(batch.text),[
+  {pointer:'/claims/3',value:records[3]}, {pointer:'/claims/0/0',value:'c0'}, {pointer:'/claims/31',value:records[31]},
+ ]);
+ assert.equal(batch.revision,1);
+ assert.equal(batch.nextOffset,null);
+ const readBatch=args=>chapterOperation(root,job.id,'owner','read',{artifact,...args});
+ assert.throws(()=>readBatch({pointers,pointer}),/without pointer/);
+ assert.throws(()=>readBatch({pointers,offset:0}),/without offset|without pointer/);
+ assert.throws(()=>readBatch({pointers,metadataOnly:true}),/without pointer/);
+ for(const invalid of [[],[''],['/claims/0','/claims/0'],Array.from({length:17},(_,i)=>`/claims/${i}`)])
+  assert.throws(()=>readBatch({pointers:invalid}),/distinct non-root/);
+ assert.throws(()=>readBatch({pointers:['/claims/0','/claims/99']}),/Unknown pointer/);
+ assert.throws(()=>readBatch({pointers:['/claims/__proto__']}),/Unsafe JSON pointer/);
+ assert.throws(()=>readBatch({pointers:['/claims']}),/Batch exceeds 16,000 bytes/);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims,records);
+ assert.equal(chapterOperation(root,job.id,'owner','manifest').revision,1);
+ const exactBefore=JSON.parse(batch.text)[0].value;
+ const replacement={target:'extraction',pointer,expectedLength:32,
+  replacements:[{index:3,before:exactBefore,after:['corrected']}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',{...replacement,revision:0}),/Stale draft revision/);
+ assert.equal(chapterOperation(root,job.id,'owner','replace',{...replacement,revision:batch.revision}).revision,2);
+ const edited=JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims;
+ const expected=records.map((row,index)=>index===3?['corrected']:row);
+ assert.deepEqual(edited,expected);
 });
