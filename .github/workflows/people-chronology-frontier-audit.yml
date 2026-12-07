@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
       - name: Apply exact protected chronology checks
         run: node scripts/audit-people-chronology-frontier.mjs research/people/chronology-frontier-audit-input.json "$RUNNER_TEMP/frontier.json"
       - uses: actions/upload-artifact@v4
