@@ -1,0 +1,145 @@
+{
+  "head": "c34a5e6d41187a4f400869e36859b87485284e96",
+  "sourceChapters": 2052,
+  "localPeople": 258479,
+  "canonicalPeople": 228424,
+  "crossChapterClusters": 6742,
+  "validatedSourceMs": 82116,
+  "resolutionMs": 3368,
+  "baseline": {
+    "loads": 11378,
+    "loadedMembers": 258479
+  },
+  "cacheSizing": [
+    {
+      "cacheSize": 4,
+      "loads": 11378,
+      "loadedMembers": 258479
+    },
+    {
+      "cacheSize": 8,
+      "loads": 11339,
+      "loadedMembers": 258479
+    },
+    {
+      "cacheSize": 16,
+      "loads": 11201,
+      "loadedMembers": 258479
+    },
+    {
+      "cacheSize": 32,
+      "loads": 10709,
+      "loadedMembers": 258479
+    }
+  ],
+  "withinChapterFirst": {
+    "loads": 9047,
+    "loadedMembers": 258479
+  },
+  "windows": [
+    {
+      "maximumSpan": 0,
+      "streamingClusters": 221682,
+      "extraBatchedClusters": 6742,
+      "loads": 2000,
+      "peakRetainedMembers": 0,
+      "peakRetainedSerializedBytes": 0,
+      "extraBatchedLoads": 7118,
+      "totalRecordChapterLoads": 9118
+    },
+    {
+      "maximumSpan": 16,
+      "streamingClusters": 223267,
+      "extraBatchedClusters": 5157,
+      "loads": 2000,
+      "peakRetainedMembers": 78,
+      "peakRetainedSerializedBytes": 412236,
+      "extraBatchedLoads": 6763,
+      "totalRecordChapterLoads": 8763
+    },
+    {
+      "maximumSpan": 32,
+      "streamingClusters": 223917,
+      "extraBatchedClusters": 4507,
+      "loads": 2003,
+      "peakRetainedMembers": 202,
+      "peakRetainedSerializedBytes": 1077513,
+      "extraBatchedLoads": 6560,
+      "totalRecordChapterLoads": 8563
+    },
+    {
+      "maximumSpan": 64,
+      "streamingClusters": 224674,
+      "extraBatchedClusters": 3750,
+      "loads": 2008,
+      "peakRetainedMembers": 266,
+      "peakRetainedSerializedBytes": 1653525,
+      "extraBatchedLoads": 6301,
+      "totalRecordChapterLoads": 8309
+    },
+    {
+      "maximumSpan": 128,
+      "streamingClusters": 225235,
+      "extraBatchedClusters": 3189,
+      "loads": 2011,
+      "peakRetainedMembers": 956,
+      "peakRetainedSerializedBytes": 4730246,
+      "extraBatchedLoads": 5813,
+      "totalRecordChapterLoads": 7824
+    },
+    {
+      "maximumSpan": 256,
+      "streamingClusters": 225522,
+      "extraBatchedClusters": 2902,
+      "loads": 2013,
+      "peakRetainedMembers": 1131,
+      "peakRetainedSerializedBytes": 5998718,
+      "extraBatchedLoads": 5530,
+      "totalRecordChapterLoads": 7543
+    },
+    {
+      "maximumSpan": 512,
+      "streamingClusters": 225774,
+      "extraBatchedClusters": 2650,
+      "loads": 2014,
+      "peakRetainedMembers": 1279,
+      "peakRetainedSerializedBytes": 7040306,
+      "extraBatchedLoads": 5216,
+      "totalRecordChapterLoads": 7230
+    },
+    {
+      "maximumSpan": 1024,
+      "streamingClusters": 226198,
+      "extraBatchedClusters": 2226,
+      "loads": 2015,
+      "peakRetainedMembers": 1881,
+      "peakRetainedSerializedBytes": 9935129,
+      "extraBatchedLoads": 4792,
+      "totalRecordChapterLoads": 6807
+    },
+    {
+      "maximumSpan": "unbounded",
+      "streamingClusters": 228424,
+      "extraBatchedClusters": 0,
+      "loads": 2022,
+      "peakRetainedMembers": 13189,
+      "peakRetainedSerializedBytes": 71017548,
+      "extraBatchedLoads": 0,
+      "totalRecordChapterLoads": 2022
+    }
+  ],
+  "scope": "Exact current native extraction inventory and accepted identity memberships. Simulated deterministic canonical-record source reads only, with production 1024-member batches and LRU behavior. Counts exclude other compiler phases. Serialized retained bytes represent object content between chapter boundaries; process heap must be measured in a real protected build.",
+  "workflowRun": 47830184438,
+  "artifact": 16064991525,
+  "artifactDigest": "sha256:1d0998587a9be6916dcaa2fb31836774721f3b31a7c99f81deaadb25ad6eed7f",
+  "exactMasterBase": "d58a7a6610ce337577ee73b234c407c84efeeb18",
+  "observedAt": "2026-12-07T13:31:20.982966+00:00",
+  "syntheticSchedulerChecksPassed": true,
+  "earlierFullCompilerLoads": {
+    "run": 47809598703,
+    "observed": 16793,
+    "includesOtherPhases": true
+  },
+  "prospectiveImplementation": "Use source-ordered assembly with explicit retained-member and memory bounds. Defer over-budget clusters to the existing bounded assembler and count deferrals. Preserve all native source, schema and identity validations; compare exact canonical output and hosted heap before adoption.",
+  "runtimeChangesPublished": false
+}
