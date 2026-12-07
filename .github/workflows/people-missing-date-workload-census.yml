@@ -1,0 +1,31 @@
+name: Measure missing glossary chronology workload
+on:
+  push:
+    branches: [codex/people-missing-date-workload-census-20261207]
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Read the pinned public progress projection
+        run: curl -fsS https://24histories.com/data/people/site-status.json -o "$RUNNER_TEMP/people-live-status.json"
+      - name: Measure complete chapter packets and screen their preceding gates
+        run: node scripts/audit-people-missing-date-workload.mjs "$RUNNER_TEMP/people-live-status.json" "$RUNNER_TEMP/people-missing-date-workload.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: people-missing-date-review-workload
+          path: ${{ runner.temp }}/people-missing-date-workload.json
+          if-no-files-found: error
+          retention-days: 14
