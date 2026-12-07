@@ -45,7 +45,21 @@ function checkChapterDateApprovals(targets) {
 }
 
 function main() {
-  const { values: { base } } = parseArgs({ options: { base: { type: 'string' } } });
+  const { values: { base, chapter: scopes } } = parseArgs({ options: {
+    base: { type: 'string' }, chapter: { type: 'string', multiple: true },
+  } });
+  if (base && scopes) throw new Error('Supply either --base or one or more --chapter scopes');
+  if (scopes) {
+    const targets = [...new Set(scopes)].map(scope => {
+      if (!/^[a-z0-9_-]+\/\d{3}$/u.test(scope)) {
+        throw new Error('Supply --chapter as BOOK/NNN');
+      }
+      const [book, chapter] = scope.split('/');
+      return { book, chapter, requireApproval: true };
+    });
+    console.log('Validated ' + checkChapterDateApprovals(targets) + ' release chronology approvals.');
+    return;
+  }
   if (!/^[a-f0-9]{40}$/u.test(base ?? '') || /^0+$/u.test(base)) {
     throw new Error('An exact approval comparison commit is required');
   }

@@ -26,6 +26,18 @@ Run `node scripts/check-new-people-date-approvals.mjs --base BASE_COMMIT` agains
 the proposed release before submitting it. If an inherited report fails, preserve
 its review evidence and recover source-specific chronology before publication.
 
+Before scheduling identity work for a chapter with a retained audit, run the
+same release chronology checks against the intended chapter inputs. Supply
+`--chapter BOOK/NNN` once per chapter, for example:
+
+```sh
+node scripts/check-new-people-date-approvals.mjs --chapter jinshi/046 --chapter chenshu/020
+```
+
+A failure routes the chapter to chronology recovery. Preserve existing identity
+evidence and rerun the check after the date repair. A pass clears the chronology
+check only. The protected release build still runs its normal checks.
+
 ## Rollout Plan
 
 1. Calibrate on a small cohort spanning biography, annals, genealogies, tables and
