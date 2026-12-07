@@ -1,0 +1,646 @@
+diff --git a/scripts/lib/people-identity-proof-composition.mjs b/scripts/lib/people-identity-proof-composition.mjs
+--- a/scripts/lib/people-identity-proof-composition.mjs
++++ b/scripts/lib/people-identity-proof-composition.mjs
+@@ -5,6 +5,7 @@
+ import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
+ import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
+ import { semanticIdentitySourceFingerprint, identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
++import { replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
+ 
+ const need = (ok, message) => { if (!ok) throw new Error(message); };
+ const same = (a, b) => peopleDigest(a) === peopleDigest(b);
+@@ -77,6 +78,20 @@
+     if (parent.fingerprint !== currentPlan.fingerprint) result.push(parent);
+   }
+   return result;
++}
++
++export function identityOrdinalReplayMembers(plan, replays = []) {
++  need(Array.isArray(replays), 'Ordinal replays must be an array');
++  const cases = new Map(plan.cases.map(item => [item.id, item]));
++  const seen = new Set(), members = new Set();
++  for (const row of replays) {
++    need(only(row, ['caseId', 'componentId', 'adapters']) && fingerprint(row.componentId) &&
++      cases.has(row.caseId) && !seen.has(row.caseId) && Array.isArray(row.adapters) && row.adapters.length,
++    'Invalid or duplicate ordinal replay');
++    seen.add(row.caseId);
++    for (const id of cases.get(row.caseId).canonicalMembership.protectedLocalPeople) members.add(id);
++  }
++  return members;
+ }
+ 
+ // The host passes actual captured bytes and producer metadata. Preserve the
+@@ -157,10 +172,15 @@
+ 
+ // Expected source/case changes become explicit remaining work. Malformed
+ // captures, provenance failures and impossible native states always throw.
+-export function reconcileIdentityProofComposition(view, sourceChapters, plan, sourcePlans, components) {
++export function reconcileIdentityProofComposition(view, sourceChapters, plan, sourcePlans, components, ordinalReplays = []) {
+   assertPlan(plan);
++  identityOrdinalReplayMembers(plan, ordinalReplays);
+   const evidence = currentEvidence(view, sourceChapters, plan.scope), authors = extractionAuthorAgentIds(evidence.own.extraction);
+   const currentCases = new Map(plan.cases.map(c => [c.id,c])), parents = new Map([[plan.fingerprint,plan]]);
++  const replayByCase = new Map(ordinalReplays.map(row => [row.caseId, row]));
++  const replayMembership = new Map(ordinalReplays.map(row => [currentCases.get(row.caseId).canonicalPersonId, []]));
++  if (replayMembership.size) for (const [id, canonical] of view.localPersonMap) replayMembership.get(canonical)?.push(id);
++  const appliedReplays = new Set();
+   need(Array.isArray(sourcePlans) && Array.isArray(components), 'Explicit original plans/components required');
+   for (const parent of sourcePlans) { assertPlan(parent); need(!parents.has(parent.fingerprint), 'Duplicate original plan'); parents.set(parent.fingerprint,parent); }
+   const eligible = new Map(), invalidated = [], held = [], componentIds = new Set(), currentFingerprints = new Map();
+@@ -170,10 +190,29 @@
+     const original = assertComponent(component,parent), actualAuthors = [...new Set([...component.receipt.authorAgentIds,...authors])];
+     need(!actualAuthors.includes(component.receipt.actualReviewerAgentId), 'Current or original extractor cannot independently review their own person');
+     for (const row of original.report.reviews) {
+-      const before = original.cases.get(row.caseId), current = currentCases.get(row.caseId); let reason = null, singletonRebind = false;
++      const before = original.cases.get(row.caseId), current = currentCases.get(row.caseId);
++      const replay = replayByCase.get(row.caseId);
++      const ordinalRebind = replay?.componentId === component.id;
++      need(!replay || row.verdict !== 'hold', 'Ordinal replay cannot clear a retained hold');
++      let reason = null, singletonRebind = false;
+       if (!current) reason = 'Current chapter case or canonical membership changed';
+       else if (!same(assignment(before),assignment(current))) {
+-        if(row.unresolvedIdentity===true&&sameProtectedSingleton(before,current))singletonRebind=true;
++        if (ordinalRebind) {
++          need(row.verdict === 'approve' && row.unresolvedIdentity === true && !row.resolvesHolds?.length &&
++            row.membershipReviewed === true && row.membershipFingerprint === before.canonicalMembership.fingerprint,
++          'Ordinal replay requires an original approval with preserved uncertainty and no hold resolution');
++          const members = current.canonicalMembership.protectedLocalPeople;
++          need(same([...replayMembership.get(current.canonicalPersonId)].sort(), [...members].sort()),
++            'Ordinal replay requires the whole current canonical membership');
++          const contracts = members.map(id => {
++            const person = evidence.index.localPeople.get(id);
++            need(person, `Missing current ordinal replay source person ${id}`);
++            return memberContract(person, localNameKeys(person));
++          });
++          const proof = replayDossierClaimOrdinals(before, current, contracts, replay.adapters);
++          need(!proof.retrievalChanged, 'Ordinal replay requires unchanged candidate retrieval');
++        }
++        else if(row.unresolvedIdentity===true&&sameProtectedSingleton(before,current))singletonRebind=true;
+         else reason = 'Current assigned dossier, member or anchor contract changed';
+       }
+       else if (!row.unresolvedIdentity && !same(before,current)) reason = 'Previously certain candidate search changed; fresh ambiguity review required';
+@@ -193,11 +232,12 @@
+       if (row.verdict === 'hold') { held.push({ componentId: component.id,caseId: row.caseId,reason: row.reason }); continue; }
+       need(!eligible.has(row.caseId), 'Duplicate eligible independent case proofs require explicit reconciliation');
+       // Only after ALL original semantic dependencies and full Chinese match,
+-      // validate against the current native singleton contract. This projection
++      // validate against the current native case contract. This projection
+       // is never saved as a new model report; original bytes/hash/plan stay exact.
+-      const proof = singletonRebind
++      const proof = singletonRebind || ordinalRebind
+         ?validateOneCase(evidence,plan,current,original.report,{...row,membershipFingerprint:current.canonicalMembership.fingerprint},actualAuthors)
+         :validateOneCase(evidence,parent,before,original.report,row,actualAuthors);
++      if (ordinalRebind && !same(assignment(before), assignment(current))) appliedReplays.add(row.caseId);
+       eligible.set(row.caseId, { componentId: component.id, caseId: row.caseId, proof,
+         resolvesHolds: row.resolvesHolds ?? [], resolutionPlan: parent.fingerprint,
+         sourceReview: { agentId: component.receipt.actualReviewerAgentId, runId: component.receipt.runId,
+@@ -217,6 +257,8 @@
+   }
+   const unresolvedHolds = held.filter(row => !eligible.get(row.caseId)?.resolvesHolds.includes(row.componentId));
+   for (const row of unresolvedHolds) eligible.delete(row.caseId);
++  need(ordinalReplays.every(row => appliedReplays.has(row.caseId) && eligible.get(row.caseId)?.componentId === row.componentId),
++    'An ordinal replay did not certify its selected original review');
+   const selections = new Map();
+   for (const item of plan.cases) if (eligible.has(item.id)) {
+     const row = eligible.get(item.id); if (!selections.has(row.componentId)) selections.set(row.componentId,[]); selections.get(row.componentId).push(item.id);
+@@ -226,10 +268,12 @@
+ }
+ 
+ export function validateIdentityProofComposition(view, sourceChapters, scope, bundle, inputs) {
+-  need(only(bundle,['schemaVersion','kind','scope','plan','sourcePlans','components','selections']) && bundle.schemaVersion === 1 &&
++  const keys = ['schemaVersion','kind','scope','plan','sourcePlans','components','selections'];
++  if (bundle.ordinalReplays !== undefined) keys.push('ordinalReplays');
++  need(only(bundle,keys) && bundle.schemaVersion === 1 &&
+     bundle.kind === 'chapter-identity-review-composition' && same(scope,bundle.scope) && same(scope,bundle.plan.scope), 'Malformed identity proof composition');
+   need(only(inputs,['source','extraction','editorial','dateAudit']) && Object.values(inputs).every(fingerprint), 'Current composition source fingerprints required');
+-  const result = reconcileIdentityProofComposition(view,sourceChapters,bundle.plan,bundle.sourcePlans,bundle.components);
++  const result = reconcileIdentityProofComposition(view,sourceChapters,bundle.plan,bundle.sourcePlans,bundle.components,bundle.ordinalReplays);
+   need(same(result.selections,bundle.selections) && !result.remainingCaseIds.length && !result.held.length, 'Incomplete or held current chapter identity composition');
+   const actual = [...result.evidence.own.localPeople.keys()].sort(), planned = bundle.plan.cases.flatMap(c => c.localPeople).sort();
+   need(same(actual,planned) && new Set(planned).size === planned.length, 'Current chapter person coverage changed');
+diff --git a/scripts/lib/people-chapter-identity.mjs b/scripts/lib/people-chapter-identity.mjs
+--- a/scripts/lib/people-chapter-identity.mjs
++++ b/scripts/lib/people-chapter-identity.mjs
+@@ -8,7 +8,7 @@
+ import { assertCapturedIdentityReviewParts } from './people-identity-review-transport.mjs';
+ import { localNameKeys } from './people-resolution.mjs';
+ import { validateDossierIdentityEvidence, memberContract } from './people-identity-dossiers.mjs';
+-import { validateIdentityProofComposition } from './people-identity-proof-composition.mjs';
++import { identityOrdinalReplayMembers, validateIdentityProofComposition } from './people-identity-proof-composition.mjs';
+ import { identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
+ 
+ export class ChapterIdentityReviewError extends Error {}
+@@ -153,6 +153,10 @@
+   }
+   if (bundle.kind === 'chapter-identity-review-composition') {
+     need(Array.isArray(bundle.components), 'Missing immutable identity source components');
++    for (const id of identityOrdinalReplayMembers(bundle.plan, bundle.ordinalReplays)) {
++      const [book, chapter] = id.split(':'); chapterIdentityReviewPath(book, chapter);
++      scopes.set(`${book}:${chapter}`, { book, chapter });
++    }
+     for (const component of bundle.components) {
+       need(Array.isArray(component.receipt?.sourcePeople), 'Missing captured composition dependencies');
+       for (const person of component.receipt.sourcePeople) {
+diff --git a/scripts/reconcile-people-identity-reviews-worker.mjs b/scripts/reconcile-people-identity-reviews-worker.mjs
+--- a/scripts/reconcile-people-identity-reviews-worker.mjs
++++ b/scripts/reconcile-people-identity-reviews-worker.mjs
+@@ -9,7 +9,7 @@
+ import { readIdentityDossierRegistry } from './lib/people-identity-dossier-delta.mjs';
+ import { pinnedIdentityChapterContext, provePinnedDossierReuse, pinnedIdentityHostGeneratedDirectory } from './lib/people-pinned-identity-source.mjs';
+ import { loadProperNounMatcher } from './lib/people-candidates.mjs';
+-import { captureIdentityProofComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
++import { captureIdentityProofComponent, identityOrdinalReplayMembers, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
+ import { acquireProcessRunLock } from './lib/process-run-lock.mjs';
+ 
+ const need = (ok, message) => { if (!ok) throw new Error(message); };
+@@ -19,8 +19,9 @@
+ // Mechanical recovery only: no dispatch, canonical write, date approval or
+ // publication. The full native recording/qualification gates still decide
+ // whether a complete composed proof may become a chapter certificate.
+-export async function reconcilePeopleIdentityReviews({ currentPlan, history, registry, sourceRevision, out }) {
++export async function reconcilePeopleIdentityReviews({ currentPlan, history, registry, sourceRevision, out, ordinalReplays: replayFile }) {
+   for (const [key,value] of Object.entries({ currentPlan,history,registry,out })) need(path.isAbsolute(value ?? ''), `Absolute --${key} required`);
++  if (replayFile !== undefined) need(path.isAbsolute(replayFile), 'Absolute --ordinal-replays required');
+   need(/^[a-f0-9]{40}$/u.test(sourceRevision ?? '') && !fs.existsSync(out), 'Exact source revision and new immutable output directory required');
+   const guard = () => need(!inspectLocalDisk(hostRoot).errors.length, 'Host guard rejected retained proof reconciliation'); guard();
+   const generated = pinnedIdentityHostGeneratedDirectory();
+@@ -31,6 +32,7 @@
+   let index;
+   try {
+     const plan = read(currentPlan), entries = read(history), pinned = pinnedIdentityChapterContext(REPO_ROOT,sourceRevision);
++    const ordinalReplays = replayFile === undefined ? [] : read(replayFile);
+     need(Array.isArray(entries) && entries.length, 'Explicit retained capture history required');
+     const { book,chapter } = plan.scope;
+     const inputs = pinned.inputs(book,chapter,{requireAuditReport:false}); // Recovery only; prepare/record keep the required-date default.
+@@ -47,11 +49,13 @@
+     }
+     const matcher = loadProperNounMatcher(), sources = new Map(), scopes = new Set([book + ':' + chapter]);
+     for (const component of components) for (const person of component.receipt.sourcePeople) scopes.add(person.localId.split(':').slice(0,2).join(':'));
++    for (const id of identityOrdinalReplayMembers(plan, ordinalReplays)) scopes.add(id.split(':').slice(0,2).join(':'));
+     for (const key of [...scopes].sort()) { guard(); const [b,c] = key.split(':');
+       sources.set(key,pinned.load(b,c,{ properNounMatcher:matcher,strictAliasDispositions:key === book + ':' + chapter })); }
+     const sourcePlans = [...parents.values()], view = { localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId };
+-    const result = reconcileIdentityProofComposition(view,sources,plan,sourcePlans,components);
+-    const bundle = { schemaVersion:1,kind:'chapter-identity-review-composition',scope:plan.scope,plan,sourcePlans,components,selections:result.selections };
++    const result = reconcileIdentityProofComposition(view,sources,plan,sourcePlans,components,ordinalReplays);
++    const bundle = { schemaVersion:1,kind:'chapter-identity-review-composition',scope:plan.scope,plan,sourcePlans,components,
++      selections:result.selections, ...(ordinalReplays.length ? { ordinalReplays } : {}) };
+     const receipt = { schemaVersion:1,kind:'native-retained-identity-reconciliation',at:new Date().toISOString(),sourceRevision,scope:plan.scope,
+       inputs,registryReuse,planFingerprint:plan.fingerprint,components:components.length,reviewedCases:result.eligible.size,
+       reviewedLocalPeople:plan.cases.filter(c => result.eligible.has(c.id)).reduce((n,c) => n + c.localPeople.length,0),
+@@ -66,9 +70,9 @@
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+   const args=process.argv.slice(2), options={};
+   for (let i=0;i<args.length;i+=2) {
+-    const key=args[i]?.slice(2), name=key === 'current-plan' ? 'currentPlan' : key === 'source-revision' ? 'sourceRevision' : key;
+-    need(args[i]?.startsWith('--') && ['current-plan','history','registry','source-revision','out'].includes(key) && args[i+1] && !Object.hasOwn(options,name),
+-      'Usage: --current-plan ABSOLUTE_FILE --history ABSOLUTE_FILE --registry ABSOLUTE_DIRECTORY --source-revision FULL_SHA --out NEW_ABSOLUTE_DIRECTORY');
++    const key=args[i]?.slice(2), name=key?.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
++    need(args[i]?.startsWith('--') && ['current-plan','history','registry','source-revision','out','ordinal-replays'].includes(key) && args[i+1] && !Object.hasOwn(options,name),
++      'Usage: --current-plan ABSOLUTE_FILE --history ABSOLUTE_FILE --registry ABSOLUTE_DIRECTORY --source-revision FULL_SHA --out NEW_ABSOLUTE_DIRECTORY [--ordinal-replays ABSOLUTE_FILE]');
+     options[name]=args[i+1];
+   }
+   console.log(JSON.stringify(await reconcilePeopleIdentityReviews(options),null,2));
+diff --git a/scripts/test-people-identity-proof-composition.mjs b/scripts/test-people-identity-proof-composition.mjs
+--- a/scripts/test-people-identity-proof-composition.mjs
++++ b/scripts/test-people-identity-proof-composition.mjs
+@@ -7,7 +7,7 @@
+ import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportPolicy } from './lib/people-identity-review-transport.mjs';
+ import { createIdentityReviewBundle } from './lib/people-identity-review-record.mjs';
+ import { captureIdentityProofComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
+-import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE } from './lib/people-chapter-identity.mjs';
++import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE, chapterIdentityEvidenceScopes } from './lib/people-chapter-identity.mjs';
+ import { selectedIdentityUncertainty, acceptedIdentityUncertaintyInstruction, assertIdentityUncertaintyPreserved } from './lib/people-identity-uncertainty.mjs';
+ 
+ const inputs = Object.fromEntries(['source','extraction','editorial','dateAudit'].map(k => [k,peopleDigest(k)]));
+@@ -19,7 +19,7 @@
+     for (const id of [own,anchor]) {
+       const chapter=id.split(':')[1], key='fixture:'+chapter, zh=chapter==='001' ? '王偉至。李忠至。' : name.zh+'至。', en=chapter==='001' ? 'Wang Wei and Li Zhong arrived.' : name.en+' arrived.';
+       const person={ localId:id,book:'fixture',chapter,promptVersion:7,historicity:'historical',descriptorSuggestion:'Official',preferredNameSuggestion:name,
+-        identityHints:{activeDateHints:[]},claims:[{id:`fixture:${chapter}:c00${i+1}`,subject:id,predicate:'name',value:{kind:'personal',...name},certainty:'explicit',evidence:[key+':s0001']}],
++        identityHints:{activeDateHints:[]},claims:[{id:`fixture:${chapter}:c000${i+1}`,subject:id,predicate:'name',value:{kind:'personal',...name},certainty:'explicit',evidence:[key+':s0001']}],
+         mentions:[{id:id+':m001',person:id,unit:{id:'s0001'},kind:'personal-name',spans:{zh:[{exact:name.zh,occurrence:0,startCodePoint:zh.indexOf(name.zh),endCodePoint:zh.indexOf(name.zh)+name.zh.length,unitTextHash:'sha256:'+identityArtifactHash(Buffer.from(zh))}],en:[{exact:name.en,occurrence:0,startCodePoint:en.indexOf(name.en),endCodePoint:en.indexOf(name.en)+name.en.length,unitTextHash:'sha256:'+identityArtifactHash(Buffer.from(en))}]},candidateRefs:['native-scanner-reference']}] };
+       people.set(id,person);
+       if(!sources.has(key)) sources.set(key,{ extraction:{book:'fixture',chapter,run:{agentId:'actual-extractor'}},localPeople:new Map(),packet:{units:[{id:'s0001',zh,en,literal:en,kind:'paragraph-sentence',blockIndex:0,collection:'sentences',itemIndex:0}]} });
+@@ -180,6 +180,52 @@
+  assert.equal(reconcileIdentityProofComposition({localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId},f.sources,plan,[f.plan],f.captured.map(c=>c.component)).eligible.size,0);
+  const g=singletonFixture(),n=g.next();n.plan.cases[0].canonicalMembership.protectedLocalPeople.push('fixture:002:p001');const {fingerprint,...body}=n.plan;n.plan={...body,fingerprint:peopleDigest(body)};assert.equal(reconcileIdentityProofComposition(n.view,g.sources,n.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
+ });
++
++function ordinalReplayFixture() {
++  const f = fixture();
++  const original = f.plan.cases[0];
++  const anchor = f.people.get(original.canonicalMembership.anchorLocalId);
++  const originalId = anchor.claims[0].id;
++  const current = `${anchor.book}:${anchor.chapter}:c0080`;
++  anchor.claims[0].id = current;
++  const index = buildIdentityDossierIndex(f.people, f.clusters, localNameKeys);
++  const plan = planChapterIdentityReview(index, f.scope, inputs, IDENTITY_REVIEW_LIMITS);
++  const components = f.captured.map(capture => capture.component);
++  const component = components.find(candidate => candidate.receipt.reviewedCaseIds.includes(original.id));
++  const ordinalReplays = [{ caseId: original.id, componentId: component.id,
++    adapters: [{ localId: anchor.localId, pairs: [{ current, original: originalId }] }] }];
++  const bundle = { schemaVersion: 1, kind: 'chapter-identity-review-composition', scope: f.scope,
++    plan, sourcePlans: [f.plan], components, ordinalReplays, selections: [] };
++  return { ...f, bundle, ordinalReplays, original, anchor, index };
++}
++
++test('a many-member ordinal replay qualifies through the native composer and preserves original bytes', () => {
++  const f = ordinalReplayFixture(), b = f.bundle;
++  const originalText = b.components.map(component => component.reportText);
++  assert.equal(reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components).eligible.size, 1);
++  const result = reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components, b.ordinalReplays);
++  b.selections = result.selections;
++  assert.equal(result.eligible.size, 2);
++  assert.equal(validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs).retained.length, 2);
++  assert.deepEqual(b.components.map(component => component.reportText), originalText);
++  assert(chapterIdentityEvidenceScopes(b).some(s => s.chapter === f.anchor.chapter));
++});
++
++test('ordinal replay fails for changed retrieval, missing membership, witness drift or a retained hold', () => {
++  const f = ordinalReplayFixture(), b = f.bundle;
++  const run = (view = f.view, candidate = b.plan, components = b.components) =>
++    reconcileIdentityProofComposition(view, f.sources, candidate, b.sourcePlans, components, b.ordinalReplays);
++  const { fingerprint, ...body } = structuredClone(b.plan);
++  body.cases.find(item => item.id === f.original.id).retrieval.overflow = true;
++  assert.throws(() => run(f.view, { ...body, fingerprint: peopleDigest(body) }), /unchanged candidate retrieval/);
++  const map = new Map(f.view.localPersonMap);
++  map.set('fixture:010:p001', f.original.canonicalPersonId);
++  assert.throws(() => run({ ...f.view, localPersonMap: map }), /whole current canonical membership/);
++  const hold = f.makeCapture(f.plan, f.original, 'hold-reviewer', 'hold');
++  assert.throws(() => run(f.view, b.plan, [...b.components, hold.component]), /cannot clear a retained hold/);
++  f.anchor.mentions[0].spans.zh[0].occurrence = 1;
++  assert.throws(() => run(), /did not certify its selected original review/);
++});
+ test('singleton bookkeeping projection still checks full Chinese coverage and every exact occurrence',()=>{
+  const f=singletonFixture();for(const p of f.sources.get('fixture:001').localPeople.values())p.claims[0].id+='-renumbered';f.sources.get('fixture:001').packet.units.push({id:'s0002',zh:'另有新名。'});const n=f.next();assert.equal(reconcileIdentityProofComposition(n.view,f.sources,n.plan,[f.plan],f.captured.map(c=>c.component)).eligible.size,0);
+  const g=singletonFixture();for(const p of g.sources.get('fixture:001').localPeople.values())p.claims[0].id+='-renumbered';g.sources.get('fixture:001').localPeople.values().next().value.mentions[0].spans.zh[0].occurrence++;const m=g.next();assert.equal(reconcileIdentityProofComposition(m.view,g.sources,m.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
+diff --git a/scripts/prepare-people-chapter-identity.mjs b/scripts/prepare-people-chapter-identity.mjs
+--- a/scripts/prepare-people-chapter-identity.mjs
++++ b/scripts/prepare-people-chapter-identity.mjs
+@@ -19,7 +19,7 @@
+ import { ChapterIdentityReviewError, chapterIdentityInputs, chapterIdentityReviewPath, validateChapterIdentityBundle } from './lib/people-chapter-identity.mjs';
+ import { loadCurrentIdentityEvidence } from './lib/people-identity-evidence.mjs';
+ import { pinnedIdentityChapterContext, provePinnedDossierReuse, assertPinnedIdentityRuntime } from './lib/people-pinned-identity-source.mjs';
+-import { reconcileIdentityProofComposition, identityCompositionSourcePlans } from './lib/people-identity-proof-composition.mjs';
++import { reconcileIdentityProofComposition, identityCompositionSourcePlans, identityOrdinalReplayMembers } from './lib/people-identity-proof-composition.mjs';
+ import { loadPrivateIdentityCandidate, projectPrivateIdentityIndex } from './lib/people-private-identity-inputs.mjs';
+ import { acceptedIdentityUncertaintyInstruction } from './lib/people-identity-uncertainty.mjs';
+ const HOST_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+@@ -86,13 +86,23 @@
+     if (retainedComposition) {
+       need(path.isAbsolute(retainedComposition), 'Absolute retained composition required');
+       const sourcePlans = identityCompositionSourcePlans(previous,plan);
++      identityOrdinalReplayMembers(previous.plan, previous.ordinalReplays);
++      const current = new Map(plan.cases.map(item => [item.id, peopleDigest(item)]));
++      const retained = new Map(previous.plan.cases.map(item => [item.id, peopleDigest(item)]));
++      const ordinalReplays = (previous.ordinalReplays ?? []).filter(row => current.has(row.caseId) &&
++        current.get(row.caseId) === retained.get(row.caseId));
+       for (const component of previous.components) for (const dependency of component.receipt.sourcePeople) {
+         const [b,c] = dependency.localId.split(':'), key = `${b}:${c}`;
+         if (!sources.has(key)) sources.set(key,loadChapter(b,c,{properNounMatcher:matcher,strictAliasDispositions:false}));
+       }
+-      const result = reconcileIdentityProofComposition({localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId},sources,plan,sourcePlans,previous.components);
++      for (const id of identityOrdinalReplayMembers(plan, ordinalReplays)) {
++        const [b,c] = id.split(':'), key = `${b}:${c}`;
++        if (!sources.has(key)) sources.set(key,loadChapter(b,c,{properNounMatcher:matcher,strictAliasDispositions:false}));
++      }
++      const result = reconcileIdentityProofComposition({localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId},sources,plan,sourcePlans,previous.components,ordinalReplays);
+       retainedHolds = result.held.map(hold => ({...hold, reviewerAgentId: previous.components.find(component => component.id === hold.componentId).receipt.actualReviewerAgentId}));
+-      retainedIdentityProof = {schemaVersion:1,kind:'chapter-identity-review-composition',scope,plan,sourcePlans,components:previous.components,selections:result.selections};
++      retainedIdentityProof = {schemaVersion:1,kind:'chapter-identity-review-composition',scope,plan,sourcePlans,components:previous.components,selections:result.selections,
++        ...(ordinalReplays.length ? { ordinalReplays } : {})};
+       remainingCaseIds = result.remainingCaseIds; reusedCases = result.eligible.size;
+       if (!remainingCaseIds.length) {
+         if(candidate)return{composition:retainedIdentityProof,receipt:{status:'private-evidence-current',scope,inputs,planFingerprint:plan.fingerprint,newReviewCases:0,
+diff --git a/scripts/lib/people-identity-review-record.mjs b/scripts/lib/people-identity-review-record.mjs
+--- a/scripts/lib/people-identity-review-record.mjs
++++ b/scripts/lib/people-identity-review-record.mjs
+@@ -111,7 +111,8 @@
+       const fresh = captured.parts ? captured.parts.map((capture,i) => captureIdentityProofComponent(packetBytes,partArtifacts[i].reportBytes,partArtifacts[i].transportBytes,capture,captured.transportPolicy,captured).component) :
+         [captureIdentityProofComponent(packetBytes,reportBytes,fs.readFileSync(captured.transportFile),captured,packetData.transportPolicy ?? captured.transportPolicy).component];
+       bundle = { schemaVersion:1,kind:'chapter-identity-review-composition',scope:packetData.scope,plan:packetData.plan,sourcePlans,
+-        components:[...retained.components,...fresh],selections:[] }; composed = true; deriveSelections = true;
++        components:[...retained.components,...fresh],selections:[],
++        ...(retained.ordinalReplays === undefined ? {} : { ordinalReplays: retained.ordinalReplays }) }; composed = true; deriveSelections = true;
+     }
+   }
+   const { book, chapter } = bundle.scope, canonical = chapterIdentityReviewPath(book, chapter);
+@@ -139,7 +140,7 @@
+     if (composed) need(peopleDigest(planChapterIdentityReview(index,bundle.scope,bundle.plan.inputs,bundle.plan.limits)) === peopleDigest(bundle.plan),
+       'Composed case/index contracts changed; reconcile the original proof components');
+     if (deriveSelections) bundle.selections = reconcileIdentityProofComposition({localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId},
+-      sources,bundle.plan,bundle.sourcePlans,bundle.components).selections;
++      sources,bundle.plan,bundle.sourcePlans,bundle.components,bundle.ordinalReplays).selections;
+     const certificate = validateChapterIdentityBundle({ localPersonMap: index.localPersonMap, canonicalByKnownId: index.canonicalByKnownId }, sources, bundle.scope, bundle, inputs);
+     if (existing) assertIdentityUncertaintyPreserved(JSON.parse(existing), bundle);
+     if (existing && peopleDigest(JSON.parse(existing)) !== peopleDigest(bundle)) need(previousSha256 && identityArtifactHash(existing) === previousSha256,
+diff --git a/scripts/lib/people-identity-ordinal-proof.mjs b/scripts/lib/people-identity-ordinal-proof.mjs
+new file mode 100644
+index 000000000000..6b4159138fcf
+--- /dev/null
++++ b/scripts/lib/people-identity-ordinal-proof.mjs
+@@ -0,0 +1,94 @@
++import assert from 'node:assert/strict';
++import { peopleDigest } from './people-identity-seal.mjs';
++
++function restoreClaimOrdinals(contract, pairs) {
++  const prefix = contract.localId.split(':').slice(0, 2).join(':');
++  const isOrdinal = id => typeof id === 'string' && id.startsWith(`${prefix}:`) &&
++    /^c\d{4,}$/u.test(id.slice(prefix.length + 1));
++  const currentIds = new Set(contract.claims.map(claim => claim.id));
++  assert.equal(currentIds.size, contract.claims.length, `Duplicate current claim ID for ${contract.localId}`);
++  assert(Array.isArray(pairs) && pairs.length > 0, `Missing ordinal mappings for ${contract.localId}`);
++  const mapping = new Map();
++  for (const { current, original } of pairs) {
++    assert(isOrdinal(current) && isOrdinal(original) && current !== original,
++      `Changed non-ordinal claim ID for ${contract.localId}`);
++    assert(currentIds.has(current) && !mapping.has(current), `Missing or duplicate ordinal mapping for ${contract.localId}`);
++    mapping.set(current, original);
++  }
++  const claims = contract.claims.map(claim => ({ ...claim, id: mapping.get(claim.id) ?? claim.id }));
++  assert.equal(new Set(claims.map(claim => claim.id)).size, claims.length,
++    `Duplicate restored claim ID for ${contract.localId}`);
++  const names = contract.names.map(name => ({
++    ...name,
++    sources: name.sources.map(id => {
++      assert(id === 'preferred' || currentIds.has(id), `Unknown name source ${id} for ${contract.localId}`);
++      return mapping.get(id) ?? id;
++    }).sort(),
++  }));
++  return { ...contract, names, claims };
++}
++
++function claimAdapter(before, after) {
++  assert.equal(after.claims.length, before.claims.length, `Changed claim count for ${before.localId}`);
++  const pairs = after.claims.flatMap(({ id: current }, i) => {
++    const original = before.claims[i].id;
++    return current === original ? [] : [{ current, original }];
++  });
++  assert(pairs.length, `Changed claim or name evidence for ${before.localId}`);
++  assert.deepEqual(restoreClaimOrdinals(after, pairs), before,
++    `Changed claim or name evidence for ${before.localId}`);
++  return pairs;
++}
++
++export function replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters) {
++  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval, ...historicalCase } = beforeCase;
++  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval, ...currentCase } = afterCase;
++  assert.deepEqual(currentCase, historicalCase, 'Changed case, local evidence, proposal or candidate dossier window');
++  const { canonicalPersonId } = beforeCase;
++  const { protectedLocalPeople: members, anchorLocalId } = historicalMembership;
++  assert.deepEqual(currentMembership.protectedLocalPeople, members, 'Changed protected membership');
++  assert.equal(currentMembership.anchorLocalId, anchorLocalId, 'Changed canonical anchor');
++  assert(members.length === new Set(members).size && members.includes(anchorLocalId), 'Invalid protected membership');
++
++  const verify = (item, contracts) => {
++    assert.deepEqual(contracts.map(contract => contract.localId), members, 'Contracts must cover the entire dossier in native order');
++    assert.equal(peopleDigest({ canonicalPersonId, contracts }), item.dossierVersion, 'Dossier version did not reproduce');
++    const versions = new Map(contracts.map(contract => [contract.localId, peopleDigest(contract)]));
++    const anchorVersion = versions.get(anchorLocalId);
++    assert.deepEqual(item.canonicalMembership, {
++      protectedLocalPeople: members, anchorLocalId, anchorVersion,
++      fingerprint: peopleDigest({ members, anchorLocalId, anchorVersion }),
++    }, 'Membership seal did not reproduce');
++    assert.deepEqual(item.memberVersions, Object.fromEntries(item.localPeople.map(id => {
++      assert(versions.has(id), `Missing target member ${id}`);
++      return [id, versions.get(id)];
++    })), 'Target member version did not reproduce');
++  };
++  verify(afterCase, afterContracts);
++
++  const mapping = new Map();
++  for (const { localId, pairs } of adapters) {
++    assert(members.includes(localId) && !mapping.has(localId), `Unknown or duplicate mapped member ${localId}`);
++    mapping.set(localId, pairs);
++  }
++  assert(adapters.length > 0 && historicalVersion !== currentVersion, 'No dossier claim ordinal drift to prove');
++  const historicalContracts = afterContracts.map(contract => mapping.has(contract.localId)
++    ? restoreClaimOrdinals(contract, mapping.get(contract.localId)) : contract);
++  verify(beforeCase, historicalContracts);
++  // Even with identical candidate windows, posting inventory can change. Surface
++  // that separately. This proof grants no authority to reuse either review.
++  const retrievalChanged = peopleDigest(historicalRetrieval) !== peopleDigest(currentRetrieval);
++  return { caseId: beforeCase.id, canonicalPersonId, historicalVersion, currentVersion,
++    members: members.length, adapters, retrievalChanged, grantsReviewReuse: false };
++}
++
++export function proveDossierClaimOrdinals(beforeCase, afterCase, beforeContracts, afterContracts) {
++  assert.deepEqual(beforeContracts.map(contract => contract.localId),
++    afterContracts.map(contract => contract.localId), 'Changed supplied dossier member order');
++  const adapters = beforeContracts.flatMap((before, i) => {
++    const after = afterContracts[i];
++    if (peopleDigest(before) === peopleDigest(after)) return [];
++    return [{ localId: before.localId, pairs: claimAdapter(before, after) }];
++  });
++  return replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters);
++}
+diff --git a/scripts/lib/people-identity-ordinal-proof.test.mjs b/scripts/lib/people-identity-ordinal-proof.test.mjs
+new file mode 100644
+index 000000000000..bed8776cd2f6
+--- /dev/null
++++ b/scripts/lib/people-identity-ordinal-proof.test.mjs
+@@ -0,0 +1,84 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { proveDossierClaimOrdinals, replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
++import { peopleDigest } from './people-identity-seal.mjs';
++
++const target = { localId: 'shiji:003:p001', promptVersion: 7, names: [], claims: [] };
++const anchorLocalId = 'shiji:004:p001';
++const canonicalPersonId = 'per_fixture';
++const claimId = ordinal => `shiji:004:c${String(ordinal).padStart(4, '0')}`;
++const anchor = (first, second) => ({
++  localId: anchorLocalId, promptVersion: 7,
++  names: [{ key: 'zh:甲', sources: ['preferred', claimId(first)] }],
++  claims: [{ id: claimId(first), predicate: 'name', value: { zh: '甲' }, evidence: ['u1'] },
++    { id: claimId(second), predicate: 'death', value: 'BC 100', evidence: ['u2'] }],
++});
++const seal = contracts => {
++  const members = contracts.map(contract => contract.localId);
++  const anchorVersion = peopleDigest(contracts[1]);
++  return { id: 'case', canonicalPersonId, localPeople: [target.localId],
++    memberVersions: { [target.localId]: peopleDigest(target) }, candidateDossiers: [], retrieval: { queries: [] },
++    dossierVersion: peopleDigest({ canonicalPersonId, contracts }),
++    canonicalMembership: { protectedLocalPeople: members, anchorLocalId, anchorVersion,
++      fingerprint: peopleDigest({ members, anchorLocalId, anchorVersion }) } };
++};
++const before = [target, anchor(1, 2)];
++const after = () => [target, anchor(2, 3)];
++const prove = (current, currentCase = seal(current)) =>
++  proveDossierClaimOrdinals(seal(before), currentCase, before, current);
++
++test('reproduces both native seals with overlapping old and new ordinals', () => {
++  const result = prove(after());
++  assert.deepEqual(result.adapters, [{ localId: anchorLocalId, pairs: [
++    { current: claimId(2), original: claimId(1) }, { current: claimId(3), original: claimId(2) },
++  ] }]);
++  assert.equal(result.grantsReviewReuse, false);
++});
++
++test('rejects a correctly sealed factual change and altered name provenance', () => {
++  const changedDate = after();
++  changedDate[1].claims[1].value = 'BC 101';
++  assert.throws(() => prove(changedDate), /Changed claim or name evidence/);
++  const changedSource = after();
++  changedSource[1].names[0].sources[1] = claimId(3);
++  assert.throws(() => prove(changedSource), /Changed claim or name evidence/);
++});
++
++test('rejects duplicate or foreign claim IDs', () => {
++  assert.throws(() => prove([target, anchor(2, 2)]), /Duplicate current claim ID/);
++  const foreign = after();
++  foreign[1].claims[1].id = 'shiji:005:c0003';
++  assert.throws(() => prove(foreign), /Changed non-ordinal claim ID/);
++});
++
++test('rejects mismatched seals and changed candidate dossiers', () => {
++  const current = after();
++  assert.throws(() => prove(current, { ...seal(current), dossierVersion: seal(before).dossierVersion }), /Dossier version/);
++  assert.throws(() => prove(current, { ...seal(current), candidateDossiers: [{ id: 'other' }] }), /candidate dossier window/);
++  const badAnchor = seal(current);
++  badAnchor.canonicalMembership.fingerprint = 'stale';
++  assert.throws(() => prove(current, badAnchor), /Membership seal/);
++});
++
++test('flags a changed retrieval inventory separately from dossier equivalence', () => {
++  const current = after();
++  const result = prove(current, { ...seal(current), retrieval: { queries: [{ totalDossiers: 42 }] } });
++  assert.equal(result.retrievalChanged, true);
++  assert.equal(result.grantsReviewReuse, false);
++});
++
++test('replays a retained mapping with current contracts alone', () => {
++  const current = after();
++  const proof = prove(current);
++  assert.deepEqual(replayDossierClaimOrdinals(seal(before), seal(current), current, proof.adapters), proof);
++});
++
++test('rejects incomplete mappings, unknown members and collisions during replay', () => {
++  const current = after();
++  const run = adapters => replayDossierClaimOrdinals(seal(before), seal(current), current, adapters);
++  const [adapter] = prove(current).adapters;
++  assert.throws(() => run([{ ...adapter, pairs: [adapter.pairs[0]] }]), /Dossier version did not reproduce/);
++  assert.throws(() => run([{ ...adapter, localId: 'shiji:004:p999' }]), /Unknown or duplicate mapped member/);
++  assert.throws(() => run([{ ...adapter, pairs: [{ current: claimId(3), original: claimId(2) }] }]), /Duplicate restored claim ID/);
++  assert.throws(() => run([adapter, adapter]), /Unknown or duplicate mapped member/);
++});
+diff --git a/scripts/prove-people-identity-claim-ordinals.mjs b/scripts/prove-people-identity-claim-ordinals.mjs
+new file mode 100644
+index 000000000000..21a3a778e583
+--- /dev/null
++++ b/scripts/prove-people-identity-claim-ordinals.mjs
+@@ -0,0 +1,113 @@
++#!/usr/bin/env node
++import assert from 'node:assert/strict';
++import { parseArgs } from 'node:util';
++import { readJson, REPO_ROOT } from './lib/people-content.mjs';
++import { memberContract } from './lib/people-identity-dossiers.mjs';
++import { proveDossierClaimOrdinals, replayDossierClaimOrdinals } from './lib/people-identity-ordinal-proof.mjs';
++import { peopleDigest } from './lib/people-identity-seal.mjs';
++import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
++import { localNameKeys } from './lib/people-resolution.mjs';
++
++const { values } = parseArgs({ options: {
++  help: { type: 'boolean' },
++  'historical-plan': { type: 'string' }, 'current-plan': { type: 'string' },
++  'historical-revision': { type: 'string' }, 'current-revision': { type: 'string' },
++  case: { type: 'string', multiple: true }, replay: { type: 'string' },
++} });
++if (values.help) {
++  console.log(`Usage: node scripts/prove-people-identity-claim-ordinals.mjs \\
++  --historical-revision EXACT_SHA --historical-plan NATIVE_PLAN_OR_PACKET \\
++  --current-revision EXACT_SHA --current-plan NATIVE_PLAN_OR_PACKET \\
++  --case NATIVE_CASE_ID [--case NATIVE_CASE_ID ...] [--replay PROOF_JSON]
++
++Reproduces both complete dossier seals from pinned Git data and emits JSON
++with the claim ID mapping and any retrieval change. The output is a diagnostic
++for focused recovery and carries no review or publication authority.
++With --replay, verify the mappings from current Git data and both sealed plans.
++Replay requires only the current Git revision to be locally available.`);
++  process.exit(0);
++}
++assert(values['historical-plan'] && values['current-plan'], 'Supply both native plans; use --help for usage');
++const historicalPacket = readJson(values['historical-plan']);
++const currentPacket = readJson(values['current-plan']);
++const historicalPlan = historicalPacket.sourcePlan ?? historicalPacket.plan ?? historicalPacket;
++const currentPlan = currentPacket.plan ?? currentPacket;
++const historicalRevision = values['historical-revision'];
++const currentRevision = values['current-revision'];
++for (const revision of [historicalRevision, currentRevision]) {
++  assert(/^[0-9a-f]{40}$/u.test(revision ?? ''), 'Supply two exact Git revisions');
++}
++const caseIds = values.case ?? [];
++assert(caseIds.length && new Set(caseIds).size === caseIds.length, 'Supply unique case IDs');
++
++for (const plan of [historicalPlan, currentPlan]) {
++  const { fingerprint, ...body } = plan;
++  assert.equal(plan.kind, 'chapter-identity-dossier-review', 'Expected a native dossier plan');
++  assert.equal(peopleDigest(body), fingerprint, 'Dossier plan fingerprint did not reproduce');
++}
++assert.deepEqual(currentPlan.scope, historicalPlan.scope, 'Changed review scope');
++assert.deepEqual(currentPlan.inputs, historicalPlan.inputs, 'Changed target chapter inputs');
++assert.deepEqual(currentPlan.limits, historicalPlan.limits, 'Changed retrieval limits');
++
++const replay = values.replay ? readJson(values.replay) : null;
++const before = replay ? null : pinnedIdentityChapterContext(REPO_ROOT, historicalRevision);
++const after = pinnedIdentityChapterContext(REPO_ROOT, currentRevision);
++const { book, chapter } = historicalPlan.scope;
++if (before) assert.deepEqual(before.inputs(book, chapter), historicalPlan.inputs, 'Historical revision does not pin the target');
++assert.deepEqual(after.inputs(book, chapter), currentPlan.inputs, 'Current revision does not pin the target');
++const header = { schemaVersion: 1, kind: 'dossier-claim-ordinal-proof', historicalRevision,
++  currentRevision, scope: historicalPlan.scope, historicalPlan: historicalPlan.fingerprint,
++  currentPlan: currentPlan.fingerprint };
++if (replay) {
++  for (const [key, value] of Object.entries(header)) {
++    assert.deepEqual(replay[key], value, `Replay differs from requested ${key}`);
++  }
++}
++
++const pairs = caseIds.map(id => [historicalPlan, currentPlan].map(plan => {
++  const matches = plan.cases.filter(item => item.id === id);
++  assert.equal(matches.length, 1, `Expected a single native case ${id}`);
++  return matches[0];
++}));
++const byScope = new Map();
++for (const pair of pairs) for (const item of pair) for (const id of item.canonicalMembership.protectedLocalPeople) {
++  const scope = id.split(':').slice(0, 2).join(':');
++  if (!byScope.has(scope)) byScope.set(scope, new Set());
++  byScope.get(scope).add(id);
++}
++
++const beforeContracts = new Map();
++const afterContracts = new Map();
++const options = { strictAliasDispositions: false };
++for (const [scope, ids] of byScope) {
++  const [book, chapter] = scope.split(':');
++  const files = [`data/${book}/${chapter}.json`, `data/people/extractions/${book}/${chapter}.json`];
++  const current = after.load(book, chapter, options).localPeople;
++  const sources = [[current, afterContracts]];
++  if (before) {
++    const same = files.every(file => before.snapshot.files.get(file)?.oid === after.snapshot.files.get(file)?.oid);
++    sources.push([same ? current : before.load(book, chapter, options).localPeople, beforeContracts]);
++  }
++  for (const [people, contracts] of sources) {
++    for (const id of ids) {
++      const person = people.get(id);
++      assert(person, `Missing pinned source person ${id}`);
++      contracts.set(id, memberContract(person, localNameKeys(person)));
++    }
++  }
++}
++
++const contractsFor = (item, contracts) => item.canonicalMembership.protectedLocalPeople.map(id => {
++  assert(contracts.has(id), `Missing native contract for ${id}`);
++  return contracts.get(id);
++});
++const results = pairs.map(([historical, current]) => {
++  const currentContracts = contractsFor(current, afterContracts);
++  if (before) return proveDossierClaimOrdinals(historical, current, contractsFor(historical, beforeContracts), currentContracts);
++  const rows = replay.results.filter(row => row.caseId === current.id);
++  assert.equal(rows.length, 1, `Expected one ordinal map for ${current.id}`);
++  const result = replayDossierClaimOrdinals(historical, current, currentContracts, rows[0].adapters);
++  assert.deepEqual(result, rows[0], `Replay summary differs for ${current.id}`);
++  return result;
++});
++console.log(JSON.stringify({ ...header, sourceScopes: byScope.size, results }, null, 2));
