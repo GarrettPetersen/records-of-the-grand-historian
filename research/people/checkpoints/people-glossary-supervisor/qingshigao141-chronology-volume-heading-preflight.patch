@@ -1,0 +1,66 @@
+diff --git a/scripts/inspect-people-date-witnesses.mjs b/scripts/inspect-people-date-witnesses.mjs
+index a1dd87dded2a..f0716e8393c5 100644
+--- a/scripts/inspect-people-date-witnesses.mjs
++++ b/scripts/inspect-people-date-witnesses.mjs
+@@ -9,6 +9,17 @@ import { buildDateAuditPacket } from './lib/people-date-audit.mjs';
+ import { temporalContainers } from './lib/people-date-values.mjs';
+ 
+ const normalizeDateWording = text => text.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu, '');
++const volumeNumberHeading = /^(?:卷|本[紀纪]|[列世]傳|列传|[志誌表])第?[一二三四五六七八九十百千〇零兩两0-9]+$/u;
++
++export function inspectVolumeHeadingWitnesses(units, checks) {
++  const headings = new Map(units.filter(({ zh }) => volumeNumberHeading.test(normalizeDateWording(zh)))
++    .map(({ id, zh }) => [id, zh]));
++  return checks.flatMap(({ id, verdict, evidence }) => {
++    if (verdict !== 'supported' || !evidence.length ||
++        !evidence.every(({ unit, quote }) => quote && headings.get(unit)?.includes(quote))) return [];
++    return [{ check: id, evidence }];
++  });
++}
+ 
+ export function inspectDateVerdictConsistency(capture) {
+   const report = capture.chronology ?? capture;
+@@ -125,7 +136,8 @@ export function inspectPeopleDateWitnesses(packet, extraction, report) {
+       const [unit, quote] = JSON.parse(key);
+       return { unit, quote, owners: [...owners] };
+     });
+-  return { supportsSubjectInspection, checks: checks.length, findings, sharedHintWitnesses,
++  const volumeHeadingWitnesses = inspectVolumeHeadingWitnesses(packet.units, report.personChecks);
++  return { supportsSubjectInspection, checks: checks.length, findings, sharedHintWitnesses, volumeHeadingWitnesses,
+     dateWording: inspectDateWording(packet, report, units) };
+ }
+ 
+@@ -144,7 +156,8 @@ function screenChangedDateReports(base) {
+     const packet = buildDateAuditPacket(book, chapter, { extraction });
+     const result = inspectPeopleDateWitnesses(packet, extraction, report);
+     screened++;
+-    const total = result.findings.length + result.sharedHintWitnesses.length + result.dateWording.findings.length;
++    const total = result.findings.length + result.sharedHintWitnesses.length + result.dateWording.findings.length +
++      result.volumeHeadingWitnesses.length;
+     if (total === 0) continue;
+     console.log(`::warning file=${file}::${total} chronology witness findings for editorial inspection. See this step's JSON output.`);
+     console.log(JSON.stringify({ book, chapter, ...result }, null, 2));
+diff --git a/scripts/test-people-date-witnesses.mjs b/scripts/test-people-date-witnesses.mjs
+index f0419fb573d0..a89cc23c1cbf 100644
+--- a/scripts/test-people-date-witnesses.mjs
++++ b/scripts/test-people-date-witnesses.mjs
+@@ -39,6 +39,19 @@ test('keeps a cited clause with the actual person or a neutral date heading', ()
+   assert.deepEqual(inspectPeopleDateWitnesses(...fixture('丙辰')).findings, []);
+ });
+ 
++test('flags a person review citing only a numbered volume heading', () => {
++  const [packet, extraction, report] = fixture('丙辰');
++  packet.units.unshift({ id: 's0001', zh: '志一百十六' });
++  packet.sourceHash = report.sourceHash = sha256(JSON.stringify(packet.units));
++  const heading = { unit: 's0001', quote: '志一百十六' };
++  report.personChecks[0].evidence = [heading];
++  assert.deepEqual(inspectPeopleDateWitnesses(packet, extraction, report).volumeHeadingWitnesses, [
++    { check: 'p107', evidence: [heading] },
++  ]);
++  report.personChecks[0].evidence.push({ unit: 's0139', quote: '青州節度使王師範遣牙將張厚' });
++  assert.deepEqual(inspectPeopleDateWitnesses(packet, extraction, report).volumeHeadingWitnesses, []);
++});
++
+ test('rejects evidence bound to another extraction', () => {
+   const [packet, extraction, report] = fixture('丙辰');
+   assert.throws(() => inspectPeopleDateWitnesses(packet, { ...extraction, source: 'changed' }, report), /exact date packet/);
