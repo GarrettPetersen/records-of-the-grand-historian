@@ -1,0 +1,162 @@
+diff --git a/scripts/lib/people-date-audit.mjs b/scripts/lib/people-date-audit.mjs
+--- a/scripts/lib/people-date-audit.mjs
++++ b/scripts/lib/people-date-audit.mjs
+@@ -76,6 +76,11 @@
+   validateDateAuditScope(book, chapter);
+   const source = readJson(path.join(dataDir, book, `${chapter}.json`));
+   const extraction = suppliedExtraction ?? readJson(path.join(peopleDir, 'extractions', book, `${chapter}.json`));
++  return buildDateAuditPacketFromData(book, chapter, source, extraction);
++}
++
++export function buildDateAuditPacketFromData(book, chapter, source, extraction) {
++  validateDateAuditScope(book, chapter);
+   if (extraction.book !== book || extraction.chapter !== chapter) throw new Error('Date audit extraction scope mismatch');
+   const units = contentUnits(source).map(({ id, zh, en, literal, blockIndex }) => ({ id, zh, en, literal, blockIndex }));
+   const { people, items } = dateAuditItems(extraction);
+@@ -192,7 +197,7 @@
+   return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
+ }
+ 
+-function assertNoSharedWeakChronologyWitness(checks, unitPeople, personId, subject) {
++function sharedWeakChronologyWitness(checks, unitPeople, personId, subject) {
+   const weakCitationsByUnit = new Map();
+   for (const check of checks) {
+     const id = personId(check);
+@@ -200,16 +205,16 @@
+     if (evidence.some(({ unit }) => unitPeople[unit]?.includes(id))) continue;
+     for (const unit of new Set(evidence.map(citation => citation.unit))) {
+       if (!weakCitationsByUnit.has(unit)) weakCitationsByUnit.set(unit, []);
+-      weakCitationsByUnit.get(unit).push(id);
++      weakCitationsByUnit.get(unit).push({ checkId: check.id, personId: id });
+     }
+   }
+   const rankedUnits = [...weakCitationsByUnit].sort((left, right) => right[1].length - left[1].length);
+   const likelyShared = rankedUnits[0]?.[1].length > checks.length / 2 ? rankedUnits.slice(0, 1) : rankedUnits.slice(0, 2);
+-  const unmentioned = new Set(likelyShared.flatMap(([, people]) => people)).size;
+-  if (unmentioned > checks.length / 2) {
+-    const witnesses = likelyShared.map(([unit]) => unit).join(' and ');
+-    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${unmentioned} ${subject} absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
+-  }
++  const rows = [...new Map(likelyShared.flatMap(([, people]) => people).map(row => [row.checkId, row])).values()];
++  const unmentioned = new Set(rows.map(row => row.personId)).size;
++  return unmentioned > checks.length / 2
++    ? { subject, units: likelyShared.map(([unit]) => unit), affectedPeople: unmentioned, checks: rows }
++    : null;
+ }
+ 
+ // Detect concentrated reuse of weak source citations in otherwise complete
+@@ -217,19 +222,36 @@
+ // Existing certificates can still be opened for targeted source-based recovery.
+ export function validateNewDateAuditReport(report, packet) {
+   validateDateAuditReport(report, packet);
+-  if (report.status !== 'audited') return report;
++  const [finding] = sharedWeakChronologyWitnesses(report, packet);
++  if (finding) {
++    const witnesses = finding.units.join(' and ');
++    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${finding.affectedPeople} ${finding.subject} absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
++  }
++  return report;
++}
++
++export function inspectDateAuditRecoveryScope(report, packet) {
++  validateDateAuditReport(report, packet);
++  return sharedWeakChronologyWitnesses(report, packet);
++}
++
++function sharedWeakChronologyWitnesses(report, packet) {
++  if (report.status !== 'audited') return [];
++  const findings = [];
+   const { personChecks, itemChecks } = report;
+   if (personChecks.length >= 10 && (repeatsChronologyReason(personChecks) || repeatsChronologyReason(itemChecks))) {
+-    assertNoSharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
++    const finding = sharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
++    if (finding) findings.push(finding);
+   }
+   const peopleByHint = new Map(packet.items.filter(row => row.predicate === 'active-date-hints' && row.value.length)
+     .map(row => [row.id, row.personId]));
+   const activeHints = itemChecks.filter(check => peopleByHint.has(check.id));
+   const namesByHint = new Map(packet.people.map(({ id, names }) => [`hints-${id}`, names?.en ?? names?.[0]]));
+   if (activeHints.length >= 10 && repeatsChronologyReason(activeHints, namesByHint)) {
+-    assertNoSharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
+-  }
+-  return report;
++    const finding = sharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
++    if (finding) findings.push(finding);
++  }
++  return findings;
+ }
+ 
+ function dateAuditReferencesMatch(report, loadChapter) {
+diff --git a/scripts/test-people-date-audit.mjs b/scripts/test-people-date-audit.mjs
+--- a/scripts/test-people-date-audit.mjs
++++ b/scripts/test-people-date-audit.mjs
+@@ -5,7 +5,7 @@
+ import os from 'node:os';
+ import path from 'node:path';
+ import { test } from 'node:test';
+-import { actionableDateAuditItems, buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
++import { actionableDateAuditItems, buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport, validateNewDateAuditReport, inspectDateAuditRecoveryScope } from './lib/people-date-audit.mjs';
+ import { sha256, writeJsonAtomic } from './lib/people-content.mjs';
+ import { westernBoundsErrors, boundedDateLabel } from './lib/people-date-values.mjs';
+ import { personLifeSummary, formatPersonWesternYear, inferredPersonBirthYear } from './lib/people-presentation.mjs';
+@@ -244,6 +244,9 @@
+   report.itemChecks = packet.items.map(item => ({ ...shared, id: item.id }));
+   assert.doesNotThrow(() => validateDateAuditReport(report, packet));
+   assert.throws(() => recordDateAudit(report, f.options), /repeats one justification.*10 people absent/);
++  assert.deepEqual(inspectDateAuditRecoveryScope(report, packet), [{ subject: 'people',
++    units: [...new Set(shared.evidence.map(row => row.unit))], affectedPeople: 10,
++    checks: packet.people.map(({ id }) => ({ checkId: id, personId: id })) }]);
+   assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
+ 
+   // The same sentence can legitimately support everybody in a list or group.
+diff --git a/scripts/plan-people-date-audit-recovery.mjs b/scripts/plan-people-date-audit-recovery.mjs
+new file mode 100644
+index 000000000000..057767ccde64
+--- /dev/null
++++ b/scripts/plan-people-date-audit-recovery.mjs
+@@ -0,0 +1,45 @@
++#!/usr/bin/env node
++import assert from 'node:assert/strict';
++import { parseArgs } from 'node:util';
++import { REPO_ROOT, sha256 } from './lib/people-content.mjs';
++import { buildDateAuditPacketFromData, inspectDateAuditRecoveryScope } from './lib/people-date-audit.mjs';
++import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
++
++const { values } = parseArgs({ options: {
++  revision: { type: 'string' }, scope: { type: 'string', multiple: true },
++} });
++const scopes = values.scope ?? [];
++assert(/^[0-9a-f]{40}$/u.test(values.revision ?? '') && scopes.length && new Set(scopes).size === scopes.length &&
++  scopes.every(scope => /^[a-z0-9_-]+:\d{3}$/u.test(scope)),
++'Usage: node scripts/plan-people-date-audit-recovery.mjs --revision EXACT_COMMIT --scope BOOK:NNN [--scope BOOK:NNN ...]');
++
++const pinned = pinnedIdentityChapterContext(REPO_ROOT, values.revision);
++const chapters = [];
++for (const scope of scopes) {
++  const [book, chapter] = scope.split(':');
++  const source = pinned.snapshot.json(`data/${book}/${chapter}.json`);
++  const extraction = pinned.snapshot.json(`data/people/extractions/${book}/${chapter}.json`);
++  const reportBytes = pinned.snapshot.read(`data/people/date-audits/${book}/${chapter}.json`);
++  const report = JSON.parse(reportBytes);
++  pinned.dates(book, chapter);
++  const packet = buildDateAuditPacketFromData(book, chapter, source, extraction);
++  const findings = inspectDateAuditRecoveryScope(report, packet);
++  const people = new Map(packet.people.map(person => [person.id, { names: person.names, mentionUnits: [], items: [] }]));
++  for (const [unit, ids] of Object.entries(packet.unitPeople)) for (const id of ids) people.get(id).mentionUnits.push(unit);
++  for (const { id, personId, predicate, evidence } of packet.items) people.get(personId).items.push({ id, predicate, evidence });
++  const checked = new Map([...report.itemChecks, ...report.personChecks].map(check => [check.id, check]));
++  const rows = [...new Map(findings.flatMap(finding => finding.checks).map(row => [row.checkId, row])).values()];
++  const owners = new Map();
++  for (const { checkId, personId } of rows) {
++    if (!owners.has(personId)) owners.set(personId, { personId, ...people.get(personId), checks: [] });
++    owners.get(personId).checks.push({ checkId, formerWitnesses: checked.get(checkId).evidence });
++  }
++  chapters.push({ scope, sourceHash: packet.sourceHash, extractionHash: packet.extractionHash,
++    historicalReportSha256: sha256(reportBytes), sourceUnits: packet.units.length,
++    historicalChecks: { people: report.personChecks.length, items: report.itemChecks.length },
++    findings: findings.map(({ checks, ...finding }) => ({ ...finding, affectedChecks: checks.length })),
++    owners: [...owners.values()] });
++}
++console.log(JSON.stringify({ schemaVersion: 1, kind: 'shared-chronology-witness-recovery-index', revision: pinned.snapshot.revision,
++  instructions: 'These are the checks implicated by the native shared-witness screen. Use exact current source passages to review each check and independently resolve any new defect. Mention units are lookup hints. Keep the historical report and require native current approval before release.',
++  grantsDateApproval: false, chapters }, null, 2));
