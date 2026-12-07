@@ -1,0 +1,115 @@
+{
+  "scope": "shiji/050",
+  "proposal": {
+    "sourceHash": "sha256:eb13443e019171e7f4916efdc6d912b123715a00c05beaacf92714b91da33c80",
+    "extractionHash": "sha256:98412a07880c803d708c2fe1a6ed7d7a7acee38ab8aa7b094865db3330dbec0c",
+    "changes": [
+      {
+        "kind": "replace",
+        "id": "claim-117",
+        "before": [
+          "p007",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "高祖為帝，封昆弟"
+            },
+            "westernYear": {
+              "era": "BC",
+              "year": 201,
+              "precision": "year"
+            }
+          },
+          "explicit-event-contextual-date",
+          [
+            "s0006",
+            "s0007"
+          ]
+        ],
+        "after": [
+          "p007",
+          "attestation",
+          {
+            "undatedSourceAttestation": true,
+            "event": "The Retired Emperor raised with Gaozu the omission of Bo’s son from the grants."
+          },
+          "explicit",
+          [
+            "s0007"
+          ]
+        ],
+        "reason": "The Retired Emperor’s plea follows Gaozu’s accession in the narrative. Neither this passage nor the parallel Hanshu 045 s0019 gives the year of the plea; the later grant has its own date."
+      },
+      {
+        "kind": "hints",
+        "personId": "p007",
+        "before": [
+          "BC 201"
+        ],
+        "after": [],
+        "reason": "The Retired Emperor’s plea follows Gaozu’s accession in the narrative. Neither this passage nor the parallel Hanshu 045 s0019 gives the year of the plea; the later grant has its own date."
+      },
+      {
+        "kind": "replace",
+        "id": "claim-143",
+        "before": [
+          "p032",
+          "attestation",
+          {
+            "sourceDate": {
+              "text": "孝景帝時坐晁錯"
+            },
+            "westernYear": {
+              "era": "BC",
+              "year": 155,
+              "precision": "year"
+            }
+          },
+          "explicit-event-contextual-date",
+          [
+            "s0035"
+          ]
+        ],
+        "after": [
+          "p032",
+          "attestation",
+          {
+            "undatedSourceAttestation": true,
+            "event": "In Emperor Jing’s time, Chao Cuo’s reduction policy caused King Sui of Zhao to lose Changshan Commandery."
+          },
+          "explicit",
+          [
+            "s0035"
+          ]
+        ],
+        "reason": "The source ties the reduction to Emperor Jing’s reign and names Chao Cuo. Zizhi Tongjian 016 s0044 treats the taking of Changshan as earlier than the current events. Do not infer the Western year from the subsequent rebellion."
+      },
+      {
+        "kind": "hints",
+        "personId": "p032",
+        "before": [
+          "BC 155"
+        ],
+        "after": [],
+        "reason": "The source ties the reduction to Emperor Jing’s reign and names Chao Cuo. Zizhi Tongjian 016 s0044 treats the taking of Changshan as earlier than the current events. Do not infer the Western year from the subsequent rebellion."
+      }
+    ]
+  },
+  "candidateExtractionHash": "sha256:510b57fd24b26ed684e9e9463bad10cf7c4d8897aeee76ff1305405c9866815f",
+  "sourceWitnesses": [
+    {
+      "unit": "s0007",
+      "quote": "太上皇以為言，高祖曰：「某非忘封之也，為其母不長者耳。」",
+      "sourceHash": "sha256:492f788abda0702c3aaa7c6ca5e1f58d6a534d8d0e8cfbf138cd084dac11130a"
+    },
+    {
+      "unit": "s0035",
+      "quote": "遂既王趙二十六年，孝景帝時坐晁錯以適削趙王常山之郡。",
+      "sourceHash": "sha256:44a1cfebfb258c116346017de8ebeb8908b81db22cef898dd838394565950d0c"
+    }
+  ],
+  "nativePreviewPassed": true,
+  "reviewApproval": false,
+  "master": "4c9eed6ff85ad1e383bbdedcb2d5227325c48b42",
+  "routing": "Use the four row changes as a proposal in the existing retained owner and reviewer path. The exact before values are from the independently reviewed historical candidate. For a later candidate match these before-values and refresh the enclosing hashes through the native applier. Preview passed strict extraction and chronology diagnostics. Independent approval and production application remain outstanding."
+}
