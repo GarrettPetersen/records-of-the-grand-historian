@@ -26,7 +26,13 @@ the complete chapter is ready: source/translation corrections, every person and
 mention, names, relationships, supported chronology, canonical memberships and explicit
 uncertainty. No separate extraction, editorial, date-repair or identity-author agents.
 
-The owner records findings and corrections through bounded tool calls. The host
+The owner records findings and corrections through bounded tool calls. When several
+exact before values are needed from one draft, send their JSON paths in one
+`chapter_read` call with `pointers`. The result gives each value from the same
+revision, up to 16 paths and 16,000 bytes in total. Use the paged `pointer`
+read for a larger value and the metadata-only read for an array length.
+
+The host
 assembles one coherent candidate and gives deterministic schema, coverage, date and
 reference errors back to that owner. IDs, paths, hashes, native report wrappers and
 checklist inventories are mechanical host work, not another model assignment.
