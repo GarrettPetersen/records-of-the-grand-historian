@@ -1,113 +1,268 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "117",
-  "input": {
-    "chapterFingerprint": "sha256:1a08b494c3d541e74111ba3f247f32f8385b342bf7821fd2f21bdd6a80365c03",
-    "proposalsFingerprint": "sha256:859a60a1989f5a4cfb9516f9a9dfca988e9af4f586d568037b7954d2125bbeb3"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-4bcaba06-a206-4eb7-bc77-180d65d7af37",
-    "runId": "run-f133ab79-0e1d-4b48-961c-7d58a7d204ae",
-    "completedAt": "2026-08-11T22:34:24.468Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:117:r0001",
-      "unit": {
-        "id": "s0029",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 5
+      "input": {
+        "chapterFingerprint": "sha256:1a08b494c3d541e74111ba3f247f32f8385b342bf7821fd2f21bdd6a80365c03",
+        "proposalsFingerprint": "sha256:859a60a1989f5a4cfb9516f9a9dfca988e9af4f586d568037b7954d2125bbeb3"
       },
-      "field": "literal",
-      "before": "Our Taizu Emperor treated all with equal benevolence and deeply added pity and compassion.",
-      "after": "Our Shizu Emperor treated all with equal benevolence and deeply added pity and compassion.",
-      "reason": "Chinese 世祖 is the temple name Shizu, not Taizu (太祖); the literal English misidentifies the Yuan emperor.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-4bcaba06-a206-4eb7-bc77-180d65d7af37",
+        "runId": "run-f133ab79-0e1d-4b48-961c-7d58a7d204ae",
+        "completedAt": "2026-08-11T22:34:24.468Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:117:r0001",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Our Taizu Emperor treated all with equal benevolence and deeply added pity and compassion.",
+          "after": "Our Shizu Emperor treated all with equal benevolence and deeply added pity and compassion.",
+          "reason": "Chinese 世祖 is the temple name Shizu, not Taizu (太祖); the literal English misidentifies the Yuan emperor.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:117:r0002",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Our Founder Emperor treated all peoples alike with compassion and was deeply moved to pity.",
+          "after": "Our Emperor Shizu treated all peoples alike with compassion and was deeply moved to pity.",
+          "reason": "世祖 is the temple name Shizu; 'Founder Emperor' obscures the specific temple-name referent.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:117:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 世祖 is the temple name Shizu; the literal 'Taizu' wrongly renders 太祖 and misidentifies the emperor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0029",
+            "excerpt": "我世祖皇帝"
+          }
+        },
+        {
+          "repairId": "liaoshi:117:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "世祖 is the temple name Shizu, not a generic 'Founder'; the proposed 'Emperor Shizu' restores the correct referent.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0029",
+            "excerpt": "我世祖皇帝"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [
+        {
+          "repairId": "liaoshi:117:r0002",
+          "before": {
+            "id": "liaoshi:117:c0023",
+            "subject": "liaoshi:117:p006",
+            "predicate": "name",
+            "value": {
+              "kind": "title",
+              "en": "Founder Emperor",
+              "zh": "世祖皇帝"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "liaoshi:117:s0029"
+            ]
+          },
+          "after": {
+            "id": "liaoshi:117:c0023",
+            "subject": "liaoshi:117:p006",
+            "predicate": "name",
+            "value": {
+              "kind": "title",
+              "en": "Emperor Shizu",
+              "zh": "世祖皇帝"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "liaoshi:117:s0029"
+            ]
+          },
+          "reason": "The English title 'Founder Emperor' came only from the bad idiomatic rendering of 世祖皇帝; accepting r0002 restores Emperor Shizu.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0029",
+            "excerpt": "世祖皇帝"
+          }
+        }
+      ]
     },
     {
-      "id": "liaoshi:117:r0002",
-      "unit": {
-        "id": "s0029",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 5
+      "input": {
+        "chapterFingerprint": "sha256:c399ca90178be573597b0ec7f8118db97a840d2f4f4196f3bb53beadcd810ec1",
+        "proposalsFingerprint": "sha256:309bb89b8d8d43a3b5a18810a4bd0cedc1daea5b23e9e65ef2e93ef349ab996f"
       },
-      "field": "idiomatic",
-      "before": "Our Founder Emperor treated all peoples alike with compassion and was deeply moved to pity.",
-      "after": "Our Emperor Shizu treated all peoples alike with compassion and was deeply moved to pity.",
-      "reason": "世祖 is the temple name Shizu; 'Founder Emperor' obscures the specific temple-name referent.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:117:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 世祖 is the temple name Shizu; the literal 'Taizu' wrongly renders 太祖 and misidentifies the emperor.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0029",
-        "excerpt": "我世祖皇帝"
-      }
-    },
-    {
-      "repairId": "liaoshi:117:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "世祖 is the temple name Shizu, not a generic 'Founder'; the proposed 'Emperor Shizu' restores the correct referent.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0029",
-        "excerpt": "我世祖皇帝"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": [
-    {
-      "repairId": "liaoshi:117:r0002",
-      "before": {
-        "id": "liaoshi:117:c0023",
-        "subject": "liaoshi:117:p006",
-        "predicate": "name",
-        "value": {
-          "kind": "title",
-          "en": "Founder Emperor",
-          "zh": "世祖皇帝"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Liaoshi 117 reviewer",
+        "model": "grok-4.5",
+        "agentId": "bc-3291ceea-de9a-49b4-b8ef-472614ca1af6",
+        "runId": "run-01663abb-db82-4b33-b6e3-eeb349bf68ea",
+        "completedAt": "2026-12-08T01:13:06.239Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:117:r0003",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Minister Toqto'a, Bearer of the Grand Preceptor's Insignia with Protocol Equal to the Three Excellencies, Supreme Pillar of State, Recorder of Weighty Affairs of Army and State, Right Chancellor of the Secretariat, Supervisor of the Revision of the National History, and Director of the Classics Lectures, states: I venture to consider that the heavens are nowhere verified save through the armillary sphere and celestial instruments, and human affairs nowhere attested save through written records on bamboo and silk.",
+          "after": "Minister Toqto'a, Grand Master with the Privilege of an Office Equal to the Three Excellencies, Supreme Pillar of State, Recorder of Weighty Affairs of Army and State, Right Chancellor of the Secretariat, Supervisor of the Revision of the National History, and Director of the Classics Lectures, states: I venture to consider that the heavens are nowhere verified save through the armillary sphere and celestial instruments, and human affairs nowhere attested save through written records on bamboo and silk.",
+          "reason": "開府儀同三司 is a court dignity with the privilege of a separate office and ceremonial parity with the Three Excellencies. The title Grand Preceptor (太師) is absent.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "liaoshi:117:s0029"
-        ]
-      },
-      "after": {
-        "id": "liaoshi:117:c0023",
-        "subject": "liaoshi:117:p006",
-        "predicate": "name",
-        "value": {
-          "kind": "title",
-          "en": "Emperor Shizu",
-          "zh": "世祖皇帝"
+        {
+          "id": "liaoshi:117:r0004",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Your subject Toqto'a, Grand Preceptor with protocol equal to the Three Excellencies, Supreme Pillar of State, Recorder of Weighty Affairs of Army and State, Right Chancellor of the Secretariat, Supervisor of the National History, and Director of the Classics Lectures, respectfully observes: Heaven can be verified only through the armillary sphere and its instruments; human affairs can be established only through the written records of history.",
+          "after": "Your subject Toqto'a, Grand Master with the Privilege of an Office Equal to the Three Excellencies, Supreme Pillar of State, Recorder of Weighty Affairs of Army and State, Right Chancellor of the Secretariat, Supervisor of the National History, and Director of the Classics Lectures, respectfully observes: Heaven can be verified only through the armillary sphere and its instruments; human affairs can be established only through the written records of history.",
+          "reason": "開府儀同三司 is a court dignity with the privilege of a separate office and ceremonial parity with the Three Excellencies. The title Grand Preceptor (太師) is absent.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "liaoshi:117:s0029"
-        ]
-      },
-      "reason": "The English title 'Founder Emperor' came only from the bad idiomatic rendering of 世祖皇帝; accepting r0002 restores Emperor Shizu.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0029",
-        "excerpt": "世祖皇帝"
-      }
+        {
+          "id": "liaoshi:117:r0005",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "You lecture on the classics while reciting the plans of the ancients, and in seeking good government you consult widely the records of the past.",
+          "after": "You lecture on the classics while reciting the counsels of your ancestors, and in seeking good government you consult widely the records of the past.",
+          "reason": "祖謨 refers to the imperial ancestors’ counsels. The literal English already preserves the ancestry.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:117:r0006",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Thereupon Your Majesty appointed your subject Toqto'a, as Right Chancellor of the Secretariat, to head the overall chief compilation; the Secretariat Councilor Tiemuer Dashi, the Right Vice Chancellor and now Councilor He Wei, the Censor-in-Chief and now Hanlin Academician Expositor-in-Chief Zhang Qiyan, the Hanlin Academician Ouyang Xuan, the Attending Censor and now Academician Lecturer of the Hall of Gathered Worthies and Concurrent Director of the Imperial Academy Lü Sicheng, and the Hanlin Lecturer Jie Xisi were all ordered to serve as chief compilers.",
+          "after": "Thereupon Your Majesty appointed your subject Toqto'a, as Right Chancellor of the Secretariat, to head the overall chief compilation; the Secretariat Councilor Tiemuer Dashi, the Right Vice Chancellor and now Councilor He Weiyi, the Censor-in-Chief and now Hanlin Academician Expositor-in-Chief Zhang Qiyan, the Hanlin Academician Ouyang Xuan, the Attending Censor and now Academician Lecturer of the Hall of Gathered Worthies and Concurrent Director of the Imperial Academy Lü Sicheng, and the Hanlin Lecturer Jie Xisi were all ordered to serve as chief compilers.",
+          "reason": "賀惟一 gives the complete personal name, Hè Wéiyī. The English translation drops the final syllable 一.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:117:r0007",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Thereupon Your Majesty appointed your subject Toqto'a, Right Chancellor of the Secretariat, as overall chief compiler, and ordered the Secretariat Councilor Tiemuer Dashi, Right Vice Chancellor and now Councilor He Wei, Censor-in-Chief and now Hanlin Expositor-in-Chief Zhang Qiyan, Hanlin Academician Ouyang Xuan, Attending Censor and now Academician Lecturer of the Hall of Gathered Worthies and Concurrent Director of the Imperial Academy Lü Sicheng, and Hanlin Lecturer Jie Xisi to serve as chief compilers.",
+          "after": "Thereupon Your Majesty appointed your subject Toqto'a, Right Chancellor of the Secretariat, as overall chief compiler, and ordered the Secretariat Councilor Tiemuer Dashi, Right Vice Chancellor and now Councilor He Weiyi, Censor-in-Chief and now Hanlin Expositor-in-Chief Zhang Qiyan, Hanlin Academician Ouyang Xuan, Attending Censor and now Academician Lecturer of the Hall of Gathered Worthies and Concurrent Director of the Imperial Academy Lü Sicheng, and Hanlin Lecturer Jie Xisi to serve as chief compilers.",
+          "reason": "賀惟一 gives the complete personal name, Hè Wéiyī. The English translation drops the final syllable 一.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:117:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 開府儀同三司 names a court dignity with office-opening privilege and ceremonial parity with the Three Excellencies; 太師/Grand Preceptor is absent, so the repaired literal correctly removes that office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "開府儀同三司"
+          }
+        },
+        {
+          "repairId": "liaoshi:117:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same witness: 開府儀同三司 is not Grand Preceptor; the repaired idiomatic ‘Grand Master with the Privilege of an Office Equal to the Three Excellencies’ matches the Chinese office string.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "開府儀同三司"
+          }
+        },
+        {
+          "repairId": "liaoshi:117:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "祖謨 is ancestral counsel, not generic ancient plans; the repaired idiomatic aligns with 祖 and with the already ancestry-preserving literal.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0034",
+            "excerpt": "講經兼誦乎祖謨"
+          }
+        },
+        {
+          "repairId": "liaoshi:117:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "賀惟一 is the full personal name Hè Wéiyī; truncating to He Wei drops 一 and is source-false.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0037",
+            "excerpt": "中書右丞今平章政事臣賀惟一"
+          }
+        },
+        {
+          "repairId": "liaoshi:117:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same 賀惟一 witness; restored He Weiyi matches the complete Chinese personal name in both English fields.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0037",
+            "excerpt": "中書右丞今平章政事臣賀惟一"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
   ]
 }
