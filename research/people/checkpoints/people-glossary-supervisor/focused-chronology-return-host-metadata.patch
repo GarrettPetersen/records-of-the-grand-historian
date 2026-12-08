@@ -1,0 +1,68 @@
+diff --git a/scripts/lib/people-date-return-metadata.mjs b/scripts/lib/people-date-return-metadata.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/lib/people-date-return-metadata.mjs
+@@ -0,0 +1,63 @@
++import { createHash } from 'node:crypto';
++import { isDeepStrictEqual } from 'node:util';
++import { dateAuditReferencesCurrent, validateDateAuditReport } from './people-date-audit.mjs';
++import { combinedDatePacket } from './people-combined-curation-review.mjs';
++import { editorialReviews, validateEditorialDecisionDocument } from './people-editorial-decisions.mjs';
++
++const digest = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('hex');
++const assert = (condition, message) => { if (!condition) throw new Error(message); };
++
++// Supply frozen chapter inputs and the coordinator's run read from the provider.
++// This captures an independent correction request or research hold.
++export function prepareDateReturnMetadata({ book, chapter, sourceBytes, extractionBytes,
++  beforeEditorial, editorialBytes, report, run, reviewerAgentId, authorAgentIds, sealedAt }) {
++  assert(run?.status === 'finished' && run.id &&
++    run.agentId === reviewerAgentId && !authorAgentIds.includes(reviewerAgentId),
++  'A finished independent reviewer run is required');
++  assert(report.reviewer?.agentId === reviewerAgentId && report.reviewer.runId === run.id &&
++    report.reviewer.independentOfExtractor === true &&
++    report.reviewer.independentOfRepairAuthor === true &&
++    (report.reviewer.actualAgentId === undefined || report.reviewer.actualAgentId === reviewerAgentId),
++  'The submitted review must identify the actual independent reviewer');
++  assert(['needs-revision', 'research-blocked'].includes(report.status) && report.findings?.length > 0,
++    'An independent correction or research hold is required');
++  assert(typeof sealedAt === 'string' && Number.isFinite(Date.parse(sealedAt)), 'A host seal timestamp is required');
++
++  const packet = combinedDatePacket(book, chapter, JSON.parse(sourceBytes), JSON.parse(extractionBytes));
++  const header = { schemaVersion: 1, auditVersion: 1, book: packet.book, chapter: packet.chapter,
++    sourceHash: packet.sourceHash, extractionHash: packet.extractionHash };
++  for (const [field, value] of Object.entries(header)) {
++    assert(!Object.hasOwn(report, field) || isDeepStrictEqual(report[field], value),
++      'Submitted date report disagrees with the current packet: ' + field);
++  }
++  const review = { ...report, ...header };
++  validateDateAuditReport(review, packet);
++  assert(dateAuditReferencesCurrent(review), 'Referenced chapter text changed');
++
++  const editorial = JSON.parse(editorialBytes);
++  const prior = editorialReviews(beforeEditorial);
++  const current = editorialReviews(editorial);
++  assert(isDeepStrictEqual(current.slice(0, prior.length), prior), 'Prior editorial decisions changed');
++  const incoming = current.slice(prior.length);
++  assert(incoming.every(component => component.reviewer?.agentId === reviewerAgentId),
++    'Incoming editorial components must belong to this reviewer');
++  for (const component of incoming) validateEditorialDecisionDocument(component);
++  const editorialDecisionHashes = incoming.map(component => digest(JSON.stringify(component)));
++  assert(new Set(editorialDecisionHashes).size === editorialDecisionHashes.length, 'Duplicate incoming editorial components');
++  const sourceByteHash = digest(sourceBytes);
++  const extractionByteHash = digest(extractionBytes);
++  const context = review.reviewContext;
++  assert(context?.approvalGranted === false && context.sourceByteHash === sourceByteHash &&
++    context.candidateByteHash === extractionByteHash &&
++    isDeepStrictEqual(context.editorialDecisionHashes, editorialDecisionHashes) &&
++    isDeepStrictEqual(context.nativeIncomingReviewIndices, incoming.map((_, index) => prior.length + index)),
++  'Submitted review context must attest the exact current bytes and editorial components');
++
++  const { auditVersion: _auditVersion, ...sealHeader } = header;
++  const dateReportByteHash = digest(JSON.stringify(review, null, 2) + '\n');
++  const reviewer = { ...review.reviewer, excludedAuthorAgentIds: [...authorAgentIds] };
++  const seal = { ...sealHeader, sourceByteHash, extractionByteHash, editorialByteHash: digest(editorialBytes),
++    editorialDecisionHashes, reviewer, status: review.status,
++    reviewKind: 'independent-chapter-review-not-publication-approval', sealedAt, dateReportByteHash };
++  return { report: review, seal, approvalGranted: false };
++}
