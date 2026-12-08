@@ -157,6 +157,38 @@ test('owner finish freezes candidate mutations while permitting bounded reads an
  assert.deepEqual(JSON.parse(chapterOperation(root,job.id,'owner','read',{artifact:'draft:extraction'}).text).claims,[]);
 });
 
+test('empty reviewer finish leaves the same revision open for native reports',t=>{
+ const {root,job,dir}=fixture(t);
+ const jobFile=path.join(dir,'job.json');
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer',reviewFindingStart:0});
+ fs.writeFileSync(jobFile,JSON.stringify(job));
+ const finish=()=>chapterOperation(root,job.id,'reviewer','finish',{revision:0});
+ assert.throws(finish,/Review remains open.*identity-review.*review-validation/);
+ assert.equal(JSON.parse(fs.readFileSync(jobFile)).status,'reviewing');
+ assert.equal(JSON.parse(fs.readFileSync(jobFile)).revision,0);
+ assert.equal(fs.existsSync(path.join(dir,'operations.jsonl')),false);
+ for(const report of ['identity-review','date-report','input-seal']){
+  fs.writeFileSync(path.join(dir,report+'.json'),JSON.stringify({reviewer:{agentId:'reviewer'}}));
+ }
+ fs.writeFileSync(path.join(dir,'review-validation.json'),'{"checked":true}');
+ const result=finish();
+ assert.equal(result.status,'review-returned');
+ assert.equal(result.approvalGranted,false);
+});
+
+test('a current blocking review finding can return without completed native reports',t=>{
+ const {root,job,dir}=fixture(t);
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer',reviewFindingStart:1,
+  findings:[{role:'reviewer',disposition:'research-hold',text:'Prior generation'}]});
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ assert.throws(()=>chapterOperation(root,job.id,'reviewer','finish',{revision:0}),/Review remains open/);
+ const finding=chapterOperation(root,job.id,'reviewer','finding',{
+  revision:0,disposition:'repair-required',text:'Exact source contradiction for s0001'});
+ const result=chapterOperation(root,job.id,'reviewer','finish',{revision:finding.revision});
+ assert.equal(result.status,'review-returned');
+ assert.equal(result.approvalGranted,false);
+});
+
 test('native contract pins cover actual publisher and approval dependencies',t=>{
  const {root,job,dir}=fixture(t),native=nativeFixture(root);
  fs.mkdirSync(path.join(native,'data/people/schema'),{recursive:true});

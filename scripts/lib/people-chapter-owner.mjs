@@ -299,6 +299,17 @@ console.log(JSON.stringify(report));`;
   if(role==='owner'){
    const validation=read(path.join(dir,'native-validation.json'));
    need(validation.passed&&validation.sourceSha256===digest(fs.readFileSync(path.join(dir,'source.json')))&&validation.extractionSha256===digest(fs.readFileSync(path.join(dir,'extraction.json'))),'Current candidate must pass native extraction validation');
+  }else{
+   need(!job.authors.includes(job.reviewAgentId),'Reviewer must be independent of every chapter author');
+   const hasBlockingFinding=job.findings.slice(job.reviewFindingStart??0).some(finding=>
+    finding.role==='reviewer'&&['repair-required','research-hold'].includes(finding.disposition));
+   if(!hasBlockingFinding){
+    const missingReports=['identity-review','date-report','input-seal'].filter(name=>
+     read(path.join(dir,name+'.json')).reviewer?.agentId!==job.reviewAgentId);
+    const validation=read(path.join(dir,'review-validation.json'));
+    if(!validation||Array.isArray(validation)||typeof validation!=='object'||!Object.keys(validation).length)missingReports.push('review-validation');
+    need(!missingReports.length,'Review remains open. Record native reports or a blocking review finding before finishing. Missing or missing reviewer attribution: '+missingReports.join(', '));
+   }
   }
   job.status=role==='owner'?'ready-for-review':'review-returned';
  }else throw Error('Unknown chapter operation');
