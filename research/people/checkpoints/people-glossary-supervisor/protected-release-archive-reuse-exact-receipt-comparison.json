@@ -1,0 +1,52 @@
+{
+  "observedAt": "2026-12-08T00:55:30.481771+00:00",
+  "kind": "protected-release-archive-reuse-evidence",
+  "verifiedMasterProtection": {
+    "requiredJob": "master-build",
+    "strict": true,
+    "source": "GitHub classic branch protection required_status_checks"
+  },
+  "equalTreeProductionPair": {
+    "pr": 5829,
+    "tree": "9517b6212bf1af83ed674b8fb19c0c19749ab1d5",
+    "prRun": 47907028671,
+    "masterRun": 47915693769,
+    "authenticatedContributionArtifacts": {
+      "pr": 16103265340,
+      "master": 16105838747
+    },
+    "scopes": [
+      "jiuwudaishi/143",
+      "shiji/050"
+    ],
+    "onlyDifferingJsonPathsInBothReceipts": [
+      "/checkedAt",
+      "/identity",
+      "/websiteContribution/projection"
+    ],
+    "matchingSealedProfilePages": 99,
+    "privateEbookContributionsEqual": true,
+    "protectedCiTotalSeconds": 5544
+  },
+  "priorHostedRehearsal": {
+    "run": 47834980041,
+    "artifact": 16066511266,
+    "scope": "liangshu/008",
+    "archiveBytes": 1505027365,
+    "downloadSeconds": 16.126,
+    "archiveVerificationSeconds": 15.299,
+    "profileReplaySeconds": 12.352,
+    "exactProfileSealsChecked": 26,
+    "liveQualifiedChaptersRetained": 164,
+    "deploymentAuthorized": false,
+    "archiveOrigin": "historic protected master push; successful pull request archived chapter receipts only"
+  },
+  "technicalFinding": "The scoped projection includes the catalog and site index. Both inherit the catalog generation timestamp. The accepted identity seal likewise binds exact catalog and site index bytes. Comparing the generation-sensitive seals between independent builds is not a test of equal tracked input trees. This does not authorize accepting an archive solely because scoped contributions match.",
+  "nextHostedProof": "Capture a verified archive on a protected PR run, bind its immutable provenance, checked-out tree, source base and workflow/run attempt, and have the existing protected master workflow independently attest the exact merged tree and current master-only live-baseline continuity. Verify PR archive internal generation seals and all affected public plus private-KDP contribution receipts without rewriting them. Test the separate attestation path on a non-production rehearsal before considering activation.",
+  "currentLiaoshi101": {
+    "pr": 5831,
+    "prBuildRun": 47952461122,
+    "testMerge": "b035afcf1b4ef2fee7638c37910f2cc2ffb976a9",
+    "publishingThroughExistingMasterWorkflow": true
+  }
+}
