@@ -310,6 +310,15 @@ test('chapter reads return metadata or batched exact before values at one revisi
  assert.throws(()=>readBatch({pointers:['/claims/0','/claims/99']}),/Unknown pointer/);
  assert.throws(()=>readBatch({pointers:['/claims/__proto__']}),/Unsafe JSON pointer/);
  assert.throws(()=>readBatch({pointers:['/claims']}),/Batch exceeds 16,000 bytes/);
+ const journal=fs.readFileSync(path.join(ownerDirectory(root,job.id),'access.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ const [batchRead]=journal.filter(event=>event.readOutcome==='returned'&&event.pointers);
+ assert.deepEqual(batchRead.pointers,pointers);
+ assert.equal(batchRead.revision,1);
+ assert.equal(batchRead.offset,0);
+ assert(batchRead.responseBytes>batchRead.textBytes);
+ assert.match(batchRead.pageHash,/^sha256:[a-f0-9]{64}$/u);
+ assert.equal(journal.at(-1).readOutcome,'rejected');
+ assert(!Object.hasOwn(journal.at(-1),'responseBytes'));
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims,records);
  assert.equal(chapterOperation(root,job.id,'owner','manifest').revision,1);
  const exactBefore=JSON.parse(batch.text)[0].value;

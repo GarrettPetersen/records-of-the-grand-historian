@@ -159,6 +159,21 @@ A clean preflight counts as a display check on the planned identity coverage.
 The compiler and protected release checks still verify canonical membership,
 retired IDs, source, date and identity authority, and the actual rendered output.
 
+### Measure chapter evidence delivery
+
+At the next verified idle service boundary, adopt the tested chapter MCP
+runtime with read metrics. Preserve the existing journal and active job
+files. Run `node scripts/audit-people-chapter-access.mjs ACCESS.jsonl RUN-WINDOWS.json`
+against the chapter journal and nonoverlapping provider run windows. Each
+window gives `runId`, `agentId`, `role`, `startedAt`, and `endedAt`.
+
+Compare exact repeat attempts and repeated returned text per run for ordinary
+pages and batched pointers. The journal records response byte counts and page
+hashes, with no copy of returned text. Older journal entries can count toward
+read attempts without measured response size. Pair the report with exact
+provider usage because host response bytes do not measure model input,
+cached context, or account allowance.
+
 ### Check hosted preflight changes
 
 Use Node 22.13 or later in the Node 22 release line, or Node 24 or later. Install

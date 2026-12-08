@@ -105,19 +105,7 @@ function pointer(document,p){
  need(!keys.some(k=>['__proto__','prototype','constructor'].includes(k)),'Unsafe JSON pointer');
  let value=document;for(const key of keys){need(value!==null&&typeof value==='object'&&Object.hasOwn(value,key),'Unknown pointer '+p);value=value[key];}return{keys,value};
 }
-export function chapterOperation(root,id,role,operation,args={}){
- const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
- const access=path.join(dir,'access.jsonl');
- need(!fs.existsSync(access)||fs.statSync(access).size<8*1024*1024,'Chapter access journal reached its bound; host reconciliation required');
- const recordedPointers=operation==='read'&&Array.isArray(args.pointers)&&args.pointers.length<=16&&
-  args.pointers.every(p=>typeof p==='string'&&p.length<=256)?args.pointers:undefined;
- const accessEvent={at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,
-  operation,artifact:args.artifact,pointer:args.pointer,pointers:recordedPointers,
-  ...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})};
- fs.appendFileSync(access,JSON.stringify(accessEvent)+'\n',{mode:0o600});
- if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
-  instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. Use chapter_read pointers for multiple exact values from the same draft revision. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
- if(operation==='read'){
+function readChapterArtifact(root,dir,job,args){
   let value,fileInfo,editorialComponentHashes;
   if(args.artifact==='repair-log'){
    value=job.repairs;const bytes=Buffer.from(JSON.stringify(value));fileInfo={file:null,bytes:bytes.length,sha256:digest(bytes),computedView:true};
@@ -163,6 +151,32 @@ export function chapterOperation(root,id,role,operation,args={}){
   const text=typeof value==='string'?value:JSON.stringify(value,null,2),offset=args.offset??0;
   need(Number.isSafeInteger(offset)&&offset>=0&&offset<=text.length,'Invalid artifact offset');
   return{...metadata,...(editorialComponentHashes===undefined?{}:{editorialComponentHashes}),documentHash:digest(JSON.stringify(value)),text:text.slice(offset,offset+16000),offset,nextOffset:offset+16000<text.length?offset+16000:null,totalCharacters:text.length};
+}
+export function chapterOperation(root,id,role,operation,args={}){
+ const dir=ownerDirectory(root,id),file=path.join(dir,'job.json'),job=read(file);
+ const access=path.join(dir,'access.jsonl');
+ need(!fs.existsSync(access)||fs.statSync(access).size<8*1024*1024,'Chapter access journal reached its bound; host reconciliation required');
+ const recordedPointers=operation==='read'&&Array.isArray(args.pointers)&&args.pointers.length<=16&&
+  args.pointers.every(p=>typeof p==='string'&&p.length<=256)?args.pointers:undefined;
+ const accessEvent={at:new Date().toISOString(),role,agentId:role==='owner'?job.ownerAgentId:job.reviewAgentId,
+  operation,revision:job.revision,artifact:args.artifact,pointer:args.pointer,pointers:recordedPointers,
+  ...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})};
+ if(operation==='read'&&Number.isSafeInteger(args.offset??0)&&(args.offset??0)>=0)accessEvent.offset=args.offset??0;
+ const recordAccess=()=>fs.appendFileSync(access,JSON.stringify(accessEvent)+'\n',{mode:0o600});
+ if(operation!=='read')recordAccess();
+ if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
+  instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. Use chapter_read pointers for multiple exact values from the same draft revision. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
+ if(operation==='read'){
+  try{
+   const result=readChapterArtifact(root,dir,job,args);
+   const page=typeof result.text==='string'
+    ? {textBytes:Buffer.byteLength(result.text),pageHash:digest(result.text)} : {};
+   Object.assign(accessEvent,{readOutcome:'returned',responseBytes:Buffer.byteLength(JSON.stringify(result)),...page});
+   return result;
+  }catch(error){
+   accessEvent.readOutcome='rejected';
+   throw error;
+  }finally{recordAccess();}
  }
  if(operation==='validate'){
   const guard=spawnSync(process.execPath,['scripts/check-local-disk.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,PEOPLE_REPO_ROOT:root}});
