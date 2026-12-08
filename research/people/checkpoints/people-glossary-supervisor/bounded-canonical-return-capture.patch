@@ -1,0 +1,168 @@
+diff --git a/scripts/prepare-people-bounded-canonical-return.mjs b/scripts/prepare-people-bounded-canonical-return.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/prepare-people-bounded-canonical-return.mjs
+@@ -0,0 +1,88 @@
++import assert from 'node:assert/strict';
++import { sha256 } from './lib/people-content.mjs';
++import { assertDossierPrimaryWitness } from './lib/people-identity-dossiers.mjs';
++import { localNameKeys } from './lib/people-resolution.mjs';
++import { expandIdentityWitnessChoices } from './prepare-people-identity-witness-choices.mjs';
++
++const approveFields = [
++  'ambiguityReviewed', 'caseId', 'membershipReviewed', 'reason',
++  'retainCanonicalAssignment', 'sourceWitnesses', 'unresolvedIdentity', 'verdict',
++];
++const holdFields = ['caseId', 'reason', 'verdict'];
++
++// The coordinator owns capture. The run must be read from the provider and the
++// byte digests must come from the recorded dispatch and exact terminal return.
++export function prepareBoundedCanonicalReturn({ packetBytes, deckBytes, payloadBytes,
++  rawReturn, dispatch, run }) {
++  const pins = {
++    packetSha256: sha256(packetBytes),
++    deckSha256: sha256(deckBytes),
++    payloadSha256: sha256(payloadBytes),
++    returnSha256: sha256(rawReturn),
++  };
++  for (const [name, digest] of Object.entries(pins)) {
++    assert.equal(dispatch[name], digest, 'Captured canonical review pin differs: ' + name);
++  }
++  assert(run?.status === 'finished' && run.id === dispatch.runId && run.agentId === dispatch.agentId &&
++    typeof run.id === 'string' && run.id.length && typeof run.agentId === 'string' && run.agentId.length,
++  'The exact completed review run is required');
++  const packet = JSON.parse(packetBytes);
++  assert(packet.authorAgentIds?.length && !packet.authorAgentIds.includes(run.agentId),
++    'Reviewer must be independent of the recorded chapter authors');
++
++  const deck = JSON.parse(deckBytes);
++  const payload = JSON.parse(payloadBytes);
++  const text = rawReturn.toString('utf8').trim();
++  const fence = /^\x60{3}json\s*([\s\S]*?)\s*\x60{3}$/u.exec(text);
++  const { routeSeal, ...reply } = JSON.parse(fence ? fence[1] : text);
++  assert(/^sha256:[a-f0-9]{64}$/u.test(payload.routeSeal) && routeSeal === payload.routeSeal,
++    'Reviewer did not bind the exact case route');
++  assert.deepEqual(payload.scope, packet.scope);
++  assert.equal(payload.planFingerprint, packet.plan.fingerprint);
++  assert.equal(payload.choiceDeckSha256, deck.choiceDeckSha256);
++  assert.deepEqual(Object.keys(reply).sort(), ['choiceDeckSha256', 'planFingerprint', 'reviews', 'schemaVersion']);
++  assert.equal(reply.schemaVersion, 1);
++
++  assert(Array.isArray(reply.reviews) && reply.reviews.every(row => !Object.hasOwn(row, 'sourceWitnesses')),
++    'Return sealed witness choice IDs instead of native witness rows');
++  const expanded = expandIdentityWitnessChoices(packetBytes, deck, reply);
++  const cases = new Map(packet.plan.cases.map(item => [item.id, item]));
++  const people = new Map(packet.people.map(person => [person.localId, person]));
++  const units = new Map(packet.units.map(unit => [unit.book + ':' + unit.chapter + ':' + unit.id, unit.zh]));
++  const cache = new Map();
++  const reviews = expanded.reviews.map(row => {
++    assert(typeof row.reason === 'string' && row.reason.trim().length >= 10,
++      'Independent source reasoning is required');
++    if (row.verdict === 'hold') {
++      assert.deepEqual(Object.keys(row).sort(), holdFields, 'A hold must contain only its case and reason');
++      return row;
++    }
++    assert.deepEqual(Object.keys(row).sort(), approveFields, 'Unexpected decision fields');
++    assert(row.verdict === 'approve' && row.retainCanonicalAssignment === true &&
++      row.membershipReviewed === true && row.ambiguityReviewed === true &&
++      typeof row.unresolvedIdentity === 'boolean', 'A complete independent judgment is required');
++    const item = cases.get(row.caseId);
++    assert(row.unresolvedIdentity || !(item.proposal.unresolvedIdentity || item.retrieval.overflow ||
++      item.retrieval.missingBlockingName), 'The independent review must preserve unresolved identity');
++    const witnesses = new Set();
++    for (const witness of row.sourceWitnesses) {
++      assertDossierPrimaryWitness(witness, people.get(witness.localId), units, localNameKeys, cache);
++      witnesses.add(witness.localId);
++    }
++    assert([...item.localPeople, item.canonicalMembership.anchorLocalId].every(member => witnesses.has(member)),
++      'Native witnesses must cover the source people and accepted anchor');
++    return {
++      caseId: row.caseId, verdict: row.verdict, canonicalPersonId: item.canonicalPersonId,
++      membershipReviewed: row.membershipReviewed, membershipFingerprint: item.canonicalMembership.fingerprint,
++      ambiguityReviewed: row.ambiguityReviewed, unresolvedIdentity: row.unresolvedIdentity,
++      reason: row.reason, sourceWitnesses: row.sourceWitnesses,
++    };
++  });
++  assert(typeof dispatch.reviewerName === 'string' && dispatch.reviewerName.trim().length,
++    'Host reviewer label is required');
++  return {
++    report: { schemaVersion: 1, planFingerprint: expanded.planFingerprint,
++      reviewer: { name: dispatch.reviewerName, agentId: run.agentId }, reviews },
++    provenance: { ...pins, agentId: run.agentId, runId: run.id, routeSeal, chapterApproved: false },
++  };
++}
+diff --git a/scripts/test-people-bounded-canonical-return.mjs b/scripts/test-people-bounded-canonical-return.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-bounded-canonical-return.mjs
+@@ -0,0 +1,70 @@
++import fs from 'node:fs';
++import assert from 'node:assert/strict';
++import { sha256 } from './lib/people-content.mjs';
++import { prepareBoundedCanonicalReturn } from './prepare-people-bounded-canonical-return.mjs';
++
++const path = process.argv[2];
++const raw = name => fs.readFileSync(path + '/' + name);
++const read = name => JSON.parse(raw(name));
++function fixture(part) {
++  const recorded = 'canonical-bounded-part-' + part;
++  const offered = 'bounded-canonical-part-' + part;
++  const trace = read(recorded + '-validation.json');
++  const expected = read(recorded + '-native-report.json');
++  const input = {
++    packetBytes: raw(offered + '-packet.json'), deckBytes: raw(offered + '-deck.json'),
++    payloadBytes: raw(offered + '-payload.json'), rawReturn: raw(recorded + '-raw.txt'),
++    run: { id: trace.run, agentId: trace.reviewer, status: 'finished' },
++  };
++  input.dispatch = {
++    packetSha256: sha256(input.packetBytes), deckSha256: sha256(input.deckBytes),
++    payloadSha256: sha256(input.payloadBytes), returnSha256: trace.rawSha256,
++    runId: trace.run, agentId: trace.reviewer, reviewerName: expected.reviewer.name,
++  };
++  return { input, expected };
++}
++const parts = [];
++for (const part of [1, 2, 3, 4]) {
++  if (!fs.existsSync(path + '/canonical-bounded-part-' + part + '-validation.json')) break;
++  const { input, expected } = fixture(part);
++  const result = prepareBoundedCanonicalReturn(input);
++  assert.deepEqual(result.report, expected);
++  assert.equal(result.provenance.chapterApproved, false);
++  parts.push({ part, cases: result.report.reviews.length, reportSha256: sha256(JSON.stringify(result.report)) });
++}
++assert(parts.length >= 2);
++const fresh = () => fixture(1).input;
++const editReply = (a, callback) => {
++  const body = a.rawReturn.toString().trim().replace(/^\x60{3}json\s*/u, '').replace(/\s*\x60{3}$/u, '');
++  const response = JSON.parse(body);
++  callback(response);
++  a.rawReturn = Buffer.from(JSON.stringify(response));
++  a.dispatch.returnSha256 = sha256(a.rawReturn);
++};
++const rejects = [
++  [a => a.run.status = 'running', /completed review run/],
++  [a => a.run.id = 'other-run', /completed review run/],
++  [a => a.rawReturn = Buffer.concat([a.rawReturn, Buffer.from('\n')]), /pin differs/],
++  [a => editReply(a, r => r.routeSeal = 'stale'), /exact case route/],
++  [a => editReply(a, r => r.reviews.pop()), /Incomplete identity review cases/],
++  [a => editReply(a, r => r.reviews[0].sourceWitnesses = []), /witness choice IDs/],
++  [a => editReply(a, r => r.reviews[0].witnessChoiceIds = r.reviews[1].witnessChoiceIds), /another case/],
++  [a => editReply(a, r => r.reviews[0].witnessChoiceIds.pop()), /accepted anchor/],
++  [a => editReply(a, r => r.reviews[1].unresolvedIdentity = false), /preserve unresolved identity/],
++  [a => { const packet = JSON.parse(a.packetBytes); packet.authorAgentIds.push(a.run.agentId);
++    a.packetBytes = Buffer.from(JSON.stringify(packet)); a.dispatch.packetSha256 = sha256(a.packetBytes); }, /independent/],
++];
++for (const [change, error] of rejects) {
++  const args = fresh();
++  change(args);
++  assert.throws(() => prepareBoundedCanonicalReturn(args), error);
++}
++const retained = fresh();
++editReply(retained, reply => {
++  const caseId = reply.reviews[0].caseId;
++  reply.reviews[0] = { caseId, verdict: 'hold', reason: 'The current source conflicts with the existing assignment.' };
++});
++const returnedHold = prepareBoundedCanonicalReturn(retained);
++assert.equal(returnedHold.report.reviews[0].verdict, 'hold');
++assert.equal(returnedHold.provenance.chapterApproved, false);
++console.log(JSON.stringify({ parts, negativeCases: rejects.length, preservesHold: true }));
