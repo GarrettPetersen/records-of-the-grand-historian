@@ -70,7 +70,10 @@ For compact identity review, prepare a sealed witness deck with
 `node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
 Offer exact witness locations and quotes for each local person and canonical
 anchor alongside the source context. The reviewer can select witness IDs bound
-to the deck or supply exact native witnesses. Use the same helper with
+to the deck or supply exact native witnesses. To approve the exact assignment
+from the sealed plan, return `retainCanonicalAssignment: true` with
+`membershipReviewed: true` and omit the native canonical ID and membership
+fingerprint. The helper binds those fields from that reviewed case. Use the same helper with
 `--deck` and `--review` to expand the captured selections. Preserve the raw
 reviewer output and run the existing native case and publication validators.
 

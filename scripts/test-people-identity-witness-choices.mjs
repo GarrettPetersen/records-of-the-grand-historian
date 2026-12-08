@@ -6,7 +6,8 @@ import { peopleDigest } from './lib/people-identity-seal.mjs';
 const people = ['fixture:001:p001', 'fixture:001:p002'];
 const scope = { book: 'fixture', chapter: '001' };
 const plan = { scope, cases: people.map((id, i) => ({ id: `case-${i}`, localPeople: [id],
-  canonicalMembership: { anchorLocalId: id } })) };
+  canonicalPersonId: `person-${i}`,
+  canonicalMembership: { anchorLocalId: id, fingerprint: peopleDigest({ id }) } })) };
 const packet = Buffer.from(JSON.stringify({ kind: 'source-chapter-dossier-review-packet', scope,
   plan: { ...plan, fingerprint: peopleDigest(plan) }, people: people.map(localId => ({ localId })),
   units: [{ ...scope, id: 's0001', zh: '程顥雲' }, { ...scope, id: 's0002', zh: '文宗即位' }] }));
@@ -34,4 +35,31 @@ test('typos, substituted cases, duplicate response rows and edited decks fail cl
   assert.throws(() => expandIdentityWitnessChoices(packet, deck, { ...response, reviews: [...response.reviews, response.reviews[0]] }), /Duplicate identity/u);
   const forgedDeck = { ...deck, choiceDeckSha256: 'forged' };
   assert.throws(() => expandIdentityWitnessChoices(packet, forgedDeck, response), /differs from the sealed/u);
+});
+
+test('binds an explicitly retained canonical assignment to the exact reviewed case', () => {
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const response = { choiceDeckSha256: deck.choiceDeckSha256, planFingerprint: deck.planFingerprint,
+    reviews: deck.choices.map(choice => ({
+      caseId: choice.caseId, verdict: 'approve', membershipReviewed: true,
+      retainCanonicalAssignment: true, reason: 'The original assignment is supported.',
+      witnessChoiceIds: [choice.id],
+    })) };
+  const report = expandIdentityWitnessChoices(packet, deck, response);
+  for (const [i, row] of report.reviews.entries()) {
+    assert.equal(row.canonicalPersonId, plan.cases[i].canonicalPersonId);
+    assert.equal(row.membershipFingerprint, plan.cases[i].canonicalMembership.fingerprint);
+    assert.equal(row.reason, response.reviews[i].reason);
+    assert.deepEqual(row.sourceWitnesses, [deck.choices[i].witness]);
+    assert(!Object.hasOwn(row, 'retainCanonicalAssignment'));
+    assert(!Object.hasOwn(response.reviews[i], 'canonicalPersonId'));
+  }
+  for (const fields of [
+    { verdict: 'hold' }, { membershipReviewed: false }, { retainCanonicalAssignment: false },
+  ]) {
+    const invalid = { ...response, reviews: [{ ...response.reviews[0], ...fields }, response.reviews[1]] };
+    assert.throws(() => expandIdentityWitnessChoices(packet, deck, invalid), /Explicit approval and membership review/u);
+  }
+  const mixed = { ...response, reviews: [{ ...response.reviews[0], canonicalPersonId: 'different' }, response.reviews[1]] };
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck, mixed), /either the sealed canonical assignment/u);
 });

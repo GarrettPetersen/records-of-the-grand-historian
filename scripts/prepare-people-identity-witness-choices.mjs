@@ -60,7 +60,18 @@ export function expandIdentityWitnessChoices(packetBytes, deck, response) {
   const inventory = sourceInventory(packetBytes);
   assert.deepEqual(new Set(report.reviews.map(row => row.caseId)), new Set(inventory.cases.keys()), 'Incomplete identity review cases');
   assert.equal(report.reviews.length, inventory.cases.size, 'Duplicate identity review case');
-  report.reviews = report.reviews.map(({ witnessChoiceIds, ...row }) => {
+  report.reviews = report.reviews.map(({ witnessChoiceIds, retainCanonicalAssignment, ...row }) => {
+    if (retainCanonicalAssignment !== undefined) {
+      const assignment = inventory.cases.get(row.caseId);
+      assert(retainCanonicalAssignment === true && row.verdict === 'approve' && row.membershipReviewed === true,
+        'Explicit approval and membership review are required to retain the sealed canonical assignment');
+      assert(!Object.hasOwn(row, 'canonicalPersonId') && !Object.hasOwn(row, 'membershipFingerprint'),
+        'Use either the sealed canonical assignment or explicit native assignment fields');
+      assert(typeof assignment.canonicalPersonId === 'string' &&
+        typeof assignment.canonicalMembership.fingerprint === 'string', 'Missing sealed canonical assignment');
+      row.canonicalPersonId = assignment.canonicalPersonId;
+      row.membershipFingerprint = assignment.canonicalMembership.fingerprint;
+    }
     if (witnessChoiceIds === undefined) return row;
     assert(Array.isArray(witnessChoiceIds) && witnessChoiceIds.length &&
       new Set(witnessChoiceIds).size === witnessChoiceIds.length, 'Expected distinct witness choices');
