@@ -1,0 +1,57 @@
+diff --git a/scripts/validate-people-extraction.mjs b/scripts/validate-people-extraction.mjs
+index 501af04b2cff5..19eb244ac8c5d 100644
+--- a/scripts/validate-people-extraction.mjs
++++ b/scripts/validate-people-extraction.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ 
++import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { isDeepStrictEqual } from 'node:util';
+@@ -732,15 +733,18 @@ function validatePeopleExtractionImpl(extraction, packet, options = {}, ownsInpu
+     if (disposition.reason === 'other' && !disposition.note) {
+       errors.push(`${candidateId} uses disposition reason "other" without a note`);
+     }
+-    if (
+-      disposition.reason === 'not-a-name' &&
+-      linkedSurfaceKeys.has(`${candidate.language}\0${candidate.exact}`)
+-    ) {
++    const knownAlias = disposition.reason === 'not-a-name' &&
++      linkedSurfaceKeys.has(`${candidate.language}\0${candidate.exact}`);
++    const unexplainedRepeat = disposition.disposition === 'not-person' && disposition.reason === 'other' &&
++      /^scanner leftover\.?$/iu.test(disposition.note?.trim() ?? '') &&
++      intervals.get(`${candidate.unit}:${candidate.language}`)?.some(span => span.exact === candidate.exact);
++    if (knownAlias || unexplainedRepeat) {
+       aliasDispositionConflicts.push({
+         candidate: candidateId,
+         language: candidate.language,
+         exact: candidate.exact,
+         unit: candidate.unit,
++        reason: unexplainedRepeat ? 'scanner leftover' : 'not-a-name',
+       });
+     }
+   }
+@@ -748,7 +752,7 @@ function validatePeopleExtractionImpl(extraction, packet, options = {}, ownsInpu
+     for (const conflict of aliasDispositionConflicts) {
+       errors.push(
+         `${conflict.candidate} disposes linked ${conflict.language} alias ` +
+-        `${JSON.stringify(conflict.exact)} as not-a-name in ${conflict.unit}; link the callback or use an explicit contextual disposition`,
++        `${JSON.stringify(conflict.exact)} as ${conflict.reason} in ${conflict.unit}; link the callback or use an explicit contextual disposition`,
+       );
+     }
+   }
+@@ -1669,6 +1673,13 @@ function selfTest() {
+       throw error;
+     }
+   }
++  const contextualDisposition = contradictoryDisposition.candidateDispositions[0];
++  contextualDisposition.reason = 'other';
++  contextualDisposition.note = 'scanner leftover';
++  assert.throws(() => validatePeopleExtraction(contradictoryDisposition, packet, { strictAliasDispositions: true }),
++    /disposes linked en alias "Alice" as scanner leftover in s0001/u);
++  contextualDisposition.note = 'Context-specific exclusion established by source review';
++  assert.equal(validatePeopleExtraction(contradictoryDisposition, packet, { strictAliasDispositions: true }).stats.aliasDispositionConflicts, 0);
+   console.log('validate-people-extraction self-test: ok');
+ }
+ 
