@@ -1,0 +1,101 @@
+diff --git a/scripts/check-new-people-date-approvals.mjs b/scripts/check-new-people-date-approvals.mjs
+--- a/scripts/check-new-people-date-approvals.mjs
++++ b/scripts/check-new-people-date-approvals.mjs
+@@ -2,7 +2,8 @@
+ import path from 'node:path';
+ import { parseArgs } from 'node:util';
+ import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+-import { assertPeopleReleaseChronology } from './lib/people-release-chronology.mjs';
++import { assertPeopleReleaseChronology, assertPinnedPeopleReleaseChronology } from './lib/people-release-chronology.mjs';
++import { pinnedIdentityChapterContext } from './lib/people-pinned-identity-source.mjs';
+ 
+ function chapterDateApprovalTargets(changedReports, installedIdentityReviews) {
+   const targets = new Map();
+@@ -20,17 +21,19 @@
+   return [...targets.values()];
+ }
+ 
+-function checkChapterDateApprovals(targets) {
++function checkChapterDateApprovals(targets, pinned) {
+   const errors = [];
+   let checked = 0;
+   for (const { book, chapter, requireApproval } of targets) {
+     try {
+-      const report = readJson(path.join(REPO_ROOT, 'data', 'people', 'date-audits', book, chapter + '.json'));
++      const reportFile = `data/people/date-audits/${book}/${chapter}.json`;
++      const report = pinned ? pinned.snapshot.json(reportFile) : readJson(path.join(REPO_ROOT, reportFile));
+       if (report.status !== 'audited') {
+         if (requireApproval) throw new Error('A new identity review requires a current independent date approval');
+         continue;
+       }
+-      assertPeopleReleaseChronology(book, chapter, report);
++      if (pinned) assertPinnedPeopleReleaseChronology(pinned, book, chapter, report);
++      else assertPeopleReleaseChronology(book, chapter, report);
+       checked++;
+     } catch (error) {
+       errors.push(book + '/' + chapter + ': ' + error.message);
+@@ -41,9 +44,10 @@
+ }
+ 
+ function main() {
+-  const { values: { base, chapter: scopes } } = parseArgs({ options: {
+-    base: { type: 'string' }, chapter: { type: 'string', multiple: true },
++  const { values: { base, chapter: scopes, revision } } = parseArgs({ options: {
++    base: { type: 'string' }, chapter: { type: 'string', multiple: true }, revision: { type: 'string' },
+   } });
++  if (revision && (!scopes || !/^[a-f0-9]{40}$/u.test(revision))) throw new Error('Explicit --chapter and an exact --revision commit are required together');
+   if (base && scopes) throw new Error('Supply either --base or one or more --chapter scopes');
+   if (scopes) {
+     const targets = [...new Set(scopes)].map(scope => {
+@@ -53,7 +57,7 @@
+       const [book, chapter] = scope.split('/');
+       return { book, chapter, requireApproval: true };
+     });
+-    console.log('Validated ' + checkChapterDateApprovals(targets) + ' release chronology approvals.');
++    console.log('Validated ' + checkChapterDateApprovals(targets, revision && pinnedIdentityChapterContext(REPO_ROOT, revision)) + ' release chronology approvals.');
+     return;
+   }
+   if (!/^[a-f0-9]{40}$/u.test(base ?? '') || /^0+$/u.test(base)) {
+diff --git a/scripts/lib/people-release-chronology.mjs b/scripts/lib/people-release-chronology.mjs
+--- a/scripts/lib/people-release-chronology.mjs
++++ b/scripts/lib/people-release-chronology.mjs
+@@ -1,4 +1,4 @@
+-import { buildDateAuditPacket, dateAuditReferencesCurrent, validateNewDateAuditReport } from './people-date-audit.mjs';
++import { buildDateAuditPacket, buildDateAuditPacketFromData, dateAuditReferencesCurrent, validateNewDateAuditReport } from './people-date-audit.mjs';
+ import { validateSharedDeathWitnesses } from '../screen-people-shared-death-witnesses.mjs';
+ import { extractionPath, readJson } from './people-content.mjs';
+ 
+@@ -10,3 +10,12 @@
+   }
+   validateSharedDeathWitnesses(extraction, report);
+ }
++
++export function assertPinnedPeopleReleaseChronology(pinned, book, chapter, report) {
++  const scope = `${book}/${chapter}.json`;
++  const source = pinned.snapshot.json(`data/${scope}`);
++  const extraction = pinned.snapshot.json(`data/people/extractions/${scope}`);
++  pinned.dates(book, chapter);
++  validateNewDateAuditReport(report, buildDateAuditPacketFromData(book, chapter, source, extraction));
++  validateSharedDeathWitnesses(extraction, report);
++}
+diff --git a/PEOPLE_SINGLE_OWNER_WORKFLOW.md b/PEOPLE_SINGLE_OWNER_WORKFLOW.md
+--- a/PEOPLE_SINGLE_OWNER_WORKFLOW.md
++++ b/PEOPLE_SINGLE_OWNER_WORKFLOW.md
+@@ -79,6 +79,17 @@
+ require their exact coverage, fingerprints and provenance. If a specific native
+ recorder cannot accept that capture, preserve the review and report the adapter gap;
+ do not relabel it as approved or buy a redundant review without diagnosing the gap.
++
++Before spending a canonical review turn on a retained chapter, run the protected
++release chronology check against the exact candidate. From the accepted tooling
++checkout, use `node scripts/check-new-people-date-approvals.mjs --revision FULL_COMMIT_SHA --chapter BOOK/NNN`.
++A stored `audited` status is insufficient for admission because the release check
++revalidates inherited approvals when the first identity report is installed.
++When the shared witness check fails, run
++`node scripts/plan-people-date-audit-recovery.mjs --revision FULL_COMMIT_SHA --scope BOOK:NNN`.
++Send only its flagged judgments and necessary primary evidence for independent
++review. Retain unaffected checks and existing identity components for native
++reconciliation. Resume canonical review after the exact candidate passes.
+ 
+ Screen the candidate chronology before asking the reviewer to make another pass.
+ Run `node scripts/inspect-people-date-witnesses.mjs --packet PACKET --extraction CANDIDATE --report DATE_REPORT`.
