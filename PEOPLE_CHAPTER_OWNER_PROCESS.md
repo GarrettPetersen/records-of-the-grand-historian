@@ -58,6 +58,20 @@ and extraction. Prepare the final native identity plan from those files and the
 current accepted registry. Keep the same reviewer and supply the prior findings
 and final changes so the reviewer can finish in the same conversation.
 
+Before sending that plan for final review, screen display overrides with the
+same source-only check used for release:
+
+```sh
+node scripts/preflight-people-scoped-display.mjs --revision EXACT_CANDIDATE_SHA \
+  --chapter BOOK/NNN --plan SEALED_PLAN_JSON
+```
+
+The command uses the proposed assignments and checks that the plan's four input
+hashes match the pinned revision. Resolve reported display conflicts before
+dispatch if the proposed assignments are to be kept. Rerun with the recorded
+identity proof and the exact release revision before the protected website and
+ebook checks.
+
 If a repair arrives after final identity review has begun, run native proof
 reconciliation before dispatching another model turn. Retain proofs that pass.
 If claim renumbering changed a member or dossier version, use the native ordinal
