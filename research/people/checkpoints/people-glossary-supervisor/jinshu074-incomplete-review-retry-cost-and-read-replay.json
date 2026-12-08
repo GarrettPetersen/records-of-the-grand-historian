@@ -1,0 +1,80 @@
+{
+  "scope": "jinshu/074",
+  "observedAt": "2026-12-08T02:14:12.724115+00:00",
+  "isolatedCost": {
+    "initialAndRetry": [
+      {
+        "runId": "run-66c0193b-cf0b-4a15-bc31-7ab650205d17",
+        "usage": {
+          "inputTokens": 386683,
+          "outputTokens": 20513,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 4235648,
+          "totalTokens": 4642844
+        },
+        "cost": {
+          "rawCostCents": 306.55165,
+          "chargedCents": 0
+        }
+      },
+      {
+        "runId": "run-b23b536c-fe61-49a6-a3be-50356229308d",
+        "usage": {
+          "inputTokens": 1238846,
+          "outputTokens": 169501,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 38639360,
+          "totalTokens": 40047707
+        },
+        "cost": {
+          "rawCostCents": 2557.8733,
+          "chargedCents": 0
+        }
+      }
+    ],
+    "exactTokens": 44690551,
+    "rawCostCents": 2864.42495,
+    "directChargeCents": 0,
+    "shareOfAllRecordedPilotTokens": 0.09273070898592008,
+    "allowanceDraw": null
+  },
+  "initialReviewAcceptedMutations": 0,
+  "retryObservation": {
+    "windowStart": "2026-12-06T16:31:48.301Z",
+    "windowEnd": "2026-12-06T16:45:31.743Z",
+    "reviewerOperations": 403,
+    "reviewerOperationCounts": {
+      "manifest": 39,
+      "read": 281,
+      "validate": 2,
+      "patch": 55,
+      "finding": 7,
+      "append": 13,
+      "remove": 5,
+      "replace": 1
+    },
+    "inventoryBytesOnDisk": 1755401,
+    "inventoryReadAttempts": 140,
+    "distinctInventoryLocators": 122,
+    "repeatInventoryLocatorAttempts": 18,
+    "dateChecksRecorded": {
+      "itemChecks": 86,
+      "personChecks": 96
+    },
+    "exactWitnessExceptionsReported": 13,
+    "deliveredWireBytes": null,
+    "limitation": "The historical access journal records locator attempts. Exact payload bytes and success for those historical reads cannot be recovered from it."
+  },
+  "recoveryInputs": {
+    "exact-pilot-provider-usage-at-publication.json": "sha256:f7206481dc27a3f54ea9c7058b0fb58e0dbcee308c6f2f0e2d1b61e383d0bf4c",
+    "r408-same-reviewer-retry-dispatch-20261206.json": "sha256:8f5db2e79d32579748b92d9761ded3ded6a611040e49dd2f5cce1ee1274da651",
+    "r468-date-witness-and-provider-usage-observation-20261206.json": "sha256:679f36e23e2e3489c34e17c22ee752d3e55f7ed37a51e617bae968db2a231480",
+    "access.jsonl": "sha256:6d56bbd0a0638a71689a9e7aa2e5e0062f7adfc3b7c8e2552d7170d53ea04196"
+  },
+  "changesToCalibrate": [
+    "Adopt the independently tested empty-review return guard through the current tooling branch and runtime boundary.",
+    "Send one source-grouped window with stable output IDs and require a valid evidence-backed batch before assigning the next window.",
+    "Count returned bytes, distinct page hashes, accepted rows and exact provider usage per window. Treat repeated successful reads with zero new rows as a reason to stop and inspect the same reviewer run.",
+    "Preserve full source access and existing approval. A read receipt or batch acknowledgement does not approve conclusions."
+  ]
+}
