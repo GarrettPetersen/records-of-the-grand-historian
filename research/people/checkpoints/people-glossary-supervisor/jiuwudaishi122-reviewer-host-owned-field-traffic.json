@@ -1,0 +1,54 @@
+{
+  "observedAt": "2026-12-08T03:41:53.219399+00:00",
+  "scope": "jiuwudaishi/122",
+  "runId": "run-968a81af-1bdc-4b01-ac26-079679b3f0c6",
+  "providerUsageReceipt": "627089af508759fd0567a7e649aa681ef626a8f4",
+  "operations": {
+    "manifest": 3,
+    "read": 74,
+    "patch": 40,
+    "append": 14,
+    "replace": 1,
+    "coverage": 1,
+    "validate": 2,
+    "finding": 3,
+    "finish": 1
+  },
+  "successfulPatchesByTarget": {
+    "date-report": 17,
+    "editorial": 1,
+    "input-seal": 16,
+    "review-validation": 1
+  },
+  "potentiallyHostOwnedPatchCalls": 22,
+  "basis": {
+    "inputSealEveryPatch": {
+      "/schemaVersion": 1,
+      "/book": 1,
+      "/chapter": 1,
+      "/sourceHash": 1,
+      "/extractionHash": 1,
+      "/sourceByteHash": 1,
+      "/extractionByteHash": 1,
+      "/editorialByteHash": 1,
+      "/editorialDecisionHashes": 2,
+      "/reviewer": 1,
+      "/status": 1,
+      "/reviewKind": 1,
+      "/sealedAt": 1,
+      "/dateReportByteHash": 2
+    },
+    "dateReportDeterministicFields": [
+      "/auditVersion",
+      "/book",
+      "/chapter",
+      "/extractionHash",
+      "/schemaVersion",
+      "/sourceHash"
+    ]
+  },
+  "followup": {
+    "design": "Populate native date report structural fields from the exact sealed packet and generate the input seal from current artifact bytes, actual authenticated reviewer identity, and the submitted review outcome after validation. Keep all human-readable judgments, reasons, findings, and attestations reviewer-authored. Retain the current native rejection and closeout requirements. Re-run stale input, outcome mutation, author or reviewer mismatch, and unsupported status negative cases before adoption.",
+    "measurement": "Count round trips and exact provider usage in the next comparable retained review. This trace establishes excess serialization work and does not estimate individual calls' token savings."
+  }
+}
