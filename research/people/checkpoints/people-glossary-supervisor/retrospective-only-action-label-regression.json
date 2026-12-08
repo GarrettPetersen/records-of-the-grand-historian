@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-12-08T04:38:44.161588+00:00",
+  "candidate": "452ea485ed206f4bedd53a72508f35d89f3eb68e",
+  "pullRequest": 5826,
+  "finding": "Removed exact event label in action passes production vocabulary and date validation on incoming merge, while the runtime branch rejects it. Both treat action as a recognized reception position. Explicit proposal recovery already normalizes exact action labels.",
+  "proof": {
+    "unpatchedRegressionFails": true,
+    "patchedTestsPassed": 7,
+    "onProtectedVocabularyTestPath": true,
+    "masterTrackedActionCensus": {
+      "revision": "1d0d12397eb72841b2390646f18b413b49377906",
+      "prefixes": [
+        "data/people/extractions",
+        "data/people/date-audits",
+        "data/people/editorial-decisions"
+      ],
+      "exactRemovedActionLabels": [
+        "posthumous-reference",
+        "posthumous-commemoration"
+      ],
+      "tokenContainingFilesParsed": 11,
+      "invalidActionValues": 0
+    }
+  },
+  "preserved": "Normal honor wording and posthumous-name remain valid. Removed tags are classified defensively for chronology quarantine and rejected at validation. Explicit normalization preserves supplied evidence. No tracked data changes were required.",
+  "publishedOrDeployed": false
+}

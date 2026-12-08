@@ -1,0 +1,58 @@
+diff --git a/scripts/lib/people-reception.mjs b/scripts/lib/people-reception.mjs
+--- a/scripts/lib/people-reception.mjs
++++ b/scripts/lib/people-reception.mjs
+@@ -17,7 +17,7 @@
+   if (value.receptionType !== undefined && value.receptionType !== 'retrospective') {
+     errors.push('receptionType must be retrospective');
+   }
+-  if (REMOVED_EVENT_KINDS.has(value.kind)) {
++  if (REMOVED_EVENT_KINDS.has(value.kind) || REMOVED_EVENT_KINDS.has(value.action)) {
+     errors.push('Removed posthumous reception kind; reconcile it explicitly to retrospective-reference');
+   }
+   if (personClaimReception(claim) && LIFE_PREDICATES.has(claim.predicate)) {
+diff --git a/scripts/test-people-reception.mjs b/scripts/test-people-reception.mjs
+--- a/scripts/test-people-reception.mjs
++++ b/scripts/test-people-reception.mjs
+@@ -3,6 +3,7 @@
+ import { readFileSync } from 'node:fs';
+ import Ajv2020 from 'ajv/dist/2020.js';
+ import { personClaimReception, personReceptionErrors } from './lib/people-reception.mjs';
++import { reconcileRetrospectiveValue } from './lib/people-reception-reconciliation.mjs';
+ import { dateAuditDiagnostics, dateAuditItems } from './lib/people-date-audit.mjs';
+ import { personLifeSummary, representativePersonYear } from './lib/people-presentation.mjs';
+ import { personDetailClaimSections } from './generate-people-pages.mjs';
+@@ -35,9 +36,16 @@
+   for (const kind of ['posthumous-reference', 'posthumous-commemoration']) {
+     assert.match(personReceptionErrors({ predicate: 'event-participation', value: { kind } }).join(), /Removed posthumous/);
+     assert.match(personReceptionErrors({ predicate: 'honor', value: { kind } }).join(), /Removed posthumous/);
+-    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: kind } }), []);
++    const actionOnly = { id: 'obsolete-action', predicate: 'honor', value: { action: kind } };
++    assert.match(personReceptionErrors(actionOnly).join(), /Removed posthumous/);
++    const actionErrors = [];
++    validateClaimVocabulary(actionOnly, {}, actionErrors);
++    assert.ok(actionErrors.some(error => error.includes('Removed posthumous')));
++    assert.ok(dateAuditDiagnostics({ items: [actionOnly] }).some(item => item.problem.includes('Removed posthumous')));
+   }
+   assert.deepEqual(personReceptionErrors({ predicate: 'name', value: { kind: 'posthumous-name' } }), []);
++  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'received posthumous honors' } }), []);
++  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'retrospective-reference' } }), []);
+   const errors = [];
+   validateClaimVocabulary({ ...reception, predicate: 'attestation' }, {}, errors);
+   assert.ok(errors.some(error => error.includes('not life events')));
+@@ -51,6 +59,16 @@
+     { receptionType: 'posthumous' }, { action: 'posthumous-reference' }]) {
+     const later = { predicate: 'event-participation', value: { ...value, westernYear: year(320) } };
+     assert.equal(deathOnlyChronology([death, later]), true);
++  }
++});
++
++test('explicit reconciliation converts obsolete action labels without changing the supplied evidence', () => {
++  for (const action of ['posthumous-reference', 'posthumous-commemoration']) {
++    const submitted = { action, dateContext: { westernYear: year(320) } };
++    const reconciled = reconcileRetrospectiveValue(submitted);
++    assert.deepEqual(reconciled, { action: 'retrospective-reference', dateContext: submitted.dateContext });
++    assert.equal(submitted.action, action);
++    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: reconciled }), []);
+   }
+ });
+ 
