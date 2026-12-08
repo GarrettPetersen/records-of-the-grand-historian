@@ -1,0 +1,52 @@
+diff --git a/scripts/check-new-people-date-approvals.mjs b/scripts/check-new-people-date-approvals.mjs
+--- a/scripts/check-new-people-date-approvals.mjs
++++ b/scripts/check-new-people-date-approvals.mjs
+@@ -3,6 +3,7 @@
+ import { parseArgs } from 'node:util';
+ import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+ import { assertPeopleReleaseChronology } from './lib/people-release-chronology.mjs';
++import { extractionAuthorAgentIds } from './lib/people-extraction-authorship.mjs';
+ 
+ function chapterDateApprovalTargets(changedReports, installedIdentityReviews) {
+   const targets = new Map();
+@@ -20,7 +21,7 @@
+   return [...targets.values()];
+ }
+ 
+-function checkChapterDateApprovals(targets) {
++function checkChapterDateApprovals(targets, identityAdmission) {
+   const errors = [];
+   let checked = 0;
+   for (const { book, chapter, requireApproval } of targets) {
+@@ -29,6 +30,9 @@
+       if (report.status !== 'audited') {
+         if (requireApproval) throw new Error('A new identity review requires a current independent date approval');
+         continue;
++      }
++      if (identityAdmission) {
++        extractionAuthorAgentIds(readJson(path.join(REPO_ROOT, 'data', 'people', 'extractions', book, chapter + '.json')));
+       }
+       assertPeopleReleaseChronology(book, chapter, report);
+       checked++;
+@@ -41,9 +45,10 @@
+ }
+ 
+ function main() {
+-  const { values: { base, chapter: scopes } } = parseArgs({ options: {
+-    base: { type: 'string' }, chapter: { type: 'string', multiple: true },
++  const { values: { base, chapter: scopes, 'identity-admission': identityAdmission } } = parseArgs({ options: {
++    base: { type: 'string' }, chapter: { type: 'string', multiple: true }, 'identity-admission': { type: 'boolean' },
+   } });
++  if (identityAdmission && !scopes) throw new Error('--identity-admission requires one or more explicit --chapter scopes');
+   if (base && scopes) throw new Error('Supply either --base or one or more --chapter scopes');
+   if (scopes) {
+     const targets = [...new Set(scopes)].map(scope => {
+@@ -53,7 +58,7 @@
+       const [book, chapter] = scope.split('/');
+       return { book, chapter, requireApproval: true };
+     });
+-    console.log('Validated ' + checkChapterDateApprovals(targets) + ' release chronology approvals.');
++    console.log('Validated ' + checkChapterDateApprovals(targets, identityAdmission) + ' release chronology approvals.');
+     return;
+   }
+   if (!/^[a-f0-9]{40}$/u.test(base ?? '') || /^0+$/u.test(base)) {
