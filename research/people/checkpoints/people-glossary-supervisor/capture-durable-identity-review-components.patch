@@ -1,0 +1,89 @@
+diff --git a/scripts/capture-people-identity-review-components.mjs b/scripts/capture-people-identity-review-components.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture-people-identity-review-components.mjs
+@@ -0,0 +1,50 @@
++#!/usr/bin/env node
++
++import assert from 'node:assert/strict';
++import { readFileSync, lstatSync } from 'node:fs';
++import { resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { captureIdentityProofComponent } from './lib/people-identity-proof-composition.mjs';
++import { identityReviewTransportPolicy } from './lib/people-identity-review-transport.mjs';
++
++function read(file) {
++  const stat = lstatSync(file);
++  assert(stat.isFile() && stat.size > 0 && stat.size <= 8 * 1024 * 1024,
++    'Expected a bounded regular review artifact: ' + file);
++  const bytes = readFileSync(file);
++  assert.equal(bytes.length, stat.size, 'Review artifact changed while reading: ' + file);
++  return bytes;
++}
++
++// Seal pending native captures while the original packets remain available.
++// Retain source plans once and keep each actual reviewer component verbatim.
++export function captureIdentityReviewComponents(records) {
++  assert(Array.isArray(records) && records.length > 0 && records.length <= 64,
++    'Supply between one and 64 captures for the assigned chapter');
++  const plans = new Map(), components = new Map();
++  let scope;
++  for (const row of records) {
++    const journal = JSON.parse(read(row.capture));
++    const aggregate = row.aggregate ? JSON.parse(read(row.aggregate)) : null;
++    const policy = row.policyReceipt ? JSON.parse(read(row.policyReceipt)).transportPolicy :
++      aggregate?.transportPolicy ?? journal.transportPolicy ?? identityReviewTransportPolicy();
++    assert(policy, 'Original review transport policy required');
++    const { sourcePlan, component } = captureIdentityProofComponent(
++      read(row.packet), read(row.report), read(row.transport), journal, policy, aggregate,
++    );
++    scope ??= sourcePlan.scope;
++    assert.deepEqual(sourcePlan.scope, scope, 'Capture batch includes another chapter');
++    if (plans.has(sourcePlan.fingerprint)) assert.deepEqual(plans.get(sourcePlan.fingerprint), sourcePlan);
++    plans.set(sourcePlan.fingerprint, sourcePlan);
++    assert(!components.has(component.id), 'Duplicate captured reviewer component');
++    components.set(component.id, component);
++  }
++  return { schemaVersion: 1, kind: 'retained-identity-review-components',
++    scope, sourcePlans: [...plans.values()], components: [...components.values()] };
++}
++
++if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
++  assert.equal(process.argv.length, 3, 'Usage: node scripts/capture-people-identity-review-components.mjs CAPTURE_MANIFEST.json');
++  const records = JSON.parse(read(process.argv[2]));
++  process.stdout.write(JSON.stringify(captureIdentityReviewComponents(records), null, 2) + '\n');
++}
+diff --git a/scripts/test-people-identity-review-component-capture.mjs b/scripts/test-people-identity-review-component-capture.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-identity-review-component-capture.mjs
+@@ -0,0 +1,29 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { captureIdentityReviewComponents } from './capture-people-identity-review-components.mjs';
++
++const dir = process.argv[2];
++const records = Array.from({length:4}, (_, index) => {
++  const stem = path.join(dir, 'canonical-bounded-part-' + (index + 1) + '-native-');
++  return { packet: stem + 'source.json', transport: stem + 'transport.json',
++    report: stem + 'report.json', capture: stem + 'capture.json' };
++});
++const accepted = JSON.parse(fs.readFileSync(path.join(dir, 'native-canonical-reviewed-composition.json')));
++const durable = captureIdentityReviewComponents(records);
++assert.deepEqual(durable.components, accepted.components);
++assert.equal(durable.sourcePlans.length, 1);
++assert.equal(durable.components.reduce((n, c) => n + c.receipt.reviewedCaseIds.length, 0), 16);
++assert.throws(() => captureIdentityReviewComponents([records[0], records[0]]), /Duplicate captured/);
++assert.throws(() => captureIdentityReviewComponents([{...records[0], packet:records[0].transport}]), /Original source packet/);
++assert.throws(() => captureIdentityReviewComponents([{...records[0], report:records[1].report}]), /capture bytes\/provenance/);
++const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-stale-review-'));
++try {
++  const manifest = path.join(tmp, 'capture.json');
++  const entry = JSON.parse(fs.readFileSync(records[0].capture));
++  fs.writeFileSync(manifest, JSON.stringify({...entry,agentId:'unrelated-reviewer'}));
++  assert.throws(() => captureIdentityReviewComponents([{...records[0],capture:manifest}]),/capture bytes\/provenance/);
++} finally { fs.rmSync(tmp,{recursive:true,force:true}); }
++console.log(JSON.stringify({components:durable.components.length,sourcePlans:durable.sourcePlans.length,cases:16,
++  compactBytes:Buffer.byteLength(JSON.stringify(durable)),regressionChecks:4}));
