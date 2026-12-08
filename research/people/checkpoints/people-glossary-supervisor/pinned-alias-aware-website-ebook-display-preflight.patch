@@ -1,0 +1,122 @@
+diff --git a/scripts/check-people-product-curation.mjs b/scripts/check-people-product-curation.mjs
+--- a/scripts/check-people-product-curation.mjs
++++ b/scripts/check-people-product-curation.mjs
+@@ -7,12 +7,25 @@
+ import { applyEbookPreferredNames } from './lib/people-product-inputs.mjs';
+ import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
+ 
+-const { values: { revision, scope: requested, 'published-baseline': baseline } } = parseArgs({
+-  options: { revision: { type: 'string' }, scope: { type: 'string', multiple: true }, 'published-baseline': { type: 'string' } },
++const { values: { revision, scope: requested, 'published-baseline': baseline, plan: planFile, 'identity-view': viewFile } } = parseArgs({
++  options: { revision: { type: 'string' }, scope: { type: 'string', multiple: true }, 'published-baseline': { type: 'string' }, plan: { type: 'string' }, 'identity-view': { type: 'string' } },
+ });
+ assert(/^[a-f0-9]{40}$/u.test(revision ?? '') && baseline && requested?.length &&
+   requested.length === new Set(requested).size && requested.every(scope => /^[a-z0-9_-]+:\d{3}$/u.test(scope)),
+-  'Usage: node scripts/check-people-product-curation.mjs --revision EXACT_COMMIT --published-baseline SITE_STATUS.json --scope BOOK:NNN [--scope BOOK:NNN ...]');
++  'Usage: node scripts/check-people-product-curation.mjs --revision EXACT_COMMIT --published-baseline SITE_STATUS.json --scope BOOK:NNN [--scope BOOK:NNN ...] [--plan SEALED_PLAN.json --identity-view HOSTED_SCOPE_VIEW.json]');
++
++assert(!planFile || requested.length === 1, '--plan requires exactly one --scope');
++assert(!viewFile || planFile, '--identity-view requires an exact sealed --plan');
++const proposed = planFile ? readJson(planFile) : null;
++const view = viewFile ? readJson(viewFile) : null;
++if (view) {
++  assert.equal(view.registryRevision, revision, 'Hosted scoped identity view must pin the exact candidate revision');
++  assert.equal(view.plan, proposed.fingerprint, 'Hosted scoped identity view names a different plan');
++  assert.deepEqual(view.scope, proposed.scope, 'Hosted scoped identity view names a different chapter');
++  assert(view.canonicalByKnownId && typeof view.canonicalByKnownId === 'object' && !Array.isArray(view.canonicalByKnownId) &&
++    Array.isArray(view.displayOverrideKeys) && new Set(view.displayOverrideKeys).size === view.displayOverrideKeys.length,
++  'Hosted scoped identity view lacks its exact retired override inventory');
++}
+ 
+ const context = pinnedIdentityChapterContext(REPO_ROOT, revision);
+ const status = readJson(baseline);
+@@ -29,6 +42,20 @@
+ const books = new Map(), groups = new Map(), warnings = [], checkedProducts = [];
+ const proofPath = (book, chapter) => `data/people/identity-reviews/${book}/${chapter}.json`;
+ const requestedSet = new Set(requested);
++const overrideKeyByCanonical = new Map(Object.keys(overrides).map(id => [id, id]));
++if (view) {
++  const targets = new Set(proposed.cases.map(row => row.canonicalPersonId));
++  for (const id of targets) assert.equal(view.canonicalByKnownId[id], id, 'Missing current canonical ID in hosted view: ' + id);
++  const relevantKeys = Object.keys(overrides).filter(key => targets.has(view.canonicalByKnownId[key])).sort();
++  assert.deepEqual([...view.displayOverrideKeys].sort(), relevantKeys, 'Hosted scoped override keys do not match the current curation input');
++  for (const key of relevantKeys) {
++    const canonical = view.canonicalByKnownId[key];
++    const previous = overrideKeyByCanonical.get(canonical);
++    assert(!previous || previous === key, 'Multiple scoped curation overrides for ' + canonical);
++    overrideKeyByCanonical.set(canonical, key);
++  }
++}
++const productOverride = (applied, id) => applied[overrideKeyByCanonical.get(id)];
+ 
+ function mappedPeople(book, chapter, cases, current, relevant = null) {
+   const prefix = book + ':' + chapter + ':';
+@@ -54,10 +81,16 @@
+   const [book, chapter] = scope.split(':');
+   const current = context.load(book, chapter, {});
+   if (!current.localPeople.size) continue;
+-  const proof = context.snapshot.json(proofPath(book, chapter));
+-  assert.deepEqual(proof.scope, { book, chapter }, 'Planned identity proof names a different scope');
+-  const mapping = mappedPeople(book, chapter, proof.plan.cases, current.localPeople);
+-  for (const [local, id] of mapping) if (overrides[id]) addGroupMember(id, current.localPeople.get(local));
++  const plan = proposed ?? context.snapshot.json(proofPath(book, chapter)).plan;
++  assert.deepEqual(plan.scope, { book, chapter }, 'Planned identity proof names a different scope');
++  if (proposed) {
++    const { fingerprint, ...body } = proposed;
++    assert(proposed.schemaVersion === 1 && proposed.kind === 'chapter-identity-dossier-review' &&
++      peopleDigest(body) === fingerprint, 'Invalid sealed identity plan');
++    assert.deepEqual(proposed.inputs, context.inputs(book, chapter), 'Stale identity plan inputs');
++  }
++  const mapping = mappedPeople(book, chapter, plan.cases, current.localPeople);
++  for (const [local, id] of mapping) if (productOverride(overrides, id)) addGroupMember(id, current.localPeople.get(local));
+   books.set(scope, { book, current, mapping });
+ }
+ 
+@@ -95,8 +128,8 @@
+ 
+ function inspect(product, data, applied) {
+   const errors = [];
+-  for (const [id, members] of data) if (applied[id]) errors.push(...scopedProductOverrideErrors(id, members, applied[id]));
+-  checkedProducts.push({ product, checkedOverrides: [...data.keys()].filter(id => applied[id]).length });
++  for (const [id, members] of data) if (productOverride(applied, id)) errors.push(...scopedProductOverrideErrors(id, members, productOverride(applied, id)));
++  checkedProducts.push({ product, checkedOverrides: [...data.keys()].filter(id => productOverride(applied, id)).length });
+   warnings.push(...errors.map(message => ({ product, message })));
+ }
+ 
+@@ -106,13 +139,13 @@
+   const applied = applyEbookPreferredNames({ localPeople }, { localPersonMap: Object.fromEntries(mapping) }, overrides, book, ebookPolicy);
+   const chapterGroups = new Map();
+   for (const [local, id] of mapping) {
+-    if (!applied[id]) continue;
++    if (!productOverride(applied, id)) continue;
+     if (!chapterGroups.has(id)) chapterGroups.set(id, []);
+     chapterGroups.get(id).push(localPeople.get(local));
+   }
+   inspect('ebook:' + scope, chapterGroups, applied);
+ }
+ 
+-console.log(JSON.stringify({ revision, publishedProjection: status.certificate.projection, checkedProducts, issues: warnings,
+-  limitation: 'Checks directly keyed overrides with the planned identity memberships and published source proofs. Native compilation and qualification still determine membership, retired IDs, and release approval.' }, null, 2));
++console.log(JSON.stringify({ revision, publishedProjection: status.certificate.projection, assignmentSource: proposed ? 'sealed-plan' : 'recorded-identity', overrideResolution: view ? 'exact-hosted-canonical-and-retired-ids' : 'direct-canonical-ids', checkedProducts, issues: warnings,
++  limitation: 'Checks scoped display against planned and published source proofs. Provide an exact hosted identity view to include retired override keys. Native compilation still determines release approval.' }, null, 2));
+ if (warnings.length) process.exitCode = 1;
+diff --git a/PEOPLE_SINGLE_OWNER_WORKFLOW.md b/PEOPLE_SINGLE_OWNER_WORKFLOW.md
+--- a/PEOPLE_SINGLE_OWNER_WORKFLOW.md
++++ b/PEOPLE_SINGLE_OWNER_WORKFLOW.md
+@@ -92,6 +92,16 @@
+ enumerates primary identity quotation errors with their case IDs. Run the focused
+ regressions with `node --test scripts/test-people-date-witnesses.mjs scripts/test-people-identity-dossiers.mjs`.
+ 
++Before dispatching canonical review, run the website and private ebook display
++preflight against the sealed candidate plan and the current public status.
++Use `node scripts/check-people-product-curation.mjs --revision FULL_COMMIT_SHA --scope BOOK:NNN --plan PLAN.json --identity-view HOSTED_SCOPE_VIEW.json --published-baseline LIVE_STATUS.json`.
++The hosted view must include current and retired identity mappings for every
++curation override that resolves to a target in the plan. A direct-key-only
++preflight misses inherited overrides. Confirm preferred names and descriptions
++against the intended product's source, and preserve supported fields and stable
++URLs when an override needs a focused correction. Run the full native product
++checks before publication.
++
+ The current canonical runtime's `publish-people-combined-curation.mjs` already
+ requires the identity report, date report and input seal to identify the same
+ independent reviewer. Use that existing contract rather than inventing three review
