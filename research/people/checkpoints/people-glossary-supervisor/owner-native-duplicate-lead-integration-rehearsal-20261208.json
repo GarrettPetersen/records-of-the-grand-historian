@@ -1,0 +1,33 @@
+{
+  "observedAt": "2026-12-08T05:15:51.364019+00:00",
+  "toolingBase": "dc38c59f041e5005cb46f82c1a92873ca0fc60de",
+  "testedCandidateTree": "b4ae5d582c0586652afbb5eb34d3dc20169e1c1b",
+  "changedPaths": [
+    "scripts/lib/people-chapter-owner.mjs",
+    "scripts/lib/people-duplicate-local-review-leads.mjs",
+    "scripts/test-people-chapter-owner.mjs",
+    "scripts/validate-people-extraction.mjs"
+  ],
+  "tests": {
+    "ownerAndHeuristicPassed": 31,
+    "nativeExtractionSelfTestPassed": true,
+    "exactPilotDuplicateLeads": 2,
+    "currentCandidateSamplesUnflagged": 6
+  },
+  "reviewLeadOutput": {
+    "includedOnlyOnSuccessfulNativeValidation": true,
+    "maxRecords": 8,
+    "fields": [
+      "claim",
+      "unit",
+      "subject",
+      "linked"
+    ],
+    "keepsTotal": true,
+    "recordsAreAdvisory": true
+  },
+  "nativeRuntimePinIncludesHelper": true,
+  "integratedWithExistingTool": "chapter_validate",
+  "modifiedCoordinatorBranchOrHost": false,
+  "nextAction": "At an idle tooling boundary, apply the patch to the exact tested base or rebase with focused tests. Use the existing independent final review unchanged."
+}

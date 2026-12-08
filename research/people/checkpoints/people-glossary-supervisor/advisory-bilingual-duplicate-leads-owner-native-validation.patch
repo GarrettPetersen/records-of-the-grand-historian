@@ -1,0 +1,158 @@
+diff --git a/scripts/lib/people-chapter-owner.mjs b/scripts/lib/people-chapter-owner.mjs
+index d6c56609b0b86..e1ebb732bbbd2 100644
+--- a/scripts/lib/people-chapter-owner.mjs
++++ b/scripts/lib/people-chapter-owner.mjs
+@@ -14,7 +14,7 @@ export const ownerDirectory=(root,id)=>{need(/^[a-z0-9_-]+-\d{3}-[a-f0-9]{12}$/.
+ const regular=file=>{const s=fs.lstatSync(file);need(s.isFile()&&!s.isSymbolicLink(),'Expected regular artifact');return s;};
+ export function pinChapterNativeRuntime(root,job,nativeRoot){
+  job.nativeRoot=fs.realpathSync(nativeRoot);
+- const files=['scripts/validate-people-extraction.mjs','scripts/build-people-extraction-packet.mjs','scripts/lib/people-compact.mjs','scripts/lib/people-combined-curation-review.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/lib/people-content.mjs','scripts/lib/people-candidates.mjs','scripts/publish-people-combined-curation.mjs',...fs.readdirSync(path.join(job.nativeRoot,'data/people/schema')).filter(n=>n.endsWith('.schema.json')).map(n=>'data/people/schema/'+n)];
++ const files=['scripts/validate-people-extraction.mjs','scripts/lib/people-duplicate-local-review-leads.mjs','scripts/build-people-extraction-packet.mjs','scripts/lib/people-compact.mjs','scripts/lib/people-combined-curation-review.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/lib/people-content.mjs','scripts/lib/people-candidates.mjs','scripts/publish-people-combined-curation.mjs',...fs.readdirSync(path.join(job.nativeRoot,'data/people/schema')).filter(n=>n.endsWith('.schema.json')).map(n=>'data/people/schema/'+n)];
+  job.nativeSeals=files.map(file=>({file,sha256:digest(fs.readFileSync(path.join(job.nativeRoot,file)))}));
+  job.artifacts=job.artifacts.filter(a=>!a.id.startsWith('native-'));
+  for(const [index,pin] of job.nativeSeals.entries())job.artifacts.push({id:'native-'+index,file:path.relative(root,path.join(job.nativeRoot,pin.file)),bytes:fs.statSync(path.join(job.nativeRoot,pin.file)).size,sha256:pin.sha256,use:'pinned-production-contract'});
+@@ -195,7 +195,16 @@ const source=JSON.parse(sourceBytes),candidate=JSON.parse(candidateBytes);
+ const hash=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
+ const packet=buildPeopleExtractionPacket(j.book,j.chapter,{chapterData:source,properNounMatcher:loadProperNounMatcher()});
+ const report={sourceSha256:hash(sourceBytes),extractionSha256:hash(candidateBytes),packetInput:packet.input};
+-try{const result=validateCompactPeopleExtraction(candidate,packet,{dataDir:process.env.PEOPLE_CHAPTER_DATA_DIR,strictAliasDispositions:true});report.passed=true;report.stats=result.stats;}
++try{
++ const result=validateCompactPeopleExtraction(candidate,packet,{
++  dataDir:process.env.PEOPLE_CHAPTER_DATA_DIR,strictAliasDispositions:true,includeDuplicateLocalReviewLeads:true,
++ });
++ report.passed=true;
++ report.stats=result.stats;
++ const leads=result.audit?.duplicateLocalReviewLeads;
++ if(leads?.length)report.duplicateLocalReviewLeads={total:leads.length,
++  leads:leads.slice(0,8).map(({claim,unit,subject,linked})=>({claim,unit,subject,linked}))};
++}
+ catch(e){report.passed=false;report.errors=e.errors??[e.message];process.exitCode=1;}
+ if(!report.passed && candidate.schemaVersion===2){
+  const expected=buildCompactInput(packet), actual=candidate.input;
+@@ -228,7 +237,7 @@ console.log(JSON.stringify(report));`;
+   const priorReport=path.join(dir,'native-validation.json');
+   if(fs.existsSync(priorReport)){const history=path.join(dir,'validation-history');fs.mkdirSync(history,{recursive:true});fs.renameSync(priorReport,path.join(history,Date.now()+'-'+digest(fs.readFileSync(priorReport)).slice(7,19)+'.json'));}
+   writeJsonAtomic(priorReport,report);
+-  return JSON.stringify(report).length<16000?report:{passed:report.passed,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',compactInputChanges:report.compactInputChanges,packetInput:{...report.packetInput,unitDigests:undefined}};
++  return JSON.stringify(report).length<16000?report:{passed:report.passed,errors:report.errors?.slice(0,10),fullReport:'draft:native-validation',compactInputChanges:report.compactInputChanges,duplicateLocalReviewLeads:report.duplicateLocalReviewLeads,packetInput:{...report.packetInput,unitDigests:undefined}};
+  }
+  need(Number.isSafeInteger(args.revision)&&args.revision===job.revision,'Stale draft revision; get manifest and reconcile');
+  const journal=path.join(dir,'operations.jsonl');
+diff --git a/scripts/lib/people-duplicate-local-review-leads.mjs b/scripts/lib/people-duplicate-local-review-leads.mjs
+new file mode 100644
+index 0000000000000..0aec9bdd14b30
+--- /dev/null
++++ b/scripts/lib/people-duplicate-local-review-leads.mjs
+@@ -0,0 +1,44 @@
++/**
++ * Find explicit name claims whose same-unit bilingual mention is already
++ * assigned to another local person. These are review leads only.
++ */
++export function duplicateLocalReviewLeads({ book, chapter, claims, mentions }) {
++  const mentionOwners = new Map();
++  const chineseByUnitAndOwner = new Map();
++  const key = (...parts) => JSON.stringify(parts);
++
++  for (const { person, unit, spans } of mentions) {
++    const bagKey = key(unit.id, person);
++    const names = chineseByUnitAndOwner.get(bagKey) ?? new Set();
++    for (const { exact } of spans.zh) names.add(exact);
++    chineseByUnitAndOwner.set(bagKey, names);
++    for (const { exact } of spans.en) {
++      const nameKey = key(unit.id, exact);
++      const owners = mentionOwners.get(nameKey) ?? new Set();
++      owners.add(person);
++      mentionOwners.set(nameKey, owners);
++    }
++  }
++
++  const leads = [];
++  const prefix = book + ':' + chapter + ':';
++  for (const { id, predicate, certainty, subject, value, evidence } of claims) {
++    if (predicate !== 'name' || certainty !== 'explicit'
++      || typeof value.en !== 'string' || !value.en.trim()
++      || typeof value.zh !== 'string' || [...value.zh.trim()].length < 2) continue;
++    for (const witness of evidence) {
++      if (!witness.startsWith(prefix)) continue;
++      const unit = witness.slice(prefix.length);
++      const owners = mentionOwners.get(key(unit, value.en));
++      if (!owners || owners.size !== 1 || owners.has(subject)) continue;
++      const [linked] = owners;
++      const chineseOptions = [...(chineseByUnitAndOwner.get(key(unit, linked)) ?? [])];
++      const chineseMatch = chineseOptions.find(exact => exact === value.zh)
++        ?? (value.kind === 'temple-name' ? chineseOptions.find(exact => exact.startsWith(value.zh)) : undefined);
++      if (chineseMatch) {
++        leads.push({ claim: id, unit, subject, linked, en: value.en, claimedZh: value.zh, linkedZh: chineseMatch });
++      }
++    }
++  }
++  return leads;
++}
+diff --git a/scripts/test-people-chapter-owner.mjs b/scripts/test-people-chapter-owner.mjs
+index 83b8e1a869e4d..454c4098b472b 100644
+--- a/scripts/test-people-chapter-owner.mjs
++++ b/scripts/test-people-chapter-owner.mjs
+@@ -31,6 +31,7 @@ function nativeFixture(root){
+  fs.writeFileSync(path.join(native,'scripts/build-people-extraction-packet.mjs'),'export const buildPeopleExtractionPacket=()=>({input:{unitCount:1}});');
+  fs.writeFileSync(path.join(native,'scripts/validate-people-extraction.mjs'),'export const validateCompactPeopleExtraction=()=>({stats:{people:0}});');
+  fs.writeFileSync(path.join(native,'scripts/lib/people-candidates.mjs'),'export const loadProperNounMatcher=()=>({});');
++ fs.writeFileSync(path.join(native,'scripts/lib/people-duplicate-local-review-leads.mjs'),'export const duplicateLocalReviewLeads=()=>[];');
+  fs.writeFileSync(path.join(native,'scripts/lib/people-compact.mjs'),'export const buildCompactInput=packet=>packet.compactInput;');
+  fs.writeFileSync(path.join(native,'scripts/lib/people-content.mjs'),'export {contentUnits,setTranslationField} from '+JSON.stringify(new URL('./lib/people-content.mjs',import.meta.url).href)+';');
+  fs.writeFileSync(path.join(native,'scripts/lib/people-editorial-decisions.mjs'),'export {editorialReviews,validateEditorialDecisionDocument} from '+JSON.stringify(new URL('./lib/people-editorial-decisions.mjs',import.meta.url).href)+';');
+@@ -122,6 +123,24 @@ test('validator uses host guard context and fails closed when native runtime cha
+  assert.throws(()=>chapterOperation(root,job.id,'owner','validate'),/Pinned native runtime changed/);
+ });
+ 
++test('native validation reports bounded duplicate-person leads without advancing the draft',t=>{
++ const {root,job,dir}=fixture(t),native=nativeFixture(root);
++ job.nativeRoot=native;job.nativeSeals=[];fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
++ const leads=Array.from({length:12},(_,i)=>({unit:'s0001',claim:'claim-'+i,subject:'p2',linked:'p1'}));
++ const diagnosticRows=leads.map(row=>({...row,en:'unreturned text '.repeat(1000)}));
++ fs.writeFileSync(path.join(native,'scripts/validate-people-extraction.mjs'),
++  'export const validateCompactPeopleExtraction=(draft,packet,options)=>{'+
++  'if(options.includeDuplicateLocalReviewLeads!==true)throw new Error("Expected requested review leads");'+
++  'return {stats:{people:2},audit:{duplicateLocalReviewLeads:'+JSON.stringify(diagnosticRows)+'}};};');
++ const extraction=fs.readFileSync(path.join(dir,'extraction.json'));
++ const result=chapterOperation(root,job.id,'owner','validate');
++ assert.equal(result.passed,true);
++ assert.deepEqual(result.duplicateLocalReviewLeads,{total:12,leads:leads.slice(0,8)});
++ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'native-validation.json'))).duplicateLocalReviewLeads,result.duplicateLocalReviewLeads);
++ assert.deepEqual(fs.readFileSync(path.join(dir,'extraction.json')),extraction);
++ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'job.json'))).revision,job.revision);
++});
++
+ test('native validation returns bounded compact input corrections for exact draft edits',t=>{
+  const {root,job,dir}=fixture(t),native=nativeFixture(root);
+  job.nativeRoot=native;job.nativeSeals=[];fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+@@ -195,7 +214,7 @@ test('native contract pins cover actual publisher and approval dependencies',t=>
+  for(const file of ['scripts/lib/people-combined-curation-review.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/publish-people-combined-curation.mjs'])fs.writeFileSync(path.join(native,file),'export const fixture=true;');
+  pinChapterNativeRuntime(root,job,native);fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+  assert.equal(chapterOperation(root,job.id,'owner','validate').passed,true);
+- for(const file of ['scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/lib/people-content.mjs']){
++ for(const file of ['scripts/lib/people-duplicate-local-review-leads.mjs','scripts/lib/people-combined-footnote-review.mjs','scripts/lib/people-combined-curation.mjs','scripts/lib/people-editorial-decisions.mjs','scripts/lib/people-date-audit.mjs','scripts/lib/people-content.mjs']){
+   const target=path.join(native,file),before=fs.readFileSync(target);fs.appendFileSync(target,'\n// changed runtime\n');
+   assert.throws(()=>chapterOperation(root,job.id,'owner','validate'),/Pinned native runtime changed/);fs.writeFileSync(target,before);
+  }
+diff --git a/scripts/validate-people-extraction.mjs b/scripts/validate-people-extraction.mjs
+index 501af04b2cff5..8ae5d26cb31a4 100644
+--- a/scripts/validate-people-extraction.mjs
++++ b/scripts/validate-people-extraction.mjs
+@@ -35,6 +35,7 @@ import {
+   serializeCompactPeopleExtraction,
+ } from './lib/people-compact.mjs';
+ import { personNameKindFamily } from './lib/people-presentation.mjs';
++import { duplicateLocalReviewLeads } from './lib/people-duplicate-local-review-leads.mjs';
+ 
+ const EXTRACTION_SCHEMA_ID = 'https://24histories.com/schema/people/extraction-v1.json';
+ const PACKET_SCHEMA_ID = 'https://24histories.com/schema/people/extraction-packet-v1.json';
+@@ -930,6 +931,9 @@ function validatePeopleExtractionImpl(extraction, packet, options = {}, ownsInpu
+     normalized,
+     audit: {
+       aliasDispositionConflicts,
++      ...(options.includeDuplicateLocalReviewLeads
++        ? { duplicateLocalReviewLeads: duplicateLocalReviewLeads(normalized) }
++        : {}),
+     },
+     stats: {
+       units: packet.units.length,
