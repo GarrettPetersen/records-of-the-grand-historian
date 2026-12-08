@@ -1,0 +1,209 @@
+--- a/scripts/prepare-people-english-date-transition.mjs
++++ b/scripts/prepare-people-english-date-transition.mjs
+@@ -2,6 +2,7 @@
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import { pathToFileURL } from 'node:url';
++import { isDeepStrictEqual } from 'node:util';
+ import { contentUnits, readJson, sha256 } from './lib/people-content.mjs';
+ import { applyTranslationRepairs } from './lib/people-translation-repairs.mjs';
+ import { combinedDatePacket } from './lib/people-combined-curation-review.mjs';
+@@ -43,10 +44,63 @@
+   });
+ }
+ 
++function witnessedEnglishRenameClaims(previous, current, repairs, sourceUnits) {
++  assert.equal(current.length, previous.length, 'Chronology dependency changed: item inventory');
++  return current.flatMap((next, index) => {
++    const prior = previous[index];
++    if (isDeepStrictEqual(next, prior)) return [];
++    const oldName = prior.value?.from?.en, newName = next.value?.from?.en;
++    assert(prior.predicate === 'renamed' && next.predicate === 'renamed' && typeof oldName === 'string' &&
++      typeof newName === 'string' && oldName !== newName && typeof prior.value.reason?.en === 'string' &&
++      typeof next.value.reason?.en === 'string', 'Chronology dependency changed: unsupported dated claim edit');
++    const { claimHash: beforeHash, ...priorItem } = prior;
++    const { claimHash: afterHash, ...nextItem } = next;
++    const allowed = structuredClone(priorItem);
++    allowed.value.from.en = newName;
++    allowed.value.reason.en = next.value.reason.en;
++    assert(isDeepStrictEqual(nextItem, allowed), 'Chronology dependency changed: more than the English rename rendering');
++    const sourceUnit = repairs.find(repair => prior.evidence.includes(repair.unitId) &&
++      englishSpanPattern(oldName).test(repair.before) && englishSpanPattern(newName).test(repair.after) &&
++      typeof prior.value.from.zh === 'string' && prior.value.from.zh.trim() &&
++      sourceUnits.get(repair.unitId).zh.includes(prior.value.from.zh));
++    assert(sourceUnit, 'Dated rename correction lacks the exact edited Chinese and English witness');
++    return [{ id: prior.id, beforeHash, afterHash, before: prior.value, after: next.value,
++      witnessUnitId: sourceUnit.unitId }];
++  });
++}
++
++function requiredWitnessIds(ids, historicalChecks) {
++  assert(Array.isArray(ids), 'Required witness replacements must be an array');
++  const existing = new Set(historicalChecks.map(check => check.id));
++  const unique = new Set(ids);
++  assert(unique.size === ids.length && ids.every(id => existing.has(id)), 'Unknown or repeated witness replacement');
++  return unique;
++}
++
++function refreshChronologyWitnesses(historicalChecks, requiredIds, replacements, reviewedUnits) {
++  assert(Array.isArray(replacements), 'Expected an array of captured witness replacements');
++  const byId = new Map();
++  for (const entry of replacements) {
++    assert(entry && Object.keys(entry).sort().join(',') === 'evidence,id,reason', 'Invalid witness replacement fields');
++    assert(requiredIds.has(entry.id) && !byId.has(entry.id), 'Unexpected or repeated witness replacement');
++    assert(Array.isArray(entry.evidence) && entry.evidence.length &&
++      entry.evidence.every(citation => citation && Object.keys(citation).sort().join(',') === 'quote,unit' &&
++        reviewedUnits.has(citation.unit)), 'Witness replacement requires exact quotes from reviewed units');
++    byId.set(entry.id, entry);
++  }
++  assert.equal(byId.size, requiredIds.size, 'Missing required witness replacements');
++  return historicalChecks.map(old => {
++    const change = byId.get(old.id);
++    if (!change) return old;
++    assert.notDeepEqual(change.evidence, old.evidence, 'Required witness replacement did not change the evidence');
++    return { ...old, evidence: change.evidence, reason: change.reason };
++  });
++}
++
+ // Scope the independent review of a materialized English repair. The former
+ // audit keeps its original pins. This preflight never records a new approval.
+ export function prepareEnglishDateTransition({
+-  book, chapter, beforeSource, beforeExtraction, beforeReportBytes, source, candidate, repairs,
++  book, chapter, beforeSource, beforeExtraction, beforeReportBytes, source, candidate, repairs, requiredWitnessRefresh,
+ }) {
+   const previous = combinedDatePacket(book, chapter, beforeSource, beforeExtraction);
+   const historical = JSON.parse(beforeReportBytes);
+@@ -73,7 +127,7 @@
+   const after = combinedDatePacket(book, chapter, source, candidate);
+   assert.notEqual(previous.sourceHash, after.sourceHash, 'No English source change found');
+   assert.deepEqual(candidate.run, beforeExtraction.run, 'Original extraction provenance changed');
+-  assert.deepEqual(after.items, previous.items, 'Chronology dependency changed: items');
++  const renameClaimChanges = witnessedEnglishRenameClaims(previous.items, after.items, exactRepairs, units);
+   const withoutNames = people => people.map(({ names, ...person }) => person);
+   assert.deepEqual(withoutNames(after.people), withoutNames(previous.people), 'Chronology dependency changed: people');
+   // Compact serialization can reorder surface rows without moving a person to
+@@ -102,8 +156,13 @@
+   const touchesChangedUnit = check => check.evidence.some(citation => applied.changedUnits.has(citation.unit));
+   const affectedItems = new Set(after.items.filter(item => affectedPeople.has(item.personId) ||
+     item.evidence.some(id => applied.changedUnits.has(id))).map(item => item.id));
+-  const itemChecks = historical.itemChecks.filter(check => affectedItems.has(check.id) || touchesChangedUnit(check));
+-  const personChecks = historical.personChecks.filter(check => affectedPeople.has(check.id) || touchesChangedUnit(check));
++  const refreshItems = requiredWitnessIds(requiredWitnessRefresh?.itemIds ?? [], historical.itemChecks);
++  const refreshPeople = requiredWitnessIds(requiredWitnessRefresh?.personIds ?? [], historical.personChecks);
++  for (const { id } of renameClaimChanges) affectedItems.add(id);
++  const itemChecks = historical.itemChecks.filter(check =>
++    affectedItems.has(check.id) || touchesChangedUnit(check) || refreshItems.has(check.id));
++  const personChecks = historical.personChecks.filter(check =>
++    affectedPeople.has(check.id) || touchesChangedUnit(check) || refreshPeople.has(check.id));
+   return {
+     schemaVersion: 1, kind: 'english-only-date-transition-preflight', scope: { book, chapter },
+     historicalReportSha256: sha256(beforeReportBytes),
+@@ -117,7 +176,11 @@
+     checkItemIds: itemChecks.map(check => check.id),
+     checkPersonIds: personChecks.map(check => check.id),
+     focusedChecks: { itemChecks, personChecks },
++    ...(refreshItems.size || refreshPeople.size ? { requiredWitnessRefresh: {
++      itemIds: [...refreshItems].sort(), personIds: [...refreshPeople].sort(),
++    } } : {}),
+     ...(nameChanges.length ? { nameChanges } : {}),
++    ...(renameClaimChanges.length ? { renameClaimChanges } : {}),
+     needsIndependentReview: true, grantsDateApproval: false,
+   };
+ }
+@@ -158,9 +221,19 @@
+     'Focused review must cover every edited unit. Contextual units must be within the original approved chapter.');
+   assert.deepEqual([...review.reviewedItemIds].sort(), [...preflight.checkItemIds].sort());
+   assert.deepEqual([...review.reviewedPersonIds].sort(), [...preflight.checkPersonIds].sort());
++  const required = preflight.requiredWitnessRefresh;
++  const replacements = review.witnessReplacements;
++  if (replacements !== undefined) {
++    assert(replacements && Object.keys(replacements).sort().join(',') === 'itemChecks,personChecks',
++      'Invalid witness replacement groups');
++  }
++  const itemChecks = refreshChronologyWitnesses(historical.itemChecks, new Set(required?.itemIds ?? []),
++    replacements?.itemChecks ?? [], reviewedUnits);
++  const personChecks = refreshChronologyWitnesses(historical.personChecks, new Set(required?.personIds ?? []),
++    replacements?.personChecks ?? [], reviewedUnits);
+   const packet = combinedDatePacket(input.book, input.chapter, input.source, input.candidate);
+   const report = {
+-    ...historical, sourceHash: packet.sourceHash, extractionHash: packet.extractionHash,
++    ...historical, sourceHash: packet.sourceHash, extractionHash: packet.extractionHash, itemChecks, personChecks,
+     reviewer: { name: capture.reviewerName, agentId: capture.agentId, independentOfExtractor: true },
+     reviewedAt: capture.recordedAt, summary: review.summary,
+   };
+--- a/scripts/test-people-english-date-transition.mjs
++++ b/scripts/test-people-english-date-transition.mjs
+@@ -75,11 +75,72 @@
+   const changedHints = structuredClone(renamed);
+   changedHints.people[0][4] = { a: ['AD 222'] };
+   assert.throws(() => prepareEnglishDateTransition({ ...renamedInput, candidate: changedHints }),
+-    /Chronology dependency changed: items/u);
++    /Chronology dependency changed:/u);
+   const wrongWitnessOwner = structuredClone(renamed);
+   wrongWitnessOwner.surfaces.find(([id, , language]) => id === 'p001' && language === 'en')[0] = 'p002';
+   assert.throws(() => prepareEnglishDateTransition({ ...renamedInput, candidate: wrongWitnessOwner }),
+     /lacks an edited Chinese name witness for p001/u);
++  const witnessInput = { ...renamedInput, requiredWitnessRefresh: { itemIds: [], personIds: ['p001'] } };
++  const witnessPlan = prepareEnglishDateTransition(witnessInput);
++  assert.deepEqual(witnessPlan.requiredWitnessRefresh, { itemIds: [], personIds: ['p001'] });
++  const witnessHash = sha256(serializeEnglishDateTransition(witnessPlan));
++  const replace = { id: 'p001', reason: 'The exact source names the person alongside the other traveler.',
++    evidence: [{ unit: unitId, quote: '甲與乙。' }] };
++  function composeWitness(replacements, input = witnessInput) {
++    const body = { ...review, preflightHash: witnessHash, witnessReplacements: replacements };
++    const bytes = Buffer.from(JSON.stringify(body));
++    return composeEnglishDateTransition(input, bytes, { kind: 'captured-independent-english-date-transition',
++      schemaVersion: 1, preflightHash: witnessHash, reviewSha256: sha256(bytes), agentId: 'independent-reviewer',
++      reviewerName: 'Independent reviewer', runId: 'independent-run', recordedAt: '2026-11-25T00:00:00Z' });
++  }
++  const stagedWitness = composeWitness({ itemChecks: [], personChecks: [replace] });
++  assert.deepEqual(stagedWitness.report.personChecks[0].evidence, replace.evidence);
++  assert.deepEqual(stagedWitness.report.personChecks[1], staged.report.personChecks[1]);
++  assert.equal(stagedWitness.report.personChecks[0].verdict, staged.report.personChecks[0].verdict);
++  assert.throws(() => composeWitness(undefined), /Missing required witness replacements/u);
++  assert.throws(() => composeWitness({ itemChecks: [], personChecks: [replace, replace] }), /repeated witness replacement/u);
++  assert.throws(() => composeWitness({ itemChecks: [], personChecks: [{ ...replace, id: 'p002' }] }), /Unexpected or repeated witness replacement/u);
++  assert.throws(() => composeWitness({ itemChecks: [], personChecks: [{ ...replace, verdict: 'incorrect' }] }), /Invalid witness replacement fields/u);
++  assert.throws(() => composeWitness({ itemChecks: [], personChecks: [{ ...replace, evidence: [{ unit: unitId, quote: 'invented' }] }] }),
++    /not in its Chinese source unit/u);
++  assert.throws(() => composeWitness({ itemChecks: [], personChecks: [{ ...replace, evidence: [{ unit: 's9999', quote: '甲' }] }] }),
++    /reviewed units/u);
++  assert.throws(() => prepareEnglishDateTransition({ ...witnessInput, requiredWitnessRefresh: { personIds: ['p999'] } }),
++    /Unknown or repeated witness replacement/u);
++
++  const renameBefore = structuredClone(beforeExtraction);
++  renameBefore.claims = [['p001', 'renamed', {
++    from: { en: 'Jia', zh: '甲' }, to: { en: 'Yi', zh: '乙' },
++    reason: { en: 'The sound of Jia was avoided.', zh: '避諱' },
++    dateContext: { sourceDate: { text: '元年' }, westernYear: { era: 'AD', year: 222, precision: 'year' } },
++  }, 'explicit', [unitId]]];
++  const renamePacket = combinedDatePacket(book, chapter, beforeSource, renameBefore);
++  const datedReport = JSON.parse(beforeReportBytes);
++  datedReport.itemChecks = renamePacket.items.map(({ id }) => check(id));
++  datedReport.sourceHash = renamePacket.sourceHash;
++  datedReport.extractionHash = renamePacket.extractionHash;
++  const renameAfter = structuredClone(renamed);
++  renameAfter.claims = structuredClone(renameBefore.claims);
++  renameAfter.claims[0][2].from.en = 'Ka';
++  renameAfter.claims[0][2].reason.en = 'The sound of Ka was avoided.';
++  const datedInput = { ...renamedInput, beforeExtraction: renameBefore, candidate: renameAfter,
++    beforeReportBytes: Buffer.from(JSON.stringify(datedReport)) };
++  const dated = prepareEnglishDateTransition(datedInput);
++  assert.deepEqual(dated.renameClaimChanges.map(r => [r.id, r.witnessUnitId]), [['claim-1', unitId]]);
++  assert(dated.checkItemIds.includes('claim-1'));
++  const wrongDate = structuredClone(renameAfter);
++  wrongDate.claims[0][2].dateContext.westernYear.year = 223;
++  assert.throws(() => prepareEnglishDateTransition({ ...datedInput, candidate: wrongDate }),
++    /more than the English rename rendering/u);
++  const wrongChinese = structuredClone(renameAfter);
++  wrongChinese.claims[0][2].from.zh = '乙';
++  assert.throws(() => prepareEnglishDateTransition({ ...datedInput, candidate: wrongChinese }),
++    /more than the English rename rendering/u);
++  const unbound = structuredClone(renameAfter);
++  unbound.claims[0][2].from.en = 'Unmentioned';
++  assert.throws(() => prepareEnglishDateTransition({ ...datedInput, candidate: unbound }),
++    /lacks the exact edited Chinese and English witness/u);
++
+   const titledSource = structuredClone(beforeSource);
+   titledSource.content[0].sentences[0].idiomatic = 'Minister Jia and Yi.';
+   const titledExtraction = structuredClone(beforeExtraction);
