@@ -122,6 +122,38 @@ export function identityInputSeal(root = REPO_ROOT) {
   return fingerprintInputFiles(root, identityInputFiles(root));
 }
 
+// A renderer may keep the certificate it just qualified while writing output.
+// Recheck all qualification bytes, including holds and the generated inputs,
+// before accepting that output. Do not issue certificates from this hash.
+export function websiteQualificationInputSeal(root = REPO_ROOT) {
+  const files = identityInputFiles(root);
+  const generated = 'data/people/generated';
+  for (const file of ['catalog.json', 'site-index.json']) {
+    files.push(path.join(generated, file));
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, generated, file)));
+    if (!manifest.shards) continue;
+    for (const parts of Object.values(manifest.shards)) for (const part of parts) {
+      const shard = path.resolve(root, generated, part.file);
+      if (!shard.startsWith(`${path.resolve(root, generated)}${path.sep}`)) {
+        throw new Error(`Qualification shard escapes its manifest directory: ${part.file}`);
+      }
+      files.push(path.relative(root, shard));
+    }
+  }
+  files.push(path.join(generated, 'catalog.json.identity-seal.json'));
+  const visit = directory => {
+    if (!fs.existsSync(path.join(root, directory))) return;
+    for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) visit(file);
+      else if (entry.isFile() && file.endsWith('.json')) files.push(file);
+      else if (entry.isSymbolicLink()) throw new Error(`Qualification input must be a regular file: ${file}`);
+    }
+  };
+  for (const directory of ['data/people/date-audits', 'data/people/editorial-decisions']) visit(directory);
+  return fingerprintInputFiles(root, files.sort());
+}
+
 // Recording a retained-identity review changes publication authority, not name
 // retrieval or accepted canonical membership. Reuse the immutable index then.
 export function identityDossierInputs(root = REPO_ROOT) {
