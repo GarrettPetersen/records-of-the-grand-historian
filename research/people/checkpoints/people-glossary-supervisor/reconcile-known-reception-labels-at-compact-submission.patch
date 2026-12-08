@@ -1,0 +1,155 @@
+diff --git a/scripts/lib/people-reception.mjs b/scripts/lib/people-reception.mjs
+--- a/scripts/lib/people-reception.mjs
++++ b/scripts/lib/people-reception.mjs
+@@ -17,7 +17,7 @@
+   if (value.receptionType !== undefined && value.receptionType !== 'retrospective') {
+     errors.push('receptionType must be retrospective');
+   }
+-  if (REMOVED_EVENT_KINDS.has(value.kind)) {
++  if (REMOVED_EVENT_KINDS.has(value.kind) || REMOVED_EVENT_KINDS.has(value.action)) {
+     errors.push('Removed posthumous reception kind; reconcile it explicitly to retrospective-reference');
+   }
+   if (personClaimReception(claim) && LIFE_PREDICATES.has(claim.predicate)) {
+diff --git a/scripts/test-people-reception.mjs b/scripts/test-people-reception.mjs
+--- a/scripts/test-people-reception.mjs
++++ b/scripts/test-people-reception.mjs
+@@ -1,8 +1,13 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+-import { readFileSync } from 'node:fs';
++import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
++import path from 'node:path';
++import os from 'node:os';
++import { fileURLToPath } from 'node:url';
+ import Ajv2020 from 'ajv/dist/2020.js';
+ import { personClaimReception, personReceptionErrors } from './lib/people-reception.mjs';
++import { reconcileRetrospectiveValue } from './lib/people-reception-reconciliation.mjs';
+ import { dateAuditDiagnostics, dateAuditItems } from './lib/people-date-audit.mjs';
+ import { personLifeSummary, representativePersonYear } from './lib/people-presentation.mjs';
+ import { personDetailClaimSections } from './generate-people-pages.mjs';
+@@ -35,9 +40,16 @@
+   for (const kind of ['posthumous-reference', 'posthumous-commemoration']) {
+     assert.match(personReceptionErrors({ predicate: 'event-participation', value: { kind } }).join(), /Removed posthumous/);
+     assert.match(personReceptionErrors({ predicate: 'honor', value: { kind } }).join(), /Removed posthumous/);
+-    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: kind } }), []);
++    const actionOnly = { id: 'obsolete-action', predicate: 'honor', value: { action: kind } };
++    assert.match(personReceptionErrors(actionOnly).join(), /Removed posthumous/);
++    const actionErrors = [];
++    validateClaimVocabulary(actionOnly, {}, actionErrors);
++    assert.ok(actionErrors.some(error => error.includes('Removed posthumous')));
++    assert.ok(dateAuditDiagnostics({ items: [actionOnly] }).some(item => item.problem.includes('Removed posthumous')));
+   }
+   assert.deepEqual(personReceptionErrors({ predicate: 'name', value: { kind: 'posthumous-name' } }), []);
++  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'received posthumous honors' } }), []);
++  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'retrospective-reference' } }), []);
+   const errors = [];
+   validateClaimVocabulary({ ...reception, predicate: 'attestation' }, {}, errors);
+   assert.ok(errors.some(error => error.includes('not life events')));
+@@ -52,6 +64,48 @@
+     const later = { predicate: 'event-participation', value: { ...value, westernYear: year(320) } };
+     assert.equal(deathOnlyChronology([death, later]), true);
+   }
++});
++
++test('explicit reconciliation converts obsolete action labels without changing the supplied evidence', () => {
++  for (const action of ['posthumous-reference', 'posthumous-commemoration']) {
++    const submitted = { action, dateContext: { westernYear: year(320) } };
++    const reconciled = reconcileRetrospectiveValue(submitted);
++    assert.deepEqual(reconciled, { action: 'retrospective-reference', dateContext: submitted.dateContext });
++    assert.equal(submitted.action, action);
++    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: reconciled }), []);
++  }
++});
++
++test('compact submission normalization reports known repairs and retains strict validation', t => {
++  const root = mkdtempSync(path.join(os.tmpdir(), 'reception-submission-'));
++  t.after(() => rmSync(root, { recursive: true, force: true }));
++  const fixture = JSON.parse(readFileSync(new URL('../data/people/extractions/beiqishu/005.json', import.meta.url)));
++  const index = fixture.claims.findIndex(row => row[2]?.kind === 'retrospective-reference');
++  assert(index >= 0, 'The reception submission fixture requires an approved retrospective claim');
++  const label = fixture.claims[index][2];
++  label.kind = 'posthumous-reference';
++  label.action = 'posthumous-commemoration';
++  label.receptionType = 'posthumous';
++  const input = path.join(root, 'submitted.json'), output = path.join(root, 'validated.json');
++  const bytes = JSON.stringify(fixture);
++  writeFileSync(input, bytes);
++  const command = fileURLToPath(new URL('./validate-people-extraction.mjs', import.meta.url));
++  const run = args => spawnSync(process.execPath, [command, ...args], { encoding: 'utf8' });
++  assert.notEqual(run([input]).status, 0);
++  const normalized = run([input, '--normalize', '--out', output]);
++  assert.equal(normalized.status, 0, normalized.stderr);
++  assert.match(normalized.stdout, /Reconciled compact reception labels/);
++  assert.equal(readFileSync(input, 'utf8'), bytes);
++  const result = JSON.parse(readFileSync(output));
++  const reviewed = structuredClone(fixture.claims);
++  reviewed[index][2] = { ...label, kind: 'retrospective-reference', action: 'retrospective-reference', receptionType: 'retrospective' };
++  assert.deepEqual(result.claims, reviewed);
++  assert.equal(run([output]).status, 0);
++  label.receptionType = 'invented-category';
++  writeFileSync(input, JSON.stringify(fixture));
++  const rejectedOutput = path.join(root, 'rejected.json');
++  assert.notEqual(run([input, '--normalize', '--out', rejectedOutput]).status, 0);
++  assert.equal(existsSync(rejectedOutput), false);
+ });
+ 
+ test('both extraction schemas constrain the category but retain descriptive values and chronology', () => {
+diff --git a/scripts/validate-people-extraction.mjs b/scripts/validate-people-extraction.mjs
+--- a/scripts/validate-people-extraction.mjs
++++ b/scripts/validate-people-extraction.mjs
+@@ -5,6 +5,7 @@
+ import { isDeepStrictEqual } from 'node:util';
+ import { fileURLToPath } from 'node:url';
+ import { normalizeExtractionDateHints } from './lib/people-date-hints.mjs';
++import { reconcileRetrospectiveExtraction } from './lib/people-reception-reconciliation.mjs';
+ import { deathOnlyChronology, hasDateBearingChronology, temporalContainers, westernBoundsErrors } from './lib/people-date-values.mjs';
+ import { personClaimReception, personReceptionErrors } from './lib/people-reception.mjs';
+ import {
+@@ -966,8 +967,9 @@
+   node scripts/validate-people-extraction.mjs --self-test
+ 
+ The default packet is rebuilt from the current chapter, making stale input fail.
+---normalize formats existing Western active-date hints and writes host-computed
+-span offsets and hashes to --out or back to PATH, only after validation succeeds.`);
++--normalize formats existing Western active-date hints, reconciles known obsolete
++reception labels in compact submissions, and writes host-computed offsets and
++hashes to --out or back to PATH after validation succeeds.`);
+ }
+ 
+ function parseArgs(argv) {
+@@ -1061,8 +1063,10 @@
+ 
+ function validateFile(file, opts) {
+   const submitted = readJson(file);
+-  const { candidate: extraction, changes: hintChanges } = opts.normalize
++  const { candidate: formatted, changes: hintChanges } = opts.normalize
+     ? normalizeExtractionDateHints(submitted) : { candidate: submitted, changes: [] };
++  const { candidate: extraction, changes: receptionChanges } = opts.normalize && isCompactPeopleExtraction(formatted)
++    ? reconcileRetrospectiveExtraction(formatted) : { candidate: formatted, changes: [] };
+   const packet = resolveValidationPacket(extraction, opts.packet);
+   const compact = isCompactPeopleExtraction(extraction);
+   const result = compact
+@@ -1073,6 +1077,7 @@
+     writeTextAtomic(opts.out ?? file, serializeCompactPeopleExtraction(extraction));
+   }
+   if (hintChanges.length) console.log(`Normalized Western active-date hints: ${JSON.stringify(hintChanges)}`);
++  if (receptionChanges.length) console.log(`Reconciled compact reception labels: ${JSON.stringify(receptionChanges)}`);
+   console.log(
+     `${path.relative(REPO_ROOT, file)}: ok (${result.stats.people} people, ` +
+     `${result.stats.mentions} mentions, ${result.stats.claims} claims, ${result.stats.candidates} candidates)`,
+diff --git a/PEOPLE_DATE_HINT_NORMALIZATION.md b/PEOPLE_DATE_HINT_NORMALIZATION.md
+--- a/PEOPLE_DATE_HINT_NORMALIZATION.md
++++ b/PEOPLE_DATE_HINT_NORMALIZATION.md
+@@ -16,6 +16,11 @@
+ Cursor workers already instructed to run this command receive the fix without
+ another instruction. Other lanes and host importers should use it on their owned
+ staged extraction before acceptance and before sealing date-review packets.
++For owned compact submissions, the same command reconciles the two obsolete
++reception event labels and the retired reception category to their existing
++retrospective equivalents. It reports each exact changed claim. Novel labels
++still fail validation. Run this on staged submissions before sealing review
++inputs.
+ Use `--out NORMALIZED_ARTIFACT.json` to retain the original submission separately.
+ This CLI path also performs its existing span normalization; it is not the
+ formatting-only command below. Library validation and CI do not mutate inputs.
