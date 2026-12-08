@@ -5,6 +5,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { normalizeExtractionDateHints } from './lib/people-date-hints.mjs';
+import { reconcileRetrospectiveExtraction } from './lib/people-reception-reconciliation.mjs';
 import { deathOnlyChronology, hasDateBearingChronology, temporalContainers, westernBoundsErrors } from './lib/people-date-values.mjs';
 import { personClaimReception, personReceptionErrors } from './lib/people-reception.mjs';
 import {
@@ -966,8 +967,9 @@ function usage() {
   node scripts/validate-people-extraction.mjs --self-test
 
 The default packet is rebuilt from the current chapter, making stale input fail.
---normalize formats existing Western active-date hints and writes host-computed
-span offsets and hashes to --out or back to PATH, only after validation succeeds.`);
+--normalize formats existing Western active-date hints, reconciles known obsolete
+reception labels in compact submissions, and writes host-computed offsets and
+hashes to --out or back to PATH after validation succeeds.`);
 }
 
 function parseArgs(argv) {
@@ -1061,8 +1063,10 @@ function resolveValidationPacket(extraction, packetFile) {
 
 function validateFile(file, opts) {
   const submitted = readJson(file);
-  const { candidate: extraction, changes: hintChanges } = opts.normalize
+  const { candidate: formatted, changes: hintChanges } = opts.normalize
     ? normalizeExtractionDateHints(submitted) : { candidate: submitted, changes: [] };
+  const { candidate: extraction, changes: receptionChanges } = opts.normalize && isCompactPeopleExtraction(formatted)
+    ? reconcileRetrospectiveExtraction(formatted) : { candidate: formatted, changes: [] };
   const packet = resolveValidationPacket(extraction, opts.packet);
   const compact = isCompactPeopleExtraction(extraction);
   const result = compact
@@ -1073,6 +1077,7 @@ function validateFile(file, opts) {
     writeTextAtomic(opts.out ?? file, serializeCompactPeopleExtraction(extraction));
   }
   if (hintChanges.length) console.log(`Normalized Western active-date hints: ${JSON.stringify(hintChanges)}`);
+  if (receptionChanges.length) console.log(`Reconciled compact reception labels: ${JSON.stringify(receptionChanges)}`);
   console.log(
     `${path.relative(REPO_ROOT, file)}: ok (${result.stats.people} people, ` +
     `${result.stats.mentions} mentions, ${result.stats.claims} claims, ${result.stats.candidates} candidates)`,
