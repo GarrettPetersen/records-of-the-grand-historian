@@ -111,7 +111,7 @@ def assess_reuse(repo, revision, pull_number, run_id, github, job_log):
     check_published_master(github(master_path), revision)
     return {"repository": repo, "revision": revision, "pull": pull_number, "run": run_id, "attempt": attempt,
             "job": job["id"], "checkout": checkout, "tree": merged["tree"]["sha"], "chapterFiles": len(files),
-            "workflowBlob": workflow_sha,
+            "workflowBlob": workflow_sha, "base": parents[0], "head": parents[1],
             "protectedSourceTreeVerified": True, "productionArchiveVerified": False}
 
 
