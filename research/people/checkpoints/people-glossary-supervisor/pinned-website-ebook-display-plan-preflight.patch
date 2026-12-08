@@ -1,0 +1,49 @@
+diff --git a/scripts/check-people-product-curation.mjs b/scripts/check-people-product-curation.mjs
+--- a/scripts/check-people-product-curation.mjs
++++ b/scripts/check-people-product-curation.mjs
+@@ -7,12 +7,15 @@
+ import { applyEbookPreferredNames } from './lib/people-product-inputs.mjs';
+ import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
+ 
+-const { values: { revision, scope: requested, 'published-baseline': baseline } } = parseArgs({
+-  options: { revision: { type: 'string' }, scope: { type: 'string', multiple: true }, 'published-baseline': { type: 'string' } },
++const { values: { revision, scope: requested, 'published-baseline': baseline, plan: planFile } } = parseArgs({
++  options: { revision: { type: 'string' }, scope: { type: 'string', multiple: true }, 'published-baseline': { type: 'string' }, plan: { type: 'string' } },
+ });
+ assert(/^[a-f0-9]{40}$/u.test(revision ?? '') && baseline && requested?.length &&
+   requested.length === new Set(requested).size && requested.every(scope => /^[a-z0-9_-]+:\d{3}$/u.test(scope)),
+-  'Usage: node scripts/check-people-product-curation.mjs --revision EXACT_COMMIT --published-baseline SITE_STATUS.json --scope BOOK:NNN [--scope BOOK:NNN ...]');
++  'Usage: node scripts/check-people-product-curation.mjs --revision EXACT_COMMIT --published-baseline SITE_STATUS.json --scope BOOK:NNN [--scope BOOK:NNN ...] [--plan SEALED_PLAN.json]');
++
++assert(!planFile || requested.length === 1, '--plan requires exactly one --scope');
++const proposed = planFile ? readJson(planFile) : null;
+ 
+ const context = pinnedIdentityChapterContext(REPO_ROOT, revision);
+ const status = readJson(baseline);
+@@ -54,9 +57,15 @@
+   const [book, chapter] = scope.split(':');
+   const current = context.load(book, chapter, {});
+   if (!current.localPeople.size) continue;
+-  const proof = context.snapshot.json(proofPath(book, chapter));
+-  assert.deepEqual(proof.scope, { book, chapter }, 'Planned identity proof names a different scope');
+-  const mapping = mappedPeople(book, chapter, proof.plan.cases, current.localPeople);
++  const plan = proposed ?? context.snapshot.json(proofPath(book, chapter)).plan;
++  assert.deepEqual(plan.scope, { book, chapter }, 'Planned identity proof names a different scope');
++  if (proposed) {
++    const { fingerprint, ...body } = proposed;
++    assert(proposed.schemaVersion === 1 && proposed.kind === 'chapter-identity-dossier-review' &&
++      peopleDigest(body) === fingerprint, 'Invalid sealed identity plan');
++    assert.deepEqual(proposed.inputs, context.inputs(book, chapter), 'Stale identity plan inputs');
++  }
++  const mapping = mappedPeople(book, chapter, plan.cases, current.localPeople);
+   for (const [local, id] of mapping) if (overrides[id]) addGroupMember(id, current.localPeople.get(local));
+   books.set(scope, { book, current, mapping });
+ }
+@@ -113,6 +122,6 @@
+   inspect('ebook:' + scope, chapterGroups, applied);
+ }
+ 
+-console.log(JSON.stringify({ revision, publishedProjection: status.certificate.projection, checkedProducts, issues: warnings,
++console.log(JSON.stringify({ revision, publishedProjection: status.certificate.projection, assignmentSource: proposed ? 'sealed-plan' : 'recorded-identity', checkedProducts, issues: warnings,
+   limitation: 'Checks directly keyed overrides with the planned identity memberships and published source proofs. Native compilation and qualification still determine membership, retired IDs, and release approval.' }, null, 2));
+ if (warnings.length) process.exitCode = 1;
