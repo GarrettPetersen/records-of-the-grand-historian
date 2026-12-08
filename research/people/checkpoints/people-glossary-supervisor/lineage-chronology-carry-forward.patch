@@ -1,0 +1,177 @@
+diff --git a/scripts/lib/people-lineage-chronology-transition.mjs b/scripts/lib/people-lineage-chronology-transition.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/lib/people-lineage-chronology-transition.mjs
+@@ -0,0 +1,113 @@
++import assert from 'node:assert/strict';
++import { buildPeopleExtractionPacket } from '../build-people-extraction-packet.mjs';
++import { validateCompactPeopleExtraction } from '../validate-people-extraction.mjs';
++import { loadProperNounMatcher } from './people-candidates.mjs';
++import { sha256 } from './people-content.mjs';
++import { buildDateAuditPacketFromData, dateAuditReferencesCurrent, validateNewDateAuditReport } from './people-date-audit.mjs';
++import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
++import { assertDossierPrimaryWitness } from './people-identity-dossiers.mjs';
++import { localNameKeys } from './people-resolution.mjs';
++import { peopleForExtraction } from './people-validated-chapter.mjs';
++
++const documentHash = value => sha256(JSON.stringify(value));
++const exactObject = (row, fields) => assert.deepEqual(Object.keys(row).sort(), [...fields].sort());
++
++export function prepareLineageChronologyTransition(input) {
++  const { sourceBytes, previousExtractionBytes, candidateExtractionBytes, previousReportBytes } = input;
++  const before = JSON.parse(previousExtractionBytes);
++  const after = JSON.parse(candidateExtractionBytes);
++  const source = JSON.parse(sourceBytes);
++  const historical = JSON.parse(previousReportBytes);
++  const { book, chapter } = before;
++  assert.equal(before.schemaVersion, 2);
++  assert.equal(after.schemaVersion, 2);
++  assert.equal(historical.status, 'audited', 'An approved prior chronology is required');
++  const priorDate = buildDateAuditPacketFromData(book, chapter, source, before);
++  const currentDate = buildDateAuditPacketFromData(book, chapter, source, after);
++  validateNewDateAuditReport(historical, priorDate);
++  assert(dateAuditReferencesCurrent(historical), 'Historical chronology references changed');
++  for (const field of ['units', 'items', 'people', 'unitPeople']) {
++    assert.deepEqual(currentDate[field], priorDate[field], 'Chronology evidence changed: ' + field);
++  }
++
++  const expected = structuredClone(before);
++  const localIds = new Set(before.people.map(person => person[0]));
++  const edges = [];
++  for (const [index, row] of before.claims.entries()) {
++    if (JSON.stringify(row) === JSON.stringify(after.claims[index])) continue;
++    const [person, predicate, prior, certainty, evidence] = row;
++    const path = after.claims[index]?.[2]?.intermediaryPersonIds;
++    assert(predicate === 'family-relationship' && prior.kinshipTerm?.zh === '曾孫' &&
++      ['ancestor-of', 'descendant-of'].includes(prior.relation) &&
++      prior.line === 'paternal' && prior.generationDistance === 3 &&
++      !Object.hasOwn(prior, 'intermediaryPersonIds') &&
++      Array.isArray(path) && path.length === 2 &&
++      new Set([person, prior.personId, ...path]).size === 4 && path.every(id => localIds.has(id)),
++    'Only two existing unnamed intermediaries may be attached to a great-grandchild relation');
++    expected.claims[index][2].intermediaryPersonIds = path;
++    assert.deepEqual(expected.claims[index], after.claims[index], 'Unrelated claim fields changed');
++    edges.push({ claimIndex: index, subject: person, relation: prior.relation, target: prior.personId,
++      intermediaries: path, certainty, units: evidence });
++  }
++  assert(edges.length, 'No lineage annotation changed');
++  assert.deepEqual(expected, after, 'The candidate changes more than the exact lineage paths');
++  const extractionPacket = buildPeopleExtractionPacket(book, chapter, {
++    chapterData: source, properNounMatcher: loadProperNounMatcher(),
++  });
++  const { normalized } = validateCompactPeopleExtraction(after, extractionPacket, { strictAliasDispositions: true });
++  const units = [...new Set(edges.flatMap(edge => edge.units))].map(id => {
++    const unit = currentDate.units.find(row => row.id === id);
++    assert(unit, 'Missing exact source unit for the lineage');
++    return { id, zh: unit.zh };
++  });
++  const body = {
++    kind: 'lineage-chronology-transition', schemaVersion: 1, scope: { book, chapter },
++    originalReportSha256: sha256(previousReportBytes), sourceByteHash: sha256(sourceBytes),
++    previousExtractionByteHash: sha256(previousExtractionBytes), candidateByteHash: sha256(candidateExtractionBytes),
++    previousChronologyHash: priorDate.extractionHash, candidateChronologyHash: currentDate.extractionHash,
++    edges, units, retainedItemChecks: historical.itemChecks.length, retainedPersonChecks: historical.personChecks.length,
++  };
++  return { plan: { ...body, fingerprint: documentHash(body) }, historical, currentDate, normalized };
++}
++
++// Invoke only with the returned bytes from the exact finished independent run.
++export function bindReviewedLineageChronology(input, { reviewBytes, capture, providerRun, candidateAuthorIds }) {
++  const { plan, historical, currentDate, normalized } = prepareLineageChronologyTransition(input);
++  const review = JSON.parse(reviewBytes);
++  assert(providerRun?.status === 'finished' && providerRun.id && providerRun.agentId &&
++    capture.runId === providerRun.id && capture.agentId === providerRun.agentId &&
++    capture.reviewSha256 === sha256(reviewBytes) && Date.parse(capture.reviewedAt) > Date.parse(historical.reviewedAt),
++  'An exact finished independent lineage review is required');
++  assert(Array.isArray(candidateAuthorIds) && candidateAuthorIds.length &&
++    candidateAuthorIds.every(id => typeof id === 'string' && id.trim()), 'Known candidate authors required');
++  const authors = new Set([...candidateAuthorIds, ...extractionAuthorAgentIds(JSON.parse(input.candidateExtractionBytes))]);
++  assert(!authors.has(capture.agentId), 'Author cannot confirm the lineage changes');
++  exactObject(review, ['schemaVersion', 'kind', 'planFingerprint', 'verdict', 'reason', 'witnesses']);
++  assert(review.schemaVersion === 1 && review.kind === 'independent-lineage-chronology-review' &&
++    review.planFingerprint === plan.fingerprint && review.verdict === 'approved' &&
++    typeof review.reason === 'string' && review.reason.trim().length >= 20, 'An affirmative source-based lineage review is required');
++  const people = peopleForExtraction(normalized);
++  const scope = plan.scope.book + ':' + plan.scope.chapter;
++  const subjects = new Set(plan.edges.flatMap(edge => edge.intermediaries.map(local => scope + ':' + local)));
++  const units = new Map(plan.units.map(unit => [scope + ':' + unit.id, unit.zh]));
++  const reviewed = new Set();
++  for (const w of review.witnesses) {
++    exactObject(w, ['localId', 'book', 'chapter', 'unitId', 'quote']);
++    assert(subjects.has(w.localId) && !reviewed.has(w.localId), 'Unexpected or repeated lineage witness');
++    assertDossierPrimaryWitness(w, people.get(w.localId), units, localNameKeys, new Map(), people);
++    reviewed.add(w.localId);
++  }
++  assert.deepEqual(reviewed, subjects, 'Missing an independently reviewed lineage intermediary');
++  const report = {
++    ...historical,
++    extractionHash: currentDate.extractionHash,
++    reviewContext: {
++      ...historical.reviewContext, sourceByteHash: plan.sourceByteHash, candidateByteHash: plan.candidateByteHash,
++      lineageContinuation: { ...capture, planFingerprint: plan.fingerprint, originalReportSha256: plan.originalReportSha256,
++        previousExtractionByteHash: plan.previousExtractionByteHash, reason: review.reason, witnesses: review.witnesses },
++    },
++  };
++  validateNewDateAuditReport(report, currentDate);
++  assert(dateAuditReferencesCurrent(report));
++  return { report, plan, publicationApproval: false };
++}
+diff --git a/scripts/test-people-lineage-chronology-transition.mjs b/scripts/test-people-lineage-chronology-transition.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-lineage-chronology-transition.mjs
+@@ -0,0 +1,54 @@
++import fs from 'node:fs';
++import assert from 'node:assert/strict';
++import {execFileSync} from 'node:child_process';
++import {sha256} from './lib/people-content.mjs';
++import {prepareLineageChronologyTransition,bindReviewedLineageChronology} from './lib/people-lineage-chronology-transition.mjs';
++const [revision, report] = process.argv.slice(2);
++const git = file => execFileSync('git',['show',revision+':'+file]);
++const previousExtractionBytes = git('data/people/extractions/shiji/064.json');
++const original = JSON.parse(previousExtractionBytes), candidate = structuredClone(original);
++for (const index of [77,90]) candidate.claims[index][2].intermediaryPersonIds = ['p012','p013'];
++const encode = x => Buffer.from(JSON.stringify(x,null,2)+'\n');
++const input = {sourceBytes:git('data/shiji/064.json'),previousExtractionBytes,
++  candidateExtractionBytes:encode(candidate),previousReportBytes:fs.readFileSync(report)};
++const {plan,historical} = prepareLineageChronologyTransition(input);
++assert.equal(plan.edges.length,2);assert.equal(plan.retainedItemChecks,40);assert.equal(plan.retainedPersonChecks,14);
++const response = {
++  schemaVersion:1,kind:'independent-lineage-chronology-review',planFingerprint:plan.fingerprint,
++  verdict:'approved',reason:'Test fixture confirms the exact stated great-grandson chain and two already-recorded intervening generations.',
++  witnesses:['p012','p013'].map(id=>({localId:'shiji:064:'+id,book:'shiji',chapter:'064',unitId:'s0047',quote:'至常曾孫和'})),
++};
++const providerRun={id:'fixture-run',agentId:'fixture-reviewer',status:'finished'};
++function bind(overrides={}, review=response, capture={}) {
++  const reviewBytes=encode(review);
++  return bindReviewedLineageChronology(input,{reviewBytes,capture:{
++    agentId:providerRun.agentId,runId:providerRun.id,reviewSha256:sha256(reviewBytes),reviewedAt:'2026-12-08T04:22:00Z',...capture},
++    providerRun,candidateAuthorIds:['fixture-author'],...overrides});
++}
++const result=bind();
++assert.equal(result.publicationApproval,false);
++for (const key of ['reviewer','itemChecks','personChecks','references','reviewedUnits','sourceHash']) assert.deepEqual(result.report[key],historical[key]);
++assert.equal(result.report.extractionHash,plan.candidateChronologyHash);
++assert.notEqual(result.report.extractionHash,historical.extractionHash);
++assert.equal(result.report.reviewContext.lineageContinuation.originalReportSha256,sha256(input.previousReportBytes));
++assert.throws(()=>bind({providerRun:{...providerRun,status:'running'}}),/exact finished/);
++assert.throws(()=>bind({candidateAuthorIds:[providerRun.agentId]}),/Author cannot/);
++assert.throws(()=>bind({}, {...response,planFingerprint:'stale'}),/source-based lineage/);
++assert.throws(()=>bind({}, {...response,verdict:'hold'}),/source-based lineage/);
++assert.throws(()=>bind({}, {...response,witnesses:response.witnesses.slice(0,1)}),/Missing an independently/);
++assert.throws(()=>bind({}, {...response,witnesses:response.witnesses.map(x=>({...x,quote:'曾孫'}))}),/does not support/);
++assert.throws(()=>bind({}, response, {reviewSha256:'old'}),/exact finished/);
++const edited=structuredClone(candidate);
++edited.claims[77][2].provenance.note+=' unrelated';
++assert.throws(()=>prepareLineageChronologyTransition({...input,candidateExtractionBytes:encode(edited)}),/Unrelated claim fields/);
++const changed=structuredClone(candidate);
++changed.claims[77][2].intermediaryPersonIds=['p013','p012'];
++changed.claims[90][2].intermediaryPersonIds=['p013','p012'];
++assert.throws(()=>{
++  const i={...input,candidateExtractionBytes:encode(changed)}, p=prepareLineageChronologyTransition(i).plan;
++  const reviewBytes=encode({...response,planFingerprint:p.fingerprint});
++  bindReviewedLineageChronology(i,{reviewBytes,capture:{agentId:providerRun.agentId,runId:providerRun.id,
++     reviewSha256:sha256(reviewBytes),reviewedAt:'2026-12-08T04:22:00Z'},providerRun,candidateAuthorIds:['fixture-author']});
++},/does not support/);
++console.log(JSON.stringify({scope:plan.scope,planFingerprint:plan.fingerprint,checksPreserved:54,referencesPreserved:result.report.references.length,
++  oldExtractionHash:historical.extractionHash,newExtractionHash:result.report.extractionHash,negativeCases:9,fixtureOnly:true}));
