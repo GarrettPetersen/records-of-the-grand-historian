@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-08T03:06:54.079662+00:00",
+  "testedBase": "1d0d12397eb72841b2390646f18b413b49377906",
+  "toolingDraftSameAffectedInputBytes": "96dd87a541e9bfc6a1d88411fb60d179626fb97d",
+  "patchSha256": "sha256:242067ca14f55eb0a009c144718497bd252c80448c63b78dc9c1952dd0804d38",
+  "resultFiles": {
+    "scripts/build-people-extraction-packet.mjs": "sha256:4eade964bf33a0e3a007cfb562b8e3d6f7d515fdd1ca8d41a99495aaad044987",
+    "scripts/run-people-chapter-owner.mjs": "sha256:cf15cf0c5688845ad8ce176d16119ea2ad20cbc18040a1428e85a5af84d1984f"
+  },
+  "testPasses": [
+    "node scripts/build-people-extraction-packet.mjs --self-test",
+    "node scripts/validate-people-extraction.mjs --self-test",
+    "node scripts/test-people-extraction-chunks.mjs",
+    "node --test scripts/test-people-editorial-rebind.mjs scripts/test-grokbot-mcp-server.mjs scripts/test-people-chapter-owner.mjs"
+  ],
+  "testRunnerPassed": 27,
+  "testRunnerFailed": 0,
+  "testLogSha256": "sha256:139fbdcfe7d67f1aca404caf9c1c271670dd621487a26b6891d89f9e715da54e",
+  "scope": "New verbose and compact draft templates begin with every completion flag false. The repo-free chapter owner uses those same flags directly. Existing retained artifacts are not rewritten. Existing schema and completion validators are unchanged.",
+  "runtimeAdopted": false
+}

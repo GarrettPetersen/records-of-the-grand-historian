@@ -1,0 +1,97 @@
+--- a/scripts/build-people-extraction-packet.mjs
++++ b/scripts/build-people-extraction-packet.mjs
+@@ -188,6 +188,21 @@
+   return packet;
+ }
+ 
++function unstartedExtractionCoverage() {
++  return {
++    allUnitsVisited: false,
++    preflightCandidatesAccountedFor: false,
++    allNamedPeopleAndMentionsCaptured: false,
++    allDurableFactsCaptured: false,
++    allChronologyCaptured: false,
++    allPersonEventsCaptured: false,
++    allClaimProvenanceCaptured: false,
++    allFamilyRelationshipsCaptured: false,
++    editorialPassCompleted: false,
++    unresolvedReferences: [],
++  };
++}
++
+ export function buildPeopleExtractionSeed(packet, model) {
+   if (!model?.trim()) throw new Error('A model ID is required to build an extraction seed');
+   const config = readJson(path.join(PEOPLE_DIR, 'config.json'));
+@@ -208,18 +223,7 @@
+     claims: [],
+     translationRepairs: [],
+     candidateDispositions: [],
+-    coverage: {
+-      allUnitsVisited: true,
+-      preflightCandidatesAccountedFor: true,
+-      allNamedPeopleAndMentionsCaptured: false,
+-      allDurableFactsCaptured: false,
+-      allChronologyCaptured: false,
+-      allPersonEventsCaptured: false,
+-      allClaimProvenanceCaptured: false,
+-      allFamilyRelationshipsCaptured: false,
+-      editorialPassCompleted: false,
+-      unresolvedReferences: [],
+-    },
++    coverage: unstartedExtractionCoverage(),
+   };
+ }
+ 
+@@ -308,18 +312,7 @@
+     claims: [],
+     translationRepairs: [],
+     candidateDispositions: [],
+-    coverage: {
+-      allUnitsVisited: true,
+-      preflightCandidatesAccountedFor: true,
+-      allNamedPeopleAndMentionsCaptured: false,
+-      allDurableFactsCaptured: false,
+-      allChronologyCaptured: false,
+-      allPersonEventsCaptured: false,
+-      allClaimProvenanceCaptured: false,
+-      allFamilyRelationshipsCaptured: false,
+-      editorialPassCompleted: false,
+-      unresolvedReferences: [],
+-    },
++    coverage: unstartedExtractionCoverage(),
+   };
+ }
+ 
+@@ -353,6 +346,21 @@
+   if (candidates.some((item) => item.exact === 'Monthly Ordinances’')) throw new Error('Curly closing quotation mark survived in candidate');
+   if (candidates.some((item) => /[\p{Script=Greek}]/u.test(item.exact))) throw new Error('Greek formula label survived as a person candidate');
+   if (new Set(candidates.map((item) => item.id)).size !== candidates.length) throw new Error('Candidate IDs are not unique');
++  const seedPacket = buildPeopleExtractionPacket('fixture', '001', {
++    chapterData: {
++      meta: { book: 'fixture', chapter: '001' },
++      content: [{ sentences: [{
++        id: 's0001', zh: '雨。',
++        translations: [{ lang: 'en', literal: 'It rained.', idiomatic: 'It rained.' }],
++      }] }],
++    },
++    properNounMatcher: matcher,
++  });
++  for (const makeSeed of [buildPeopleExtractionSeed, buildCompactPeopleExtractionSeed]) {
++    const { coverage } = makeSeed(seedPacket, 'self-test');
++    const complete = Object.entries(coverage).filter(([, value]) => value === true);
++    if (complete.length) throw new Error(`Unstarted extraction claims coverage: ${complete.map(([key]) => key).join(', ')}`);
++  }
+   console.log(`build-people-extraction-packet self-test: ok (${candidates.length} candidates)`);
+ }
+ 
+--- a/scripts/run-people-chapter-owner.mjs
++++ b/scripts/run-people-chapter-owner.mjs
+@@ -23,7 +23,7 @@
+  let freshInput=null;
+  if(o.fresh){
+   if(!o.model)throw Error('Fresh draft preparation requires an explicit reasoning model');
+-  const code=`import fs from 'node:fs';import {buildPeopleExtractionPacket,buildCompactPeopleExtractionSeed} from './scripts/build-people-extraction-packet.mjs';import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';const book=process.env.FRESH_BOOK,chapter=process.env.FRESH_CHAPTER,source=JSON.parse(fs.readFileSync(process.env.FRESH_SOURCE));const packet=buildPeopleExtractionPacket(book,chapter,{chapterData:source,properNounMatcher:loadProperNounMatcher()});const seed=buildCompactPeopleExtractionSeed(packet,process.env.FRESH_MODEL);for(const k of Object.keys(seed.coverage))if(typeof seed.coverage[k]==='boolean')seed.coverage[k]=false;console.log(JSON.stringify({packet,seed}));`;
++  const code=`import fs from 'node:fs';import {buildPeopleExtractionPacket,buildCompactPeopleExtractionSeed} from './scripts/build-people-extraction-packet.mjs';import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';const book=process.env.FRESH_BOOK,chapter=process.env.FRESH_CHAPTER,source=JSON.parse(fs.readFileSync(process.env.FRESH_SOURCE));const packet=buildPeopleExtractionPacket(book,chapter,{chapterData:source,properNounMatcher:loadProperNounMatcher()});const seed=buildCompactPeopleExtractionSeed(packet,process.env.FRESH_MODEL);console.log(JSON.stringify({packet,seed}));`;
+   const r=spawnSync(process.execPath,['--max-old-space-size=512','--input-type=module','-'],{cwd:o['native-root'],input:code,encoding:'utf8',maxBuffer:8*1024*1024,env:{...process.env,PEOPLE_REPO_ROOT:o['native-root'],FRESH_BOOK:o.book,FRESH_CHAPTER:o.chapter,FRESH_SOURCE:path.join(REPO_ROOT,`data/${o.book}/${o.chapter}.json`),FRESH_MODEL:o.model}});
+   if(r.status!==0)throw Error('Native fresh-draft preparation failed: '+r.stderr);freshInput=JSON.parse(r.stdout);
+  }
