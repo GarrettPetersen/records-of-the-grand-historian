@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { generateSitemap } from './generate-sitemap.mjs';
 import { hasPersonLinks } from './lib/people-html-link-detection.mjs';
 import { indexNestedNameLinks, loadPeopleSiteContext } from './lib/people-site.mjs';
 import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
@@ -27,6 +28,7 @@ function parseArgs(argv) {
     outputRoot: path.join(REPO_ROOT, 'public'),
     allowPreview: false,
     skipChapterLinks: false,
+    writeSitemap: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -36,6 +38,7 @@ function parseArgs(argv) {
       options.outputRoot = path.resolve(REPO_ROOT, value);
     } else if (arg === '--allow-preview') options.allowPreview = true;
     else if (arg === '--skip-chapter-links') options.skipChapterLinks = true;
+    else if (arg === '--write-sitemap') options.writeSitemap = true;
     else throw new Error(`Unknown option ${arg}`);
   }
   return options;
@@ -177,6 +180,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
       const staleIndex = path.join(options.outputRoot, 'people', 'index.html');
       if (fs.existsSync(staleIndex)) throw new Error('Incomplete catalog left stale published people pages');
       console.log('people site verification: publication correctly gated while catalog is incomplete');
+      if (options.writeSitemap) generateSitemap({ outputRoot: options.outputRoot });
       return { people: 0, searchEntries: 0, gated: true };
     }
     throw new Error('Missing generated people site status');
@@ -184,7 +188,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
   const status = readJson(statusPath);
   // This reconstructs and checks the current certified scope. Use that exact
   // context for the artifact checks instead of qualifying the corpus twice.
-  const context = assertPeopleSiteCertificate(status.certificate);
+  const context = assertPeopleSiteCertificate(status.certificate, { trackRenderingInputs: options.writeSitemap && status.published });
   const { catalog, siteIndex } = context;
   assert(status.generatedAt === catalog.generatedAt, 'People site status is stale relative to catalog', errors);
   assert(status.people === catalog.people.length, 'People site status count differs from catalog', errors);
@@ -387,6 +391,7 @@ export function verifyPeopleSite(options = parseArgs([])) {
     `people site verification passed: ${catalog.people.length} edge-rendered records, ${searchEntries.length} search entries, ` +
     `${Object.keys(siteIndex.chapters).length} annotated chapters${options.skipChapterLinks ? ' (chapter links skipped)' : ''}`,
   );
+  if (options.writeSitemap) generateSitemap({ outputRoot: options.outputRoot, verifiedPeople: status.published ? context : null });
   return { people: catalog.people.length, searchEntries: searchEntries.length };
 }
 

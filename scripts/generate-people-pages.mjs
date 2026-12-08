@@ -16,7 +16,7 @@ import {
   writeJsonAtomic,
   writeTextAtomic,
 } from './lib/people-content.mjs';
-import { assertPeopleSiteCertificate } from './lib/people-certified-site.mjs';
+import { assertPeopleRenderingInputs } from './lib/people-certified-site.mjs';
 import { loadPeopleSiteContext } from './lib/people-site.mjs';
 import { personClaimReception } from './lib/people-reception.mjs';
 import { boundedDateLabel } from './lib/people-date-values.mjs';
@@ -1473,8 +1473,10 @@ function generatePeoplePagesInto(options, context) {
 }
 
 
-export function generatePeoplePages(options = parseArgs([])) {
-  const context = loadPeopleSiteContext({ allowMissing: true });
+export function generatePeoplePages(
+  options = parseArgs([]),
+  context = loadPeopleSiteContext({ allowMissing: true, trackRenderingInputs: true }),
+) {
   if (!context.active) {
     cleanOwnedOutput(options.outputRoot);
     console.log(`people pages: skipped (${context.reason})`);
@@ -1487,11 +1489,12 @@ export function generatePeoplePages(options = parseArgs([])) {
   if (options.person || options.limit) {
     throw new Error('Certified website artifacts require the complete qualified scope; person/limit subsets are unsupported');
   }
+  assertPeopleRenderingInputs(context.certificate);
   fs.mkdirSync(path.dirname(options.outputRoot), { recursive: true });
   const staging = fs.mkdtempSync(path.join(path.dirname(options.outputRoot), '.people-publication-'));
   try {
     const result = generatePeoplePagesInto({ ...options, outputRoot: staging }, context);
-    assertPeopleSiteCertificate(context.certificate);
+    assertPeopleRenderingInputs(context.certificate);
     // A deployment publishes the completed build artifact atomically. Local
     // replacement also restores the previous owned files if any rename fails.
     const targets = ['people', 'vendor/family-chart', 'people-family.js', 'data/people'];

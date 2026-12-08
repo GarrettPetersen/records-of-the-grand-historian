@@ -17,11 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Include shared runtime helpers and the complete canonical people corpus.
+          # Include the people corpus and the chapter used by the submission regression.
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            scripts
-            functions
-            data/people
+            /*
+            !/*/
+            /scripts/
+            /functions/
+            /data/people/
+            /data/beiqishu/005.json
+            /data/glossary.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

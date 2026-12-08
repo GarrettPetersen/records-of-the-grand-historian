@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { personClaimReception, personReceptionErrors } from './lib/people-reception.mjs';
+import { reconcileRetrospectiveValue } from './lib/people-reception-reconciliation.mjs';
 import { dateAuditDiagnostics, dateAuditItems } from './lib/people-date-audit.mjs';
 import { personLifeSummary, representativePersonYear } from './lib/people-presentation.mjs';
 import { personDetailClaimSections } from './generate-people-pages.mjs';
@@ -35,9 +40,16 @@ test('validation rejects reception as living attestation and removed categories'
   for (const kind of ['posthumous-reference', 'posthumous-commemoration']) {
     assert.match(personReceptionErrors({ predicate: 'event-participation', value: { kind } }).join(), /Removed posthumous/);
     assert.match(personReceptionErrors({ predicate: 'honor', value: { kind } }).join(), /Removed posthumous/);
-    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: kind } }), []);
+    const actionOnly = { id: 'obsolete-action', predicate: 'honor', value: { action: kind } };
+    assert.match(personReceptionErrors(actionOnly).join(), /Removed posthumous/);
+    const actionErrors = [];
+    validateClaimVocabulary(actionOnly, {}, actionErrors);
+    assert.ok(actionErrors.some(error => error.includes('Removed posthumous')));
+    assert.ok(dateAuditDiagnostics({ items: [actionOnly] }).some(item => item.problem.includes('Removed posthumous')));
   }
   assert.deepEqual(personReceptionErrors({ predicate: 'name', value: { kind: 'posthumous-name' } }), []);
+  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'received posthumous honors' } }), []);
+  assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: { action: 'retrospective-reference' } }), []);
   const errors = [];
   validateClaimVocabulary({ ...reception, predicate: 'attestation' }, {}, errors);
   assert.ok(errors.some(error => error.includes('not life events')));
@@ -52,6 +64,48 @@ test('invalid legacy reception cannot turn a later date into living chronology d
     const later = { predicate: 'event-participation', value: { ...value, westernYear: year(320) } };
     assert.equal(deathOnlyChronology([death, later]), true);
   }
+});
+
+test('explicit reconciliation converts obsolete action labels without changing the supplied evidence', () => {
+  for (const action of ['posthumous-reference', 'posthumous-commemoration']) {
+    const submitted = { action, dateContext: { westernYear: year(320) } };
+    const reconciled = reconcileRetrospectiveValue(submitted);
+    assert.deepEqual(reconciled, { action: 'retrospective-reference', dateContext: submitted.dateContext });
+    assert.equal(submitted.action, action);
+    assert.deepEqual(personReceptionErrors({ predicate: 'honor', value: reconciled }), []);
+  }
+});
+
+test('compact submission normalization reports known repairs and retains strict validation', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'reception-submission-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const fixture = JSON.parse(readFileSync(new URL('../data/people/extractions/beiqishu/005.json', import.meta.url)));
+  const index = fixture.claims.findIndex(row => row[2]?.kind === 'retrospective-reference');
+  assert(index >= 0, 'The reception submission fixture requires an approved retrospective claim');
+  const label = fixture.claims[index][2];
+  label.kind = 'posthumous-reference';
+  label.action = 'posthumous-commemoration';
+  label.receptionType = 'posthumous';
+  const input = path.join(root, 'submitted.json'), output = path.join(root, 'validated.json');
+  const bytes = JSON.stringify(fixture);
+  writeFileSync(input, bytes);
+  const command = fileURLToPath(new URL('./validate-people-extraction.mjs', import.meta.url));
+  const run = args => spawnSync(process.execPath, [command, ...args], { encoding: 'utf8' });
+  assert.notEqual(run([input]).status, 0);
+  const normalized = run([input, '--normalize', '--out', output]);
+  assert.equal(normalized.status, 0, normalized.stderr);
+  assert.match(normalized.stdout, /Reconciled compact reception labels/);
+  assert.equal(readFileSync(input, 'utf8'), bytes);
+  const result = JSON.parse(readFileSync(output));
+  const reviewed = structuredClone(fixture.claims);
+  reviewed[index][2] = { ...label, kind: 'retrospective-reference', action: 'retrospective-reference', receptionType: 'retrospective' };
+  assert.deepEqual(result.claims, reviewed);
+  assert.equal(run([output]).status, 0);
+  label.receptionType = 'invented-category';
+  writeFileSync(input, JSON.stringify(fixture));
+  const rejectedOutput = path.join(root, 'rejected.json');
+  assert.notEqual(run([input, '--normalize', '--out', rejectedOutput]).status, 0);
+  assert.equal(existsSync(rejectedOutput), false);
 });
 
 test('both extraction schemas constrain the category but retain descriptive values and chronology', () => {

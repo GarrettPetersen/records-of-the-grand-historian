@@ -368,12 +368,19 @@ test('installing the first identity report rechecks unchanged inherited chronolo
   git('init', '-q');
   commit('Inherited date approval');
   const base = git('rev-parse', 'HEAD');
-  const run = () => spawnSync(process.execPath, [
-    fileURLToPath(new URL('./check-new-people-date-approvals.mjs', import.meta.url)), '--base', base,
+  const run = (...args) => spawnSync(process.execPath, [
+    fileURLToPath(new URL('./check-new-people-date-approvals.mjs', import.meta.url)),
+    ...(args.length ? args : ['--base', base]),
   ], { cwd: root, encoding: 'utf8', env: { ...process.env, PEOPLE_REPO_ROOT: root } });
 
   assert.doesNotThrow(() => validateDateAuditReport(fixture.report, fixture.packet));
-  assert.equal(run().status, 0);
+  const unchanged = run();
+  assert.equal(unchanged.status, 0, unchanged.stderr);
+  const preflight = run('--chapter', 'fixture/001');
+  assert.equal(preflight.status, 1);
+  assert.match(preflight.stderr, /fixture\/001: Date approval repeats one justification/u);
+  assert.match(run('--chapter', '../001').stderr, /BOOK\/NNN/u);
+  assert.match(run('--base', base, '--chapter', 'fixture/001').stderr, /either --base/u);
   writeJsonAtomic(identity, {});
   commit('First identity report');
   const rejected = run();
@@ -388,4 +395,7 @@ test('installing the first identity report rechecks unchanged inherited chronolo
   const accepted = run();
   assert.equal(accepted.status, 0, accepted.stderr);
   assert.match(accepted.stdout, /Validated 1 release chronology approvals/u);
+  const scoped = run('--chapter', 'fixture/001', '--chapter', 'fixture/001');
+  assert.equal(scoped.status, 0, scoped.stderr);
+  assert.match(scoped.stdout, /Validated 1 release chronology approvals/u);
 });
