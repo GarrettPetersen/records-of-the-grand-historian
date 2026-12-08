@@ -1,0 +1,68 @@
+{
+  "kind": "liaoshi117-current-claim-admission-and-provider-recovery",
+  "queueAudit": {
+    "scope": "liaoshi/117",
+    "queue": "47fc9cecca6e42dabffe794f4e8323456962bac7",
+    "master": "bd4245c263121b9d0be0cf0e66166a268788482a",
+    "reservationWorker": "codex-date-review-20260914-liao117",
+    "reservationDigest": "sha256:ebd119e2043b15ff624e1e80124c87e776b18bb6309a13378253891d528b5596",
+    "sameAsAuditedReservation": true,
+    "historicalPhase": "complete",
+    "historicalJobs": [
+      "audit-0-9305d78a61b70965d3be",
+      "repair-0-24a639057b6ab9bf5f9b"
+    ],
+    "historicalProofMatchesMaster": true,
+    "pinnedSource": "sha256:a78aa146eafaf0271c47535da6307ef3c65b261a1a90ce21b7b7f02ba42a6093",
+    "pinnedCurrentExtraction": "sha256:ca8e306e935e75c16a1c2c5e0992596f5669673bb3b6c5c206e619cb49f9a37b",
+    "historicalReservedExtraction": "sha256:24a639057b6ab9bf5f9b0a42dce9ea14c8de92dcf3598a953b84e466fb8b7d48",
+    "historicalReviewDigest": "sha256:263edf057832fe11b19e032157545a712b419daf2e3e508a4dfeb39b43c8bca0",
+    "masterDateStatus": "audited",
+    "admissionConflicts": {
+      "chapterOwner": false,
+      "extractionClaim": false,
+      "identityClaim": false,
+      "datedExecutorLease": false
+    }
+  },
+  "upstreamAdmissionProof": "7387e6d35d5f174471e6b49d6f9cc50380317bb6",
+  "batchedPreflight": "de15f73d47eea680b8e36cf42657d9f7d66b38c4",
+  "originalOwner": {
+    "agentId": "bc-ce9ff2bd-2317-43a5-aa5d-3cc771cd9587",
+    "runId": "run-282f7f89-377c-4d16-b7bd-5f2eab1b1c7e",
+    "originalAvailable": true,
+    "originalStatus": "finished",
+    "latest": [
+      {
+        "id": "run-282f7f89-377c-4d16-b7bd-5f2eab1b1c7e",
+        "status": "finished"
+      }
+    ],
+    "usage": {
+      "runId": "run-282f7f89-377c-4d16-b7bd-5f2eab1b1c7e",
+      "usage": {
+        "inputTokens": 122295,
+        "outputTokens": 27111,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 595456,
+        "totalTokens": 744862
+      },
+      "cost": {
+        "rawCostCents": 70.4984,
+        "chargedCents": 0
+      }
+    }
+  },
+  "legacyManualTaskStates": [
+    {
+      "agentId": "019ea934-1759-7410-a2ad-48546e8db30a",
+      "observed": "notLoaded"
+    },
+    {
+      "agentId": "01a0a149-cb3f-7851-94c3-4ea590972a69",
+      "observed": "notLoaded"
+    }
+  ],
+  "interpretation": "The stale active label is a passive manual reservation. Its exact prior jobs, local completed publication artifact and protected date audit all match the expected lineage. There is no live executor lease or competing queue chapter/extraction/identity owner. Do not remove the reservation or guess its provenance. Retain the exact hash on the normal coordinator-owned change, recheck host guards and current master first, and give the available original author the focused complete candidate. Capture the independent reviewer separately; historical manual reviewer labels alone do not establish a callable provider handle. No claims changed.",
+  "recordedAt": "2026-12-08T00:31:47.658524+00:00"
+}
