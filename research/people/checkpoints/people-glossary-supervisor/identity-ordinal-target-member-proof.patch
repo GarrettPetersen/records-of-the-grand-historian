@@ -1,0 +1,82 @@
+diff --git a/scripts/lib/people-identity-ordinal-proof.mjs b/scripts/lib/people-identity-ordinal-proof.mjs
+--- a/scripts/lib/people-identity-ordinal-proof.mjs
++++ b/scripts/lib/people-identity-ordinal-proof.mjs
+@@ -41,8 +41,8 @@
+ }
+ 
+ export function replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters) {
+-  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval, ...historicalCase } = beforeCase;
+-  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval, ...currentCase } = afterCase;
++  const { dossierVersion: historicalVersion, canonicalMembership: historicalMembership, retrieval: historicalRetrieval, memberVersions: historicalMemberVersions, ...historicalCase } = beforeCase;
++  const { dossierVersion: currentVersion, canonicalMembership: currentMembership, retrieval: currentRetrieval, memberVersions: currentMemberVersions, ...currentCase } = afterCase;
+   assert.deepEqual(currentCase, historicalCase, 'Changed case, local evidence, proposal or candidate dossier window');
+   const { canonicalPersonId } = beforeCase;
+   const { protectedLocalPeople: members, anchorLocalId } = historicalMembership;
+@@ -50,7 +50,7 @@
+   assert.equal(currentMembership.anchorLocalId, anchorLocalId, 'Changed canonical anchor');
+   assert(members.length === new Set(members).size && members.includes(anchorLocalId), 'Invalid protected membership');
+ 
+-  const verify = (item, contracts) => {
++  const verify = (item, contracts, targetVersions) => {
+     assert.deepEqual(contracts.map(contract => contract.localId), members, 'Contracts must cover the entire dossier in native order');
+     assert.equal(peopleDigest({ canonicalPersonId, contracts }), item.dossierVersion, 'Dossier version did not reproduce');
+     const versions = new Map(contracts.map(contract => [contract.localId, peopleDigest(contract)]));
+@@ -59,12 +59,12 @@
+       protectedLocalPeople: members, anchorLocalId, anchorVersion,
+       fingerprint: peopleDigest({ members, anchorLocalId, anchorVersion }),
+     }, 'Membership seal did not reproduce');
+-    assert.deepEqual(item.memberVersions, Object.fromEntries(item.localPeople.map(id => {
++    assert.deepEqual(targetVersions, Object.fromEntries(item.localPeople.map(id => {
+       assert(versions.has(id), `Missing target member ${id}`);
+       return [id, versions.get(id)];
+     })), 'Target member version did not reproduce');
+   };
+-  verify(afterCase, afterContracts);
++  verify(afterCase, afterContracts, currentMemberVersions);
+ 
+   const mapping = new Map();
+   for (const { localId, pairs } of adapters) {
+@@ -74,7 +74,7 @@
+   assert(adapters.length > 0 && historicalVersion !== currentVersion, 'No dossier claim ordinal drift to prove');
+   const historicalContracts = afterContracts.map(contract => mapping.has(contract.localId)
+     ? restoreClaimOrdinals(contract, mapping.get(contract.localId)) : contract);
+-  verify(beforeCase, historicalContracts);
++  verify(beforeCase, historicalContracts, historicalMemberVersions);
+   // Even with identical candidate windows, posting inventory can change. Surface
+   // that separately. This proof grants no authority to reuse either review.
+   const retrievalChanged = peopleDigest(historicalRetrieval) !== peopleDigest(currentRetrieval);
+diff --git a/scripts/lib/people-identity-ordinal-proof.test.mjs b/scripts/lib/people-identity-ordinal-proof.test.mjs
+--- a/scripts/lib/people-identity-ordinal-proof.test.mjs
++++ b/scripts/lib/people-identity-ordinal-proof.test.mjs
+@@ -17,7 +17,7 @@
+   const members = contracts.map(contract => contract.localId);
+   const anchorVersion = peopleDigest(contracts[1]);
+   return { id: 'case', canonicalPersonId, localPeople: [target.localId],
+-    memberVersions: { [target.localId]: peopleDigest(target) }, candidateDossiers: [], retrieval: { queries: [] },
++    memberVersions: { [target.localId]: peopleDigest(contracts[0]) }, candidateDossiers: [], retrieval: { queries: [] },
+     dossierVersion: peopleDigest({ canonicalPersonId, contracts }),
+     canonicalMembership: { protectedLocalPeople: members, anchorLocalId, anchorVersion,
+       fingerprint: peopleDigest({ members, anchorLocalId, anchorVersion }) } };
+@@ -82,3 +82,22 @@
+   assert.throws(() => run([{ ...adapter, pairs: [{ current: claimId(3), original: claimId(2) }] }]), /Duplicate restored claim ID/);
+   assert.throws(() => run([adapter, adapter]), /Unknown or duplicate mapped member/);
+ });
++
++test('replays a directly reviewed member ordinal and rejects a false target seal', () => {
++  const targetClaim = ordinal => ({ ...target, claims: [{
++    id: 'shiji:003:c000' + ordinal, predicate: 'death', value: 'BC 100', evidence: ['u2'],
++  }] });
++  const historical = [targetClaim(1), anchor(1, 2)];
++  const current = [targetClaim(2), historical[1]];
++  const originalCase = seal(historical), currentCase = seal(current);
++  const proof = proveDossierClaimOrdinals(originalCase, currentCase, historical, current);
++  assert.deepEqual(proof.adapters, [{ localId: target.localId, pairs: [
++    { current: 'shiji:003:c0002', original: 'shiji:003:c0001' },
++  ] }]);
++  assert.throws(() => replayDossierClaimOrdinals(originalCase,
++    { ...currentCase, memberVersions: originalCase.memberVersions }, current, proof.adapters),
++  /Target member version did not reproduce/);
++  assert.throws(() => replayDossierClaimOrdinals(
++    { ...originalCase, memberVersions: currentCase.memberVersions }, currentCase, current, proof.adapters),
++  /Target member version did not reproduce/);
++});
