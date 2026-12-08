@@ -1,0 +1,268 @@
+diff --git a/scripts/read-people-lookup-member-pointers.py b/scripts/read-people-lookup-member-pointers.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/read-people-lookup-member-pointers.py
+@@ -0,0 +1,152 @@
++#!/usr/bin/env python3
++"""Read one sealed chapter's exact member pointers from an existing lookup store."""
++
++import argparse
++import hashlib
++import json
++import re
++import stat
++from pathlib import Path
++
++
++MAX_LINE_BYTES = 16 * 1024 * 1024
++NUMBERED_PERSON = re.compile(r"p[0-9]{3,}")
++DIGEST = re.compile(r"[0-9a-f]{64}")
++PERSON_ID = re.compile(r"per_[0-9A-HJKMNP-TV-Z]{20,}")
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def open_artifact(root, manifest, field, filename):
++    pin = manifest[field]
++    require(pin["file"] == filename and DIGEST.fullmatch(pin["sha256"]),
++            f"Invalid native {field} pin")
++    file = root / filename
++    info = file.lstat()
++    require(stat.S_ISREG(info.st_mode) and info.st_size == pin["bytes"],
++            f"Invalid native {field} file or length")
++    return file
++
++
++def read_index(file, expected_hash, select):
++    digest = hashlib.sha256()
++    with file.open("rb") as stream:
++        while line := stream.readline(MAX_LINE_BYTES + 1):
++            require(len(line) <= MAX_LINE_BYTES, "Oversized native index row")
++            digest.update(line)
++            select(line)
++    require(digest.hexdigest() == expected_hash, "Native index digest changed")
++
++
++def chapter_member_pointers(job, lookup, registry, extraction_bytes):
++    root = Path(registry)
++    manifest = json.loads((root / "manifest.json").read_bytes())
++    generation = lookup.get("generation", "")
++    require(lookup.get("kind") == "read-only-canonical-people-api" and
++            DIGEST.fullmatch(generation) and job.get("lookupGeneration") == f"snapshots/{generation}",
++            "Lookup snapshot does not match the sealed chapter job")
++    require(manifest.get("kind") == "canonical-identity-dossier-store" and
++            lookup["provenance"] == manifest["provenance"] and
++            lookup["sourceStore"] == {field: manifest[field] for field in ("headers", "metadata")},
++            "Native store does not match the sealed lookup manifest")
++    extraction = json.loads(extraction_bytes)
++    book, chapter = job["book"], job["chapter"]
++    require(re.fullmatch(r"[a-z0-9_-]+", book) and re.fullmatch(r"\d{3}", chapter)
++            and extraction.get("schemaVersion") == 2
++            and (extraction.get("book"), extraction.get("chapter")) == (book, chapter),
++            "Exact compact chapter extraction required")
++    people = [row[0] for row in extraction["people"]]
++    require(len(people) == len(set(people)) and all(NUMBERED_PERSON.fullmatch(p) for p in people),
++            "Invalid or duplicate chapter person IDs")
++    scope = f"{book}:{chapter}:"
++    members = {scope + person for person in people}
++    index = open_artifact(root, manifest, "metadata", "index.jsonl")
++    headers = open_artifact(root, manifest, "headers", "dossiers.jsonl")
++    member_ids, member_versions = {}, {}
++    member_prefixes = tuple(f'["{kind}","{scope}'.encode() for kind in ("localPersonMap", "memberVersions"))
++
++    def select_member(line):
++        if not line.startswith(member_prefixes):
++            return
++        kind, member, value = json.loads(line)
++        if member not in members:
++            return
++        output = member_ids if kind == "localPersonMap" else member_versions
++        require(member not in output, f"Duplicate native key for {member}")
++        output[member] = value
++
++    read_index(index, manifest["metadata"]["sha256"], select_member)
++    require(member_ids.keys() == member_versions.keys(), "Incomplete native member pointer pair")
++    dossier_ids = set(member_ids.values())
++    require(all(PERSON_ID.fullmatch(identifier) for identifier in dossier_ids), "Invalid canonical ID")
++    require(all(isinstance(version, str) and version.startswith("sha256:") and
++                DIGEST.fullmatch(version[7:]) for version in member_versions.values()),
++            "Invalid native member version")
++    locations = {}
++    wanted = {identifier.encode(): identifier for identifier in dossier_ids}
++
++    def select_location(line):
++        prefix = b'["dossier","'
++        if not line.startswith(prefix):
++            return
++        identifier = wanted.get(line[len(prefix):].split(b'"', 1)[0])
++        if identifier is None:
++            return
++        require(identifier not in locations, f"Duplicate native location for {identifier}")
++        locations[identifier] = json.loads(line)[2]
++
++    if wanted:
++        read_index(index, manifest["metadata"]["sha256"], select_location)
++    require(locations.keys() == dossier_ids, "Missing native dossier location")
++
++    dossier_summaries = {}
++    with headers.open("rb") as stream:
++        for identifier, pin in sorted(locations.items()):
++            require(type(pin["offset"]) is int and type(pin["bytes"]) is int and
++                    0 <= pin["offset"] and 0 < pin["bytes"] <= MAX_LINE_BYTES and
++                    pin["offset"] + pin["bytes"] <= manifest["headers"]["bytes"],
++                    f"Dossier locator outside the pinned file for {identifier}")
++            stream.seek(pin["offset"])
++            blob = stream.read(pin["bytes"])
++            require(len(blob) == pin["bytes"] and hashlib.sha256(blob).hexdigest() == pin["sha256"],
++                    f"Native dossier bytes changed for {identifier}")
++            dossier = json.loads(blob)
++            require((dossier["id"], dossier["version"]) == (identifier, pin["version"]),
++                    f"Native dossier version changed for {identifier}")
++            dossier_summaries[identifier] = (dossier["version"], set(dossier["localPeople"]))
++
++    rows = []
++    for member in sorted(members):
++        identifier = member_ids.get(member)
++        if identifier is None:
++            rows.append({"member": member, "status": "absent-from-pinned-snapshot"})
++            continue
++        version, local_people = dossier_summaries[identifier]
++        require(member in local_people, f"Native pointer contradicts dossier membership for {member}")
++        rows.append({"member": member, "status": "exact-snapshot-pointer", "id": identifier,
++                     "version": version, "memberVersion": member_versions[member],
++                     "dossierMemberCount": len(local_people)})
++    return {"scope": f"{book}/{chapter}", "lookupGeneration": f"snapshots/{generation}",
++            "snapshotRevision": manifest["provenance"]["revision"],
++            "chapterExtractionByteHash": "sha256:" + hashlib.sha256(extraction_bytes).hexdigest(),
++            "evidenceOnly": True, "members": rows}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--job", type=Path, required=True)
++    parser.add_argument("--lookup-manifest", type=Path, required=True)
++    parser.add_argument("--registry", type=Path, required=True)
++    parser.add_argument("--extraction", type=Path, required=True)
++    options = parser.parse_args()
++    result = chapter_member_pointers(json.loads(options.job.read_bytes()),
++                                     json.loads(options.lookup_manifest.read_bytes()),
++                                     options.registry, options.extraction.read_bytes())
++    print(json.dumps(result, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/test-people-lookup-member-pointers.py b/scripts/test-people-lookup-member-pointers.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/test-people-lookup-member-pointers.py
+@@ -0,0 +1,106 @@
++"""Exercise the bounded exact member lookup against a small sealed store."""
++
++import hashlib
++import json
++import runpy
++import tempfile
++import unittest
++from pathlib import Path
++
++
++read_pointers = runpy.run_path(str(Path(__file__).with_name(
++    "read-people-lookup-member-pointers.py")))["chapter_member_pointers"]
++PERSON = "per_HK560CW7R0GJBFBWENHG"
++MEMBER = "jiuwudaishi:122:p006"
++VERSION = "sha256:" + "a" * 64
++
++
++class MemberPointersTest(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.generation = "1" * 64
++        self.job = {"book": "jiuwudaishi", "chapter": "122",
++                    "lookupGeneration": "snapshots/" + self.generation}
++        self.extraction = {"book": "jiuwudaishi", "chapter": "122", "schemaVersion": 2,
++                           "people": [["p006"], ["p007"]]}
++        self.dossier = {"id": PERSON, "version": VERSION, "localPeople": [MEMBER]}
++        self.members = [["localPersonMap", MEMBER, PERSON], ["memberVersions", MEMBER, VERSION]]
++
++    def pin(self, filename, content):
++        (self.root / filename).write_bytes(content)
++        return {"file": filename, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
++
++    def write(self):
++        header = self.pin("dossiers.jsonl", json.dumps(self.dossier).encode())
++        slot = {"offset": 0, "bytes": header["bytes"], "version": VERSION, "sha256": header["sha256"]}
++        rows = [["dossier", PERSON, slot], *self.members]
++        metadata = self.pin("index.jsonl", b"".join(
++            json.dumps(row, separators=(",", ":")).encode() + b"\n" for row in rows))
++        provenance = {"revision": "2" * 40}
++        store = {"headers": header, "metadata": metadata}
++        self.lookup = {"kind": "read-only-canonical-people-api", "generation": self.generation,
++                       "provenance": provenance, "sourceStore": store}
++        (self.root / "manifest.json").write_text(json.dumps(
++            {"kind": "canonical-identity-dossier-store", "provenance": provenance, **store}))
++
++    def read(self):
++        return read_pointers(self.job, self.lookup, self.root, json.dumps(self.extraction).encode())
++
++    def test_exact_pointer_and_fresh_member(self):
++        self.write()
++        result = self.read()
++        self.assertTrue(result["evidenceOnly"])
++        self.assertEqual(result["members"], [
++            {"member": MEMBER, "status": "exact-snapshot-pointer", "id": PERSON,
++             "version": VERSION, "memberVersion": VERSION, "dossierMemberCount": 1},
++            {"member": "jiuwudaishi:122:p007", "status": "absent-from-pinned-snapshot"}])
++
++    def test_wrong_generation(self):
++        self.write()
++        self.job["lookupGeneration"] = "snapshots/other"
++        with self.assertRaisesRegex(ValueError, "sealed chapter job"):
++            self.read()
++
++    def test_wrong_scope(self):
++        self.write()
++        self.extraction["chapter"] = "123"
++        with self.assertRaisesRegex(ValueError, "compact chapter"):
++            self.read()
++
++    def test_missing_member_version(self):
++        self.members.pop()
++        self.write()
++        with self.assertRaisesRegex(ValueError, "Incomplete native member"):
++            self.read()
++
++    def test_duplicate_member(self):
++        self.members.append(self.members[0])
++        self.write()
++        with self.assertRaisesRegex(ValueError, "Duplicate native key"):
++            self.read()
++
++    def test_wrong_dossier_membership(self):
++        self.dossier["localPeople"] = ["jiuwudaishi:122:p007"]
++        self.write()
++        with self.assertRaisesRegex(ValueError, "contradicts dossier membership"):
++            self.read()
++
++    def test_same_size_index_corruption(self):
++        self.write()
++        path = self.root / "index.jsonl"
++        path.write_bytes(path.read_bytes().replace(b"p006", b"p008"))
++        with self.assertRaisesRegex(ValueError, "index digest"):
++            self.read()
++
++    def test_same_size_dossier_corruption(self):
++        self.write()
++        path = self.root / "dossiers.jsonl"
++        path.write_bytes(path.read_bytes().replace(b"p006", b"p008"))
++        with self.assertRaisesRegex(ValueError, "dossier bytes changed"):
++            self.read()
++
++
++if __name__ == "__main__":
++    unittest.main()
