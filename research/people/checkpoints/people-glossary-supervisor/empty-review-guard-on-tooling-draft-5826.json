@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-12-08T02:17:59.581048+00:00",
+  "toolingDraft": 5826,
+  "testedBase": "96dd87a541e9bfc6a1d88411fb60d179626fb97d",
+  "guardPullRequest": 5792,
+  "guardCommit": "154333333a0253885fcdbe17dddaccb3f171edf9",
+  "appliesCleanly": true,
+  "patchSha256": "sha256:234ed67408914be7b285234d2c07067c6629b7ca35e7b083bfe3f8178ec87838",
+  "integratedFiles": {
+    "scripts/lib/people-chapter-owner.mjs": "sha256:5ae59f36fd86ae9eebd77a292368d4aa6852ac8be16cd61344878da20450cd8f",
+    "scripts/test-people-chapter-owner.mjs": "sha256:f591afaf88db28e3ac3dfb260e804502cf46eefcae96b3deebf82ca204173156"
+  },
+  "test": {
+    "command": "node --test scripts/test-people-chapter-owner.mjs",
+    "passed": 23,
+    "failed": 0,
+    "verified": [
+      "empty review leaves the same revision open",
+      "a current blocking finding can return",
+      "approved state is never granted by finish",
+      "scoped MCP transport",
+      "batched and measured artifact reads"
+    ]
+  },
+  "adoptionState": "Verified in an isolated scripts-only overlay. Coordinator branch and production runtime were not changed."
+}
