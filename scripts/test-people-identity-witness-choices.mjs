@@ -6,7 +6,7 @@ import { peopleDigest } from './lib/people-identity-seal.mjs';
 const people = ['fixture:001:p001', 'fixture:001:p002'];
 const scope = { book: 'fixture', chapter: '001' };
 const plan = { scope, cases: people.map((id, i) => ({ id: `case-${i}`, localPeople: [id],
-  canonicalPersonId: `person-${i}`,
+  canonicalPersonId: `person-${i}`, proposal: { unresolvedIdentity: i === 0 },
   canonicalMembership: { anchorLocalId: id, fingerprint: peopleDigest({ id }) } })) };
 const packet = Buffer.from(JSON.stringify({ kind: 'source-chapter-dossier-review-packet', scope,
   plan: { ...plan, fingerprint: peopleDigest(plan) }, people: people.map(localId => ({ localId })),
@@ -42,7 +42,8 @@ test('binds an explicitly retained canonical assignment to the exact reviewed ca
   const response = { choiceDeckSha256: deck.choiceDeckSha256, planFingerprint: deck.planFingerprint,
     reviews: deck.choices.map(choice => ({
       caseId: choice.caseId, verdict: 'approve', membershipReviewed: true,
-      retainCanonicalAssignment: true, reason: 'The original assignment is supported.',
+      retainCanonicalAssignment: true, unresolvedIdentity: choice.caseId === 'case-0',
+      reason: 'The original assignment is supported.',
       witnessChoiceIds: [choice.id],
     })) };
   const report = expandIdentityWitnessChoices(packet, deck, response);
@@ -62,4 +63,26 @@ test('binds an explicitly retained canonical assignment to the exact reviewed ca
   }
   const mixed = { ...response, reviews: [{ ...response.reviews[0], canonicalPersonId: 'different' }, response.reviews[1]] };
   assert.throws(() => expandIdentityWitnessChoices(packet, deck, mixed), /either the sealed canonical assignment/u);
+});
+
+test('binds an affirmative decision to preserve uncertainty in the sealed case', () => {
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const uncertain = { caseId: 'case-0', verdict: 'approve', ambiguityReviewed: true, retainSealedUncertainty: true };
+  const certain = { caseId: 'case-1', verdict: 'approve', ambiguityReviewed: true, unresolvedIdentity: false };
+  const response = { choiceDeckSha256: deck.choiceDeckSha256, planFingerprint: deck.planFingerprint,
+    reviews: [uncertain, certain] };
+  const report = expandIdentityWitnessChoices(packet, deck, response);
+  assert.deepEqual(report.reviews, [
+    { caseId: 'case-0', verdict: 'approve', ambiguityReviewed: true, unresolvedIdentity: true }, certain,
+  ]);
+  for (const fields of [{ verdict: 'hold' }, { ambiguityReviewed: false }, { retainSealedUncertainty: false }]) {
+    assert.throws(() => expandIdentityWitnessChoices(packet, deck,
+      { ...response, reviews: [{ ...uncertain, ...fields }, certain] }), /Explicit ambiguity review/u);
+  }
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck,
+    { ...response, reviews: [{ ...uncertain, unresolvedIdentity: false }, certain] }), /either sealed uncertainty/u);
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck,
+    { ...response, reviews: [uncertain, { ...uncertain, caseId: certain.caseId }] }), /sealed unresolved case/u);
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck,
+    { ...response, reviews: [{ ...certain, caseId: uncertain.caseId }, certain] }), /requires unresolved identity uncertainty/u);
 });

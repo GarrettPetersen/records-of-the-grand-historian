@@ -60,9 +60,21 @@ export function expandIdentityWitnessChoices(packetBytes, deck, response) {
   const inventory = sourceInventory(packetBytes);
   assert.deepEqual(new Set(report.reviews.map(row => row.caseId)), new Set(inventory.cases.keys()), 'Incomplete identity review cases');
   assert.equal(report.reviews.length, inventory.cases.size, 'Duplicate identity review case');
-  report.reviews = report.reviews.map(({ witnessChoiceIds, retainCanonicalAssignment, ...row }) => {
+  report.reviews = report.reviews.map(({ witnessChoiceIds, retainCanonicalAssignment, retainSealedUncertainty, ...row }) => {
+    const assignment = inventory.cases.get(row.caseId);
+    const sealedUncertainty = assignment.proposal?.unresolvedIdentity === true;
+    if (retainSealedUncertainty !== undefined) {
+      assert(retainSealedUncertainty === true && row.verdict === 'approve' &&
+        row.ambiguityReviewed === true && sealedUncertainty,
+      'Explicit ambiguity review of the sealed unresolved case is required');
+      assert(!Object.hasOwn(row, 'unresolvedIdentity'),
+        'Use either sealed uncertainty or an explicit native uncertainty decision');
+      row.unresolvedIdentity = true;
+    }
+    if (row.verdict === 'approve' && sealedUncertainty) {
+      assert.equal(row.unresolvedIdentity, true, 'The sealed case requires unresolved identity uncertainty');
+    }
     if (retainCanonicalAssignment !== undefined) {
-      const assignment = inventory.cases.get(row.caseId);
       assert(retainCanonicalAssignment === true && row.verdict === 'approve' && row.membershipReviewed === true,
         'Explicit approval and membership review are required to retain the sealed canonical assignment');
       assert(!Object.hasOwn(row, 'canonicalPersonId') && !Object.hasOwn(row, 'membershipFingerprint'),

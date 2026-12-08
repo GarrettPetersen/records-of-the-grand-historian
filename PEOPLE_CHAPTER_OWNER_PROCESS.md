@@ -159,6 +159,13 @@ A clean preflight counts as a display check on the planned identity coverage.
 The compiler and protected release checks still verify canonical membership,
 retired IDs, source, date and identity authority, and the actual rendered output.
 
+When a sealed case requires unresolved identity, show that requirement in the
+review packet. The same reviewer may return `retainSealedUncertainty: true`
+with `ambiguityReviewed: true` and omit `unresolvedIdentity`. Expansion checks
+the sealed case and emits the native uncertainty field. The reviewer still
+supplies the verdict, rationale, and witnesses. Candidate overflow can coexist
+with a well-supported canonical assignment.
+
 ### Measure chapter evidence delivery
 
 At the next verified idle service boundary, adopt the tested chapter MCP
