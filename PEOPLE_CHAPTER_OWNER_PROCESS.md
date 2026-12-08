@@ -80,6 +80,17 @@ dependencies still pass. Otherwise, send the retained reviewer the cases the
 validator marks as remaining, their prior reasoning, and the exact new evidence.
 Record the distinct affected case count and the cause before retrying.
 
+If approved chronology predates an English repair, run
+`node scripts/prepare-people-english-date-transition.mjs SPEC.json NEW_PREFLIGHT.json`
+on the exact prior and candidate sources, extractions, report and repair list.
+The preflight permits a preferred English name correction only when both the
+unchanged Chinese personal-name surface and the exact English edit support it.
+A titled English mention may carry the name when the surrounding title is
+preserved. The helper requires stable date items and unit-to-person membership.
+Route the focused check list to the independent reviewer with the source edits.
+Keep the historical chronology and validate the actual captured transition before
+binding the resulting date report to the final identity plan.
+
 For compact identity review, prepare a sealed witness deck with
 `node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
 Offer exact witness locations and quotes for each local person and canonical
