@@ -7,7 +7,7 @@ import { localNameKeys } from './lib/people-resolution.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportPolicy } from './lib/people-identity-review-transport.mjs';
 import { createIdentityReviewBundle } from './lib/people-identity-review-record.mjs';
 import { captureIdentityProofComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
-import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE } from './lib/people-chapter-identity.mjs';
+import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE, chapterIdentityEvidenceScopes } from './lib/people-chapter-identity.mjs';
 import { selectedIdentityUncertainty, acceptedIdentityUncertaintyInstruction, assertIdentityUncertaintyPreserved } from './lib/people-identity-uncertainty.mjs';
 
 const inputs = Object.fromEntries(['source','extraction','editorial','dateAudit'].map(k => [k,peopleDigest(k)]));
@@ -19,7 +19,7 @@ function fixture(uncertain=true) {
     for (const id of [own,anchor]) {
       const chapter=id.split(':')[1], key='fixture:'+chapter, zh=chapter==='001' ? '王偉至。李忠至。' : name.zh+'至。', en=chapter==='001' ? 'Wang Wei and Li Zhong arrived.' : name.en+' arrived.';
       const person={ localId:id,book:'fixture',chapter,promptVersion:7,historicity:'historical',descriptorSuggestion:'Official',preferredNameSuggestion:name,
-        identityHints:{activeDateHints:[]},claims:[{id:`fixture:${chapter}:c00${i+1}`,subject:id,predicate:'name',value:{kind:'personal',...name},certainty:'explicit',evidence:[key+':s0001']}],
+        identityHints:{activeDateHints:[]},claims:[{id:`fixture:${chapter}:c000${i+1}`,subject:id,predicate:'name',value:{kind:'personal',...name},certainty:'explicit',evidence:[key+':s0001']}],
         mentions:[{id:id+':m001',person:id,unit:{id:'s0001'},kind:'personal-name',spans:{zh:[{exact:name.zh,occurrence:0,startCodePoint:zh.indexOf(name.zh),endCodePoint:zh.indexOf(name.zh)+name.zh.length,unitTextHash:'sha256:'+identityArtifactHash(Buffer.from(zh))}],en:[{exact:name.en,occurrence:0,startCodePoint:en.indexOf(name.en),endCodePoint:en.indexOf(name.en)+name.en.length,unitTextHash:'sha256:'+identityArtifactHash(Buffer.from(en))}]},candidateRefs:['native-scanner-reference']}] };
       people.set(id,person);
       if(!sources.has(key)) sources.set(key,{ extraction:{book:'fixture',chapter,run:{agentId:'actual-extractor'}},localPeople:new Map(),packet:{units:[{id:'s0001',zh,en,literal:en,kind:'paragraph-sentence',blockIndex:0,collection:'sentences',itemIndex:0}]} });
@@ -179,6 +179,52 @@ test('bookkeeping reuse cannot cross a protected membership or anchor change, or
  const f=fixture();for(const p of f.sources.get('fixture:001').localPeople.values())p.claims[0].id+='-renumbered';const index=buildIdentityDossierIndex(f.people,f.clusters,localNameKeys),plan=planChapterIdentityReview(index,f.scope,inputs,IDENTITY_REVIEW_LIMITS);
  assert.equal(reconcileIdentityProofComposition({localPersonMap:index.localPersonMap,canonicalByKnownId:index.canonicalByKnownId},f.sources,plan,[f.plan],f.captured.map(c=>c.component)).eligible.size,0);
  const g=singletonFixture(),n=g.next();n.plan.cases[0].canonicalMembership.protectedLocalPeople.push('fixture:002:p001');const {fingerprint,...body}=n.plan;n.plan={...body,fingerprint:peopleDigest(body)};assert.equal(reconcileIdentityProofComposition(n.view,g.sources,n.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
+});
+
+function ordinalReplayFixture() {
+  const f = fixture();
+  const original = f.plan.cases[0];
+  const anchor = f.people.get(original.canonicalMembership.anchorLocalId);
+  const originalId = anchor.claims[0].id;
+  const current = `${anchor.book}:${anchor.chapter}:c0080`;
+  anchor.claims[0].id = current;
+  const index = buildIdentityDossierIndex(f.people, f.clusters, localNameKeys);
+  const plan = planChapterIdentityReview(index, f.scope, inputs, IDENTITY_REVIEW_LIMITS);
+  const components = f.captured.map(capture => capture.component);
+  const component = components.find(candidate => candidate.receipt.reviewedCaseIds.includes(original.id));
+  const ordinalReplays = [{ caseId: original.id, componentId: component.id,
+    adapters: [{ localId: anchor.localId, pairs: [{ current, original: originalId }] }] }];
+  const bundle = { schemaVersion: 1, kind: 'chapter-identity-review-composition', scope: f.scope,
+    plan, sourcePlans: [f.plan], components, ordinalReplays, selections: [] };
+  return { ...f, bundle, ordinalReplays, original, anchor, index };
+}
+
+test('a many-member ordinal replay qualifies through the native composer and preserves original bytes', () => {
+  const f = ordinalReplayFixture(), b = f.bundle;
+  const originalText = b.components.map(component => component.reportText);
+  assert.equal(reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components).eligible.size, 1);
+  const result = reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components, b.ordinalReplays);
+  b.selections = result.selections;
+  assert.equal(result.eligible.size, 2);
+  assert.equal(validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs).retained.length, 2);
+  assert.deepEqual(b.components.map(component => component.reportText), originalText);
+  assert(chapterIdentityEvidenceScopes(b).some(s => s.chapter === f.anchor.chapter));
+});
+
+test('ordinal replay fails for changed retrieval, missing membership, witness drift or a retained hold', () => {
+  const f = ordinalReplayFixture(), b = f.bundle;
+  const run = (view = f.view, candidate = b.plan, components = b.components) =>
+    reconcileIdentityProofComposition(view, f.sources, candidate, b.sourcePlans, components, b.ordinalReplays);
+  const { fingerprint, ...body } = structuredClone(b.plan);
+  body.cases.find(item => item.id === f.original.id).retrieval.overflow = true;
+  assert.throws(() => run(f.view, { ...body, fingerprint: peopleDigest(body) }), /unchanged candidate retrieval/);
+  const map = new Map(f.view.localPersonMap);
+  map.set('fixture:010:p001', f.original.canonicalPersonId);
+  assert.throws(() => run({ ...f.view, localPersonMap: map }), /whole current canonical membership/);
+  const hold = f.makeCapture(f.plan, f.original, 'hold-reviewer', 'hold');
+  assert.throws(() => run(f.view, b.plan, [...b.components, hold.component]), /cannot clear a retained hold/);
+  f.anchor.mentions[0].spans.zh[0].occurrence = 1;
+  assert.throws(() => run(), /did not certify its selected original review/);
 });
 test('singleton bookkeeping projection still checks full Chinese coverage and every exact occurrence',()=>{
  const f=singletonFixture();for(const p of f.sources.get('fixture:001').localPeople.values())p.claims[0].id+='-renumbered';f.sources.get('fixture:001').packet.units.push({id:'s0002',zh:'另有新名。'});const n=f.next();assert.equal(reconcileIdentityProofComposition(n.view,f.sources,n.plan,[f.plan],f.captured.map(c=>c.component)).eligible.size,0);

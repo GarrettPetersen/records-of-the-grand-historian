@@ -8,7 +8,7 @@ import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
 import { assertCapturedIdentityReviewParts } from './people-identity-review-transport.mjs';
 import { localNameKeys } from './people-resolution.mjs';
 import { validateDossierIdentityEvidence, memberContract } from './people-identity-dossiers.mjs';
-import { validateIdentityProofComposition } from './people-identity-proof-composition.mjs';
+import { identityOrdinalReplayMembers, validateIdentityProofComposition } from './people-identity-proof-composition.mjs';
 import { identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
 
 export class ChapterIdentityReviewError extends Error {}
@@ -153,6 +153,10 @@ export function chapterIdentityEvidenceScopes(bundle) {
   }
   if (bundle.kind === 'chapter-identity-review-composition') {
     need(Array.isArray(bundle.components), 'Missing immutable identity source components');
+    for (const id of identityOrdinalReplayMembers(bundle.plan, bundle.ordinalReplays)) {
+      const [book, chapter] = id.split(':'); chapterIdentityReviewPath(book, chapter);
+      scopes.set(`${book}:${chapter}`, { book, chapter });
+    }
     for (const component of bundle.components) {
       need(Array.isArray(component.receipt?.sourcePeople), 'Missing captured composition dependencies');
       for (const person of component.receipt.sourcePeople) {
