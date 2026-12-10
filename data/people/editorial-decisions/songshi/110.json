@@ -1,75 +1,152 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "songshi",
   "chapter": "110",
-  "input": {
-    "chapterFingerprint": "sha256:504f76a9df2e1ec8e6dd8c98c3cf62a4b3b995264c5888c0d1264500833a1523",
-    "proposalsFingerprint": "sha256:0d98ca8a8e14839ce0cdc4702bdb366860ded2377aff4d14aa1cbd8e114196a9"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-feb48f4a-3b5f-4e78-881f-b417e51814a9",
-    "runId": "run-f0163814-96cc-4b02-9b06-c2d1d84b923f",
-    "completedAt": "2026-08-13T14:50:40.580Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "songshi:110:r0001",
-      "unit": {
-        "id": "s0078",
-        "kind": "paragraph-sentence",
-        "blockIndex": 9,
-        "collection": "sentences",
-        "itemIndex": 4
+      "input": {
+        "chapterFingerprint": "sha256:504f76a9df2e1ec8e6dd8c98c3cf62a4b3b995264c5888c0d1264500833a1523",
+        "proposalsFingerprint": "sha256:0d98ca8a8e14839ce0cdc4702bdb366860ded2377aff4d14aa1cbd8e114196a9"
       },
-      "field": "idiomatic",
-      "before": "Advance officers led the emperor into the small resting pavilion and lowered the curtain. When the Supreme Emperor had taken the throne, the curtain was raised. Advance officers led the emperor up the eastern steps to before the folding balustrade and requested that he bow. After the emperor bowed twice, they led him slightly forward to report on the Supreme Emperor's health, then led him back to bow twice again, and finally to stand west of the Supreme Emperor's throne, facing west.",
-      "after": "Advance officers led the emperor into the small resting pavilion and lowered the curtain. When the Supreme Emperor had taken the throne, the curtain was raised. Advance officers led the emperor up the eastern steps to before the folding balustrade and requested that he bow. After the emperor bowed twice, they led him slightly forward to report on the Supreme Emperor's health, then led him back to bow twice again, and finally to stand east of the Supreme Emperor's throne, facing west.",
-      "reason": "Chinese 御坐之東，西向立 means east of the throne, facing west; idiomatic wrongly says \"west of the ... throne\".",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-feb48f4a-3b5f-4e78-881f-b417e51814a9",
+        "runId": "run-f0163814-96cc-4b02-9b06-c2d1d84b923f",
+        "completedAt": "2026-08-13T14:50:40.580Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:110:r0001",
+          "unit": {
+            "id": "s0078",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Advance officers led the emperor into the small resting pavilion and lowered the curtain. When the Supreme Emperor had taken the throne, the curtain was raised. Advance officers led the emperor up the eastern steps to before the folding balustrade and requested that he bow. After the emperor bowed twice, they led him slightly forward to report on the Supreme Emperor's health, then led him back to bow twice again, and finally to stand west of the Supreme Emperor's throne, facing west.",
+          "after": "Advance officers led the emperor into the small resting pavilion and lowered the curtain. When the Supreme Emperor had taken the throne, the curtain was raised. Advance officers led the emperor up the eastern steps to before the folding balustrade and requested that he bow. After the emperor bowed twice, they led him slightly forward to report on the Supreme Emperor's health, then led him back to bow twice again, and finally to stand east of the Supreme Emperor's throne, facing west.",
+          "reason": "Chinese 御坐之東，西向立 means east of the throne, facing west; idiomatic wrongly says \"west of the ... throne\".",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:110:r0002",
+          "unit": {
+            "id": "s0047",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "When Huizong abdicated, Qinzong conferred on him the honorific title Supreme Emperor, Lord Who Teaches the Way, and he took up residence at Longde Palace.",
+          "after": "When Huizong abdicated, Qinzong conferred on him the honorific title Teaching Lord and Daoist Sovereign Supreme Emperor, and he took up residence at Longde Palace.",
+          "reason": "教主道君太上皇帝 is a single honorific; the idiomatic splits it awkwardly as \"Supreme Emperor, Lord Who Teaches the Way\".",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:110:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0078 ends 詣太上皇帝御坐之東，西向立: the emperor stands east of the Supreme Emperor's throne facing west; idiomatic \"west of the ... throne\" reverses 之東, and the proposed east correction matches the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0078",
+            "excerpt": "詣太上皇帝御坐之東，西向立"
+          }
+        },
+        {
+          "repairId": "songshi:110:r0002",
+          "decision": "reject",
+          "after": null,
+          "reason": "s0047 教主道君太上皇帝 is one honorific for Huizong; \"Supreme Emperor, Lord Who Teaches the Way\" already conveys that title adequately, and the proposed rephrasing is stylistic rather than correcting a semantic or naming error.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0047",
+            "excerpt": "教主道君太上皇帝"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "songshi:110:r0002",
-      "unit": {
-        "id": "s0047",
-        "kind": "paragraph-sentence",
-        "blockIndex": 5,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:7e0aea07115cabfa5b26ccfa8daa5c002a78b1f3e4edbc32396c4781e7bc50c4",
+        "proposalsFingerprint": "sha256:6e6262cb4badabdce7b6f0a129a51e79d858c82de70b9c9b1fbb8babc4f099a0"
       },
-      "field": "idiomatic",
-      "before": "When Huizong abdicated, Qinzong conferred on him the honorific title Supreme Emperor, Lord Who Teaches the Way, and he took up residence at Longde Palace.",
-      "after": "When Huizong abdicated, Qinzong conferred on him the honorific title Teaching Lord and Daoist Sovereign Supreme Emperor, and he took up residence at Longde Palace.",
-      "reason": "教主道君太上皇帝 is a single honorific; the idiomatic splits it awkwardly as \"Supreme Emperor, Lord Who Teaches the Way\".",
-      "confidence": "medium"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent reviewer",
+        "model": null,
+        "agentId": "bc-efbaa0a4-9637-4275-906b-a1417250f386",
+        "runId": "run-86a1c1c2-b3a7-4cfe-a662-1be70c8fc6bb",
+        "completedAt": "2026-12-10T23:04:18.427Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:110:r0002",
+          "unit": {
+            "id": "s0148",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "an envoy returned ten thousand li and presented the posthumous names of the Retired Emperor and Ningde.",
+          "after": "The envoy returned from a mission ten thousand li away and reported the taboo names of the Retired Emperor and Ningde, announcing their deaths.",
+          "reason": "奉上皇、寧德之諱 is annal wording for death notification (cf. 訃 in songshi/371:s0140 徽宗及寧德後訃至 and songshi/473:s0168 得徽宗及寧德后訃), not merely presenting posthumous style names. 萬里使 is the returning envoy as actor; 還 marks report arrival, not the date of death abroad.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:110:r0003",
+          "unit": {
+            "id": "s0148",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "an envoy returned from ten thousand li and brought word of the posthumous names of the Retired Emperor and Ningde.",
+          "after": "An envoy returned from far away with news of the deaths of the retired emperor and Empress Ningde.",
+          "reason": "Same event as parallels' 訃: deaths of Huizong (太上皇/徽宗) and the Ningde empress (寧德后). Avoid 'posthumous names' as the sole gloss of 諱 here; idiom matches 訃-to without inventing a witness beyond sealed parallels.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:110:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "奉上皇、寧德之諱 in this annal line is death notification at report arrival, not a ceremonial bestowal of posthumous style names only. Parallel songshi/371:s0140 uses 徽宗及寧德後訃至; songshi/473:s0168 uses 得徽宗及寧德后訃 on an envoy’s return (何蘚使金還). The proposed literal keeps 諱, adds death-reporting sense, and treats 萬里使 as the returning mission envoy (distance 萬里), not a personal name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0148",
+            "excerpt": "萬里使還，奉上皇、寧德之諱。"
+          }
+        },
+        {
+          "repairId": "songshi:110:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic deaths of the retired emperor and Empress Ningde matches the 訃 parallels and avoids misreading 諱 as posthumous names alone. 萬里 is mission distance; 使還 is envoy return and report, aligning with 訃至/得訃 without inventing witnesses beyond the sealed set.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0148",
+            "excerpt": "萬里使還，奉上皇、寧德之諱。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "songshi:110:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0078 ends 詣太上皇帝御坐之東，西向立: the emperor stands east of the Supreme Emperor's throne facing west; idiomatic \"west of the ... throne\" reverses 之東, and the proposed east correction matches the Chinese.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0078",
-        "excerpt": "詣太上皇帝御坐之東，西向立"
-      }
-    },
-    {
-      "repairId": "songshi:110:r0002",
-      "decision": "reject",
-      "after": null,
-      "reason": "s0047 教主道君太上皇帝 is one honorific for Huizong; \"Supreme Emperor, Lord Who Teaches the Way\" already conveys that title adequately, and the proposed rephrasing is stylistic rather than correcting a semantic or naming error.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0047",
-        "excerpt": "教主道君太上皇帝"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
