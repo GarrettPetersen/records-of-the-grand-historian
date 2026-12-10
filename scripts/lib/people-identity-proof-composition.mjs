@@ -3,7 +3,7 @@ import { identityArtifactHash } from './people-identity-artifacts.mjs';
 import { memberContract, validateDossierIdentityEvidence, DossierWitnessError, IDENTITY_REVIEW_LIMITS } from './people-identity-dossiers.mjs';
 import { localNameKeys } from './people-resolution.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
-import { replaySealedChapterIdentityReviewTransport, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
+import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
 import { semanticIdentitySourceFingerprint, identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
 import { replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
 
@@ -105,7 +105,7 @@ export function captureIdentityProofComponent(packetBytes, reportBytes, transpor
     job.phase === 'report-recorded' && same(job.scope, packet.scope) && job.sourcePacketSha256 === identityArtifactHash(packetBytes) &&
     job.reportSha256 === identityArtifactHash(reportBytes) && job.transportSha256 === identityArtifactHash(transportBytes) &&
     report.reviewer?.agentId === job.agentId && report.planFingerprint === packet.plan.fingerprint, 'Actual original capture bytes/provenance do not match');
-  const compact = replaySealedChapterIdentityReviewTransport(packet), maxBytes = identityReviewTransportMaxBytes(transportPolicy);
+  const compact = compactChapterIdentityReviewPacket(packet), maxBytes = identityReviewTransportMaxBytes(transportPolicy);
   need(compact.sourcePacketSha256 === job.sourcePacketSha256, 'Original packet bytes differ from their native transport reference');
   const expected = Buffer.byteLength(JSON.stringify(compact) + '\n') > maxBytes ? splitChapterIdentityReviewTransport(compact, maxBytes) : [compact];
   need(expected.some(part => identityArtifactHash(Buffer.from(JSON.stringify(part) + '\n')) === job.transportSha256), 'Original transport is not its exact sealed native partition');
