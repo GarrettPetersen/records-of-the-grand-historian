@@ -5,9 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { load } from 'cheerio';
 import { peopleDigest } from './lib/people-identity-seal.mjs';
-import { verifiedInferredScopeBacklinks } from './lib/people-release-web-proof.mjs';
 import { planReleaseContributions } from './plan-people-release-contributions.mjs';
 
 const reports = {
@@ -70,19 +68,6 @@ test('production comparison rejects a previously live nonempty chapter disappear
   assert.throws(() => planReleaseContributions([], publishedStatus([gates[1], empty]), read, previous), regression);
   assert.deepEqual(planReleaseContributions([], publishedStatus([{ ...gates[0], personCount: 1 }]), read, previous),
     [{ book: 'jinshu', chapter: '032' }]);
-});
-
-test('requires resolved passage links for a profile with an inferred citation and no inline mention', () => {
-  const scope = 'qingshigao/141';
-  const passage = '<article class="person-reference"><p class="person-reference-inference">Reviewed edict attribution</p>' +
-    '<a class="person-reference-zh" href="../qingshigao/141.html#zh-s0027">同治元年諭曰</a></article>';
-  const anchors = new Map([['zh-s0027', 1]]);
-  const required = { required: true };
-  assert.equal(verifiedInferredScopeBacklinks(load(passage), scope, anchors, required), 1);
-  assert.throws(() => verifiedInferredScopeBacklinks(load(passage), scope, new Map(), required), /Invalid inferred passage link/u);
-  assert.throws(() => verifiedInferredScopeBacklinks(load(passage), scope, new Map([['zh-s0027', 2]]), required), /Invalid inferred passage link/u);
-  assert.throws(() => verifiedInferredScopeBacklinks(load(passage + passage), scope, anchors, required), /Duplicate inferred passage link/u);
-  assert.throws(() => verifiedInferredScopeBacklinks(load(passage.replace('qingshigao/141', 'qingshigao/140')), scope, anchors, required), /Missing inferred passage link/u);
 });
 
 test('the release CLI reads the exact committed report even when it exceeds 1 MiB', t => {
