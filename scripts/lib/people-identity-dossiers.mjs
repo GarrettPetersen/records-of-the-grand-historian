@@ -336,6 +336,57 @@ function inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysF
   return false;
 }
 
+// A paired widow and orphan passage can attest their unnamed husband/father.
+// Require a bound subject in the nearby narrative and the full corroborating
+// family graph. Neither the inferred person nor an English label is a mention.
+function inferredWidowNephewWitness(person, sourceId, quote, text, sourcePeople, sourceUnits, nameKeysForPerson, nameEvidence) {
+  const clause = /^事(寡嫂)[^，。；]*，養(孤子[\p{Script=Han}]+)(?=[，。；])/u.exec(text);
+  if (!clause || !quote.startsWith(clause[0]) || !person.mentionException?.trim() ||
+      person.mentions.length || !(sourcePeople instanceof Map)) return false;
+  const names = person.claims.filter(claim => claim.predicate === 'name');
+  if (!names.length || !names.every(claim => claim.subject === person.localId && claim.certainty === 'strongly-inferred' &&
+      claim.value.kind === 'descriptive-kinship' && !claim.value.zh && claim.evidence.includes(sourceId))) return false;
+
+  const unit = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!unit || !person.localId.startsWith(unit[1])) return false;
+  const nearbySpeech = Array.from({ length: 4 }, (_, index) => {
+    const ordinal = Number(unit[2]) - index - 1;
+    return unit[1] + 's' + String(ordinal).padStart(unit[2].length, '0');
+  }).map(id => ({ id, label: /^([\p{Script=Han}]{1,8})曰[：:]/u.exec(sourceUnits.get(id) ?? '')?.[1] }))
+    .find(row => row.label);
+  if (!nearbySpeech) return false;
+  const [widowPhrase, orphanPhrase] = clause.slice(1);
+  const key = value => normalizeKey('zh:' + value).slice(3);
+  const sourceNames = (relative, id) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence);
+  const relative = id => typeof id === 'string' && id.startsWith(unit[1]) ? sourcePeople.get(id) : undefined;
+  const edges = row => row.claims.filter(claim => claim.subject === row.localId && claim.predicate === 'family-relationship' &&
+    claim.evidence.includes(sourceId) && !claim.value.negated);
+  const supports = (row, certainty, relation, term, id, extra) => edges(row).some(claim =>
+    claim.certainty === certainty && claim.value.relation === relation && claim.value.kinshipTerm?.zh === term &&
+    claim.value.personId === id && extra(claim.value));
+  const throughFather = value => value.intermediaryPersonIds?.length === 1 && value.intermediaryPersonIds[0] === person.localId;
+
+  const subjects = edges(person).filter(claim => claim.certainty === 'strongly-inferred' && claim.value.relation === 'sibling-of' &&
+    claim.value.kinshipTerm?.zh === '兄' && claim.value.subjectRelativeAge === 'elder')
+    .map(claim => relative(claim.value.personId)).filter(row => row && sourceNames(row, nearbySpeech.id).includes(key(nearbySpeech.label)));
+  const widows = [...sourcePeople.values()].filter(row => row.localId.startsWith(unit[1]) &&
+    sourceNames(row, sourceId).includes(key(widowPhrase)) &&
+    supports(row, 'explicit', 'spouse-of', '寡嫂', person.localId,
+      value => value.unionCategory === 'marriage' && value.relationshipState === 'widowed'));
+  const sons = [...sourcePeople.values()].filter(row => row.localId.startsWith(unit[1]) &&
+    sourceNames(row, sourceId).some(name => name === key(orphanPhrase) || key('孤子') + name === key(orphanPhrase)) &&
+    supports(row, 'strongly-inferred', 'child-of', '孤子', person.localId,
+      value => value.parentage === 'biological' && value.subjectRole === 'son' && value.objectRole === 'father'));
+
+  if (subjects.length !== 1 || widows.length !== 1 || sons.length !== 1) return false;
+  const [subject, widow, son] = [subjects[0], widows[0], sons[0]];
+  return new Set([person.localId, subject.localId, widow.localId, son.localId]).size === 4 &&
+    supports(widow, 'explicit', 'kin-of', '寡嫂', subject.localId, throughFather) &&
+    supports(subject, 'explicit', 'kin-of', '孤子', son.localId, throughFather) &&
+    supports(son, 'strongly-inferred', 'child-of', '孤子', widow.localId,
+      value => value.parentage === 'biological' && value.subjectRole === 'son' && value.objectRole === 'mother');
+}
+
 function acceptedAliasWitness(person,sourceId,quote,sourcePeople,acceptedCanonical,nameKeysForPerson,nameEvidence){
   if(typeof person.mentionException!=='string'||!person.mentionException.trim()||(person.mentions??[]).length||
     !(sourcePeople instanceof Map)||!(acceptedCanonical instanceof Map)||!acceptedCanonical.get(person.localId))return false;
@@ -370,6 +421,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
       requireWitness(typeof text === 'string' && typeof quote === 'string' && /\p{Script=Han}/u.test(quote) && text.includes(quote) &&
         ([...(nameEvidence.get(witness.localId).get(sourceId) ?? [])].some(name => name && normalizeKey('zh:' + quote).slice(3).includes(name))||
           inferredElderBrotherFatherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
+          inferredWidowNephewWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
