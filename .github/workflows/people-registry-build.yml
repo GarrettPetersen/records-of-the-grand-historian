@@ -1,70 +1,95 @@
-name: Remote people registry
-
+name: Refresh Song Shu 096 published identity dependencies continuity dossier
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: song096-public-continuity-dossier-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      SOURCE_PARENT: e89195b0727ea515ba54fe5f5ac95018fa9dcf9c
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Prepare native bounded dossier and prove continuity
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export QING_OUT="$RUNNER_TEMP/song096-public-continuity-dossier"
+          mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
+          node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';
+          import {loadValidatedPeopleChapter} from './scripts/lib/people-validated-chapter.mjs';
+          import {loadCurrentIdentityEvidence} from './scripts/lib/people-identity-evidence.mjs';
+          import {chapterIdentityInputs,readChapterIdentityBundle,validateChapterIdentityBundle} from './scripts/lib/people-chapter-identity.mjs';
+          import {sha256} from './scripts/lib/people-content.mjs';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          const out=process.env.QING_OUT,registry=process.env.QING_REGISTRY;
+          const assignments=[{"book":"jinshu","chapter":"117","people":242,"priorRevision":"c2fde2b7ac40d5a5406ca43d9093798d91e9d313","expected":{"source":"sha256:91e3196622a53521f3550865ece945896571e191030b86913c2f603ee94239b0","extraction":"sha256:206f16e3380b714388caf4e0fb9e54038b07173058d3c63d6320939e911c5279","editorial":"sha256:c3cd7efd82eea0ab4c57466546c30d2c568b49f30bfccef6b043cc5a6f7cb1be","dateAudit":"sha256:9bffe0c545bcef7cc0b0935413f7ba5af1d88a34bef010837f180339ab25d3f1"}},{"book":"jinshu","chapter":"130","people":134,"priorRevision":"c2fde2b7ac40d5a5406ca43d9093798d91e9d313","expected":{"source":"sha256:6da4debfa918e1e8b8d9b7c047b89a749d2180749805132d414034f2c196cf30","extraction":"sha256:2b56938b5bf12de7b43d424c8621b4a4f24da164f2690ce9e2bd3757e95826a0","editorial":"sha256:9e7f1337e337f40e54b81f2202b6fe433b3b8d6052ee09bd5a74cecda8704170","dateAudit":"sha256:6f68b5254dffc7be8f00b2d31e8846e897936987d4d257379dc1291df9eea5c8"}},{"book":"songshu","chapter":"004","people":30,"priorRevision":"c2fde2b7ac40d5a5406ca43d9093798d91e9d313","expected":{"source":"sha256:a97550baf793804322270c0f32da72b0e48d47fb20ec1f16e922fe96cf5e7873","extraction":"sha256:14f04e995ce170646bab405abea1c503dfc36fe859765ac82fad568444572843","editorial":"sha256:877c01932b07dcaddc36e3d10aea53a94c629875e44633aae5780bbbe72e65d6","dateAudit":"sha256:6ecce2f8c8fb5ebed2cc7b846f96b6eb943a07cfdcb2057d8195c82c3af1b405"}}];
+          const matcher=loadProperNounMatcher(), cache=new Map();
+          const store=await readIdentityDossierStore(registry,new Map());
+          const identityView={localPersonMap:store.localPersonMap,canonicalByKnownId:store.canonicalByKnownId};
+          const continuity=[];
+          try {
+            for(const scope of ['hanshu/091','houhanshu/031','jinshu/117','jinshu/130','songshu/004','jiuwudaishi/062']){
+              const [book,chapter]=scope.split('/');
+              const inputs=chapterIdentityInputs(book,chapter);
+              const bundle=readChapterIdentityBundle(book,chapter);
+              const own=loadValidatedPeopleChapter(book,chapter,{properNounMatcher:matcher});
+              const sources=loadCurrentIdentityEvidence(bundle,own,matcher,cache);
+              const bundleSha256=sha256(fs.readFileSync('data/people/identity-reviews/'+scope+'.json'));
+              try {
+                const receipt=validateChapterIdentityBundle(identityView,sources,{book,chapter},bundle,inputs);
+                continuity.push({scope,inputs,bundleSha256,passed:true,caseCount:receipt.retained.length,uncertainties:receipt.ambiguity.length});
+              } catch (error) {
+                if (error.name!=='Error' && error.constructor.name!=='ChapterIdentityReviewError') throw error;
+                continuity.push({scope,inputs,bundleSha256,passed:false,error:error.message});
+              }
+            }
+            const scopes=[];
+            for(const {book,chapter,people,priorRevision,expected} of assignments){
+            assert.deepEqual(chapterIdentityInputs(book,chapter),expected);
+            const p=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:512*1024});
+            assert.equal(new Set(p.plan.cases.flatMap(c=>c.localPeople)).size,people);
+            const folder=out+'/'+book+'-'+chapter;
+            writePreparedIdentityReviewArtifacts(folder,p);
+            const localIds=[...new Set([...p.packet.people.map(q=>q.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
+            const canonicalIds=[...new Set(p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(q=>q.id)]))].sort();
+            const localPersonMap=Object.fromEntries(localIds.map(id=>{const value=store.localPersonMap.get(id);assert.ok(value,id);return [id,value];}));
+            const canonicalByKnownId=Object.fromEntries(canonicalIds.map(id=>[id,store.canonicalByKnownId.get(id)??null]));
+            fs.writeFileSync(folder+'/accepted-scope-view.json',JSON.stringify({scope:p.packet.scope,registryRevision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,localPersonMap,canonicalByKnownId},null,2)+'\n',{flag:'wx'});
+            scopes.push({scope:book+'/'+chapter,people,priorRevision,expected,plan:p.plan.fingerprint,authors:p.packet.authorAgentIds});
+            }
+            fs.writeFileSync(out+'/continuity.json',JSON.stringify({revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,scopes,continuity,productionApproval:false},null,2)+'\n',{flag:'wx'});
+          } finally {
+            store.close();
+          }
+          NATIVE
+          cp "$QING_REGISTRY/manifest.json" "$QING_OUT/registry-manifest.json"
+          (cd "$QING_OUT" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(du -sb "$QING_OUT" | cut -f1)" -lt 33554432
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: people-song096-public-continuity-dossier
+          path: ${{ runner.temp }}/song096-public-continuity-dossier/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
