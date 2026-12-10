@@ -9,8 +9,44 @@ import { peopleDigest } from './lib/people-identity-seal.mjs';
 const identityDirectory = 'data/people/identity-reviews/';
 const identityPath = /^data\/people\/identity-reviews\/([a-z0-9_-]+)\/(\d{3})\.json$/u;
 
-export function planReleaseContributions(files, builtStatus, readIdentityReport) {
-  const targets = files.map(file => ({ file, match: file.match(identityPath) })).filter(({ match }) => match);
+function certifiedInventory(status) {
+  const { published, preview, certificate, publication } = status;
+  assert(published === true && preview === false && certificate?.kind === 'certified-website-people' &&
+    publication?.mode === 'certified-scope' && Array.isArray(certificate.gates) &&
+    certificate.gates.length === publication.qualifiedChapters,
+  'Expected a complete certified production chapter inventory');
+  const gates = new Map();
+  let nonempty = 0;
+  for (const gate of certificate.gates) {
+    const file = `${identityDirectory}${gate.book}/${gate.chapter}.json`;
+    assert(identityPath.test(file) && !gates.has(file) && Number.isSafeInteger(gate.personCount) && gate.personCount >= 0,
+      `Malformed or duplicate certified chapter gate: ${file}`);
+    if (gate.personCount > 0) {
+      assert(/^sha256:[a-f0-9]{64}$/u.test(gate.identityReview), `Missing certified identity review: ${file}`);
+      nonempty++;
+    }
+    gates.set(file, gate);
+  }
+  assert.equal(nonempty, publication.publishedNonemptyChapters, 'Incomplete certified nonempty chapter inventory');
+  return gates;
+}
+
+export function planReleaseContributions(files, builtStatus, readIdentityReport, publishedBaseline) {
+  const selected = new Set(files.filter(file => identityPath.test(file)));
+  if (publishedBaseline !== undefined) {
+    const live = certifiedInventory(publishedBaseline);
+    const candidate = certifiedInventory(builtStatus);
+    const lost = [...live].flatMap(([file, gate]) => {
+      if (gate.personCount === 0 || (candidate.get(file)?.personCount ?? 0) > 0) return [];
+      return [`${gate.book}/${gate.chapter}`];
+    }).sort();
+    assert.equal(lost.length, 0, `Previously live people chapters missing or empty in the protected build: ${lost.join(', ')}`);
+    for (const [file, gate] of candidate) {
+      const previous = live.get(file);
+      if (gate.personCount > 0 && (!previous || peopleDigest(previous) !== peopleDigest(gate))) selected.add(file);
+    }
+  }
+  const targets = [...selected].map(file => ({ file, match: file.match(identityPath) }));
   if (!targets.length) return [];
   const { published, preview, certificate } = builtStatus;
   assert(published === true && preview === false && certificate?.kind === 'certified-website-people',
@@ -30,11 +66,11 @@ export function planReleaseContributions(files, builtStatus, readIdentityReport)
 }
 
 function main(args) {
-  const [baseFlag, base, headFlag, head, statusFlag, statusPath] = args;
+  const [baseFlag, base, headFlag, head, statusFlag, statusPath, baselineFlag, baselinePath] = args;
   const revision = /^(?!0{40}$)[a-f0-9]{40}$/u;
-  assert(args.length === 6 && baseFlag === '--base' && revision.test(base) && headFlag === '--head' &&
-    revision.test(head) && statusFlag === '--status' && statusPath,
-  'Usage: --base FULL_GIT_SHA --head FULL_GIT_SHA --status BUILT_SITE_STATUS.json');
+  assert((args.length === 6 || (args.length === 8 && baselineFlag === '--published-baseline' && baselinePath)) &&
+    baseFlag === '--base' && revision.test(base) && headFlag === '--head' && revision.test(head) && statusFlag === '--status' && statusPath,
+  'Usage: --base FULL_GIT_SHA --head FULL_GIT_SHA --status BUILT_SITE_STATUS.json [--published-baseline LIVE_STATUS.json]');
   const git = (gitArgs, maxBuffer = 1024 * 1024) => {
     const result = spawnSync('git', gitArgs, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer });
     assert(!result.error && result.status === 0,
@@ -49,8 +85,8 @@ function main(args) {
     assert(Number.isSafeInteger(bytes) && bytes > 0, `Invalid report size: ${file}`);
     return JSON.parse(git(['cat-file', 'blob', object], bytes));
   };
-  const scopes = files.some(file => identityPath.test(file))
-    ? planReleaseContributions(files, readJson(statusPath), readIdentityReport)
+  const scopes = baselinePath || files.some(file => identityPath.test(file))
+    ? planReleaseContributions(files, readJson(statusPath), readIdentityReport, baselinePath ? readJson(baselinePath) : undefined)
     : [];
   console.log(JSON.stringify(scopes));
 }
