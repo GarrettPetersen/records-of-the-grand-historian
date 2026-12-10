@@ -157,6 +157,38 @@ test('owner finish freezes candidate mutations while permitting bounded reads an
  assert.deepEqual(JSON.parse(chapterOperation(root,job.id,'owner','read',{artifact:'draft:extraction'}).text).claims,[]);
 });
 
+test('empty reviewer finish leaves the same revision open for native reports',t=>{
+ const {root,job,dir}=fixture(t);
+ const jobFile=path.join(dir,'job.json');
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer',reviewFindingStart:0});
+ fs.writeFileSync(jobFile,JSON.stringify(job));
+ const finish=()=>chapterOperation(root,job.id,'reviewer','finish',{revision:0});
+ assert.throws(finish,/Review remains open.*identity-review.*review-validation/);
+ assert.equal(JSON.parse(fs.readFileSync(jobFile)).status,'reviewing');
+ assert.equal(JSON.parse(fs.readFileSync(jobFile)).revision,0);
+ assert.equal(fs.existsSync(path.join(dir,'operations.jsonl')),false);
+ for(const report of ['identity-review','date-report','input-seal']){
+  fs.writeFileSync(path.join(dir,report+'.json'),JSON.stringify({reviewer:{agentId:'reviewer'}}));
+ }
+ fs.writeFileSync(path.join(dir,'review-validation.json'),'{"checked":true}');
+ const result=finish();
+ assert.equal(result.status,'review-returned');
+ assert.equal(result.approvalGranted,false);
+});
+
+test('a current blocking review finding can return without completed native reports',t=>{
+ const {root,job,dir}=fixture(t);
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer',reviewFindingStart:1,
+  findings:[{role:'reviewer',disposition:'research-hold',text:'Prior generation'}]});
+ fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify(job));
+ assert.throws(()=>chapterOperation(root,job.id,'reviewer','finish',{revision:0}),/Review remains open/);
+ const finding=chapterOperation(root,job.id,'reviewer','finding',{
+  revision:0,disposition:'repair-required',text:'Exact source contradiction for s0001'});
+ const result=chapterOperation(root,job.id,'reviewer','finish',{revision:finding.revision});
+ assert.equal(result.status,'review-returned');
+ assert.equal(result.approvalGranted,false);
+});
+
 test('native contract pins cover actual publisher and approval dependencies',t=>{
  const {root,job,dir}=fixture(t),native=nativeFixture(root);
  fs.mkdirSync(path.join(native,'data/people/schema'),{recursive:true});
@@ -252,7 +284,7 @@ test('single-review and empty editorial hash views preserve native document shap
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact:'draft:source'}).editorialComponentHashes,undefined);
 });
 
-test('a metadata-only chapter read returns the real array cursor without report text',async t=>{
+test('chapter reads return metadata or batched exact before values at one revision',async t=>{
  const {root,job,dir}=fixture(t);
  const artifact='draft:extraction',pointer='/claims';
  const records=Array.from({length:32},(_,i)=>['c'+i,'證'.repeat(600)]);
@@ -287,4 +319,46 @@ test('a metadata-only chapter read returns the real array cursor without report 
  const stale={revision:1,target:'extraction',pointer,expectedLength:13,records:[['wrong']]};
  assert.throws(()=>chapterOperation(root,job.id,'owner','append',stale),/expectedLength 32 at revision 1/);
  assert.equal(chapterOperation(root,job.id,'owner','read',{artifact,pointer,metadataOnly:true}).arrayLength,32);
+
+ const pointers=['/claims/3','/claims/0/0','/claims/31'];
+ const batched=await fetch(`http://127.0.0.1:${server.address().port}`,{
+  method:'POST',headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
+  body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'chapter_read',arguments:{artifact,pointers}}}),
+ });
+ assert.equal(batched.status,200);
+ const batchedText=await batched.text(), batchedData=batchedText.split('\n').filter(line=>line.startsWith('data:')).at(-1);
+ const batch=JSON.parse(JSON.parse(batchedData?batchedData.slice(5):batchedText).result.content[0].text);
+ assert.deepEqual(JSON.parse(batch.text),[
+  {pointer:'/claims/3',value:records[3]}, {pointer:'/claims/0/0',value:'c0'}, {pointer:'/claims/31',value:records[31]},
+ ]);
+ assert.equal(batch.revision,1);
+ assert.equal(batch.nextOffset,null);
+ const readBatch=args=>chapterOperation(root,job.id,'owner','read',{artifact,...args});
+ assert.throws(()=>readBatch({pointers,pointer}),/without pointer/);
+ assert.throws(()=>readBatch({pointers,offset:0}),/without offset|without pointer/);
+ assert.throws(()=>readBatch({pointers,metadataOnly:true}),/without pointer/);
+ for(const invalid of [[],[''],['/claims/0','/claims/0'],Array.from({length:17},(_,i)=>`/claims/${i}`)])
+  assert.throws(()=>readBatch({pointers:invalid}),/distinct non-root/);
+ assert.throws(()=>readBatch({pointers:['/claims/0','/claims/99']}),/Unknown pointer/);
+ assert.throws(()=>readBatch({pointers:['/claims/__proto__']}),/Unsafe JSON pointer/);
+ assert.throws(()=>readBatch({pointers:['/claims']}),/Batch exceeds 16,000 bytes/);
+ const journal=fs.readFileSync(path.join(ownerDirectory(root,job.id),'access.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ const [batchRead]=journal.filter(event=>event.readOutcome==='returned'&&event.pointers);
+ assert.deepEqual(batchRead.pointers,pointers);
+ assert.equal(batchRead.revision,1);
+ assert.equal(batchRead.offset,0);
+ assert(batchRead.responseBytes>batchRead.textBytes);
+ assert.match(batchRead.pageHash,/^sha256:[a-f0-9]{64}$/u);
+ assert.equal(journal.at(-1).readOutcome,'rejected');
+ assert(!Object.hasOwn(journal.at(-1),'responseBytes'));
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims,records);
+ assert.equal(chapterOperation(root,job.id,'owner','manifest').revision,1);
+ const exactBefore=JSON.parse(batch.text)[0].value;
+ const replacement={target:'extraction',pointer,expectedLength:32,
+  replacements:[{index:3,before:exactBefore,after:['corrected']}]};
+ assert.throws(()=>chapterOperation(root,job.id,'owner','replace',{...replacement,revision:0}),/Stale draft revision/);
+ assert.equal(chapterOperation(root,job.id,'owner','replace',{...replacement,revision:batch.revision}).revision,2);
+ const edited=JSON.parse(fs.readFileSync(path.join(dir,'extraction.json'))).claims;
+ const expected=records.map((row,index)=>index===3?['corrected']:row);
+ assert.deepEqual(edited,expected);
 });

@@ -1,0 +1,113 @@
+{
+  "scope": "liaoshi/101",
+  "sourceMaster": "bd4245c263121b9d0be0cf0e66166a268788482a",
+  "retiredIds": [
+    "p007",
+    "p008",
+    "p018",
+    "p027",
+    "p028"
+  ],
+  "independentReview": {
+    "agentId": "bc-b3b8cc9e-6778-4c03-8d8d-f8ac067e8e9e",
+    "runId": "run-32c7289e-d553-45bc-a8f0-3e05187e2309",
+    "outputSha256": "sha256:bbc8329d56c5aa2ea4c10f00e365ace793039e5571cc2eccb11872a77e9488bc",
+    "decision": {
+      "verdict": "supported",
+      "reason": "Valid retirement of liaoshi:101:p028 removes the duplicated “Father of Xiao Hudu” actor that drove low-confidence possible-same-as and keep-separate rows against liaoshi:114:p008; three preserved legacy decisions remain historical evidence only and drop out of active merge scheduling for 101:p028 while 114:p008 identity stays unchanged.",
+      "affectedRows": [
+        {
+          "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50.json",
+          "index": 548
+        },
+        {
+          "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50c.json",
+          "index": 1317
+        },
+        {
+          "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50d.json",
+          "index": 426
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50.json",
+      "beforeBlob": "6d2a9962f670545c43f0706b55044810a6fe8857",
+      "originalDecisionCount": 662,
+      "affectedRows": [
+        {
+          "index": 548,
+          "original": {
+            "decision": "possible-same-as",
+            "localPeople": [
+              "liaoshi:101:p028",
+              "liaoshi:114:p008"
+            ],
+            "basis": [
+              "same-descriptive-kinship",
+              "date-tension",
+              "insufficient-personal-name"
+            ],
+            "confidence": "low",
+            "notes": [
+              "Both are Father of Xiao Hudu, but floruits AD 983–1012 versus AD 1032–1055 conflict."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50c.json",
+      "beforeBlob": "8aaa9d217f200a6bda5d8601bdeae4256e99785e",
+      "originalDecisionCount": 1328,
+      "affectedRows": [
+        {
+          "index": 1317,
+          "original": {
+            "decision": "possible-same-as",
+            "localPeople": [
+              "liaoshi:101:p028",
+              "liaoshi:114:p008"
+            ],
+            "basis": [
+              "same-kinship-label",
+              "same-polity",
+              "date-tension"
+            ],
+            "confidence": "low",
+            "notes": [
+              "Both “Father of Xiao Hudu”; date hints AD 983–1012 vs 1032–1055 may reflect different chapter contexts."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "data/people/resolutions/prompt-v7-batch-2026-08-12-continuation-50d.json",
+      "beforeBlob": "1b72d09beafdae0273fe9ecc9eac9f4b8c17bfc8",
+      "originalDecisionCount": 1326,
+      "affectedRows": [
+        {
+          "index": 426,
+          "original": {
+            "decision": "keep-separate",
+            "localPeople": [
+              "liaoshi:101:p028",
+              "liaoshi:114:p008"
+            ],
+            "basis": [
+              "descriptive-label-only",
+              "incompatible-dates"
+            ],
+            "confidence": "medium",
+            "notes": [
+              "Kinship-only labels with non-overlapping date windows AD 983–1012 vs 1032–1055."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

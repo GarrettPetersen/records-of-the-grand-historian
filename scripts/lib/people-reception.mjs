@@ -17,7 +17,7 @@ export function personReceptionErrors(claim) {
   if (value.receptionType !== undefined && value.receptionType !== 'retrospective') {
     errors.push('receptionType must be retrospective');
   }
-  if (REMOVED_EVENT_KINDS.has(value.kind)) {
+  if (REMOVED_EVENT_KINDS.has(value.kind) || REMOVED_EVENT_KINDS.has(value.action)) {
     errors.push('Removed posthumous reception kind; reconcile it explicitly to retrospective-reference');
   }
   if (personClaimReception(claim) && LIFE_PREDICATES.has(claim.predicate)) {

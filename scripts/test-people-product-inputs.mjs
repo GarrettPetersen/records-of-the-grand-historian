@@ -1,3 +1,4 @@
+import { scopedProductOverrideErrors } from './lib/people-product-override-support.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {applyEbookPreferredNames,loadPeopleProductInputs,projectQualifiedPeopleProduct} from './lib/people-product-inputs.mjs';
 function fixture(t){const sandbox=fs.mkdtempSync(path.join(os.tmpdir(),'people-product-inputs-'));const root=path.join(sandbox,'data','people');t.after(()=>fs.rmSync(sandbox,{recursive:true}));fs.mkdirSync(path.join(root,'curation'),{recursive:true});const write=(name,value)=>fs.writeFileSync(path.join(root,'curation',name),JSON.stringify(value));write('role-vocabulary.json',{roles:[{id:'ruler',label:'Ruler'}]});const id='per_07SZN5KVE9K5SEAVHGF2',local='jinshu:117:p085',unit={id:'s0103',kind:'paragraph-sentence',blockIndex:0,collection:'sentences',itemIndex:0},mention={id:'m1',person:local,kind:'personal-name',unit,spans:{zh:[{exact:'成湯',occurrence:0}],en:[{exact:'Cheng Tang',occurrence:0}]}};const person={localId:local,book:'jinshu',chapter:'117',promptVersion:7,preferredNameSuggestion:{en:'Cheng Tang',zh:'成湯'},historicity:'historical',descriptorSuggestion:'Ruler',identityHints:{nativePlaces:[],relatedLocalPeople:[],activeDateHints:[]},claims:[{id:'n1',subject:local,predicate:'name',value:{kind:'personal',en:'Cheng Tang',zh:'成湯'},certainty:'explicit',evidence:['jinshu:117:s0103']},{id:'r1',subject:local,predicate:'role',value:{roleId:'ruler'},certainty:'explicit',evidence:['jinshu:117:s0103']}],mentions:[mention]};const corpus={localPeople:new Map([[local,person]]),chapters:[{extraction:{book:'jinshu',chapter:'117',run:{promptVersion:7},mentions:[mention]}}]},catalog={generatedAt:'2026-11-17T00:00:00.000Z',complete:false,currentPromptVersion:7,people:[{id,slug:'tang-07szn5kv',localPeople:[local],retiredIds:[]}],localPersonMap:{[local]:id}};const run=(ebookBook=null)=>projectQualifiedPeopleProduct(corpus,catalog,[],{peopleDirectory:root,ebookBook,getDateStatus:()=>({status:'audited',auditVersion:1})});return{sandbox,root,write,id,run};}
 test('missing required curation cannot become an empty override projection',t=>{const f=fixture(t);assert.throws(()=>f.run(),/ENOENT/);f.write('overrides.json',{people:{}});fs.unlinkSync(path.join(f.root,'curation/role-vocabulary.json'));assert.throws(()=>f.run(),/ENOENT/);});
@@ -52,4 +53,27 @@ test('chapter contribution labels use their own exact source without changing wh
   assert.deepEqual(apply(multi), overrides);
   assert.throws(() => apply(corpus, { preferredDescription: 'Grand Ruler' }), /description lacks its exact current source support/);
   assert.throws(() => apply(corpus, { chapterOnly: 'yes' }), /Invalid or duplicate ebook preferred name/);
+});
+
+
+test('early curation diagnostics mirror production checks and require one name claim', () => {
+  const id = 'per_TEST';
+  const members = [
+    { descriptorSuggestion: 'General and Official', claims: [
+      { predicate: 'name', value: { en: 'Han Qinhu', zh: '韓擒虎', pinyin: 'Han Qinhu' } },
+      { predicate: 'name', value: { en: 'Qinhu', zh: '擒虎', pinyin: 'Hán Qínhǔ' } },
+    ] },
+  ];
+  assert.deepEqual(scopedProductOverrideErrors(id, members, {
+    preferredDescription: 'Northern Zhou and Sui general',
+    preferredName: { en: 'Han Qinhu', zh: '韓擒虎', pinyin: 'Hán Qínhǔ' },
+  }), [
+    'Preferred description for per_TEST lacks scoped source support',
+    'Preferred name for per_TEST lacks scoped source support',
+  ]);
+  assert.deepEqual(scopedProductOverrideErrors(id, members, {
+    preferredDescription: 'General and Official',
+    preferredName: { en: 'Han Qinhu', zh: '韓擒虎', pinyin: 'Han Qinhu' },
+    preferredSlug: 'han-qinhu-existing-slug',
+  }), []);
 });

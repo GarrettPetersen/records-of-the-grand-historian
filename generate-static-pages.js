@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import { assertRemotePeopleGeneration } from './scripts/lib/people-generation-policy.mjs';
 import { REPO_ROOT } from './scripts/lib/people-content.mjs';
 import { peopleDigest } from './scripts/lib/people-identity-seal.mjs';
-import { assertPeopleSiteCertificate } from './scripts/lib/people-certified-site.mjs';
+import { assertPeopleRenderingInputs } from './scripts/lib/people-certified-site.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultStaticGenConcurrency, hardwareConcurrency } from './scripts/build-parallelism.mjs';
@@ -49,7 +49,7 @@ const CANONICAL_SITE = (process.env.SITE_URL || 'https://24histories.com').repla
 const PUBLICATION_DESCRIPTIONS = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'ebooks', 'publication-descriptions.json'), 'utf8')
 );
-const PEOPLE_SITE = loadPeopleSiteContext();
+const PEOPLE_SITE = loadPeopleSiteContext({ trackRenderingInputs: true });
 
 function getTableCellEnglish(cell) {
   if (!cell) return '';
@@ -1585,7 +1585,7 @@ async function generateStaticPages(
     }
   }
 
-  if (PEOPLE_SITE.certificate) assertPeopleSiteCertificate(PEOPLE_SITE.certificate);
+  if (PEOPLE_SITE.certificate) assertPeopleRenderingInputs(PEOPLE_SITE.certificate);
   console.log(`\n✅ Generated ${totalGenerated} static HTML pages`);
   console.log(`Output directory: ${path.join(outputDir)}`);
 }
@@ -1602,6 +1602,7 @@ Usage:
   node generate-static-pages.js --book <book-id> --chapter <num>
   node generate-static-pages.js --output-dir <path>
   node generate-static-pages.js --people-annotated --output-dir <path>
+  node generate-static-pages.js --with-people-pages
 
 Automatically discovers all books from the data directory.
 --people-annotated emits only chapters present in the generated people site index.
@@ -1634,7 +1635,15 @@ Examples:
     outputDir = path.resolve(__dirname, args[outputIdx + 1]);
   }
 
+  const withPeoplePages = args.includes('--with-people-pages');
+  if (withPeoplePages && (bookId || chapterNum || outputIdx !== -1 || peopleAnnotatedOnly)) {
+    throw new Error('--with-people-pages requires an unfiltered build in the default output directory');
+  }
   await generateStaticPages(bookId, chapterNum, outputDir, peopleAnnotatedOnly);
+  if (withPeoplePages) {
+    const { generatePeoplePages } = await import('./scripts/generate-people-pages.mjs');
+    generatePeoplePages(undefined, PEOPLE_SITE);
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

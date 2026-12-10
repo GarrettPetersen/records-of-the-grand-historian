@@ -12,6 +12,37 @@ export function serializeEnglishDateTransition(document) {
   return JSON.stringify(document, null, 2) + '\n';
 }
 
+function compactNameUnits(extraction, id, language, exact) {
+  assert.equal(extraction.schemaVersion, 2, 'Preferred name transitions require explicit compact surfaces');
+  return new Set(extraction.surfaces.flatMap(([personId, kind, lang, surface, occurrences]) =>
+    personId === id && kind === 'personal-name' && lang === language && surface === exact
+      ? occurrences.map(([unitId]) => unitId)
+      : []));
+}
+
+function englishSpanPattern(text) {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return new RegExp('(?<![\\p{L}\\p{M}\\p{N}])' + escaped + '(?![\\p{L}\\p{M}\\p{N}])', 'gu');
+}
+
+function englishNameSurfaces(extraction, id, unitId) {
+  return extraction.surfaces.flatMap(([personId, kind, language, surface, occurrences]) =>
+    personId === id && kind === 'personal-name' && language === 'en' &&
+    occurrences.some(([unit]) => unit === unitId) ? [surface] : []);
+}
+
+function englishNameWitness(beforeExtraction, candidate, id, repair, beforeName, nextName) {
+  const nextSurfaces = new Set(englishNameSurfaces(candidate, id, repair.unitId));
+  return englishNameSurfaces(beforeExtraction, id, repair.unitId).some(surface => {
+    const matches = [...surface.matchAll(englishSpanPattern(beforeName))];
+    if (matches.length !== 1) return false;
+    const index = matches[0].index;
+    const replacement = surface.slice(0, index) + nextName + surface.slice(index + beforeName.length);
+    return nextSurfaces.has(replacement) && englishSpanPattern(surface).test(repair.before) &&
+      englishSpanPattern(replacement).test(repair.after);
+  });
+}
+
 // Scope the independent review of a materialized English repair. The former
 // audit keeps its original pins. This preflight never records a new approval.
 export function prepareEnglishDateTransition({
@@ -42,9 +73,9 @@ export function prepareEnglishDateTransition({
   const after = combinedDatePacket(book, chapter, source, candidate);
   assert.notEqual(previous.sourceHash, after.sourceHash, 'No English source change found');
   assert.deepEqual(candidate.run, beforeExtraction.run, 'Original extraction provenance changed');
-  for (const field of ['items', 'people']) {
-    assert.deepEqual(after[field], previous[field], 'Chronology dependency changed: ' + field);
-  }
+  assert.deepEqual(after.items, previous.items, 'Chronology dependency changed: items');
+  const withoutNames = people => people.map(({ names, ...person }) => person);
+  assert.deepEqual(withoutNames(after.people), withoutNames(previous.people), 'Chronology dependency changed: people');
   // Compact serialization can reorder surface rows without moving a person to
   // another source unit. Compare membership independently of that row order.
   const sortedUnitPeople = packet => Object.fromEntries(Object.entries(packet.unitPeople)
@@ -53,6 +84,21 @@ export function prepareEnglishDateTransition({
   const targetUnits = after.units.filter(unit => applied.changedUnits.has(unit.id));
   const previousUnits = new Map(previous.units.map(unit => [unit.id, unit]));
   const affectedPeople = new Set(targetUnits.flatMap(unit => after.unitPeople[unit.id]));
+  const nameChanges = after.people.flatMap(({ id, names }, index) => {
+    const before = previous.people[index].names;
+    if (JSON.stringify(before) === JSON.stringify(names)) return [];
+    const validName = name => Array.isArray(name) && name.length >= 2 && name.length <= 3 &&
+      name.every(value => typeof value === 'string' && value.trim());
+    assert(validName(before) && validName(names) && before[1] === names[1] && before[0] !== names[0],
+      `Chronology dependency changed: preferred name for ${id}`);
+    const boundUnits = [compactNameUnits(beforeExtraction, id, 'zh', names[1]),
+      compactNameUnits(candidate, id, 'zh', names[1])];
+    const witnesses = exactRepairs.filter(repair => boundUnits.every(units => units.has(repair.unitId)) &&
+      previousUnits.get(repair.unitId).zh.includes(names[1]) &&
+      englishNameWitness(beforeExtraction, candidate, id, repair, before[0], names[0]));
+    assert(witnesses.length, `English preferred name change lacks an edited Chinese name witness for ${id}`);
+    return [{ id, before, after: names, witnessUnitIds: [...new Set(witnesses.map(repair => repair.unitId))] }];
+  });
   const touchesChangedUnit = check => check.evidence.some(citation => applied.changedUnits.has(citation.unit));
   const affectedItems = new Set(after.items.filter(item => affectedPeople.has(item.personId) ||
     item.evidence.some(id => applied.changedUnits.has(id))).map(item => item.id));
@@ -71,6 +117,7 @@ export function prepareEnglishDateTransition({
     checkItemIds: itemChecks.map(check => check.id),
     checkPersonIds: personChecks.map(check => check.id),
     focusedChecks: { itemChecks, personChecks },
+    ...(nameChanges.length ? { nameChanges } : {}),
     needsIndependentReview: true, grantsDateApproval: false,
   };
 }

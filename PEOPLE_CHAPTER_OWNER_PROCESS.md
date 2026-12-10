@@ -26,7 +26,13 @@ the complete chapter is ready: source/translation corrections, every person and
 mention, names, relationships, supported chronology, canonical memberships and explicit
 uncertainty. No separate extraction, editorial, date-repair or identity-author agents.
 
-The owner records findings and corrections through bounded tool calls. The host
+The owner records findings and corrections through bounded tool calls. When several
+exact before values are needed from one draft, send their JSON paths in one
+`chapter_read` call with `pointers`. The result gives each value from the same
+revision, up to 16 paths and 16,000 bytes in total. Use the paged `pointer`
+read for a larger value and the metadata-only read for an array length.
+
+The host
 assembles one coherent candidate and gives deterministic schema, coverage, date and
 reference errors back to that owner. IDs, paths, hashes, native report wrappers and
 checklist inventories are mechanical host work, not another model assignment.
@@ -42,6 +48,59 @@ host adapters may encode captured decisions but cannot invent approval, reasons,
 source witnesses or provenance. If a native recorder requires later publication
 ordering, retain this review and let the same reviewer supply only the missing
 bindings. Do not buy another full read because a recorder is inconvenient.
+
+Use the reviewer’s first pass to surface source, extraction, chronology, and
+identity findings together. A private identity packet may help find issues early.
+When a definite repair can change the people or their evidence, defer the final
+canonical decisions until the host has applied the approved repair, validated the
+updated extraction, and bound the independent date report to that exact source
+and extraction. Prepare the final native identity plan from those files and the
+current accepted registry. Keep the same reviewer and supply the prior findings
+and final changes so the reviewer can finish in the same conversation.
+
+Before sending that plan for final review, screen display overrides with the
+same source-only check used for release:
+
+```sh
+node scripts/preflight-people-scoped-display.mjs --revision EXACT_CANDIDATE_SHA \
+  --chapter BOOK/NNN --plan SEALED_PLAN_JSON
+```
+
+The command uses the proposed assignments and checks that the plan's four input
+hashes match the pinned revision. Resolve reported display conflicts before
+dispatch if the proposed assignments are to be kept. Rerun with the recorded
+identity proof and the exact release revision before the protected website and
+ebook checks.
+
+If a repair arrives after final identity review has begun, run native proof
+reconciliation before dispatching another model turn. Retain proofs that pass.
+If claim renumbering changed a member or dossier version, use the native ordinal
+adapter only when it proves the whole affected dossier and the original review
+dependencies still pass. Otherwise, send the retained reviewer the cases the
+validator marks as remaining, their prior reasoning, and the exact new evidence.
+Record the distinct affected case count and the cause before retrying.
+
+If approved chronology predates an English repair, run
+`node scripts/prepare-people-english-date-transition.mjs SPEC.json NEW_PREFLIGHT.json`
+on the exact prior and candidate sources, extractions, report and repair list.
+The preflight permits a preferred English name correction only when both the
+unchanged Chinese personal-name surface and the exact English edit support it.
+A titled English mention may carry the name when the surrounding title is
+preserved. The helper requires stable date items and unit-to-person membership.
+Route the focused check list to the independent reviewer with the source edits.
+Keep the historical chronology and validate the actual captured transition before
+binding the resulting date report to the final identity plan.
+
+For compact identity review, prepare a sealed witness deck with
+`node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
+Offer exact witness locations and quotes for each local person and canonical
+anchor alongside the source context. The reviewer can select witness IDs bound
+to the deck or supply exact native witnesses. To approve the exact assignment
+from the sealed plan, return `retainCanonicalAssignment: true` with
+`membershipReviewed: true` and omit the native canonical ID and membership
+fingerprint. The helper binds those fields from that reviewed case. Use the same helper with
+`--deck` and `--review` to expand the captured selections. Preserve the raw
+reviewer output and run the existing native case and publication validators.
 
 Return all substantive defects together to the original owner. The same independent
 reviewer checks the patch and affected dependencies, retaining supported unchanged
@@ -78,6 +137,49 @@ After current independent approval and deterministic checks, the host publishes 
 chapter, canonical records, backlinks/search and ebook eligibility through normal
 CI/deployment gates. These mechanical stages are not extra editorial model reviews.
 Completion means a verified released chapter, not a draft or a successful tool call.
+
+### Check product curation before the full build
+
+Once the independent identity proof is staged, run the bounded product curation
+preflight on the exact candidate revision and planned chapter scopes. It checks
+the website and each chapter’s private ebook projection using their separate
+display rules. Supply the current published `site-status.json` for website
+evidence already qualified in other chapters. Run the normal host resource guard
+first. Save the status input with the release receipt.
+
+```sh
+node scripts/check-people-product-curation.mjs \
+  --revision EXACT_CANDIDATE_SHA --published-baseline SITE_STATUS.json \
+  --scope suishu:052
+```
+
+Use one `--scope` per chapter in the planned batch. Resolve unsupported overrides
+before a full build, preserving existing URL slugs and source and review records.
+A clean preflight counts as a display check on the planned identity coverage.
+The compiler and protected release checks still verify canonical membership,
+retired IDs, source, date and identity authority, and the actual rendered output.
+
+When a sealed case requires unresolved identity, show that requirement in the
+review packet. The same reviewer may return `retainSealedUncertainty: true`
+with `ambiguityReviewed: true` and omit `unresolvedIdentity`. Expansion checks
+the sealed case and emits the native uncertainty field. The reviewer still
+supplies the verdict, rationale, and witnesses. Candidate overflow can coexist
+with a well-supported canonical assignment.
+
+### Measure chapter evidence delivery
+
+At the next verified idle service boundary, adopt the tested chapter MCP
+runtime with read metrics. Preserve the existing journal and active job
+files. Run `node scripts/audit-people-chapter-access.mjs ACCESS.jsonl RUN-WINDOWS.json`
+against the chapter journal and nonoverlapping provider run windows. Each
+window gives `runId`, `agentId`, `role`, `startedAt`, and `endedAt`.
+
+Compare exact repeat attempts and repeated returned text per run for ordinary
+pages and batched pointers. The journal records response byte counts and page
+hashes, with no copy of returned text. Older journal entries can count toward
+read attempts without measured response size. Pair the report with exact
+provider usage because host response bytes do not measure model input,
+cached context, or account allowance.
 
 ### Check hosted preflight changes
 

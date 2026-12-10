@@ -258,6 +258,40 @@ test('actual current Jinshu032 graphs pass native family integration; Shun binds
  }
 });
 
+test('ritual self-address does not prove unnamed biological intermediaries', () => {
+  const prefix = 'ritual:001:';
+  const sourceId = prefix + 's0001';
+  const [ancestor, grandfather, father, descendant] = ['p001', 'p002', 'p003', 'p004'].map(id => ({
+    localId: prefix + id, claims: [], mentions: [],
+  }));
+  const add = (subject, predicate, value, certainty) => subject.claims.push({
+    subject: subject.localId, predicate, value, certainty, evidence: [sourceId],
+  });
+  add(ancestor, 'name', { kind: 'temple-name', zh: '高祖神堯皇帝' }, 'explicit');
+  add(descendant, 'name', { kind: 'title-name', zh: '開元神武皇帝' }, 'explicit');
+  for (const relative of [grandfather, father]) {
+    relative.mentionException = 'Unnamed intermediary inferred only from the ritual address.';
+    add(relative, 'name', { kind: 'descriptive-kinship', en: 'Intermediary ancestor' }, 'strongly-inferred');
+  }
+  for (const [parent, child] of [[ancestor, grandfather], [grandfather, father], [father, descendant]]) {
+    add(parent, 'family-relationship', { relation: 'parent-of', personId: child.localId,
+      kinshipTerm: { zh: '父' }, parentage: 'biological', line: 'paternal',
+      subjectRole: 'father', objectRole: 'son' }, 'strongly-inferred');
+  }
+  add(descendant, 'family-relationship', { relation: 'descendant-of', personId: ancestor.localId,
+    kinshipTerm: { zh: '曾孫' }, line: 'paternal', generationDistance: 3,
+    subjectRole: 'great-grandson', objectRole: 'great-grandfather',
+    intermediaryPersonIds: [grandfather.localId, father.localId] }, 'explicit');
+  const people = new Map([ancestor, grandfather, father, descendant].map(p => [p.localId, p]));
+  const address = '曾孫開元神武皇帝臣某，敢昭告于高祖神堯皇帝';
+  const check = (relative, quote, passage = quote) => inferredIntermediaryWitness(relative, sourceId, quote,
+    passage, people, unitNamesFor(sourceId), normalize);
+  for (const relative of [grandfather, father]) {
+    assert.equal(check(relative, address, `讀祝文曰：「${address}。」`), false);
+    assert.equal(check(relative, address.replace('于', '於')), false);
+  }
+});
+
 test('adjacent maternal niece and marriage clauses anchor her unnamed mother', () => {
   const scope = 'beiqishu:040:';
   const sourceId = scope + 's0006';

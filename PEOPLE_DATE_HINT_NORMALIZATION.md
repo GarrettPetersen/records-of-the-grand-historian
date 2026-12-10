@@ -16,6 +16,11 @@ node scripts/validate-people-extraction.mjs ASSIGNED_ARTIFACT.json --packet SEAL
 Cursor workers already instructed to run this command receive the fix without
 another instruction. Other lanes and host importers should use it on their owned
 staged extraction before acceptance and before sealing date-review packets.
+For owned compact submissions, the same command reconciles the two obsolete
+reception event labels and the retired reception category to their existing
+retrospective equivalents. It reports each exact changed claim. Novel labels
+still fail validation. Run this on staged submissions before sealing review
+inputs.
 Use `--out NORMALIZED_ARTIFACT.json` to retain the original submission separately.
 This CLI path also performs its existing span normalization; it is not the
 formatting-only command below. Library validation and CI do not mutate inputs.
