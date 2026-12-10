@@ -478,3 +478,53 @@ test('a reviewed father title within his son’s linked phrase supplies a separa
     assert.deepEqual(candidate.run(), []);
   }
 });
+
+test('a reign-dated edict honoring an explicitly linked mother cites the unnamed ruler', () => {
+  const make = () => {
+    const f = embeddedTitleFixture(), unit = 'fixture:001:s0001';
+    f.source.zh = '建隆元年，詔尊母南陽郡太夫人為皇太后，仍令所司追冊四親廟。';
+    f.certificate.retained[0].sourceWitnesses[0].quote = '建隆元年，詔尊母南陽郡太夫人為皇太后';
+    f.person.mentionException = 'The issuer is inferred through the exact edict honoring his mother.';
+    f.person.identityHints = {relatedLocalPeople: [f.mother.localId]};
+    f.person.claims = [
+      {id:'mother-name', subject:f.person.localId, predicate:'name', certainty:'strongly-inferred', evidence:[unit],
+        value:{kind:'descriptive-kinship', zh:'母南陽郡太夫人之子'}},
+      {id:'emperor', subject:f.person.localId, predicate:'name', certainty:'explicit', evidence:[unit],
+        value:{kind:'title', zh:'皇帝'}},
+      {id:'ruler', subject:f.person.localId, predicate:'role', certainty:'explicit', evidence:[unit], value:{roleId:'ruler'}},
+      {id:'date', subject:f.person.localId, predicate:'attestation', certainty:'explicit', evidence:[unit],
+        value:{sourceDate:{text:'建隆元年'}}},
+    ];
+    f.mother.mentions[0].spans.zh[0].exact = '南陽郡太夫人';
+    Object.assign(f.relation.value, {kinshipTerm:{zh:'母'}, parentage:'biological'});
+    f.mother.claims = [f.relation];
+    return f;
+  };
+  const f = make(), before = structuredClone(f.person);
+  const [reference] = f.run();
+  assert.equal(reference.sourceQuote, '建隆元年，詔尊母南陽郡太夫人為皇太后');
+  assert.deepEqual(reference.mentionRefs, []);
+  assert.deepEqual(reference.claimRefs, ['date']);
+  assert.deepEqual(reference.kinds, ['reviewed-allusion']);
+  assert.deepEqual(f.person, before);
+
+  for (const mutate of [
+    f => { f.certificate.retained[0].sourceWitnesses[0].quote = '建隆'; },
+    f => { f.source.zh = '建隆元年，群臣尊南陽郡太夫人為皇太后。'; },
+    f => { f.person.identityHints.relatedLocalPeople = []; },
+    f => { f.person.claims.find(claim => claim.predicate === 'attestation').value.sourceDate.text = '建隆二年'; },
+    f => { f.mother.mentions[0].spans.zh[0].exact = '皇太后'; },
+    f => { f.relation.value.negated = true; },
+    f => {
+      const other = structuredClone(f.mother);
+      other.localId = 'fixture:001:p099';
+      other.claims[0].subject = other.localId;
+      f.corpus.localPeople.set(other.localId, other);
+      f.person.identityHints.relatedLocalPeople.push(other.localId);
+    },
+  ]) {
+    const f = make();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});

@@ -1,3 +1,4 @@
+import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {assertDossierPrimaryWitness} from './people-identity-dossiers.mjs';
 import {collectiveEmpressWitness} from './people-inferred-spouse-witness.mjs';
 import {localNameKeys} from './people-resolution.mjs';
@@ -165,6 +166,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
           witness.quote === `二${claim.value.zh}` && claim.evidence.includes(sourceId));
       const edict = reviewedEdictSpeaker(person, chapter, witness, unit, sourceId, names);
       const regnalEdict = reviewedRegnalEdict(person, chapter, witness, unit, sourceId, names);
+      const maternalEdict = maternalEdictWitness(person, sourceId, witness.quote, unit?.zh, corpus.localPeople);
       const empress = unit && collectiveEmpressWitness(person, sourceId, witness.quote, unit.zh, corpus.localPeople);
       const captives = reviewedCaptivePair(person, chapter, corpus.localPeople, proof, witness, unit, sourceId);
       const firstPerson = /^[余予]$/u.test(witness.quote) &&
@@ -172,12 +174,12 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
           claim.value.zh === witness.quote && claim.value.en === 'I');
       const autobiography = firstPerson ? reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) : null;
       if (firstPerson && !autobiography) continue;
-      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !collectiveSurname && !edict && !regnalEdict && !captives && !empress) continue;
+      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !collectiveSurname && !edict && !regnalEdict && !maternalEdict && !captives && !empress) continue;
       // Reuse the same narrow source-bound kinship graph checks as canonical
       // certification. Arbitrary claimed evidence or mentionException is insufficient.
       assertDossierPrimaryWitness(witness, person, sourceText, localNameKeys, new Map(), corpus.localPeople);
       const citedPredicates = (edict || autobiography) ? ['name', 'attribution'] : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
-      const claimRefs = regnalEdict?.claimRefs ?? person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
+      const claimRefs = regnalEdict?.claimRefs ?? maternalEdict?.claimRefs ?? person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
         claim.evidence.includes(sourceId)).map(claim => claim.id).sort();
       const key = sourceId;
       if (references.has(key)) {
@@ -192,6 +194,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       else if (namedRelative) inference = `This person is named within a reference to his ${namedRelative.relationship} in this passage.`;
       else if (inferredKinship) inference = 'This unnamed relative is inferred from the kinship described in this passage.';
       else if (edict) inference = 'The source introduces an imperial edict in the preceding passage. The speaker is identified by independently reviewed attribution.';
+      else if (maternalEdict) inference = 'The ruler is identified by the independently reviewed edict elevating his mother.';
       else if (regnalEdict) inference = 'The source introduces an edict under this reign date. The ruler is identified by independently reviewed attribution.';
       else if (autobiography) inference = 'The preceding passage introduces an autobiography. The author refers to himself in the first person here.';
       else if (empress) inference = 'This passage refers to two empresses together. The reviewed citation identifies this empress through her named spouse.';
