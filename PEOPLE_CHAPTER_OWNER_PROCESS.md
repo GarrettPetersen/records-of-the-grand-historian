@@ -91,6 +91,20 @@ Route the focused check list to the independent reviewer with the source edits.
 Keep the historical chronology and validate the actual captured transition before
 binding the resulting date report to the final identity plan.
 
+For an existing prepared identity packet, seal the coordinator-selected case window
+before sending a reviewer any instructions. Use the original preparation receipt
+for the source packet SHA-256, and use a new artifact directory.
+
+```sh
+node scripts/prepare-people-identity-review-window.mjs \
+  --packet "$source_packet" --source-sha256 "$source_packet_sha256" \
+  --case "$first_case_id" --case "$second_case_id" --out "$window_directory"
+```
+
+Use the written native transport and receipt throughout dispatch and capture.
+Preserve the exact file bytes, including their newline. The command preserves the
+original plan and rejects cases outside the sealed source scope.
+
 For compact identity review, prepare a sealed witness deck with
 `node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
 Offer exact witness locations and quotes for each local person and canonical
