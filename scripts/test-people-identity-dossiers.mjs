@@ -353,3 +353,39 @@ test('a widow and orphan passage can attest their unnamed husband and father', (
     assert.throws(() => verify(fixture), /current primary source/, label);
   }
 });
+
+test('a childhood father-loss passage binds the inferred father through the named child and mother', () => {
+  const prefix = 'beiqishu:035:', sourceId = prefix + 's0085', heading = prefix + 's0084';
+  const text = '幼孤有至性，為母鄭氏教誨，動依禮典。';
+  const fixture = () => {
+    const [child, mother, father] = ['p006', 'p050', 'p051'].map(id => ({ localId: prefix + id, claims: [], mentions: [] }));
+    father.mentionException = 'The child’s father is implied by his childhood fatherlessness.';
+    let ordinal = 0;
+    const add = (row, predicate, value, certainty, id = sourceId) => row.claims.push({
+      id: `fixture-${++ordinal}`, subject: row.localId, predicate, value, certainty, evidence: [id],
+    });
+    add(child, 'name', { kind: 'personal-name', zh: '張宴之' }, 'explicit', heading);
+    add(mother, 'name', { kind: 'descriptive-kinship', zh: '鄭氏' }, 'explicit');
+    add(father, 'name', { kind: 'descriptive-kinship', zh: '父' }, 'strongly-inferred');
+    add(father, 'family-relationship', { relation: 'parent-of', parentage: 'biological', personId: child.localId,
+      kinshipTerm: { zh: '父' } }, 'strongly-inferred');
+    add(mother, 'family-relationship', { relation: 'parent-of', parentage: 'biological', personId: child.localId,
+      kinshipTerm: { zh: '母' } }, 'explicit');
+    add(mother, 'family-relationship', { relation: 'spouse-of', personId: father.localId, unionCategory: 'marriage',
+      relationshipState: 'widowed', kinshipTerm: { zh: '夫' } }, 'strongly-inferred');
+    const units = new Map([[heading, '張宴之，字熙德。'], [sourceId, text]]);
+    const people = new Map([child, mother, father].map(row => [row.localId, row]));
+    const witness = { localId: father.localId, book: 'beiqishu', chapter: '035', unitId: 's0085', quote: text };
+    return { father, mother, units, people, witness };
+  };
+  const keys = row => row.claims.filter(c => c.predicate === 'name' && c.value.zh)
+    .map(c => ({ language: 'zh', key: `zh:${c.value.zh}`, sources: [c.id] }));
+  const verify = f => assertDossierPrimaryWitness(f.witness, f.father, f.units, keys, new Map(), f.people);
+  assert.doesNotThrow(() => verify(fixture()));
+  for (const change of [f => f.units.set(heading, '李構，字祖基。'), f => f.mother.claims.pop(),
+    f => { f.witness.quote = '幼孤有至性'; }, f => { f.father.claims[0].value.zh = '張某'; }]) {
+    const f = fixture();
+    change(f);
+    assert.throws(() => verify(f), /does not support this person/u);
+  }
+});

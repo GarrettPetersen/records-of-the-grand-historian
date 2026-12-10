@@ -395,6 +395,38 @@ function acceptedAliasWitness(person,sourceId,quote,sourcePeople,acceptedCanonic
     sourceNameOccurs(sourcePeople.get(c.value.personId),sourceId,quote,nameKeysForPerson,nameEvidence));
 }
 
+// A biography can identify its subject in a heading and then describe his
+// childhood fatherlessness while naming his living mother in the next unit.
+function inferredOrphanFatherWitness(person, sourceId, quote, text, sourceUnits, sourcePeople, nameKeysForPerson, nameEvidence) {
+  const clause = /^幼孤[^，。；]*，為母([\p{Script=Han}]{1,4}氏)教誨(?=[，。；])/u.exec(text);
+  const unit = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!clause || !quote.startsWith(clause[0]) || !unit || !person.mentionException?.trim() ||
+      person.mentions.length || !(sourcePeople instanceof Map) || !person.localId.startsWith(unit[1])) return false;
+  const names = person.claims.filter(claim => claim.predicate === 'name');
+  if (!names.length || !names.every(claim => claim.subject === person.localId && claim.certainty === 'strongly-inferred' &&
+      claim.value.kind === 'descriptive-kinship' && [undefined, '父'].includes(claim.value.zh) && claim.evidence.includes(sourceId))) return false;
+  const headingId = `${unit[1]}s${String(Number(unit[2]) - 1).padStart(unit[2].length, '0')}`;
+  const headingName = /^([\p{Script=Han}]{2,7})，字[\p{Script=Han}]{1,6}。$/u.exec(sourceUnits.get(headingId) ?? '')?.[1];
+  if (!headingName) return false;
+  const key = value => normalizeKey('zh:' + value).slice(3);
+  const edges = row => row.claims.filter(claim => claim.subject === row.localId &&
+    claim.predicate === 'family-relationship' && claim.evidence.includes(sourceId) && !claim.value.negated);
+  const parents = edges(person).filter(claim => claim.certainty === 'strongly-inferred' &&
+    claim.value.relation === 'parent-of' && claim.value.parentage === 'biological' && claim.value.kinshipTerm?.zh === '父');
+  if (parents.length !== 1) return false;
+  const child = sourcePeople.get(parents[0].value.personId);
+  if (!child || child.localId === person.localId || !child.localId.startsWith(unit[1]) ||
+      !sourceUnitNames(child, headingId, nameKeysForPerson, nameEvidence).includes(key(headingName))) return false;
+  return [...sourcePeople.values()].filter(row => row.localId.startsWith(unit[1]) &&
+    row.localId !== child.localId && row.localId !== person.localId &&
+    sourceUnitNames(row, sourceId, nameKeysForPerson, nameEvidence).includes(key(clause[1])) &&
+    edges(row).some(claim => claim.certainty === 'explicit' && claim.value.relation === 'parent-of' &&
+      claim.value.personId === child.localId && claim.value.parentage === 'biological' && claim.value.kinshipTerm?.zh === '母') &&
+    edges(row).some(claim => claim.certainty === 'strongly-inferred' && claim.value.relation === 'spouse-of' &&
+      claim.value.personId === person.localId && claim.value.kinshipTerm?.zh === '夫' &&
+      claim.value.unionCategory === 'marriage' && claim.value.relationshipState === 'widowed')).length === 1;
+}
+
 function primaryWitnessNameEvidence(person,nameKeysForPerson){
         const evidence = new Map(), claims = new Map(person.claims.filter(claim => claim.predicate === 'name').map(claim => [claim.id, claim.evidence]));
         for (const key of nameKeysForPerson(person)) if (key.language === 'zh') for (const claimId of key.sources) {
@@ -422,6 +454,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
         ([...(nameEvidence.get(witness.localId).get(sourceId) ?? [])].some(name => name && normalizeKey('zh:' + quote).slice(3).includes(name))||
           inferredElderBrotherFatherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredWidowNephewWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
+          inferredOrphanFatherWitness(person,sourceId,quote,text,sourceUnits,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
