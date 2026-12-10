@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T18:28:29.865Z",
+  "updatedAt": "2026-12-10T18:28:54.623Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -100375,7 +100375,7 @@
         "received": true
       },
       "resetWeekIndependentPilot": {
-        "phase": "capture-held",
+        "phase": "independent-source-hold",
         "activeRun": false,
         "scope": "beiqishu/003",
         "owner": "bc-c3c2d299-2f78-40e9-98bd-59c554e7ed1c",
@@ -100402,8 +100402,51 @@
         "reviewer": "bc-180359f6-86cf-4747-8aa8-ee48b1c2d4d0",
         "runId": "run-48d612d2-0f61-489b-9d32-e434f0e135aa",
         "rawSha256": "sha256:595d165e46f90e5801ea8932fc4cd51d577bd1f5b8a7ab50f6584b93248b6b1e",
-        "supported": [],
-        "holds": [],
+        "supported": [
+          "claim-115",
+          "claim-116",
+          "claim-125",
+          "claim-126",
+          "claim-127",
+          "hints-p024",
+          "hints-p025",
+          "hints-p033",
+          "hints-p034",
+          "hints-p035",
+          "p024",
+          "p025",
+          "p033",
+          "p034",
+          "p035",
+          "s0017/literal",
+          "s0126/idiomatic",
+          "s0088/idiomatic",
+          "s0088/literal",
+          "p008/preferredEnglish",
+          "p035/preferredEnglish"
+        ],
+        "holds": [
+          {
+            "id": "p001",
+            "verdict": "research-blocked",
+            "reason": "I could check only two hints. AD 531 follows from s0003 (魏中興元年), and AD 532 follows from s0005 (二年, with 時年十二). W9 gives only 時年二十九 at death, with no year. AD 534, 536, 538, 540, 546 and 547 have no supporting Chinese in the units supplied. The day-cycle and month entries in s0027 and s0029 carry no year."
+          },
+          {
+            "id": "p006",
+            "verdict": "incorrect",
+            "reason": "Remove AD 532 from p006. The date belongs to Gao Cheng's appointment and marriage in s0005, which names 孝靜帝妹 only as a relationship. It does not date Xiaojing himself, and he was not yet emperor in 532, which comes from outside the chapter. AD 547 and 547–549 are not supported either, because s0027, s0029 and s0032 give only a month or day-cycle with no year. Those two stay unsupported by the chapter pending an admitted dated witness."
+          },
+          {
+            "id": "p008",
+            "verdict": "research-blocked",
+            "reason": "s0017 appoints Cui Xian as 御史中尉 but has no date. The hint “on or after AD 540” is not derivable from the supplied Chinese. The person and the name 崔暹 are correctly identified, but the date needs an admitted independent witness."
+          },
+          {
+            "id": "s0126/literal",
+            "verdict": "incorrect",
+            "reason": "The literal field was rewritten to the same text as the idiomatic one. Other literals keep source forms, for example 文襄 rendered as “Wenxiang”. This one should keep the Chinese name 子房 and the closer wording of 韓亡 and 秦帝. Scope: s0126 literal only. Suggested correction: “…the Eastern Wei emperor recited a poem of Xie Lingyun: ‘When Han perished, Zifang (Zhang Liang) rose in zeal; with Qin as emperor, Lu Lian felt shame.’” The state-of-Han sense and the name Lu Lian stay."
+          }
+        ],
         "error": "Unexpected token 'Y', \"You are th\"... is not valid JSON"
       }
     }
