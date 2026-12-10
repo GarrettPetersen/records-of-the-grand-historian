@@ -5,6 +5,7 @@ import { localNameKeys } from './people-resolution.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
 import { semanticIdentitySourceFingerprint, identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
+import { replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
 
 const need = (ok, message) => { if (!ok) throw new Error(message); };
 const same = (a, b) => peopleDigest(a) === peopleDigest(b);
@@ -77,6 +78,20 @@ export function identityCompositionSourcePlans(bundle,currentPlan) {
     if (parent.fingerprint !== currentPlan.fingerprint) result.push(parent);
   }
   return result;
+}
+
+export function identityOrdinalReplayMembers(plan, replays = []) {
+  need(Array.isArray(replays), 'Ordinal replays must be an array');
+  const cases = new Map(plan.cases.map(item => [item.id, item]));
+  const seen = new Set(), members = new Set();
+  for (const row of replays) {
+    need(only(row, ['caseId', 'componentId', 'adapters']) && fingerprint(row.componentId) &&
+      cases.has(row.caseId) && !seen.has(row.caseId) && Array.isArray(row.adapters) && row.adapters.length,
+    'Invalid or duplicate ordinal replay');
+    seen.add(row.caseId);
+    for (const id of cases.get(row.caseId).canonicalMembership.protectedLocalPeople) members.add(id);
+  }
+  return members;
 }
 
 // The host passes actual captured bytes and producer metadata. Preserve the
@@ -157,10 +172,15 @@ function validateOneCase(evidence, plan, item, report, row, actualAuthors) {
 
 // Expected source/case changes become explicit remaining work. Malformed
 // captures, provenance failures and impossible native states always throw.
-export function reconcileIdentityProofComposition(view, sourceChapters, plan, sourcePlans, components) {
+export function reconcileIdentityProofComposition(view, sourceChapters, plan, sourcePlans, components, ordinalReplays = []) {
   assertPlan(plan);
+  identityOrdinalReplayMembers(plan, ordinalReplays);
   const evidence = currentEvidence(view, sourceChapters, plan.scope), authors = extractionAuthorAgentIds(evidence.own.extraction);
   const currentCases = new Map(plan.cases.map(c => [c.id,c])), parents = new Map([[plan.fingerprint,plan]]);
+  const replayByCase = new Map(ordinalReplays.map(row => [row.caseId, row]));
+  const replayMembership = new Map(ordinalReplays.map(row => [currentCases.get(row.caseId).canonicalPersonId, []]));
+  if (replayMembership.size) for (const [id, canonical] of view.localPersonMap) replayMembership.get(canonical)?.push(id);
+  const appliedReplays = new Set();
   need(Array.isArray(sourcePlans) && Array.isArray(components), 'Explicit original plans/components required');
   for (const parent of sourcePlans) { assertPlan(parent); need(!parents.has(parent.fingerprint), 'Duplicate original plan'); parents.set(parent.fingerprint,parent); }
   const eligible = new Map(), invalidated = [], held = [], componentIds = new Set(), currentFingerprints = new Map();
@@ -170,10 +190,29 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
     const original = assertComponent(component,parent), actualAuthors = [...new Set([...component.receipt.authorAgentIds,...authors])];
     need(!actualAuthors.includes(component.receipt.actualReviewerAgentId), 'Current or original extractor cannot independently review their own person');
     for (const row of original.report.reviews) {
-      const before = original.cases.get(row.caseId), current = currentCases.get(row.caseId); let reason = null, singletonRebind = false;
+      const before = original.cases.get(row.caseId), current = currentCases.get(row.caseId);
+      const replay = replayByCase.get(row.caseId);
+      const ordinalRebind = replay?.componentId === component.id;
+      need(!replay || row.verdict !== 'hold', 'Ordinal replay cannot clear a retained hold');
+      let reason = null, singletonRebind = false;
       if (!current) reason = 'Current chapter case or canonical membership changed';
       else if (!same(assignment(before),assignment(current))) {
-        if(row.unresolvedIdentity===true&&sameProtectedSingleton(before,current))singletonRebind=true;
+        if (ordinalRebind) {
+          need(row.verdict === 'approve' && row.unresolvedIdentity === true && !row.resolvesHolds?.length &&
+            row.membershipReviewed === true && row.membershipFingerprint === before.canonicalMembership.fingerprint,
+          'Ordinal replay requires an original approval with preserved uncertainty and no hold resolution');
+          const members = current.canonicalMembership.protectedLocalPeople;
+          need(same([...replayMembership.get(current.canonicalPersonId)].sort(), [...members].sort()),
+            'Ordinal replay requires the whole current canonical membership');
+          const contracts = members.map(id => {
+            const person = evidence.index.localPeople.get(id);
+            need(person, `Missing current ordinal replay source person ${id}`);
+            return memberContract(person, localNameKeys(person));
+          });
+          const proof = replayDossierClaimOrdinals(before, current, contracts, replay.adapters);
+          need(!proof.retrievalChanged, 'Ordinal replay requires unchanged candidate retrieval');
+        }
+        else if(row.unresolvedIdentity===true&&sameProtectedSingleton(before,current))singletonRebind=true;
         else reason = 'Current assigned dossier, member or anchor contract changed';
       }
       else if (!row.unresolvedIdentity && !same(before,current)) reason = 'Previously certain candidate search changed; fresh ambiguity review required';
@@ -193,18 +232,19 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
       if (row.verdict === 'hold') { held.push({ componentId: component.id,caseId: row.caseId,reason: row.reason }); continue; }
       need(!eligible.has(row.caseId), 'Duplicate eligible independent case proofs require explicit reconciliation');
       // Only after ALL original semantic dependencies and full Chinese match,
-      // validate against the current native singleton contract. This projection
+      // validate against the current native case contract. This projection
       // is never saved as a new model report; original bytes/hash/plan stay exact.
       let proof;
       try {
-        proof = singletonRebind
+        proof = singletonRebind || ordinalRebind
           ?validateOneCase(evidence,plan,current,original.report,{...row,membershipFingerprint:current.canonicalMembership.fingerprint},actualAuthors)
           :validateOneCase(evidence,parent,before,original.report,row,actualAuthors);
       } catch (error) {
-        if (!(error instanceof DossierWitnessError) || row.resolvesHolds?.length) throw error;
+        if (!(error instanceof DossierWitnessError) || row.resolvesHolds?.length || ordinalRebind) throw error;
         invalidated.push({ componentId: component.id, caseId: row.caseId, reason: error.message });
         continue;
       }
+      if (ordinalRebind && !same(assignment(before), assignment(current))) appliedReplays.add(row.caseId);
       eligible.set(row.caseId, { componentId: component.id, caseId: row.caseId, proof,
         resolvesHolds: row.resolvesHolds ?? [], resolutionPlan: parent.fingerprint,
         sourceReview: { agentId: component.receipt.actualReviewerAgentId, runId: component.receipt.runId,
@@ -224,6 +264,8 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
   }
   const unresolvedHolds = held.filter(row => !eligible.get(row.caseId)?.resolvesHolds.includes(row.componentId));
   for (const row of unresolvedHolds) eligible.delete(row.caseId);
+  need(ordinalReplays.every(row => appliedReplays.has(row.caseId) && eligible.get(row.caseId)?.componentId === row.componentId),
+    'An ordinal replay did not certify its selected original review');
   const selections = new Map();
   for (const item of plan.cases) if (eligible.has(item.id)) {
     const row = eligible.get(item.id); if (!selections.has(row.componentId)) selections.set(row.componentId,[]); selections.get(row.componentId).push(item.id);
@@ -233,10 +275,12 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
 }
 
 export function validateIdentityProofComposition(view, sourceChapters, scope, bundle, inputs) {
-  need(only(bundle,['schemaVersion','kind','scope','plan','sourcePlans','components','selections']) && bundle.schemaVersion === 1 &&
+  const keys = ['schemaVersion','kind','scope','plan','sourcePlans','components','selections'];
+  if (bundle.ordinalReplays !== undefined) keys.push('ordinalReplays');
+  need(only(bundle,keys) && bundle.schemaVersion === 1 &&
     bundle.kind === 'chapter-identity-review-composition' && same(scope,bundle.scope) && same(scope,bundle.plan.scope), 'Malformed identity proof composition');
   need(only(inputs,['source','extraction','editorial','dateAudit']) && Object.values(inputs).every(fingerprint), 'Current composition source fingerprints required');
-  const result = reconcileIdentityProofComposition(view,sourceChapters,bundle.plan,bundle.sourcePlans,bundle.components);
+  const result = reconcileIdentityProofComposition(view,sourceChapters,bundle.plan,bundle.sourcePlans,bundle.components,bundle.ordinalReplays);
   need(same(result.selections,bundle.selections) && !result.remainingCaseIds.length && !result.held.length, 'Incomplete or held current chapter identity composition');
   const actual = [...result.evidence.own.localPeople.keys()].sort(), planned = bundle.plan.cases.flatMap(c => c.localPeople).sort();
   need(same(actual,planned) && new Set(planned).size === planned.length, 'Current chapter person coverage changed');

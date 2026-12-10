@@ -32,6 +32,44 @@ test('fail for stale identities, missing or duplicate gates, zero-person results
   assert.throws(() => plan(files, { ...status(), preview: true }), /certified production website build/u);
 });
 
+function publishedStatus(targets) {
+  return { ...status(targets), publication: { mode: 'certified-scope', qualifiedChapters: targets.length,
+    publishedNonemptyChapters: targets.filter(gate => gate.personCount > 0).length } };
+}
+
+test('first production receipt includes a chapter whose review was merged earlier', () => {
+  const zero = { book: 'jinshu', chapter: '099', personCount: 0 };
+  const previous = publishedStatus([gates[1], zero]);
+  const candidate = publishedStatus([...gates, zero]);
+  const read = file => reports[file];
+  assert.deepEqual(planReleaseContributions([files[1]], candidate, read, previous),
+    [{ book: 'jinshu', chapter: '032' }, { book: 'jinshu', chapter: '056' }]);
+  assert.deepEqual(planReleaseContributions([], candidate, read, previous), [{ book: 'jinshu', chapter: '032' }]);
+  assert.deepEqual(planReleaseContributions([], candidate, read, candidate), []);
+});
+
+test('production comparison includes changed source gates and rejects missing baseline or report evidence', () => {
+  const previous = publishedStatus(gates);
+  const candidate = publishedStatus([{ ...gates[0], inputFingerprint: peopleDigest('revised') }, gates[1]]);
+  const read = file => reports[file];
+  assert.deepEqual(planReleaseContributions([], candidate, read, previous), [{ book: 'jinshu', chapter: '032' }]);
+  assert.throws(() => planReleaseContributions([], candidate, read, { ...previous, preview: true }), /complete certified production chapter inventory/u);
+  assert.throws(() => planReleaseContributions([], candidate, read, publishedStatus([gates[0], gates[0]])), /duplicate certified chapter gate/u);
+  const stale = publishedStatus([{ ...gates[0], identityReview: peopleDigest('stale') }, gates[1]]);
+  assert.throws(() => planReleaseContributions([], stale, read, previous), /Certified identity report is stale/u);
+});
+
+test('production comparison rejects a previously live nonempty chapter disappearing or becoming empty', () => {
+  const previous = publishedStatus([gates[0]]);
+  const empty = { book: gates[0].book, chapter: gates[0].chapter, personCount: 0 };
+  const read = file => reports[file];
+  const regression = /Previously live people chapters missing or empty in the protected build: jinshu\/032/u;
+  assert.throws(() => planReleaseContributions([], publishedStatus([gates[1]]), read, previous), regression);
+  assert.throws(() => planReleaseContributions([], publishedStatus([gates[1], empty]), read, previous), regression);
+  assert.deepEqual(planReleaseContributions([], publishedStatus([{ ...gates[0], personCount: 1 }]), read, previous),
+    [{ book: 'jinshu', chapter: '032' }]);
+});
+
 test('the release CLI reads the exact committed report even when it exceeds 1 MiB', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'people-release-plan-'));
   t.after(() => fs.rmSync(root, { recursive: true }));

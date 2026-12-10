@@ -116,8 +116,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           scopes="$RUNNER_TEMP/changed-people-scopes.json"
+          baseline="$RUNNER_TEMP/published-people-baseline.json"
+          curl --proto '=https' --fail --silent --show-error --max-time 30 --max-filesize 8388608 \
+            --header 'Cache-Control: no-cache' https://24histories.com/data/people/site-status.json --output "$baseline"
           node scripts/plan-people-release-contributions.mjs --base "$APPROVAL_BASE" --head "$GITHUB_SHA" \
-            --status public/data/people/site-status.json > "$scopes"
+            --status public/data/people/site-status.json --published-baseline "$baseline" > "$scopes"
           if jq -e 'length > 0' "$scopes" > /dev/null; then
             node scripts/verify-people-chapter-release.mjs --batch "$scopes" \
               --out "$RUNNER_TEMP/changed-people-contributions" --website-root public
