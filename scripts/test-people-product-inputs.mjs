@@ -55,6 +55,32 @@ test('chapter contribution labels use their own exact source without changing wh
   assert.throws(() => apply(corpus, { chapterOnly: 'yes' }), /Invalid or duplicate ebook preferred name/);
 });
 
+test('ebook overrides preserve inherited website fields and allow a sourced description-only replacement', () => {
+  const personId = 'per_ACTIVE';
+  const overrideId = 'per_RETIRED';
+  const localId = 'jinshu:117:p085';
+  const name = { kind: 'personal', en: 'Cheng Tang', zh: '成湯' };
+  const person = { book: 'jinshu', chapter: '117', descriptorSuggestion: 'Ruler',
+    claims: [{ predicate: 'name', subject: localId, value: name, evidence: ['jinshu:117:s0103'] }] };
+  const corpus = { localPeople: new Map([[localId, person]]) };
+  const catalog = { people: [{ id: personId, retiredIds: [overrideId] }], localPersonMap: { [localId]: personId } };
+  const website = { [overrideId]: { preferredName: { kind: 'title', en: 'King Tang', zh: '湯' },
+    preferredDescription: 'Founding king of the Shang dynasty', preferredSlug: 'tang-stable' } };
+  const entry = { book: 'jinshu', personId, overrideId, localId, unit: 's0103', chapterOnly: true };
+  const apply = (fields, mapping = catalog) => applyEbookPreferredNames(corpus, mapping, website, 'jinshu',
+    { schemaVersion: 1, names: [{ ...entry, ...fields }] });
+  assert.deepEqual(apply({ preferredDescription: 'Ruler' }), {
+    [overrideId]: { ...website[overrideId], preferredDescription: 'Ruler' },
+  });
+  assert.deepEqual(apply({ name, preferredDescription: 'Ruler' }), {
+    [overrideId]: { ...website[overrideId], preferredName: name, preferredDescription: 'Ruler' },
+  });
+  assert.equal(website[overrideId].preferredDescription, 'Founding king of the Shang dynasty');
+  assert.throws(() => apply({ name }, { ...catalog, people: [{ id: personId, retiredIds: [] }] }), /lacks its exact current source claim/);
+  assert.throws(() => apply({ unit: 's0104', preferredDescription: 'Ruler' }), /description lacks its exact current source support/);
+  assert.throws(() => apply({}), /Invalid or duplicate ebook preferred name/);
+});
+
 
 test('early curation diagnostics mirror production checks and require one name claim', () => {
   const id = 'per_TEST';

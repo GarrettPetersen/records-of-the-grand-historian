@@ -1,101 +1,272 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "houhanshu",
   "chapter": "031",
-  "input": {
-    "chapterFingerprint": "sha256:7c7bd1ae134824edab9dbd4d9a79e08a3cb3181cd1ac54fc660eb648ccf630dd",
-    "proposalsFingerprint": "sha256:71c9a8a546f2706b2313d5599cb594952644d4f9c967dff8f7d320a9046ad925"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-ede94f92-f25c-4b60-94c9-05ab2cf7266f",
-    "runId": "run-a0f01627-45be-43a8-8598-0197504cc033",
-    "completedAt": "2026-08-12T01:45:30.238Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "houhanshu:031:r0001",
-      "unit": {
-        "id": "s0228",
-        "kind": "paragraph-sentence",
-        "blockIndex": 18,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:7c7bd1ae134824edab9dbd4d9a79e08a3cb3181cd1ac54fc660eb648ccf630dd",
+        "proposalsFingerprint": "sha256:71c9a8a546f2706b2313d5599cb594952644d4f9c967dff8f7d320a9046ad925"
       },
-      "field": "idiomatic",
-      "before": "Tian Yi went out to meet his mother, younger brother, wife, and children and was captured by Liu Yan.",
-      "after": "Tian Yi's mother, younger brother, wife, and children, whom he went out to receive, were captured by Liu Yan.",
-      "reason": "Later units show Tian Yi still campaigning while his mother and brothers are held; 為延所獲 refers to the family, not Tian Yi himself.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-ede94f92-f25c-4b60-94c9-05ab2cf7266f",
+        "runId": "run-a0f01627-45be-43a8-8598-0197504cc033",
+        "completedAt": "2026-08-12T01:45:30.238Z"
+      },
+      "proposals": [
+        {
+          "id": "houhanshu:031:r0001",
+          "unit": {
+            "id": "s0228",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Tian Yi went out to meet his mother, younger brother, wife, and children and was captured by Liu Yan.",
+          "after": "Tian Yi's mother, younger brother, wife, and children, whom he went out to receive, were captured by Liu Yan.",
+          "reason": "Later units show Tian Yi still campaigning while his mother and brothers are held; 為延所獲 refers to the family, not Tian Yi himself.",
+          "confidence": "high"
+        },
+        {
+          "id": "houhanshu:031:r0002",
+          "unit": {
+            "id": "s0228",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Yi went out to welcome his mother, younger brother, wife, and children, and was captured by Yan.",
+          "after": "Yi went out to welcome his mother, younger brother, wife, and children, who were captured by Yan.",
+          "reason": "Parallel narrative (s0177) has the mother and brothers seized; Yi continues as actor, so the capture target is the kin group.",
+          "confidence": "high"
+        },
+        {
+          "id": "houhanshu:031:r0003",
+          "unit": {
+            "id": "s0214",
+            "kind": "paragraph-sentence",
+            "blockIndex": 28,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Someone said to him, 'Was not your husband the one who cursed you?'",
+          "after": "Someone said to him, 'Was that not the one who cursed you?'",
+          "reason": "夫非罵爾者邪 refers to the elder wife he married, not a husband; the idiomatic English already has the correct referent.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "houhanshu:031:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "邑迎母弟妻子，為延所獲 is followed by 後邑聞更始敗…遣使詣洛陽, so Tian Yi remains free and acting; the capture object is the kin group he went out to meet, not Yi himself.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0228",
+            "excerpt": "邑迎母弟妻子，為延所獲"
+          }
+        },
+        {
+          "repairId": "houhanshu:031:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same Chinese as r0001: 為延所獲 attaches to 母弟妻子; Yi continues as actor in the next sentence, so the literal must not make Yi the captive.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0228",
+            "excerpt": "邑迎母弟妻子，為延所獲"
+          }
+        },
+        {
+          "repairId": "houhanshu:031:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "In the anecdote, after 取其長者 someone asks 夫非罵爾者邪; 夫 is the classical demonstrative pointing to that elder wife who had cursed him, not 'husband'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0214",
+            "excerpt": "夫非罵爾者邪"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "houhanshu:031:r0002",
-      "unit": {
-        "id": "s0228",
-        "kind": "paragraph-sentence",
-        "blockIndex": 18,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:5d2c94bf114f24d6258311209be4f8261b0cf473727ac69983178d0fdbd79dd2",
+        "proposalsFingerprint": "sha256:633c90270a1373537568423132456c74820c01f6c2df367ba14e551dea77a96f"
       },
-      "field": "literal",
-      "before": "Yi went out to welcome his mother, younger brother, wife, and children, and was captured by Yan.",
-      "after": "Yi went out to welcome his mother, younger brother, wife, and children, who were captured by Yan.",
-      "reason": "Parallel narrative (s0177) has the mother and brothers seized; Yi continues as actor, so the capture target is the kin group.",
-      "confidence": "high"
-    },
-    {
-      "id": "houhanshu:031:r0003",
-      "unit": {
-        "id": "s0214",
-        "kind": "paragraph-sentence",
-        "blockIndex": 28,
-        "collection": "sentences",
-        "itemIndex": 4
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained Hou Hanshu 031 independent reviewer",
+        "model": null,
+        "agentId": "bc-26a63822-8401-4699-b0a0-e514de260225",
+        "runId": "run-a4e04b46-1b7d-4a85-9b26-a6f129712049",
+        "completedAt": "2026-12-10T16:59:27.260Z"
       },
-      "field": "literal",
-      "before": "Someone said to him, 'Was not your husband the one who cursed you?'",
-      "after": "Someone said to him, 'Was that not the one who cursed you?'",
-      "reason": "夫非罵爾者邪 refers to the elder wife he married, not a husband; the idiomatic English already has the correct referent.",
-      "confidence": "high"
+      "proposals": [
+        {
+          "id": "houhanshu:031:r0004",
+          "unit": {
+            "id": "s0206",
+            "kind": "paragraph-sentence",
+            "blockIndex": 27,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Yong sent his younger brother Sheng and son Mei, Zhang Shu, to entice and surrender Nie city; Shu's family was in Shangdang, and Yi seized them all.",
+          "after": "Yong sent his younger brother Sheng, his son Mei, and Zhang Shu to induce the city of Nie to surrender. Shu’s family was in Shangdang, and Yi detained them all.",
+          "reason": "誘降涅城 assigns the surrender to Nie; 升, 媚 and 張舒 are three people sent by Yong.",
+          "confidence": "high"
+        },
+        {
+          "id": "houhanshu:031:r0005",
+          "unit": {
+            "id": "s0206",
+            "kind": "paragraph-sentence",
+            "blockIndex": 27,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Bao Yong sent his brother Sheng and son Bao Mei with Zhang Shu to win Nie by defection; Zhang Shu's kin lived in Shangdang, and Tian Yi arrested every one of them.",
+          "after": "Bao Yong sent his brother Sheng, his son Bao Mei, and Zhang Shu to persuade Nie to surrender. Zhang Shu’s family lived in Shangdang, and Tian Yi arrested them all.",
+          "reason": "誘降 means to induce the city to surrender; the text does not describe defection by the envoys.",
+          "confidence": "high"
+        },
+        {
+          "id": "houhanshu:031:r0006",
+          "unit": {
+            "id": "s0221",
+            "kind": "paragraph-sentence",
+            "blockIndex": 29,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Linghu Lue was now clerk to the minister of works; he told Wang Hu and Zhou Sheng Feng that Feng Yan meant to ruin them at audience.",
+          "after": "Linghu Lue was then senior clerk to the Minister of Works. He went to Wang Hu, director of the Imperial Secretariat, and Zhou Sheng Feng, a secretary, and falsely told them that Feng Yan sought an audience to discredit them.",
+          "reason": "Retain the offices 尚書令 and 尚書, the senior rank in 長史, and the accusation’s misleading character in 讒.",
+          "confidence": "high"
+        },
+        {
+          "id": "houhanshu:031:r0007",
+          "unit": {
+            "id": "s0221",
+            "kind": "paragraph-sentence",
+            "blockIndex": 29,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "At that time Lue was senior clerk to the Minister of Works; he slandered him to Director of the Secretariat Wang Hu and Director Zhou Sheng Feng, saying, \"The reason Yan seeks audience is that he wishes to destroy you gentlemen.\"",
+          "after": "At that time Lue was senior clerk to the Minister of Works. He slandered Yan to Wang Hu, director of the Imperial Secretariat, and Zhou Sheng Feng, a secretary of the Imperial Secretariat, saying, “The reason Yan seeks an audience is that he wants to discredit you.”",
+          "reason": "Literal English must slander 衍, not an unspecified “him,” and must not call 尚書周生豐 a Director peer of 尚書令. The proposed literal correction is source-true.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "houhanshu:031:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "In 永遣弟升及子媚張舒誘降涅城, 升、媚、張舒 are three envoys and 誘降涅城 makes Nie the city induced to surrender. The repaired literal matches that syntax.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0206",
+            "excerpt": "永遣弟升及子媚張舒誘降涅城"
+          }
+        },
+        {
+          "repairId": "houhanshu:031:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "誘降涅城 is inducing Nie’s surrender, not the envoys’ own defection. The repaired idiomatic English correctly lists Sheng, Mei, and Zhang Shu as three people sent by Bao Yong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0206",
+            "excerpt": "永遣弟升及子媚張舒誘降涅城"
+          }
+        },
+        {
+          "repairId": "houhanshu:031:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0221 distinguishes 尚書令王護 from 尚書周生豐, marks 略 as 司空長史, and uses 讒 for a misleading accusation. The repaired idiomatic English keeps those ranks and the slander.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0221",
+            "excerpt": "略為司空長史"
+          }
+        },
+        {
+          "repairId": "houhanshu:031:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Literal English must slander 衍, not an unspecified “him,” and must not call 尚書周生豐 a Director peer of 尚書令. The proposed literal correction is source-true.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0221",
+            "excerpt": "讒之于尚書令王護、尚書周生豐曰：“衍所以求見者，欲毀君也。”"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [
+        {
+          "repairId": "houhanshu:031:r0006",
+          "before": {
+            "id": "houhanshu:031:c0417",
+            "subject": "houhanshu:031:p084",
+            "predicate": "office",
+            "value": {
+              "label": {
+                "en": "Director",
+                "zh": "尚書"
+              },
+              "action": "held"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "houhanshu:031:s0221"
+            ]
+          },
+          "after": {
+            "id": "houhanshu:031:c0417",
+            "subject": "houhanshu:031:p084",
+            "predicate": "office",
+            "value": {
+              "label": {
+                "en": "secretary in the Imperial Secretariat",
+                "zh": "尚書"
+              },
+              "action": "held"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "houhanshu:031:s0221"
+            ]
+          },
+          "reason": "Beside 尚書令王護, 尚書周生豐 is a secretariat secretary, not a peer Director. The office-label demotion for p084 is required by the Chinese and aligns with E3.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0221",
+            "excerpt": "尚書令王護、尚書周生豐"
+          }
+        }
+      ],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "houhanshu:031:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "邑迎母弟妻子，為延所獲 is followed by 後邑聞更始敗…遣使詣洛陽, so Tian Yi remains free and acting; the capture object is the kin group he went out to meet, not Yi himself.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0228",
-        "excerpt": "邑迎母弟妻子，為延所獲"
-      }
-    },
-    {
-      "repairId": "houhanshu:031:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "Same Chinese as r0001: 為延所獲 attaches to 母弟妻子; Yi continues as actor in the next sentence, so the literal must not make Yi the captive.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0228",
-        "excerpt": "邑迎母弟妻子，為延所獲"
-      }
-    },
-    {
-      "repairId": "houhanshu:031:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "In the anecdote, after 取其長者 someone asks 夫非罵爾者邪; 夫 is the classical demonstrative pointing to that elder wife who had cursed him, not 'husband'.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0214",
-        "excerpt": "夫非罵爾者邪"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
