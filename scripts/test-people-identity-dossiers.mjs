@@ -295,3 +295,61 @@ test('freshly validated Chinese abbreviations and kinship spans support primary 
   assert.throws(() => validateRetainedDossierReview(index, plan, f.report, f.sourceUnits,
     'independent', ['host-author'], inputs, keyReader), /does not support/);
 });
+
+test('a widow and orphan passage can attest their unnamed husband and father', () => {
+  const prefix = 'beiqishu:036:';
+  const sourceId = prefix + 's0101';
+  const sourceText = '事寡嫂甚謹，養孤子恕，慈受特深。';
+  const makeFixture = () => {
+    const [subject, father, widow, son] = ['p001', 'p032', 'p033', 'p034'].map(id => ({
+      localId: prefix + id, claims: [], mentions: [],
+    }));
+    let count = 0;
+    const add = (row, predicate, value, certainty = 'explicit', unit = sourceId) => row.claims.push({
+      id: 'claim-' + ++count, subject: row.localId, predicate, value, certainty, evidence: [unit],
+    });
+    const edge = (row, target, relation, term, fields, certainty) => add(row, 'family-relationship', {
+      personId: target.localId, relation, kinshipTerm: { zh: term }, ...fields,
+    }, certainty);
+    father.mentionException = 'Individuated by the widow and named orphan in the passage.';
+    add(father, 'name', { kind: 'descriptive-kinship', en: 'Elder brother of Xing Shao' }, 'strongly-inferred');
+    add(subject, 'name', { kind: 'courtesy', zh: '子才' }, 'explicit', prefix + 's0097');
+    add(widow, 'name', { kind: 'descriptive-kinship', zh: '寡嫂' });
+    add(son, 'name', { kind: 'personal', zh: '恕' });
+    const intermediaryPersonIds = [father.localId];
+    edge(father, subject, 'sibling-of', '兄', { subjectRelativeAge: 'elder' }, 'strongly-inferred');
+    edge(widow, father, 'spouse-of', '寡嫂', { unionCategory: 'marriage', relationshipState: 'widowed' });
+    edge(widow, subject, 'kin-of', '寡嫂', { intermediaryPersonIds });
+    edge(subject, son, 'kin-of', '孤子', { intermediaryPersonIds });
+    edge(son, father, 'child-of', '孤子', {
+      parentage: 'biological', subjectRole: 'son', objectRole: 'father',
+    }, 'strongly-inferred');
+    edge(son, widow, 'child-of', '孤子', {
+      parentage: 'biological', subjectRole: 'son', objectRole: 'mother',
+    }, 'strongly-inferred');
+    const source = new Map([[prefix + 's0097', '子才曰：「若思不能得，便不勞讀書。」'], [sourceId, sourceText]]);
+    const people = new Map([subject, father, widow, son].map(row => [row.localId, row]));
+    const witness = { localId: father.localId, book: 'beiqishu', chapter: '036', unitId: 's0101', quote: sourceText };
+    const keys = row => row.claims.filter(c => c.predicate === 'name' && c.value.zh)
+      .map(c => ({ language: 'zh', key: 'zh:' + c.value.zh, sources: [c.id] }));
+    return { subject, father, widow, son, source, people, witness, keys };
+  };
+  const verify = f => assertDossierPrimaryWitness(f.witness, f.father, f.source, f.keys, new Map(), f.people);
+  assert.doesNotThrow(() => verify(makeFixture()));
+  const failures = [
+    ['missing subject', f => f.source.delete(prefix + 's0097')],
+    ['different intervening speaker', f => f.source.set(prefix + 's0100', '何晏曰：「善。」')],
+    ['missing widow', f => f.people.delete(f.widow.localId)],
+    ['missing son', f => f.people.delete(f.son.localId)],
+    ['missing corroborating relationship', f => f.subject.claims.pop()],
+    ['wrong relation', f => f.son.claims.pop()],
+    ['conflicting sibling age', f => { f.father.claims[1].value.subjectRelativeAge = 'younger'; }],
+    ['partial quote', f => { f.witness.quote = '事寡嫂甚謹'; }],
+    ['invented name', f => { f.father.claims[0].value.zh = '邢某'; }],
+  ];
+  for (const [label, change] of failures) {
+    const fixture = makeFixture();
+    change(fixture);
+    assert.throws(() => verify(fixture), /current primary source/, label);
+  }
+});
