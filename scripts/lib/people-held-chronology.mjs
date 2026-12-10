@@ -86,19 +86,39 @@ function scopedChecks(previous, current, checks, changedUnits, affectedPeople) {
   return output;
 }
 
+function compositeReviewerIds(reviewer) {
+  const workers = reviewer.workers;
+  assert(Array.isArray(workers) && workers.length > 1 && workers.every(worker =>
+    typeof worker?.agentId === 'string' && worker.agentId && worker.agentId.trim() === worker.agentId &&
+    typeof worker.name === 'string' && worker.name.trim() && worker.independentOfExtractor === true &&
+    (worker.actualAgentId === undefined || worker.actualAgentId === worker.agentId)),
+  'Identified independent workers are required for a composite chronology report');
+  const ids = workers.map(worker => worker.agentId);
+  assert.equal(new Set(ids).size, ids.length, 'Duplicate historical chronology reviewer identities');
+  return sorted(ids);
+}
+
 export function prepareHeldChronologyReview({
   previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir,
 }) {
   const historical = JSON.parse(historicalReportBytes);
   const isOccurrenceOnly = historical.status === 'audited';
+  let historicalReviewerAgentIds;
   if (isOccurrenceOnly) {
     validateNewDateAuditReport(historical, previous);
     assertMentionOccurrenceTransition(previous, current, previousExtraction, currentExtraction);
   } else {
     validateDateAuditReport(historical, previous);
     assert.equal(historical.status, 'needs-revision', 'A retained and reviewed chronology draft is required');
-    assert(typeof historical.reviewer?.agentId === 'string' && historical.reviewer.agentId,
-      'An identified retained independent reviewer is required');
+    if (historical.reviewer.agentId === undefined) {
+      historicalReviewerAgentIds = compositeReviewerIds(historical.reviewer);
+      const originalAuthors = new Set(extractionAuthorAgentIds(previousExtraction));
+      assert(historicalReviewerAgentIds.every(id => !originalAuthors.has(id)),
+        'A historical chronology reviewer matches the original extraction author');
+    } else {
+      assert(typeof historical.reviewer.agentId === 'string' && historical.reviewer.agentId.trim(),
+        'An identified retained independent reviewer is required');
+    }
   }
   assert(dateAuditReferencesCurrent(historical, { dataDir }), 'Historical chronology references changed');
   assert.equal(current.book, previous.book);
@@ -123,7 +143,7 @@ export function prepareHeldChronologyReview({
 
   const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople);
   const people = scopedChecks(previous.people, current.people, historical.personChecks, changedUnits, affectedPeople);
-  if (isOccurrenceOnly) {
+  if (isOccurrenceOnly || historicalReviewerAgentIds) {
     const itemIds = new Set(items.review);
     const personIds = new Set(people.review);
     for (const item of current.items.filter(row => itemIds.has(row.id))) {
@@ -141,6 +161,7 @@ export function prepareHeldChronologyReview({
     kind: isOccurrenceOnly ? 'mention-occurrence-chronology-review-preflight' : 'held-chronology-review-preflight',
     scope: { book: current.book, chapter: current.chapter },
     historicalReportSha256: sha256(historicalReportBytes), retainedReviewerAgentId: historical.reviewer.agentId ?? null,
+    ...(historicalReviewerAgentIds && { historicalReviewerAgentIds }),
     historical: { sourceHash: previous.sourceHash, extractionHash: previous.extractionHash },
     candidate: { sourceHash: current.sourceHash, extractionHash: current.extractionHash },
     unitsToReview: current.units.filter(row => changedUnits.has(row.id) || !reviewedUnits.has(row.id)).map(row => row.id),
@@ -169,7 +190,8 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
   assert.equal(capture?.kind, isOccurrenceOnly
     ? 'verified-mention-occurrence-chronology-review-capture' : 'verified-held-chronology-review-capture');
   assert.equal(capture.reviewSha256, reviewSha256);
-  if (isOccurrenceOnly) {
+  const composite = preflight.historicalReviewerAgentIds !== undefined;
+  if (isOccurrenceOnly || composite) {
     assert(typeof capture.agentId === 'string' && capture.agentId.trim(), 'An actual independent reviewer ID is required');
     assert(typeof capture.reviewerName === 'string' && capture.reviewerName.trim(), 'An actual independent reviewer name is required');
   } else {
@@ -177,6 +199,11 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
   }
   assert(typeof capture.runId === 'string' && capture.runId && capture.runId !== historical.reviewer.runId,
     'A new exact retained reviewer run is required');
+  if (composite) {
+    assert.equal(capture.agentId, capture.agentId.trim(), 'An exact independent reviewer ID is required');
+    assert(historical.reviewer.workers.every(worker => worker.runId !== capture.runId),
+      'A new run must differ from every historical composite reviewer run');
+  }
   assert(Date.parse(capture.recordedAt) > Date.parse(historical.reviewedAt), 'Current reviewer return is not newer than the hold');
   assert(Array.isArray(input.authorAgentIds) && input.authorAgentIds.length &&
     input.authorAgentIds.every(id => typeof id === 'string' && id.trim()), 'Exact curation author identities are required');
@@ -201,7 +228,8 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
     status: 'audited', reviewedAt: capture.recordedAt,
     reviewer: isOccurrenceOnly
       ? { name: capture.reviewerName, agentId: capture.agentId, runId: capture.runId, independentOfExtractor: true }
-      : { ...historical.reviewer, agentId: capture.agentId, runId: capture.runId },
+      : { ...historical.reviewer, ...(composite && { name: capture.reviewerName }),
+        agentId: capture.agentId, runId: capture.runId },
     sourceHash: current.sourceHash, extractionHash: current.extractionHash,
     reviewedUnits: current.units.map(row => row.id), summary: review.summary,
     itemChecks: mergeChecks(preflight.items, historical.itemChecks, review.itemChecks, current.items),
