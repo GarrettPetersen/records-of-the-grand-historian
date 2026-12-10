@@ -40,10 +40,7 @@ const outRoot = path.join(repoRoot, 'dist', 'ebooks');
 const introductionTitle = "Translator's Introduction";
 const peopleGlossaryTitle = 'People Glossary';
 const PEOPLE_EBOOK_PREVIEW = process.env.PEOPLE_EBOOK_PREVIEW === '1';
-const PEOPLE_EBOOK = loadPeopleSiteContext({
-  allowMissing: true,
-  allowPreview: PEOPLE_EBOOK_PREVIEW,
-});
+let defaultPeopleContext;
 const publicationDescriptions = (() => {
   if (!fs.existsSync(publicationDescriptionsPath)) return {};
   return readJson(publicationDescriptionsPath);
@@ -2369,7 +2366,21 @@ function writePublicationManifest(product, productDir, epubPath, qa, generatedAt
 
 function buildProduct(product, { requirePeopleGlossary = false } = {}) {
   if (requirePeopleGlossary && PEOPLE_EBOOK_PREVIEW) throw new Error('Required glossary cannot use PEOPLE_EBOOK_PREVIEW');
-  const peopleContext = requirePeopleGlossary ? loadCertifiedEbookPeople(product) : PEOPLE_EBOOK;
+  if (requirePeopleGlossary && product.includePeopleGlossary === false) {
+    throw new Error(`Product ${product.slug} omits the people glossary`);
+  }
+  let peopleContext;
+  if (product.includePeopleGlossary === false) {
+    peopleContext = { active: false, reason: 'disabled-for-product' };
+  } else if (requirePeopleGlossary) {
+    peopleContext = loadCertifiedEbookPeople(product);
+  } else {
+    defaultPeopleContext ??= loadPeopleSiteContext({
+      allowMissing: true,
+      allowPreview: PEOPLE_EBOOK_PREVIEW,
+    });
+    peopleContext = defaultPeopleContext;
+  }
   const generatedAt = buildTimestamp(product);
   const bookInfo = getBookMetadata(product.book) || {};
   const productDir = path.join(outRoot, product.slug);

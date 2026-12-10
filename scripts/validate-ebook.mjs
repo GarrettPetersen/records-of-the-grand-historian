@@ -1207,6 +1207,9 @@ if (fs.existsSync(path.join(productDir, 'metadata.json'))) {
     ? metadata.chapters.map((chapter) => String(chapter).padStart(3, '0'))
     : [];
   const peopleQa = qaReportData?.peopleGlossary || { active: false };
+  if (sourceProduct?.includePeopleGlossary === false && peopleQa.active) {
+    errors.push('The product manifest omits the people glossary, but the EPUB includes it.');
+  }
   let expectedContentLayout = null;
   try {
     expectedContentLayout = planEbookContentDocuments(expectedChapterIds, {
