@@ -155,6 +155,13 @@ node scripts/check-people-product-curation.mjs \
 
 Use one `--scope` per chapter in the planned batch. Resolve unsupported overrides
 before a full build, preserving existing URL slugs and source and review records.
+The preflight checks inherited overrides from retired member IDs in the sealed
+identity plan. Keep source-supported website labels and reserved slugs. If a
+private ebook needs a different supported name or description, bind its entry in
+`ebooks/people-preferred-names.json` to the exact local person and source unit.
+Set `overrideId` only when the override is stored on a retired canonical ID.
+The entry may set only `preferredDescription` when the name already qualifies.
+
 A clean preflight counts as a display check on the planned identity coverage.
 The compiler and protected release checks still verify canonical membership,
 retired IDs, source, date and identity authority, and the actual rendered output.
