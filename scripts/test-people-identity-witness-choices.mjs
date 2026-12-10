@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { expandIdentityWitnessChoices, prepareIdentityWitnessChoices } from './prepare-people-identity-witness-choices.mjs';
+import { expandIdentityWitnessChoices, prepareIdentityWitnessChoices, suggestIdentityWitnessOffers } from './prepare-people-identity-witness-choices.mjs';
 import { peopleDigest } from './lib/people-identity-seal.mjs';
 
 const people = ['fixture:001:p001', 'fixture:001:p002'];
@@ -13,6 +13,24 @@ const packet = Buffer.from(JSON.stringify({ kind: 'source-chapter-dossier-review
   units: [{ ...scope, id: 's0001', zh: '程顥雲' }, { ...scope, id: 's0002', zh: '文宗即位' }] }));
 const offers = [{ caseId: 'case-0', localId: people[0], unitId: 's0001', quote: '程顥' },
   { caseId: 'case-1', localId: people[1], unitId: 's0002', quote: '文宗' }];
+
+test('suggests native-valid evidence in selected cases and preserves context for a short name', () => {
+  const source = JSON.parse(packet);
+  source.reviewCaseIds = ['case-0'];
+  source.people[0] = { localId: people[0], preferredNameSuggestion: { zh: '顥', en: 'Hao' }, claims: [],
+    mentions: [{ unit: { id: 's0001' }, spans: { zh: [{ exact: '顥' }] } },
+      { unit: { id: 's0002' }, spans: { zh: [{ exact: '顥' }] } }] };
+  const scopedPacket = Buffer.from(JSON.stringify(source));
+  const result = suggestIdentityWitnessOffers(scopedPacket);
+  assert.deepEqual(result.offers, [{ ...offers[0], quote: '程顥雲' }]);
+  assert.deepEqual(result.needsContext, [{ caseId: 'case-0', localId: people[0] }]);
+  assert.deepEqual(result.missing, []);
+  assert.equal(prepareIdentityWitnessChoices(scopedPacket, result.offers).sourcePacketSha256, result.sourcePacketSha256);
+  source.people[0].mentions.shift();
+  const missing = suggestIdentityWitnessOffers(Buffer.from(JSON.stringify(source)));
+  assert.deepEqual(missing.offers, []);
+  assert.deepEqual(missing.missing, [{ caseId: 'case-0', localId: people[0] }]);
+});
 
 test('an independent choice supplies exact native coordinates without rewriting the verdict or prose', () => {
   const deck = prepareIdentityWitnessChoices(packet, offers);

@@ -93,6 +93,12 @@ binding the resulting date report to the final identity plan.
 
 For compact identity review, prepare a sealed witness deck with
 `node scripts/prepare-people-identity-witness-choices.mjs --packet SOURCE_JSON --offers WITNESS_ROWS_JSON`.
+For a focused packet, run the same command with `--suggest` in place of
+`--offers WITNESS_ROWS_JSON`. The result proposes up to two source units per
+person and anchor. Inspect `missing` and `needsContext`, add source options
+where needed, and pass the `offers` array to `--offers` to bind the final deck.
+Use the exact focused packet for both commands. The suggestions leave identity
+and witness selection to the independent reviewer.
 Offer exact witness locations and quotes for each local person and canonical
 anchor alongside the source context. The reviewer can select witness IDs bound
 to the deck or supply exact native witnesses. To approve the exact assignment
