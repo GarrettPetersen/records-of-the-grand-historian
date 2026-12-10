@@ -1,3 +1,4 @@
+import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {assertDossierPrimaryWitness} from './people-identity-dossiers.mjs';
 import {collectiveEmpressWitness} from './people-inferred-spouse-witness.mjs';
 import {localNameKeys} from './people-resolution.mjs';
@@ -33,8 +34,20 @@ function embeddedNamedRelativeReference(person, chapter, localPeople, name, sour
   const claims = chapter.extraction.claims.filter(claim => claim.predicate === 'family-relationship' &&
     claim.certainty === 'explicit' && claim.evidence.includes(sourceId));
   const prefix = `${person.book}:${person.chapter}:`;
+  const titled = person.claims.filter(claim => claim.subject === person.localId && claim.predicate === 'name' &&
+    claim.certainty === 'explicit' && claim.value.kind === 'title' && claim.evidence.includes(sourceId) &&
+    claim.value.zh?.endsWith(name)).map(claim => claim.value.zh);
+  const wifePhrases = [name, ...titled].map(form => form + '夫人');
   for (const claim of claims) {
     const edge = claim.value;
+    if (claim.subject === person.localId && edge.personId !== person.localId && edge.personId?.startsWith(prefix) &&
+        edge.relation === 'spouse-of' && edge.subjectRole === 'husband' && edge.objectRole === 'wife' &&
+        edge.kinshipTerm?.zh === '夫人' && edge.unionCategory === 'marriage' && edge.negated !== true) {
+      const wife = localPeople.get(edge.personId);
+      const phrase = wifePhrases.find(phrase => unit.zh.includes(phrase) && wife?.mentions.some(mention =>
+        mention.unit.id === unit.id && mention.spans.zh.some(span => span.exact === phrase)));
+      if (phrase) return { phrase, relationship: 'wife' };
+    }
     if (edge.personId !== person.localId || claim.subject === person.localId || !claim.subject.startsWith(prefix)) continue;
     const youngerBrother = edge.relation === 'sibling-of' && edge.subjectRelativeAge === 'younger' && edge.kinshipTerm?.zh === '弟';
     const daughter = edge.relation === 'child-of' && edge.parentage === 'biological' && edge.kinshipTerm?.zh === '女' &&
@@ -84,6 +97,21 @@ function reviewedRegnalEdict(person, chapter, witness, unit, sourceId, names) {
   if (author.subject !== person.localId || author.evidence.length !== 2 || !author.evidence.includes(nextId) ||
       author.value.dateContext?.sourceDate?.text !== intro.groups.date) return null;
   return { phrase: `${intro.groups.date}諭曰`, claimRefs: [name.id, author.id].sort() };
+}
+
+function reviewedRegnalRegulation(person, chapter, witness, unit, sourceId, names) {
+  const clause = /^(?<date>(?<reign>\p{Script=Han}{2,4})初元)，(?<measure>定[^。]+)。/u.exec(unit?.zh ?? '');
+  if (!clause || witness.quote !== clause.groups.reign) return null;
+  const name = names.find(claim => claim.certainty === 'explicit' &&
+    ['regnal', 'regnal-name'].includes(claim.value.kind) && claim.value.zh === witness.quote && claim.evidence.includes(sourceId));
+  if (!name) return null;
+  const issuers = chapter.extraction.claims.filter(claim => claim.predicate === 'event-participation' &&
+    claim.certainty === 'explicit' && claim.evidence.includes(sourceId) && claim.value.kind === 'regulation' &&
+    claim.value.role === 'issuer' && claim.value.action === 'fixed' &&
+    claim.value.dateContext?.sourceDate?.text === clause.groups.date && claim.value.label?.zh === clause.groups.measure);
+  if (issuers.length !== 1 || issuers[0].subject !== person.localId) return null;
+  return { phrase: `${clause.groups.date}，${clause.groups.measure}`,
+    claimRefs: [name.id, issuers[0].id].sort() };
 }
 
 function reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) {
@@ -165,6 +193,8 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
           witness.quote === `二${claim.value.zh}` && claim.evidence.includes(sourceId));
       const edict = reviewedEdictSpeaker(person, chapter, witness, unit, sourceId, names);
       const regnalEdict = reviewedRegnalEdict(person, chapter, witness, unit, sourceId, names);
+      const regnalRegulation = reviewedRegnalRegulation(person, chapter, witness, unit, sourceId, names);
+      const maternalEdict = maternalEdictWitness(person, sourceId, witness.quote, unit?.zh, corpus.localPeople);
       const empress = unit && collectiveEmpressWitness(person, sourceId, witness.quote, unit.zh, corpus.localPeople);
       const captives = reviewedCaptivePair(person, chapter, corpus.localPeople, proof, witness, unit, sourceId);
       const firstPerson = /^[余予]$/u.test(witness.quote) &&
@@ -172,12 +202,12 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
           claim.value.zh === witness.quote && claim.value.en === 'I');
       const autobiography = firstPerson ? reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) : null;
       if (firstPerson && !autobiography) continue;
-      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !collectiveSurname && !edict && !regnalEdict && !captives && !empress) continue;
+      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !collectiveSurname && !edict && !regnalEdict && !regnalRegulation && !maternalEdict && !captives && !empress) continue;
       // Reuse the same narrow source-bound kinship graph checks as canonical
       // certification. Arbitrary claimed evidence or mentionException is insufficient.
       assertDossierPrimaryWitness(witness, person, sourceText, localNameKeys, new Map(), corpus.localPeople);
       const citedPredicates = (edict || autobiography) ? ['name', 'attribution'] : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
-      const claimRefs = regnalEdict?.claimRefs ?? person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
+      const claimRefs = regnalEdict?.claimRefs ?? regnalRegulation?.claimRefs ?? maternalEdict?.claimRefs ?? person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
         claim.evidence.includes(sourceId)).map(claim => claim.id).sort();
       const key = sourceId;
       if (references.has(key)) {
@@ -192,14 +222,16 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       else if (namedRelative) inference = `This person is named within a reference to his ${namedRelative.relationship} in this passage.`;
       else if (inferredKinship) inference = 'This unnamed relative is inferred from the kinship described in this passage.';
       else if (edict) inference = 'The source introduces an imperial edict in the preceding passage. The speaker is identified by independently reviewed attribution.';
+      else if (maternalEdict) inference = 'The ruler is identified by the independently reviewed edict elevating his mother.';
       else if (regnalEdict) inference = 'The source introduces an edict under this reign date. The ruler is identified by independently reviewed attribution.';
+      else if (regnalRegulation) inference = 'The source records a dated regulation whose issuer is identified by independent review.';
       else if (autobiography) inference = 'The preceding passage introduces an autobiography. The author refers to himself in the first person here.';
       else if (empress) inference = 'This passage refers to two empresses together. The reviewed citation identifies this empress through her named spouse.';
       else if (captives) inference = 'The passage describes two captive emperors together. The citation preserves the independently reviewed uncertainty about the individual identity.';
       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
         kinds:[kinship ? 'inferred-kinship' : 'reviewed-allusion'],languages:['zh','en'].filter(language => unit[language]?.trim()),
-        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship?.phrase ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
+        mentionRefs:[],claimRefs,sourceQuote:embeddedKinship?.phrase ?? namedRelative?.phrase ?? regnalEdict?.phrase ?? regnalRegulation?.phrase ?? witness.quote,reviewedCaseId:proof.caseId,inference,
         ...(embeddedKinship || namedRelative ? { nestedName: nestedReviewedName(
           embeddedKinship ? embeddedName.value : embeddedPersonalName.value, unit) } : {})});
     }

@@ -478,3 +478,101 @@ test('a reviewed father title within his son’s linked phrase supplies a separa
     assert.deepEqual(candidate.run(), []);
   }
 });
+
+test('a reign-dated edict honoring an explicitly linked mother cites the unnamed ruler', () => {
+  const make = () => {
+    const f = embeddedTitleFixture(), unit = 'fixture:001:s0001';
+    f.source.zh = '建隆元年，詔尊母南陽郡太夫人為皇太后，仍令所司追冊四親廟。';
+    f.certificate.retained[0].sourceWitnesses[0].quote = '建隆元年，詔尊母南陽郡太夫人為皇太后';
+    f.person.mentionException = 'The issuer is inferred through the exact edict honoring his mother.';
+    f.person.identityHints = {relatedLocalPeople: [f.mother.localId]};
+    f.person.claims = [
+      {id:'mother-name', subject:f.person.localId, predicate:'name', certainty:'strongly-inferred', evidence:[unit],
+        value:{kind:'descriptive-kinship', zh:'母南陽郡太夫人之子'}},
+      {id:'emperor', subject:f.person.localId, predicate:'name', certainty:'explicit', evidence:[unit],
+        value:{kind:'title', zh:'皇帝'}},
+      {id:'ruler', subject:f.person.localId, predicate:'role', certainty:'explicit', evidence:[unit], value:{roleId:'ruler'}},
+      {id:'date', subject:f.person.localId, predicate:'attestation', certainty:'explicit', evidence:[unit],
+        value:{sourceDate:{text:'建隆元年'}}},
+    ];
+    f.mother.mentions[0].spans.zh[0].exact = '南陽郡太夫人';
+    Object.assign(f.relation.value, {kinshipTerm:{zh:'母'}, parentage:'biological'});
+    f.mother.claims = [f.relation];
+    return f;
+  };
+  const f = make(), before = structuredClone(f.person);
+  const [reference] = f.run();
+  assert.equal(reference.sourceQuote, '建隆元年，詔尊母南陽郡太夫人為皇太后');
+  assert.deepEqual(reference.mentionRefs, []);
+  assert.deepEqual(reference.claimRefs, ['date']);
+  assert.deepEqual(reference.kinds, ['reviewed-allusion']);
+  assert.deepEqual(f.person, before);
+
+  for (const mutate of [
+    f => { f.certificate.retained[0].sourceWitnesses[0].quote = '建隆'; },
+    f => { f.source.zh = '建隆元年，群臣尊南陽郡太夫人為皇太后。'; },
+    f => { f.person.identityHints.relatedLocalPeople = []; },
+    f => { f.person.claims.find(claim => claim.predicate === 'attestation').value.sourceDate.text = '建隆二年'; },
+    f => { f.mother.mentions[0].spans.zh[0].exact = '皇太后'; },
+    f => { f.relation.value.negated = true; },
+    f => {
+      const other = structuredClone(f.mother);
+      other.localId = 'fixture:001:p099';
+      other.claims[0].subject = other.localId;
+      f.corpus.localPeople.set(other.localId, other);
+      f.person.identityHints.relatedLocalPeople.push(other.localId);
+    },
+  ]) {
+    const f = make();
+    mutate(f);
+    assert.deepEqual(f.run(), []);
+  }
+});
+
+test('a name inside a wife citation retains both distinct people and their original mention ownership', () => {
+  const f = embeddedTitleFixture(), unit = 'fixture:001:s0001';
+  f.source.zh = '五十六年，鎮國公晉昌夫人卒，詔罷賜祭。';
+  f.source.en = 'The wife of Banner Duke Jinchang died.';
+  f.certificate.retained[0].sourceWitnesses[0].quote = '晉昌';
+  f.person.claims = [
+    {id:'personal', subject:f.person.localId, predicate:'name', certainty:'explicit',
+      evidence:[unit], value:{kind:'personal-name', zh:'晉昌', en:'Jinchang'}},
+    {id:'title', subject:f.person.localId, predicate:'name', certainty:'explicit',
+      evidence:[unit], value:{kind:'title', zh:'鎮國公晉昌'}},
+  ];
+  Object.assign(f.relation, {subject:f.person.localId, value:{personId:f.mother.localId, relation:'spouse-of',
+    subjectRole:'husband', objectRole:'wife', unionCategory:'marriage', kinshipTerm:{zh:'夫人'}}});
+  f.mother.mentions[0].spans.zh[0].exact = '鎮國公晉昌夫人';
+  const [reference] = f.run();
+  assert.deepEqual(reference.nestedName,{zh:'晉昌',en:'Jinchang'});
+  assert.equal(reference.sourceQuote,'鎮國公晉昌夫人');
+  assert.deepEqual(reference.mentionRefs,[]);
+  f.relation.value.negated = true;
+  assert.deepEqual(f.run(),[]);
+  delete f.relation.value.negated;
+  f.mother.mentions[0].spans.zh[0].exact='夫人';
+  assert.deepEqual(f.run(),[]);
+});
+
+test('a reviewed first-reign regulation supplies issuer evidence without inventing a name mention', () => {
+  const f = embeddedTitleFixture(), unit = 'fixture:001:s0001';
+  const regulation='定軍、民故者，前後斂衣五襲，鞍馬一';
+  f.source.zh = `雍正初元，${regulation}。`;
+  f.certificate.retained[0].sourceWitnesses[0].quote='雍正';
+  const name={id:'regnal',subject:f.person.localId,predicate:'name',certainty:'explicit',
+    evidence:[unit],value:{kind:'regnal',zh:'雍正'}};
+  const event={id:'issuer',subject:f.person.localId,predicate:'event-participation',certainty:'explicit',
+    evidence:[unit],value:{kind:'regulation',role:'issuer',action:'fixed',label:{zh:regulation},
+      dateContext:{sourceDate:{text:'雍正初元'}}}};
+  f.person.claims=[name,event];
+  f.corpus.chapters[0].extraction.claims=f.person.claims;
+  const [reference]=f.run();
+  assert.equal(reference.sourceQuote,`雍正初元，${regulation}`);
+  assert.deepEqual(reference.claimRefs,['issuer','regnal']);
+  assert.deepEqual(reference.mentionRefs,[]);
+  event.value.label.zh='定軍';
+  assert.deepEqual(f.run(),[]);
+  event.value.label.zh=regulation;
+  f.person.claims.push({...event,id:'second-issuer',subject:f.mother.localId});
+  assert.deepEqual(f.run(),[]);
+});
