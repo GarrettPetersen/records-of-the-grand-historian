@@ -63,6 +63,7 @@ if(o.prepare){
  const role=o.review?'reviewer':'owner',lane=o.lane??job.lane,agentKey=role==='owner'?'ownerAgentId':'reviewAgentId';
  if(recordingRecovery&&lane!=='cursor-sdk')throw Error('Recording recovery requires the retained Cursor reviewer');
  if(job.dispatch?.[role]?.lane&&job.dispatch[role].lane!==lane)throw Error('Retained role must resume in its original lane; no implicit provider switch');
+ if(role==='owner'&&!['prepared','working'].includes(job.status))throw Error('Owner candidate is frozen; host must open a scoped repair before dispatch');
  if(role==='reviewer'&&!recordingRecovery&&job.status!=='ready-for-review'&&!(o.continue&&job.status==='reviewing'))throw Error('Owner must finish a validated candidate first');
  if(role==='reviewer'&&job.ownerAgentId?.startsWith('bc-')&&job.ownerRunId){
   const ownerRun=await Agent.getRun(job.ownerRunId,{runtime:'cloud',agentId:job.ownerAgentId,apiKey:process.env.CURSOR_API_KEY});
