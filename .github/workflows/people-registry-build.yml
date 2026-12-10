@@ -5,7 +5,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: retained-hou122-shrine-correction-dossier-${{ github.sha }}
+  group: retained-hou122-live-liu-bang-dossier-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   prepare:
@@ -30,7 +30,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
           export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
-          export QING_OUT="$RUNNER_TEMP/retained-hou122-shrine-correction-dossier"
+          export QING_OUT="$RUNNER_TEMP/retained-hou122-live-liu-bang-dossier"
           mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
           for scope in houhanshu/122; do node scripts/check-new-people-date-approvals.mjs --chapter "$scope"; done
           node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
@@ -45,7 +45,7 @@ jobs:
           import {sha256} from './scripts/lib/people-content.mjs';
           import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
           const out=process.env.QING_OUT,registry=process.env.QING_REGISTRY;
-          const assignments=[{"book":"houhanshu","chapter":"122","people":115,"priorRevision":"5c4c9bc8b497d68becb816278e94b74834558ffb","expected":{"source":"sha256:8eea49ee3db7bc1ef1aa7bf5babf2824c59ccb2f33116a310fa7d544e9ed155c","extraction":"sha256:2ed6f88cf010e0f9ae4f4487b7fb7000df8852a9401a9eecb41d07c70be8a66c","editorial":"sha256:789a4fb9ec1202486d5fb4b6d55e74237b72d249ef0da77d48a2a6961ee2d764","dateAudit":"sha256:b5fd8467fb6fdce3aa23a50d0fd11a4a4c640a4983bc0cc0d25ab1a0fbdd4b5d"}}];
+          const assignments=[{"book":"houhanshu","chapter":"031","people":86,"priorRevision":"314d9825c4a76a3465be3b9516eee7aba971f679","expected":{"source":"sha256:84b983c4a21b85b120f40181b3eab978b466e70941cef06fa0ea508e4ffc878d","extraction":"sha256:c6d7b9385e749bce001958a82d2e5e378deb23766b72e58f65ef388b3b98279c","editorial":"sha256:57ce6cba4608bf3b30b1634294776fbca0ca236e836561a1a3dbae69c5c0fd2b","dateAudit":"sha256:b5dd27eebc648a413cdaa47e8284fea6db3ca770fb33d3d3b994c21af5658eee"}},{"book":"jiuwudaishi","chapter":"139","people":17,"priorRevision":"314d9825c4a76a3465be3b9516eee7aba971f679","expected":{"source":"sha256:c7729e104003477fc4c3e020329cfd5d2c5d3df81c2a79aa555a5c9cd337dd19","extraction":"sha256:58b9f657c73a35cf3dbe4de3a81d0f5c64a4a50298e24b7fef69da3863afa0e8","editorial":"sha256:01c8c59082b7055402b72d398055742a4d46b0750888558f0e1011e6c5b6dd86","dateAudit":"sha256:4cb44bfb363bf1959b5311653a128b19be26c93aa3a63764dfe9cc4fbff1ce40"}},{"book":"shiji","chapter":"050","people":39,"priorRevision":"314d9825c4a76a3465be3b9516eee7aba971f679","expected":{"source":"sha256:f9b50d07673ca938d57ecaa1a09bad83fd39bd5cd131a110988bb0c398eabf30","extraction":"sha256:3ac3e5011bc186df0a94febed5bd269c57b78dd3392716d74b4667ab92129277","editorial":"sha256:a7dee502a92adc724c7a4e2af7352b32f5464daa7c2b6f93dbbd931b0bc7d188","dateAudit":"sha256:f504bc5aeba1d51d4739c67e6797ac5943d83f78daf2f57ee7d7366e3e45dbf5"}},{"book":"shiji","chapter":"051","people":34,"priorRevision":"314d9825c4a76a3465be3b9516eee7aba971f679","expected":{"source":"sha256:11a5e58d09cd4659945525e3b91f24de05567fafce0e284ecfd9bbcf3a090229","extraction":"sha256:a8172e0cf89a855e58b50b593cb65f5e30d39a334da2cc19b94c6a02a2d66d16","editorial":"sha256:d04e4c7aa651476f8bd0971e352a8e4a0de2ad3925f2a16338a2866cd9900c2f","dateAudit":"sha256:ad95eea5b7aa24adabd78173fc6aea3bd8cb2215465d5851f9a9ce426ef9947b"}},{"book":"shiji","chapter":"098","people":38,"priorRevision":"314d9825c4a76a3465be3b9516eee7aba971f679","expected":{"source":"sha256:658c14a2d3b5dacbe1ca0f40246413146e3741d72765870143c724bb9486ca93","extraction":"sha256:af191e8e430d2d506d06899622d5e89c3043e2975dd1b424ce1d6b8d5fb1b00b","editorial":"sha256:d7478470028e4f8b5c5c1ddef2a6a72dfe1e98a92db7cc0e13e453b77a3bf791","dateAudit":"sha256:da7b8c936a4777ef16c630abe4a6443a1b23903e931b204437907c5a5cb8770c"}}];
           const matcher=loadProperNounMatcher(), cache=new Map();
           const store=await readIdentityDossierStore(registry,new Map());
           const identityView={localPersonMap:store.localPersonMap,canonicalByKnownId:store.canonicalByKnownId};
@@ -90,7 +90,7 @@ jobs:
           test "$(du -sb "$QING_OUT" | cut -f1)" -lt 16777216
       - uses: actions/upload-artifact@v4
         with:
-          name: people-retained-hou122-shrine-correction-dossier
-          path: ${{ runner.temp }}/retained-hou122-shrine-correction-dossier/
+          name: people-retained-hou122-live-liu-bang-dossier
+          path: ${{ runner.temp }}/retained-hou122-live-liu-bang-dossier/
           if-no-files-found: error
           retention-days: 14
