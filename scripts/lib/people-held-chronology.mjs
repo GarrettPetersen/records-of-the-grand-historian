@@ -70,11 +70,7 @@ function assertMentionOccurrenceTransition(previous, current, before, after) {
     'Mention-only composition requires occurrence additions with every prior occurrence retained');
 }
 
-function assertEnglishEditorialTransition(previous, current, before, after) {
-  assert.equal(before.schemaVersion, 2, 'English-only chronology composition requires compact extraction');
-  const { input: beforeInput, translationRepairs: priorRepairs, ...original } = before;
-  const { input: afterInput, translationRepairs: currentRepairs, ...candidate } = after;
-  assert.deepEqual(candidate, original, 'English-only chronology composition preserves every claim, person and compact occurrence');
+function assertExactEnglishRepairs(previous, current, beforeInput, afterInput, priorRepairs, currentRepairs) {
   const { chapterFingerprint: oldFingerprint, unitDigests: oldDigests, ...originalInput } = beforeInput;
   const { chapterFingerprint: newFingerprint, unitDigests: newDigests, ...candidateInput } = afterInput;
   assert.deepEqual(candidateInput, originalInput, 'Extraction scanner or source coverage changed');
@@ -92,6 +88,15 @@ function assertEnglishEditorialTransition(previous, current, before, after) {
     unit[key] = to;
   }
   assert.deepEqual(current.units, expected, 'Candidate source differs from the exact applied English repairs');
+  return new Set(currentRepairs.slice(priorRepairs.length).map(([id]) => id));
+}
+
+function assertEnglishEditorialTransition(previous, current, before, after) {
+  assert.equal(before.schemaVersion, 2, 'English-only chronology composition requires compact extraction');
+  const { input: beforeInput, translationRepairs: priorRepairs, ...original } = before;
+  const { input: afterInput, translationRepairs: currentRepairs, ...candidate } = after;
+  assert.deepEqual(candidate, original, 'English-only chronology composition preserves every claim, person and compact occurrence');
+  assertExactEnglishRepairs(previous, current, beforeInput, afterInput, priorRepairs, currentRepairs);
   for (const packet of [previous, current]) {
     assert.equal(packet.sourceHash, sha256(JSON.stringify(packet.units)), 'Source units differ from their seal');
     assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(before),
@@ -121,6 +126,67 @@ function scopedChecks(previous, current, checks, changedUnits, affectedPeople, p
     if (!currentIds.has(row.id)) output.retired.push(row.id);
   }
   return output;
+}
+
+// This continuation withdraws a spurious person whose only evidence is in the
+// independently reviewed English repair. All surviving graph and date rows
+// must be reproduced by the exact withdrawal. The reviewer still judges it.
+function replaySourcePersonWithdrawal(previous, current, before, after, withdrawal) {
+  assert.deepEqual(Object.keys(withdrawal).sort(), ['afterExtractionHash', 'beforeExtractionHash', 'personId', 'scope']);
+  assert.deepEqual(withdrawal.scope, { book: before.book, chapter: before.chapter });
+  assert.equal(withdrawal.beforeExtractionHash, previous.extractionHash);
+  assert.equal(withdrawal.afterExtractionHash, current.extractionHash);
+  assert.equal(before.schemaVersion, 2, 'Person withdrawal requires a compact extraction');
+  const { personId } = withdrawal;
+  const originalPerson = before.people.find(row => row[0] === personId);
+  assert(originalPerson, 'Withdrawn person is absent from the historical extraction');
+  const modifiedUnits = assertExactEnglishRepairs(previous, current, before.input, after.input,
+    before.translationRepairs, after.translationRepairs);
+  const candidate = structuredClone(before);
+  candidate.input = after.input;
+  candidate.translationRepairs = after.translationRepairs;
+  const subjects = new Set([personId]);
+  const withdraw = (unitIds) => {
+    assert(unitIds.length && unitIds.every(id => modifiedUnits.has(id)),
+      'Withdrawn person has evidence beyond the independently repaired source units');
+  };
+  for (const person of candidate.people) {
+    const related = person[4]?.r;
+    if (person[0] === personId) {
+      withdraw([...person[5], ...person[6]].flatMap(row => row[2]));
+    } else if (related?.includes(personId)) {
+      person[4].r = related.filter(id => id !== personId);
+      subjects.add(person[0]);
+    }
+  }
+  candidate.people = candidate.people.filter(row => row[0] !== personId);
+  candidate.surfaces = candidate.surfaces.filter(([id, , , , groups]) => {
+    if (id !== personId) return true;
+    withdraw(groups.map(([unitId]) => unitId));
+    return false;
+  });
+  const previousIds = new Map();
+  candidate.claims = candidate.claims.filter(([id, , value, , evidence], index) => {
+    if (id === personId || value?.personId === personId) {
+      withdraw(evidence);
+      subjects.add(id);
+      return false;
+    }
+    previousIds.set(`claim-${previousIds.size + 1}`, `claim-${index + 1}`);
+    return true;
+  });
+  assert.deepEqual(after, candidate, 'Candidate differs from the exact isolated person withdrawal');
+  for (const [packet, extraction] of [[previous, before], [current, after]]) {
+    assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(extraction),
+      'Chronology packet differs from the bound extraction');
+    assert.equal(packet.sourceHash, sha256(JSON.stringify(packet.units)), 'Source units differ from their seal');
+  }
+  const beforeMentions = occurrenceInventory(previous, before);
+  const afterMentions = occurrenceInventory(current, after);
+  const retained = [...beforeMentions].filter(key => JSON.parse(key)[0] !== personId);
+  assert(afterMentions.size === retained.length && retained.every(key => afterMentions.has(key)),
+    'Withdrawing one person cannot alter another person’s occurrences');
+  return { subjects, previousIds };
 }
 
 // The host supplies exact proposed source-curation operations. Replaying them
@@ -238,7 +304,7 @@ function sourceAttestationRepairScope(previous, current, before, after, proposal
 }
 
 export function prepareHeldChronologyReview({
-  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, englishEditorialRepair = false,
+  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, englishEditorialRepair = false,
 }) {
   const historical = JSON.parse(historicalReportBytes);
   const alreadyAudited = historical.status === 'audited';
@@ -249,6 +315,8 @@ export function prepareHeldChronologyReview({
   assert(!sourceCuration || (alreadyAudited && dateRepairProposal), 'Source curation requires an approved chronology and exact date repair');
   assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
     'English-only chronology recovery requires an approved report and isolated English repairs');
+  assert(!sourceWithdrawal || (alreadyAudited && !dateRepairProposal && !sourceCuration && !englishEditorialRepair),
+    'Person withdrawal requires an approved chronology report and an isolated source correction');
   if (alreadyAudited) {
     validateNewDateAuditReport(historical, previous);
     if (dateRepairProposal) {
@@ -279,6 +347,11 @@ export function prepareHeldChronologyReview({
         repairSubjects = repair.subjects;
         dateWitnessRequirements = repair.dated;
       }
+    } else if (sourceWithdrawal) {
+      const result = replaySourcePersonWithdrawal(previous, current, previousExtraction, currentExtraction, sourceWithdrawal);
+      repairSubjects = [...result.subjects];
+      previousItemIds = result.previousIds;
+      reviewMode = 'source-withdrawal-chronology';
     } else if (englishEditorialRepair) {
       reviewMode = 'english-editorial-chronology';
       assertEnglishEditorialTransition(previous, current, previousExtraction, currentExtraction);
@@ -340,8 +413,10 @@ export function prepareHeldChronologyReview({
     candidate: { sourceHash: current.sourceHash, extractionHash: current.extractionHash },
     unitsToReview: current.units.filter(row => changedUnits.has(row.id) || !reviewedUnits.has(row.id)).map(row => row.id),
     items, people,
-    ...(sourceCuration ? {
-      sourceCurationSha256: sha256(encode(sourceCuration)),
+    ...((sourceCuration || sourceWithdrawal) ? {
+      ...(sourceCuration
+        ? { sourceCurationSha256: sha256(encode(sourceCuration)) }
+        : { sourceWithdrawalSha256: sha256(encode(sourceWithdrawal)) }),
       reboundItems: items.retained.flatMap(id => {
         const previousId = previousItemIds.get(id);
         return previousId && previousId !== id ? [{ id, previousId }] : [];
