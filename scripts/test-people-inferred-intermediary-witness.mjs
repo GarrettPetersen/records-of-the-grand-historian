@@ -466,3 +466,64 @@ test('maternal older cousin binds only the two distinct, source-supported sister
     ({ inferredName }) => { inferredName.value.zh = '李曉母'; },
   ]) assert.equal(check({ mutate }), false);
 });
+
+test('named maternal cousins support both unnamed mothers through the exact pedigree in the source unit', () => {
+  const scope = 'beiqishu:050:';
+  const sourceId = scope + 's0199';
+  const clause = '鳳母鮮于，段孝言之從母子姊也';
+  const passage = clause + '，為此偏相參附，奏遣監造晉陽宮。';
+  const bind = (motherIndex, quote = passage, edit = () => {}) => {
+    const [son, elder, cousin, elderMother, cousinMother] = ['p005', 'p061', 'p062', 'p063', 'p064'].map(id => ({
+      localId: scope + id, claims: [], mentions: [],
+    }));
+    const relation = (subject, value, certainty = 'strongly-inferred') => ({
+      subject: subject.localId, predicate: 'family-relationship', value, certainty, evidence: [sourceId],
+    });
+    const maternity = (mother, child, role, certainty) => relation(mother, {
+      relation: 'parent-of', personId: child.localId, kinshipTerm: { zh: '母' },
+      parentage: 'biological', subjectRole: 'mother', objectRole: role,
+    }, certainty);
+    const elderLink = maternity(elderMother, elder, 'daughter');
+    const cousinLink = maternity(cousinMother, cousin, 'son');
+    const namedSonLink = maternity(elder, son, 'son', 'explicit');
+    const kin = relation(elder, {
+      relation: 'kin-of', personId: cousin.localId, line: 'maternal', subjectRelativeAge: 'elder',
+      kinshipTerm: { zh: '從母子姊' }, intermediaryPersonIds: [elderMother.localId, cousinMother.localId],
+    }, 'explicit');
+    const sisters = relation(elderMother, {
+      relation: 'sibling-of', personId: cousinMother.localId, kinshipTerm: { zh: '姊妹' }, line: 'maternal',
+    });
+    elder.claims.push(namedSonLink, kin);
+    elderMother.claims.push(elderLink, sisters);
+    cousinMother.claims.push(cousinLink);
+    for (const [mother, child] of [[elderMother, '鮮于'], [cousinMother, '段孝言']]) {
+      mother.mentionException = 'The named cousins identify their unnamed mothers.';
+      mother.claims.push({ subject: mother.localId, predicate: 'name', value: { kind: 'descriptive-kinship', zh: child + '之母' },
+        certainty: 'strongly-inferred', evidence: [sourceId] });
+    }
+    const names = new Map([[son.localId, ['鳳']], [elder.localId, ['鮮于']], [cousin.localId, ['段孝言']]]);
+    const people = new Map([son, elder, cousin, elderMother, cousinMother].map(row => [row.localId, row]));
+    edit({ elderLink, cousinLink, namedSonLink, kin, sisters, names, son, elderMother, cousinMother });
+    return inferredIntermediaryWitness([elderMother, cousinMother][motherIndex], sourceId, quote, passage,
+      people, person => names.get(person.localId) ?? [], normalize);
+  };
+  for (const index of [0, 1]) {
+    assert.equal(bind(index), true);
+    assert.equal(bind(index, clause), true);
+    assert.equal(bind(index, '段孝言之從母子姊也'), false);
+    assert.equal(bind(index, passage, ({ namedSonLink }) => { namedSonLink.evidence = [scope + 's0200']; }), false);
+    assert.equal(bind(index, passage, ({ elderLink }) => { elderLink.value.negated = true; }), false);
+    assert.equal(bind(index, passage, ({ cousinLink }) => { cousinLink.value.parentage = 'adoptive'; }), false);
+    assert.equal(bind(index, passage, ({ sisters }) => { sisters.value.line = 'paternal'; }), false);
+    assert.equal(bind(index, passage, ({ names, son }) => { names.delete(son.localId); }), false);
+    assert.equal(bind(index, passage, ({ names, son }) => {
+      names.delete(son.localId);
+      for (const [kind, zh] of [['given', '鳳'], ['personal-name', '韓鳳']]) {
+        son.claims.push({ subject: son.localId, predicate: 'name', value: { kind, zh },
+          certainty: 'explicit', evidence: [scope + 's0179'] });
+      }
+    }), true);
+    assert.equal(bind(index, passage, ({ kin, elderMother }) => { kin.value.intermediaryPersonIds[1] = elderMother.localId; }), false);
+    assert.equal(bind(index, passage, ({ kin }) => { kin.value.subjectRelativeAge = 'younger'; }), false);
+  }
+});
