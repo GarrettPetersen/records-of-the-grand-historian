@@ -11,7 +11,7 @@ export function applyEbookPreferredNames(corpus, catalog, overrides, book, polic
     throw new Error('Invalid ebook preferred-name policy or product scope');
   }
   const result = { ...overrides };
-  const seen = new Set();
+  const seen = new Map();
   for (const entry of policy.names) {
     if (!entry || typeof entry !== 'object') throw new Error('Invalid ebook preferred-name entry');
     const { book: entryBook, personId, overrideId = personId, localId, unit, name, chapterOnly = false, preferredDescription } = entry;
@@ -19,7 +19,7 @@ export function applyEbookPreferredNames(corpus, catalog, overrides, book, polic
     if (!/^[a-z0-9_-]+$/u.test(entryBook) || !/^per_[A-Z0-9]+$/u.test(personId) || !/^per_[A-Z0-9]+$/u.test(overrideId) ||
         typeof localId !== 'string' || !localId.startsWith(entryBook + ':') ||
         !/^\d{3}:p\d{3,}$/u.test(localId.slice(entryBook.length + 1)) ||
-        !/^s\d+$/u.test(unit) || seen.has(key) || typeof chapterOnly !== 'boolean' ||
+        !/^s\d+$/u.test(unit) || typeof chapterOnly !== 'boolean' ||
         (preferredDescription !== undefined && (typeof preferredDescription !== 'string' || !preferredDescription.trim())) ||
         (name === undefined && preferredDescription === undefined) ||
         (name !== undefined && (!name || ['kind', 'en', 'zh'].some(field => !name[field]) ||
@@ -27,7 +27,14 @@ export function applyEbookPreferredNames(corpus, catalog, overrides, book, polic
             !['kind', 'en', 'zh', 'pinyin'].includes(field) || typeof value !== 'string' || !value.trim())))) {
       throw new Error(`Invalid or duplicate ebook preferred name: ${key}`);
     }
-    seen.add(key);
+    const chapterScope = chapterOnly ? localId.split(':')[1] : null;
+    const previousScopes = seen.get(key) ?? new Set();
+    if (previousScopes.has(null) || previousScopes.has(chapterScope) ||
+        (chapterScope === null && previousScopes.size > 0)) {
+      throw new Error(`Invalid or duplicate ebook preferred name: ${key}`);
+    }
+    previousScopes.add(chapterScope);
+    seen.set(key, previousScopes);
     if (entryBook !== book || !corpus.localPeople.has(localId)) continue;
     const person = corpus.localPeople.get(localId);
     if (chapterOnly && [...corpus.localPeople.values()].some(member => member.chapter !== person.chapter)) continue;
