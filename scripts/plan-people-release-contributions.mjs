@@ -40,7 +40,11 @@ export function planReleaseContributions(files, builtStatus, readIdentityReport,
       if (gate.personCount === 0 || (candidate.get(file)?.personCount ?? 0) > 0) return [];
       return [`${gate.book}/${gate.chapter}`];
     }).sort();
-    assert.equal(lost.length, 0, `Previously live people chapters missing or empty in the protected build: ${lost.join(', ')}`);
+    if (lost.length > 0) {
+      const holds = new Map((builtStatus.certificate.holds ?? []).map(({ book, chapter, reason }) => [`${book}/${chapter}`, reason]));
+      const details = lost.map(scope => `${scope} (${holds.get(scope) ?? 'no qualification hold recorded'})`);
+      assert.fail(`Previously live people chapters missing or empty in the protected build: ${details.join(', ')}`);
+    }
     for (const [file, gate] of candidate) {
       const previous = live.get(file);
       if (gate.personCount > 0 && (!previous || peopleDigest(previous) !== peopleDigest(gate))) selected.add(file);
