@@ -211,6 +211,15 @@ GitHub checkout, `--base FULL_GIT_SHA` checks every changed source scope. The
 master build gate publishes these findings as warnings before the full build.
 Resolve findings through the native identity validators and release checks.
 
+Run the terminology check on the candidate before commissioning final review
+with `node scripts/check-people-terminology.mjs --chapter BOOK:NNN`. It reports
+known source-dependent regressions in headings, both English fields, and glossary
+office claims. Read the flagged source and submit an exact repair through normal
+editorial and glossary validation. The master gate rejects newly introduced
+findings in changed chapters and checks all findings when an identity review is
+first added. Run `node --test scripts/test-people-terminology.mjs` to test the
+rules. A passing check covers the encoded patterns only.
+
 The user-authorized single untouched-chapter pilot tests the complete path, while
 existing partly finished chapters continue under this same process. Measure published
 chapters per day, total owner/reviewer usage and repair rounds before scaling.

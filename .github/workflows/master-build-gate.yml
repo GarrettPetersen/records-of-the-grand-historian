@@ -51,6 +51,15 @@ jobs:
           node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
           node scripts/inspect-people-date-witnesses.mjs --base "$APPROVAL_BASE"
 
+      - name: Test glossary terminology regressions
+        run: node --test scripts/test-people-terminology.mjs
+
+      - name: Check terminology in changed glossary chapters
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: node scripts/check-people-terminology.mjs --base "$APPROVAL_BASE"
+
       - name: Test people date-hint normalization
         run: npm run people:hints:self-test
 
