@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { REPO_ROOT, readJson } from './lib/people-content.mjs';
+import { REPO_ROOT, extractionPath, readJson } from './lib/people-content.mjs';
+import { extractionAuthorAgentIds } from './lib/people-extraction-authorship.mjs';
 import { assertPeopleReleaseChronology } from './lib/people-release-chronology.mjs';
 
 function chapterDateApprovalTargets(changedReports, installedIdentityReviews) {
@@ -20,7 +21,7 @@ function chapterDateApprovalTargets(changedReports, installedIdentityReviews) {
   return [...targets.values()];
 }
 
-function checkChapterDateApprovals(targets) {
+function checkChapterDateApprovals(targets, { identityPreflight = false } = {}) {
   const errors = [];
   let checked = 0;
   for (const { book, chapter, requireApproval } of targets) {
@@ -30,21 +31,24 @@ function checkChapterDateApprovals(targets) {
         if (requireApproval) throw new Error('A new identity review requires a current independent date approval');
         continue;
       }
+      if (identityPreflight) extractionAuthorAgentIds(readJson(extractionPath(book, chapter)));
       assertPeopleReleaseChronology(book, chapter, report);
       checked++;
     } catch (error) {
       errors.push(book + '/' + chapter + ': ' + error.message);
     }
   }
-  if (errors.length) throw new Error('Release chronology approvals failed validation:\n' + errors.join('\n'));
+  const label = identityPreflight ? 'Identity review preflight' : 'Release chronology approvals';
+  if (errors.length) throw new Error(label + ' failed validation:\n' + errors.join('\n'));
   return checked;
 }
 
 function main() {
-  const { values: { base, chapter: scopes } } = parseArgs({ options: {
-    base: { type: 'string' }, chapter: { type: 'string', multiple: true },
+  const { values: { base, chapter: scopes, 'identity-preflight': identityPreflight } } = parseArgs({ options: {
+    base: { type: 'string' }, chapter: { type: 'string', multiple: true }, 'identity-preflight': { type: 'boolean' },
   } });
   if (base && scopes) throw new Error('Supply either --base or one or more --chapter scopes');
+  if (identityPreflight && !scopes) throw new Error('--identity-preflight requires one or more --chapter BOOK/NNN scopes');
   if (scopes) {
     const targets = [...new Set(scopes)].map(scope => {
       if (!/^[a-z0-9_-]+\/\d{3}$/u.test(scope)) {
@@ -53,7 +57,9 @@ function main() {
       const [book, chapter] = scope.split('/');
       return { book, chapter, requireApproval: true };
     });
-    console.log('Validated ' + checkChapterDateApprovals(targets) + ' release chronology approvals.');
+    const checked = checkChapterDateApprovals(targets, { identityPreflight });
+    const checks = identityPreflight ? ' extraction authorship and release chronology scopes.' : ' release chronology approvals.';
+    console.log('Validated ' + checked + checks);
     return;
   }
   if (!/^[a-f0-9]{40}$/u.test(base ?? '') || /^0+$/u.test(base)) {
