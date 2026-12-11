@@ -296,6 +296,44 @@ test('source curation replays exact deletions and rebinds only surviving unchang
     claims: [{ ordinalBeforeEdit: 1, before: untouched, after: null }] }), /stale source claim edit/u);
 });
 
+test('family-only curation carries unaffected chronology after claim ordinals move', () => {
+  const input = occurrenceFixture();
+  const scope = { book: 'jinshu', chapter: '001' };
+  Object.assign(input.previousExtraction, scope);
+  const relation = ['p001', 'family-relationship', { relation: 'spouse-of', personId: 'p002' }, 'uncertain', ['s0001']];
+  const attestation = ['p003', 'attestation', { sourceDate: { text: '丙' },
+    westernYear: { era: 'AD', year: 400, precision: 'year' } }, 'explicit', ['s0003']];
+  input.previousExtraction.claims = [relation, attestation];
+  input.previous = { ...input.previous, ...dateAuditItems(input.previousExtraction),
+    extractionHash: sha256(JSON.stringify(input.previousExtraction)) };
+  const historical = JSON.parse(input.historicalReportBytes);
+  historical.extractionHash = input.previous.extractionHash;
+  historical.itemChecks.unshift(check('claim-2', 's0003', '丙'));
+  input.historicalReportBytes = Buffer.from(encode(historical));
+  function removal(index) {
+    const claims = input.previousExtraction.claims.filter((_, ordinal) => ordinal !== index);
+    const currentExtraction = { ...input.previousExtraction, claims };
+    const current = { ...input.previous, ...dateAuditItems(currentExtraction),
+      extractionHash: sha256(JSON.stringify(currentExtraction)) };
+    const sourceCuration = { scope, beforeExtractionHash: input.previous.extractionHash,
+      afterExtractionHash: current.extractionHash, removedOccurrences: [], changedActiveHints: [],
+      claims: [{ ordinalBeforeEdit: index + 1, before: input.previousExtraction.claims[index], after: null }] };
+    return { ...input, current, currentExtraction, sourceCuration };
+  }
+  const candidate = removal(0);
+  const preflight = prepareHeldChronologyReview(candidate);
+  assert.deepEqual(preflight.reboundItems, [{ id: 'claim-1', previousId: 'claim-2' }]);
+  assert.deepEqual(preflight.items, { retained: ['claim-1','hints-p003'], review: ['hints-p001','hints-p002'], retired: [] });
+  assert.deepEqual(preflight.people, { retained: ['p003'], review: ['p001','p002'], retired: [] });
+  const review = { ...freshReview(candidate), kind: 'source-curation-chronology-independent-review',
+    personChecks: [check('p001', 's0001', '甲'), check('p002', 's0002', '乙')],
+    itemChecks: [check('hints-p001', 's0001', '甲'), check('hints-p002', 's0002', '乙')] };
+  const capture = { kind: 'verified-source-curation-chronology-review-capture', reviewerName: 'Independent reviewer' };
+  const { report } = compose(candidate, review, capture);
+  assert.deepEqual(report.itemChecks.find(row => row.id === 'claim-1'), { ...historical.itemChecks[0], id: 'claim-1' });
+  assert.throws(() => prepareHeldChronologyReview(removal(1)), /cannot edit a different predicate/u);
+});
+
 test('approved chronology without an old provider ID can retain unchanged checks after occurrence-only edits', () => {
   const input = occurrenceFixture();
   const preflight = prepareHeldChronologyReview(input);
