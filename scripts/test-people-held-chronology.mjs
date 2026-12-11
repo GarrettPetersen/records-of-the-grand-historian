@@ -371,3 +371,56 @@ test('an applied English correction reopens only its chronology dependencies', (
   changedExtraction.surfaces[0][4][0][1].push(1);
   assert.throws(() => prepareHeldChronologyReview({ ...input, currentExtraction: changedExtraction }), /preserves every claim/);
 });
+
+test('withdraws a source-bound spurious person and requires independent review of the surviving subject', () => {
+  const input = occurrenceFixture();
+  const before = input.previousExtraction;
+  before.book = 'jinshu';
+  before.chapter = '001';
+  before.input = { unitCount: 3 };
+  before.translationRepairs = [];
+  before.surfaces[1] = ['p002', 'kinship-reference', 'en', 'his father', [['s0001', [0]]]];
+  before.people[0][4] = { r: ['p002'] };
+  before.people[1].push({ r: ['p001'] }, [], [['family-member', 'strongly-inferred', ['s0001']]]);
+  const previousUnits = structuredClone(input.previous.units);
+  previousUnits[0].en = 'Jia and his father';
+  const currentUnits = structuredClone(previousUnits);
+  currentUnits[0].en = 'Jia';
+  const after = structuredClone(before);
+  after.people = after.people.filter(row => row[0] !== 'p002');
+  after.people[0][4].r = [];
+  after.surfaces = after.surfaces.filter(row => row[0] !== 'p002');
+  after.translationRepairs.push(['s0001', 'idiomatic', 'Jia and his father', 'Jia',
+    'The father is absent from the source', 'high', 'applied']);
+  input.currentExtraction = after;
+  const packet = (extraction, units, unitPeople) => ({
+    ...input.previous, ...dateAuditItems(extraction), units, unitPeople,
+    sourceHash: sha256(JSON.stringify(units)), extractionHash: sha256(JSON.stringify(extraction)),
+  });
+  input.previous = packet(before, previousUnits, { s0001: ['p001', 'p002'], s0002: [], s0003: ['p003'] });
+  input.current = packet(after, currentUnits, { s0001: ['p001'], s0002: [], s0003: ['p003'] });
+  const historical = JSON.parse(input.historicalReportBytes);
+  historical.sourceHash = input.previous.sourceHash;
+  historical.extractionHash = input.previous.extractionHash;
+  input.historicalReportBytes = Buffer.from(encode(historical));
+  input.sourceWithdrawal = { scope: { book: 'jinshu', chapter: '001' }, personId: 'p002',
+    beforeExtractionHash: input.previous.extractionHash, afterExtractionHash: input.current.extractionHash };
+
+  const preflight = prepareHeldChronologyReview(input);
+  assert.deepEqual(preflight.people, { retained: ['p003'], review: ['p001'], retired: ['p002'] });
+  assert.deepEqual(preflight.items, { retained: ['hints-p003'], review: ['hints-p001'], retired: ['hints-p002'] });
+  assert.deepEqual(preflight.unitsToReview, ['s0001']);
+  assert.equal(preflight.grantsDateApproval, false);
+  const review = { ...freshReview(input), kind: 'source-withdrawal-chronology-independent-review',
+    itemChecks: [check('hints-p001', 's0001', '甲')], personChecks: [check('p001', 's0001', '甲')] };
+  const capture = { kind: 'verified-source-withdrawal-chronology-review-capture', reviewerName: 'Independent reviewer' };
+  const { report } = compose(input, review, capture);
+  assert.equal(report.extractionHash, input.current.extractionHash);
+  assert.deepEqual(report.personChecks[1], historical.personChecks[2]);
+  assert.throws(() => compose(input, { ...review, retiredPersonIds: [] }, capture), /Retired person checks/);
+
+  const collateralEdit = structuredClone(after);
+  collateralEdit.people[1][3] = 'Changed unrelated title';
+  assert.throws(() => prepareHeldChronologyReview({ ...input, currentExtraction: collateralEdit }),
+    /Candidate differs from the exact isolated person withdrawal/);
+});
