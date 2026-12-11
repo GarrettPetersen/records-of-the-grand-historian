@@ -408,3 +408,61 @@ test('adjacent maternal niece and marriage clauses anchor her unnamed mother', (
     ({name})=>{name.value.zh='皮氏女之母';},
   ]) assert.equal(run(exact,mutate),false);
 });
+
+
+test('maternal older cousin binds only the two distinct, source-supported sisters', () => {
+  const prefix = 'beiqishu:029:';
+  const sourceId = prefix + 's0125';
+  const text = '及遷都鄴，曉便寓居清河，託從母兄崔悛宅。';
+  const check = (options = {}) => {
+    const [claimant, cousin, mother, aunt, bystander] = ['p007', 'p024', 'p066', 'p067', 'p068'].map(id => ({
+      localId: prefix + id, claims: [], mentions: [],
+    }));
+    const add = (subject, predicate, value, certainty = 'strongly-inferred') => {
+      const claim = { subject: subject.localId, predicate, value, certainty, evidence: [sourceId] };
+      subject.claims.push(claim);
+      return claim;
+    };
+    const name = add(claimant, 'name', { kind: 'given', zh: '曉' }, 'explicit');
+    add(claimant, 'name', { kind: 'personal', zh: '李曉' }, 'explicit');
+    const inferredName = add(mother, 'name', { kind: 'descriptive-kinship' });
+    add(aunt, 'name', { kind: 'descriptive-kinship' });
+    add(bystander, 'name', { kind: 'descriptive-kinship' });
+    for (const person of [mother, aunt, bystander]) person.mentionException = 'Unnamed relative supported by the source relationship.';
+    const kin = add(cousin, 'family-relationship', {
+      relation: 'kin-of', subjectRole: 'cousin', objectRole: 'cousin', personId: claimant.localId,
+      kinshipTerm: { zh: '從母兄' }, line: 'maternal', intermediaryPersonIds: [mother.localId, aunt.localId],
+    }, 'explicit');
+    const parent = add(mother, 'family-relationship', {
+      relation: 'parent-of', personId: claimant.localId, subjectRole: 'mother', objectRole: 'son',
+      parentage: 'biological', line: 'maternal',
+    });
+    add(aunt, 'family-relationship', {
+      relation: 'parent-of', personId: cousin.localId, subjectRole: 'mother', objectRole: 'son',
+      parentage: 'biological', line: 'maternal',
+    });
+    const sibling = add(mother, 'family-relationship', {
+      relation: 'sibling-of', personId: aunt.localId, subjectRole: 'sister', objectRole: 'sister', line: 'maternal',
+    });
+    const people = new Map([claimant, cousin, mother, aunt, bystander].map(person => [person.localId, person]));
+    const named = new Map([[cousin.localId, ['崔悛']]]);
+    options.mutate?.({ claimant, cousin, mother, aunt, kin, parent, sibling, name, inferredName, named });
+    const target = options.target === 'aunt' ? aunt : options.target === 'bystander' ? bystander : mother;
+    return inferredIntermediaryWitness(target, sourceId, options.quote ?? text, text,
+      people, person => named.get(person.localId) ?? [], normalize);
+  };
+  assert.equal(check(), true);
+  assert.equal(check({ target: 'aunt' }), true);
+  assert.equal(check({ target: 'bystander' }), false);
+  assert.equal(check({ quote: '託從母兄崔悛宅。' }), false);
+  for (const mutate of [
+    ({ cousin, named }) => named.delete(cousin.localId),
+    ({ name }) => { name.value.zh = '明'; },
+    ({ kin }) => { kin.value.line = 'paternal'; },
+    ({ kin }) => { kin.value.intermediaryPersonIds = [kin.value.intermediaryPersonIds[0]]; },
+    ({ parent }) => { parent.value.parentage = 'adoptive'; },
+    ({ parent }) => { parent.value.negated = true; },
+    ({ sibling }) => { sibling.value.negated = true; },
+    ({ inferredName }) => { inferredName.value.zh = '李曉母'; },
+  ]) assert.equal(check({ mutate }), false);
+});

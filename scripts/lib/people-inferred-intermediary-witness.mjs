@@ -203,6 +203,43 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     return false;
   };
 
+  const maternalOlderCousin = (cousin, edge) => {
+    const { value } = edge;
+    if (quote !== text || names.some(c => c.value.zh) || (person.mentions ?? []).length ||
+        value.relation !== 'kin-of' || value.subjectRole !== 'cousin' || value.objectRole !== 'cousin' ||
+        value.negated !== undefined || value.intermediaryPersonIds.length !== 2 ||
+        (value.line !== undefined && value.line !== 'maternal')) return false;
+    const claimant = get(value.personId);
+    const mothers = value.intermediaryPersonIds.map(get);
+    if (!claimant || mothers.some(p => !p) ||
+        new Set([cousin.localId, claimant.localId, ...mothers.map(p => p.localId)]).size !== 4) return false;
+
+    const wording = /(?:^|[，；])(?<given>[\p{Script=Han}])便寓居[\p{Script=Han}]+，託從母兄(?<cousin>[\p{Script=Han}]{2,4})宅。$/u.exec(quote);
+    if (!wording || !named(cousin).includes(normalize(wording.groups.cousin))) return false;
+    const given = normalize(wording.groups.given);
+    const explicitNames = (claimant.claims ?? []).filter(c => c.predicate === 'name' &&
+      c.certainty === 'explicit' && typeof c.value?.zh === 'string');
+    const hasGivenName = explicitNames.some(c => c.value.kind === 'given' && normalize(c.value.zh) === given) &&
+      explicitNames.some(c => c.value.kind === 'personal' && normalize(c.value.zh).length > given.length &&
+        normalize(c.value.zh).endsWith(given));
+    if (!hasGivenName) return false;
+
+    const matches = [];
+    for (const [claimantMother, cousinMother] of [mothers, [...mothers].reverse()]) {
+      const sex = sexLedger();
+      [claimant, cousin, claimantMother, cousinMother].forEach(sex.claims);
+      const first = parentLink(claimantMother, claimant, true, sex);
+      const second = parentLink(cousinMother, cousin, true, sex);
+      if (!first || !second || [...first, ...second].some(c => c.value.negated !== undefined) ||
+          !siblingLink(claimantMother, cousinMother, sex, true) ||
+          !linesAgree([[claimantMother, first], [cousinMother, second]], sex) ||
+          sex.of(claimantMother) !== 'female' || sex.of(cousinMother) !== 'female' ||
+          sex.of(cousin) !== 'male' || sex.of(claimant) === 'conflict') continue;
+      matches.push([claimantMother, cousinMother]);
+    }
+    return matches.length === 1 && matches[0].some(p => p.localId === person.localId);
+  };
+
   const sonInLaw = (husband, edge, anchored, requireUniqueSpouse = false) => {
     const { value } = edge;
     const father = get(value.personId);
@@ -249,6 +286,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     }
     if (!Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
+    if (zh === '從母兄' && maternalOlderCousin(subject, e)) return true;
     if (zh === '孫' && namedGrandson(subject, e)) return true;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
     if (zh === UNCLE && maternalUncle(subject, e, (nephew, uncle) => {
