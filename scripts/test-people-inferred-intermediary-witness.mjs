@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inferredIntermediaryWitness } from './lib/people-inferred-intermediary-witness.mjs';
+import { chineseVariantComparisonKey } from './lib/people-chinese-variants.mjs';
 
 const packet = JSON.parse(readFileSync(new URL('./fixtures/jinshu032-intermediary-witness.json', import.meta.url), 'utf8'));
 const P = id => `jinshu:032:${id}`;
@@ -50,6 +51,47 @@ test('p094: inverse mother edge (parent-of from the mother, daughter role) also 
       value: { relation: 'parent-of', personId: P('p088'), parentage: 'biological', subjectRole: 'mother', objectRole: 'daughter', line: 'maternal' },
       certainty: 'strongly-inferred', evidence: [P('s0191')] });
   }), true);
+});
+
+test('bare 孫 binds an unnamed father through both named endpoints and both source-bound parent links', () => {
+  const scope = 'beiqishu:034:';
+  const sourceId = scope + 's0193';
+  const passage = '宋欽道，廣平人，魏吏部尚書弁孫也。';
+  const witness = (quote, mutate = () => {}) => {
+    const [grandson, grandfather, father] = ['p003', 'p062', 'p066'].map(id => ({
+      localId: scope + id, claims: [], mentions: [],
+    }));
+    const claim = (person, predicate, value, certainty) => ({
+      subject: person.localId, predicate, value, certainty, evidence: [sourceId],
+    });
+    const descent = claim(grandson, 'family-relationship', {
+      relation: 'descendant-of', personId: grandfather.localId, line: 'paternal',
+      subjectRole: 'grandson', objectRole: 'grandfather', kinshipTerm: { zh: '孫' },
+      generationDistance: 2, intermediaryPersonIds: [father.localId],
+    }, 'explicit');
+    const parent = (person, child) => claim(person, 'family-relationship', {
+      relation: 'parent-of', personId: child.localId, parentage: 'biological',
+      subjectRole: 'father', objectRole: 'son',
+    }, 'strongly-inferred');
+    const upper = parent(grandfather, father), lower = parent(father, grandson);
+    grandson.claims.push(descent);
+    grandfather.claims.push(upper);
+    father.mentionException = 'Unnamed father inferred through the attested grandfather.';
+    father.claims.push(claim(father, 'name', { kind: 'descriptive-kinship', zh: '宋欽道父' }, 'strongly-inferred'), lower);
+    const people = new Map([grandson, grandfather, father].map(person => [person.localId, person]));
+    const compareName = value => chineseVariantComparisonKey('zh:' + value).slice(3);
+    const names = new Map([[grandson, [compareName('宋欽道')]], [grandfather, [compareName('弁')]]]);
+    mutate({ descent, upper, lower, names, grandson, grandfather });
+    return inferredIntermediaryWitness(father, sourceId, quote, passage, people, p => names.get(p) ?? [], compareName);
+  };
+  assert.equal(witness(passage), true);
+  assert.equal(witness('魏吏部尚書弁孫也。'), false);
+  assert.equal(witness(passage, ({ names, grandson }) => names.delete(grandson)), false);
+  assert.equal(witness(passage, ({ names, grandfather }) => names.delete(grandfather)), false);
+  assert.equal(witness(passage, ({ upper }) => { upper.evidence = [scope + 's0194']; }), false);
+  assert.equal(witness(passage, ({ lower }) => { lower.value.parentage = 'adoptive'; }), false);
+  assert.equal(witness(passage, ({ descent }) => { descent.value.negated = true; }), false);
+  assert.equal(witness(passage, ({ lower }) => { lower.value.negated = true; }), false);
 });
 
 test('son-in-law evidence requires both named endpoints and the sealed marriage and parent links', () => {

@@ -1,11 +1,12 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
+// intermediary of an explicit kinship edge (X孫, X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
 
 // Descent terms: ancestor → intermediaries (in listed order) → descendant.
 const DESCENT = new Map([
+  ['孫', { generation: 2, line: 'paternal', requireNamedGrandson: true }],
   ['曾孫', { generation: 3, line: 'paternal' }],
   ['外孫', { generation: 2, line: 'maternal' }],
 ]);
@@ -117,7 +118,69 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     const middle = path.slice(1, -1);
     if (path.some(p => sex.of(p) === 'conflict') || !linesAgree(links, sex) ||
         (contract.line === 'paternal' ? middle.some(p => sex.of(p) === 'female') : !middle.every(p => sex.of(p) === 'female'))) return false;
+    if (contract.requireNamedGrandson) {
+      // A bare 孫 needs a named biographical subject and a named grandfather
+      // within the same quoted sentence, rather than an elided subject.
+      const sentence = /^([^。！？；]+)。?$/u.exec(quote)?.[1];
+      if (!sentence || v.negated === true || links.some(([, found]) => found.some(c => c.value.negated === true)) ||
+          ancRole !== 'grandfather' || descRole !== 'grandson') return false;
+      const clauses = sentence.split(/[，、]/u);
+      const opening = normalize(clauses[0]), lineage = normalize(clauses.at(-1));
+      return named(desc).some(n => opening === n) &&
+        named(anc).some(n => [n + term, n + normalize('之') + term].some(ending =>
+          lineage.endsWith(ending) || lineage.endsWith(ending + normalize('也'))));
+    }
     return named(anc).some(n => nq.includes(n + term) || nq.includes(n + normalize('之') + term)) && bound(desc, subject);
+  };
+
+  // A named grandson clause can entail a single anonymous intermediate
+  // generation without asserting that the path is biological or paternal.
+  const derivedGrandson = (grandson, edge) => {
+    const { value } = edge;
+    const grandfather = get(value.personId);
+    if (!grandfather || value.relation !== 'descendant-of' || value.generationDistance !== 2 ||
+        value.line !== undefined || value.parentage !== undefined || value.negated !== undefined ||
+        ![undefined, 'grandson'].includes(value.subjectRole) ||
+        ![undefined, 'grandfather'].includes(value.objectRole) ||
+        value.intermediaryPersonIds.length !== 1 || quote !== text ||
+        new Set([grandson.localId, grandfather.localId, person.localId]).size !== 3) return false;
+    const sentence = /^([^。！？；]+)。?$/u.exec(quote)?.[1];
+    if (!sentence) return false;
+    const clauses = sentence.split('，');
+    if (clauses.length < 2 || !named(grandson).includes(normalize(clauses[0]))) return false;
+    const courtesy = (grandson.claims ?? []).filter(c => c.predicate === 'name' && c.certainty === 'explicit' &&
+      c.value?.kind === 'courtesy-name' && typeof c.value.zh === 'string' && c.evidence.includes(sourceId));
+    if (clauses.length > 3 || (clauses.length === 3 && !courtesy.some(c =>
+      normalize(clauses[1]) === normalize('字' + c.value.zh)))) return false;
+    if (edges(grandson).some(c => c !== edge && c.certainty === 'explicit' &&
+      c.evidence.includes(sourceId) && c.value.relation === 'descendant-of' &&
+      c.value.personId === grandfather.localId && c.value.kinshipTerm?.zh === '孫' &&
+      c.value.intermediaryPersonIds?.[0] !== person.localId)) return false;
+    const titles = (grandfather.claims ?? []).filter(c => c.predicate === 'name' && c.certainty === 'explicit' &&
+      c.value?.kind === 'title' && typeof c.value.zh === 'string' && c.evidence.includes(sourceId))
+      .map(c => normalize(c.value.zh));
+    const lineage = normalize(clauses.at(-1));
+    const anchored = named(grandfather).some(name => ['', ...titles].some(title =>
+      [title + name + normalize('孫'), title + name + normalize('之孫')].some(phrase => lineage === phrase || lineage === phrase + normalize('也'))));
+    if (!anchored) return false;
+
+    const derivedPair = (parent, child) => {
+      const linking = (a, b, relation, subjectRole, objectRole) => {
+        const links = (a.claims ?? []).filter(c =>
+          c.subject === a.localId && c.predicate === 'family-relationship' &&
+          c.value?.relation === relation && c.value.personId === b.localId);
+        if (links.length !== 1) return false;
+        const [{ certainty, evidence, value }] = links;
+        return certainty === 'derived' && Array.isArray(evidence) && evidence.length === 1 && evidence[0] === sourceId &&
+          value.subjectRole === subjectRole && value.objectRole === objectRole &&
+          (value.generationDistance === undefined || value.generationDistance === 1) &&
+          value.negated === undefined && value.parentage === undefined && value.line === undefined &&
+          value.kinshipTerm?.zh === undefined;
+      };
+      return linking(parent, child, 'parent-of', 'parent', 'child') &&
+        linking(child, parent, 'child-of', 'child', 'parent');
+    };
+    return derivedPair(grandfather, person) && derivedPair(person, grandson);
   };
 
   const maternalUncle = (subject, e, term) => {
@@ -181,6 +244,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     }
     if (!Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
+    if (zh === '孫' && derivedGrandson(subject, e)) return true;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
     if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
     if (['婿', '壻'].includes(zh) && v.intermediaryPersonIds.length === 1 && sonInLaw(subject, e, (husband, father) =>
