@@ -45,8 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - name: Build original registry and verify the exact packet and part seals
         env:
           CHAPTER: ${{ matrix.chapter }}
