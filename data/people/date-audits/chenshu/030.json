@@ -4,15 +4,15 @@
   "book": "chenshu",
   "chapter": "030",
   "sourceHash": "sha256:a7720eabd42f464e542fe37d49854779644559fda73f9928caae63cf48ae89be",
-  "extractionHash": "sha256:c72ae6723f24f1817d9032dc4b753a36029b773f7817d8a903cf692d7ceaf35e",
+  "extractionHash": "sha256:0f55d1dce59e38556c3f59f62c1b5160e824e1b1e27b9e2a67664359a4e6cff4",
   "status": "audited",
   "reviewer": {
-    "name": "Codex independent Chenshu 030 canonical date auditor",
-    "agentId": "date_audit_beiqishu007",
+    "name": "Retained independent reviewer",
+    "agentId": "bc-cadb92f7-2061-481b-b44c-71c9b4fd211c",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T11:30:00.000Z",
-  "summary": "Complete independent audit of all 301 Chinese units, 202 temporal/hint items, and 84 people. Chronology geometry is clean; current dated events, life facts, receptions, and active-date hints are source-grounded with no unresolved hold or repairable ownership defect.",
+  "reviewedAt": "2026-12-11T01:32:52.174Z",
+  "summary": "The retained independent reviewer supports the removal of incorrect AD 574 dating from Shen Yue’s undated literary attestation and active-date hint. The prior audited checks are retained for every unchanged row.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -788,12 +788,16 @@
     {
       "id": "claim-63",
       "verdict": "supported",
-      "event": "attestation temporal/reception item checked against Chinese source context.",
-      "reason": "Chinese wording, event ownership, conversion/bounds, reception distinction, and active-date geometry were checked against the canonical extraction; this temporal content is source-grounded.",
+      "event": "Undated literary-reference attestation: Shen Yue named as author of 沈約集 in Congdian’s age-eight reading anecdote; no Western year or era text applies to Shen Yue on the cited unit.",
+      "reason": "Title and literary identity: s0068 names the collection 沈約集, which conventionally attributes authorship to 沈約 (Shen Yue); the verb 讀 applies to 從典 as subject via narrative continuity from s0066–s0068 (從典 … 八歲 … 從典援筆擬之). Chronological attribution: 八歲 dates Congdian’s childhood episode, not an act by Shen Yue; the unit contains no 太建 or other era/year span naming Shen Yue’s own lifetime. Replacing a Shen Yue AD 574 / 太建 attestation keyed to s0068 removes a concrete event-ownership contradiction; undatedSourceAttestation matches the source’s reception/anecdote frame.",
       "evidence": [
         {
           "unit": "s0068",
           "quote": "八歲，讀沈約集，見回文研銘，從典援筆擬之，便有佳致。"
+        },
+        {
+          "unit": "s0066",
+          "quote": "第三子從典，字由儀。"
         }
       ]
     },
@@ -2200,8 +2204,8 @@
     {
       "id": "hints-p036",
       "verdict": "supported",
-      "event": "Active-date hint checked against source-backed local claims.",
-      "reason": "Chinese wording, event ownership, conversion/bounds, reception distinction, and active-date geometry were checked against the canonical extraction; this temporal content is source-grounded.",
+      "event": "Active-date hints for p036 cleared: no source-backed active Western year for Shen Yue on scoped units.",
+      "reason": "The prior AD 574 hint treated s0068 as dating Shen Yue; the Chinese only supplies 八歲 for the reader’s biography and does not anchor Shen Yue’s floruit or death to that sentence. Clearing hints-p036 avoids false temporal debt on Shen Yue while Congdian’s eight-year episode remains narratively dated only for Congdian, not for 沈約.",
       "evidence": [
         {
           "unit": "s0068",
@@ -3187,8 +3191,12 @@
     {
       "id": "p036",
       "verdict": "supported",
-      "reason": "All date-bearing claims, hints, and reception contexts for this person were checked against Chinese source units; no unresolved chronology or repairable defect remains.",
+      "reason": "Person p036 (沈約 / Shen Yue) is historically present in this scope as the named author behind 沈約集 on s0068—a literary identity grounded in the work title, not a dated life-event on that unit. After claim-63 and hints-p036 align with event ownership, no scoped Chinese unit asserts that Shen Yue acted in 太建 or AD 574 here; no concrete chronology contradiction remains within sealed evidence.",
       "evidence": [
+        {
+          "unit": "s0068",
+          "quote": "讀沈約集"
+        },
         {
           "unit": "s0068",
           "quote": "八歲，讀沈約集，見回文研銘，從典援筆擬之，便有佳致。"
