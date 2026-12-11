@@ -66,6 +66,12 @@ test('production comparison rejects a previously live nonempty chapter disappear
   const regression = /Previously live people chapters missing or empty in the protected build: jinshu\/032/u;
   assert.throws(() => planReleaseContributions([], publishedStatus([gates[1]]), read, previous), regression);
   assert.throws(() => planReleaseContributions([], publishedStatus([gates[1], empty]), read, previous), regression);
+  const held = publishedStatus([gates[1]]);
+  held.certificate.holds = [{ book: 'jinshu', chapter: '032', reason: 'Canonical review target changed' },
+    { book: 'jinshu', chapter: '040', reason: 'Unrelated hold' }];
+  assert.throws(() => planReleaseContributions([], held, read, previous), {
+    message: 'Previously live people chapters missing or empty in the protected build: jinshu/032 (Canonical review target changed)',
+  });
   assert.deepEqual(planReleaseContributions([], publishedStatus([{ ...gates[0], personCount: 1 }]), read, previous),
     [{ book: 'jinshu', chapter: '032' }]);
 });
