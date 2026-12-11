@@ -35,6 +35,14 @@ jobs:
         if: steps.existing.outputs.exists != 'true'
         with:
           fetch-depth: 1
+          # Cone mode also keeps root-level digest, package and runtime files.
+          # The registry runner and its preflight do not need public/ or research/.
+          sparse-checkout: |
+            .github
+            data
+            functions
+            scripts
+          sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4
         if: steps.existing.outputs.exists != 'true'
         with:
