@@ -103,3 +103,32 @@ test('early curation diagnostics mirror production checks and require one name c
     preferredSlug: 'han-qinhu-existing-slug',
   }), []);
 });
+
+
+test('distinct chapter-only names for the same person coexist and overlapping scopes fail', () => {
+  const id = 'per_GAOYIN';
+  const first = { book: 'beiqishu', chapter: '034', localId: 'beiqishu:034:p034' };
+  const second = { book: 'beiqishu', chapter: '048', localId: 'beiqishu:048:p040' };
+  const name = { kind: 'title', en: 'Prince of Jinan', zh: '濟南王' };
+  const entries = [first, second].map(({book, localId}, i) => ({
+    book, personId: id, localId, unit: i === 0 ? 's0192' : 's0054', chapterOnly: true, name,
+  }));
+  const members = [first, second].map((person, i) => [person.localId, {
+    ...person, claims: [{ predicate: 'name', subject: person.localId, value: name,
+      evidence: [`beiqishu:${person.chapter}:${entries[i].unit}`] }],
+  }]);
+  const catalog = { localPersonMap: { [first.localId]: id, [second.localId]: id } };
+  const website = { [id]: { preferredName: { kind: 'personal-name', en: 'Gao Yin', zh: '高殷' },
+    preferredSlug: 'gao-yin-existing' } };
+  const apply = (rows, people) => applyEbookPreferredNames({ localPeople: new Map(people) },
+    catalog, website, 'beiqishu', { schemaVersion: 1, names: rows });
+  for (const member of members) {
+    assert.deepEqual(apply(entries, [member])[id], { ...website[id], preferredName: name });
+  }
+  assert.deepEqual(apply(entries, members), website);
+  assert.throws(() => apply([entries[0], { ...entries[0], unit: 's0193' }], members), /duplicate/);
+  const bookWide = { ...entries[0], chapterOnly: false };
+  assert.throws(() => apply([bookWide, entries[1]], members), /duplicate/);
+  assert.throws(() => apply([entries[1], bookWide], members), /duplicate/);
+  assert.throws(() => apply([{ ...entries[0], unit: 's0193' }, entries[1]], [members[0]]), /exact current source claim/);
+});
