@@ -91,20 +91,27 @@ function assertExactEnglishRepairs(previous, current, beforeInput, afterInput, p
   return new Set(currentRepairs.slice(priorRepairs.length).map(([id]) => id));
 }
 
-function assertEnglishEditorialTransition(previous, current, before, after) {
+function assertEnglishEditorialTransition(previous, current, before, after, occurrenceAdditions) {
   assert.equal(before.schemaVersion, 2, 'English-only chronology composition requires compact extraction');
   const { input: beforeInput, translationRepairs: priorRepairs, ...original } = before;
   const { input: afterInput, translationRepairs: currentRepairs, ...candidate } = after;
-  assert.deepEqual(candidate, original, 'English-only chronology composition preserves every claim, person and compact occurrence');
+  assert.deepEqual(candidate, occurrenceAdditions ? { ...original, surfaces: candidate.surfaces } : original,
+    'English chronology composition preserves every claim, person and all other extraction metadata');
   assertExactEnglishRepairs(previous, current, beforeInput, afterInput, priorRepairs, currentRepairs);
   for (const packet of [previous, current]) {
     assert.equal(packet.sourceHash, sha256(JSON.stringify(packet.units)), 'Source units differ from their seal');
     assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(before),
       'Chronology packet differs from the unchanged extraction claims');
   }
-  assert.deepEqual(current.unitPeople, previous.unitPeople, 'Unit-to-person membership changed');
-  assert.deepEqual(occurrenceInventory(previous, before), occurrenceInventory(current, after),
-    'An English correction changed a compact occurrence');
+  const previousOccurrences = occurrenceInventory(previous, before);
+  const currentOccurrences = occurrenceInventory(current, after);
+  if (occurrenceAdditions) {
+    assert(currentOccurrences.size > previousOccurrences.size && [...previousOccurrences].every(key => currentOccurrences.has(key)),
+      'English and occurrence composition requires additions with every prior occurrence retained');
+  } else {
+    assert.deepEqual(current.unitPeople, previous.unitPeople, 'Unit-to-person membership changed');
+    assert.deepEqual(previousOccurrences, currentOccurrences, 'An English correction changed a compact occurrence');
+  }
 }
 
 function scopedChecks(previous, current, checks, changedUnits, affectedPeople, previousIds = new Map()) {
@@ -373,7 +380,8 @@ function replayCombinedSourceChronology(previous, current, before, after, propos
 }
 
 export function prepareHeldChronologyReview({
-  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, englishEditorialRepair = false,
+  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal,
+  sourceCuration, sourceWithdrawal, englishEditorialRepair = false, englishOccurrenceAdditions = false,
 }) {
   const historical = JSON.parse(historicalReportBytes);
   const alreadyAudited = historical.status === 'audited';
@@ -384,6 +392,7 @@ export function prepareHeldChronologyReview({
   assert(!sourceCuration || alreadyAudited, 'Source curation requires an approved chronology report');
   assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
     'English-only chronology recovery requires an approved report and isolated English repairs');
+  assert(!englishOccurrenceAdditions || englishEditorialRepair, 'Occurrence additions require the exact English editorial transition');
   const combinedSourceRepair = Boolean(dateRepairProposal && sourceCuration && sourceWithdrawal);
   assert(!sourceWithdrawal || (alreadyAudited && !englishEditorialRepair &&
     (combinedSourceRepair || (!dateRepairProposal && !sourceCuration))),
@@ -436,8 +445,8 @@ export function prepareHeldChronologyReview({
       previousItemIds = result.previousIds;
       reviewMode = 'source-withdrawal-chronology';
     } else if (englishEditorialRepair) {
-      reviewMode = 'english-editorial-chronology';
-      assertEnglishEditorialTransition(previous, current, previousExtraction, currentExtraction);
+      reviewMode = englishOccurrenceAdditions ? 'english-occurrence-chronology' : 'english-editorial-chronology';
+      assertEnglishEditorialTransition(previous, current, previousExtraction, currentExtraction, englishOccurrenceAdditions);
     } else {
       reviewMode = 'mention-occurrence-chronology';
       assertMentionOccurrenceTransition(previous, current, previousExtraction, currentExtraction);
