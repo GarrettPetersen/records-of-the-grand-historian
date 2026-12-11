@@ -446,6 +446,34 @@ function primaryWitnessNameEvidence(person,nameKeysForPerson){
         return evidence;
 }
 
+function luChronicleReignWitness(person, sourceId, quote, text) {
+  if (!person.localId.startsWith('houhanshu:122:') || !sourceId.startsWith('houhanshu:122:')) return false;
+  const title = /^魯([莊哀襄文桓成隱昭閔定僖])公$/u.exec(person.preferredNameSuggestion?.zh);
+  if (!title) return false;
+  const reign = title[1];
+  const shortTitle = reign + '公';
+  const unitId = sourceId.split(':')[2];
+  const sameUnit = claim => claim.subject === person.localId && claim.certainty === 'explicit' && claim.evidence.includes(sourceId);
+  const englishTitles = new Set(person.claims.filter(claim => sameUnit(claim) && claim.predicate === 'name' &&
+    claim.value.kind === 'title' && claim.value.zh === shortTitle && /^Duke [A-Z][a-z]+$/u.test(claim.value.en))
+    .map(claim => claim.value.en));
+  if (!person.mentions.some(mention => mention.person === person.localId && mention.unit.id === unitId &&
+    mention.kind === 'title-reference' && mention.spans.en.some(span => englishTitles.has(span.exact)))) return false;
+
+  const yearLabel = new RegExp(`^${reign}(?:元|[一二三四五六七八九]|[二三四]?十[一二三四五六七八九]?)年$`, 'u');
+  return person.claims.some(claim => {
+    if (!sameUnit(claim) || claim.predicate !== 'attestation' || claim.value.westernYear?.era !== 'BC' ||
+        claim.value.westernYear.precision !== 'year') return false;
+    const label = claim.value.sourceDate?.text;
+    if (!yearLabel.test(label)) return false;
+    if (quote.includes('左傳' + label) || quote.includes('春秋經' + label)) return true;
+    // The gazetteer can continue a chronicle citation after a gloss. Require
+    // the complete unit for a continuation, together with the exact date row.
+    const continuation = new RegExp(`(?:左傳|春秋經)[\\s\\S]*[。；](?:又)?${label}`, 'u');
+    return quote === text && continuation.test(quote);
+  });
+}
+
 export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence = new Map(),sourcePeople=null,acceptedCanonical=null) {
   requireWitness(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
   requireWitness(person && person.localId === witness.localId, `Missing current primary witness person ${witness.localId}`);
@@ -459,6 +487,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           maternalEdictWitness(person,sourceId,quote,text,sourcePeople)||
+          luChronicleReignWitness(person,sourceId,quote,text)||
           inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople)||
