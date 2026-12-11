@@ -1,70 +1,87 @@
-name: Remote people registry
+name: Recover exact Liao Shi 091 and Shiji 114 review packets
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
 
 jobs:
-  registry:
+  recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      HISTORICAL_REVISION: 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
+      HISTORICAL_REGISTRY_SEAL: sha256:bf6dcaddf6c4bc9adb772d52f2566e39d7e78150563aca7e5141662578030215
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ env.HISTORICAL_REVISION }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Rebuild one historical registry and verify both source packets
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          export RECOVERY_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$HISTORICAL_REVISION"
+          mkdir -p "$(dirname "$RECOVERY_REGISTRY")"
+          node scripts/people-identity-registry-worker.mjs --out "$RECOVERY_REGISTRY" --revision "$HISTORICAL_REVISION" > "$RUNNER_TEMP/registry-build.json"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { buildChapterIdentityReviewPacket, validatePreparedIdentityReviewArtifacts } from './scripts/prepare-people-chapter-identity.mjs';
+          const scopes = [
+            {
+              book: 'liaoshi', chapter: '091', cases: 34, bytes: 977271,
+              packet: '2f42491145e1514631e71c60e52443fdf55f39796a11ab68340e92c127ef21a7',
+              plan: 'sha256:d69ddb49b16e977ee3c0f905bb9d7cd0e7c412a05a4d655e4534e0214ae3ec37',
+              transport: '6843cbc3b9dbdc5a04292367e5e151ccda4bca06a89de99e9641ea7b0c9b8487',
+              parts: [],
+            },
+            {
+              book: 'shiji', chapter: '114', cases: 37, bytes: 1561999,
+              packet: 'bbadbe8e9f04c818accb81924a57bd255bc34078d89b39f2e2e80eaae2a4a025',
+              plan: 'sha256:966b32db5a5937fc76c1ba00a5717329690a5a744b8c3d67469800cfe743eb8f',
+              transport: '48e3defd9c926df336633adfe204a8df9dd591f3bf8a9788d88c0e1cb3f0fd0d',
+              parts: [
+                '91c4fd330048ec640855fdddf44a7280aee3306fbc389046c44f057bcd368d16',
+                '5204bad8ce8bef0d0253c6af6c1b45d834f596e496dec3e0086db42c812a8426',
+              ],
+            },
+          ];
+          const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+          for (const scope of scopes) {
+            const prepared = await buildChapterIdentityReviewPacket({
+              book: scope.book,
+              chapter: scope.chapter,
+              sourceRevision: process.env.HISTORICAL_REVISION,
+              registry: process.env.RECOVERY_REGISTRY,
+              transportMaxBytes: 393216,
+            });
+            const { sourceBytes, transportBytes } = validatePreparedIdentityReviewArtifacts(prepared);
+            assert.equal(sourceBytes.length, scope.bytes);
+            assert.equal(sha256(sourceBytes), scope.packet);
+            assert.equal(sha256(transportBytes), scope.transport);
+            assert.equal(prepared.plan.fingerprint, scope.plan);
+            assert.equal(prepared.plan.cases.length, scope.cases);
+            assert.equal(prepared.packet.registryProvenance.identityInputs, process.env.HISTORICAL_REGISTRY_SEAL);
+            assert.deepEqual((prepared.receipt.reviewParts ?? []).map(part => part.sha256), scope.parts);
+            const out = join(process.env.RUNNER_TEMP, 'historical-review-packets', scope.book + '-' + scope.chapter);
+            mkdirSync(out, { recursive: true });
+            writeFileSync(join(out, 'source-review-packet.json'), sourceBytes, { flag: 'wx' });
+            writeFileSync(join(out, 'preparation-receipt.json'), JSON.stringify(prepared.receipt, null, 2) + '\n', { flag: 'wx' });
+            console.log(scope.book, scope.chapter, scope.packet);
+          }
+          NODE
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: exact-historical-liao091-shiji114-source-packets
+          path: ${{ runner.temp }}/historical-review-packets/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
