@@ -3,7 +3,7 @@ import {
   kindleProductForBook,
   kindleModalMarkup,
   storageKeyForBook,
-} from './kindle-promo-shared.js?v=20260827-houhanshu';
+} from './kindle-promo-shared.js?v=20261211-jinshu-kindle';
 
 /** Modal only on published book hubs — not on individual chapters. */
 function currentBookHubProduct() {
