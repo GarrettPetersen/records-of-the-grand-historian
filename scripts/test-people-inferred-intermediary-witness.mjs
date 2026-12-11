@@ -363,3 +363,48 @@ test('Liao 106 anonymous family witnesses bind only to their exact source paths'
   assert.throws(() => check('p011', 's0033', people => people.delete('liaoshi:106:p010')), /Witness does not support this person/);
   assert.throws(() => check('p011', 's0033', () => {}, '父母蚤喪'), /Witness does not support this person/);
 });
+
+test('adjacent maternal niece and marriage clauses anchor her unnamed mother', () => {
+  const scope = 'beiqishu:040:';
+  const sourceId = scope + 's0006';
+  const exact = '司馬子如執政，瑾取其外生皮氏女';
+  const text = exact + '，由此擢拜中書舍人。';
+  const run = (quote, mutate = () => {}) => {
+    const [uncle, groom, niece, mother] = ['p001', 'p002', 'p003', 'p005'].map(id => ({
+      localId:scope+id, claims:[], mentions:[],
+    }));
+    mother.mentionException='The mother is inferred only through the maternal niece relationship.';
+    const add = (person, predicate, value, certainty) => {
+      const row={subject:person.localId, predicate, value, certainty, evidence:[sourceId]};
+      person.claims.push(row);
+      return row;
+    };
+    const edge = (subject, personId, value, certainty = 'strongly-inferred') =>
+      add(subject, 'family-relationship', {personId:personId.localId,...value}, certainty);
+    const name=add(mother,'name',{kind:'descriptive-kinship'},'strongly-inferred');
+    const kin=edge(niece,uncle,{relation:'kin-of',line:'maternal',kinshipTerm:{zh:'外生'},
+      subjectRole:'maternal-niece',objectRole:'maternal-uncle',intermediaryPersonIds:[mother.localId]},'explicit');
+    const parent=edge(mother,niece,{relation:'parent-of',parentage:'biological',subjectRole:'mother',objectRole:'daughter'});
+    const sibling=edge(mother,uncle,{relation:'sibling-of',line:'maternal',subjectRole:'sister',objectRole:'brother'});
+    const marriage=edge(groom,niece,{relation:'spouse-of',unionCategory:'marriage'},'explicit');
+    const names=new Map([[uncle,['司馬子如']],[groom,['瑾']],[niece,['外生皮氏女']]]);
+    const people=new Map([uncle,groom,niece,mother].map(person=>[person.localId,person]));
+    mutate({uncle,groom,niece,mother,kin,parent,sibling,marriage,names,name,people});
+    return inferredIntermediaryWitness(mother,sourceId,quote,text,people,person=>names.get(person)??[],normalize);
+  };
+  assert.equal(run(exact),true);
+  for(const quote of ['外生','外生皮氏女','瑾取其外生皮氏女','司馬子如執政','司馬子如執政，瑾取其外生皮氏']) {
+    assert.equal(run(quote),false,quote);
+  }
+  for(const mutate of [
+    ({names,uncle})=>names.delete(uncle),
+    ({names,groom})=>names.delete(groom),
+    ({kin})=>{kin.value.intermediaryPersonIds=['beiqishu:040:p006'];},
+    ({kin})=>{kin.value.line='paternal';},
+    ({parent})=>{parent.value.negated=true;},
+    ({sibling})=>{sibling.value.negated=true;},
+    ({marriage})=>{marriage.value.negated=true;},
+    ({marriage})=>{marriage.certainty='strongly-inferred';},
+    ({name})=>{name.value.zh='皮氏女之母';},
+  ]) assert.equal(run(exact,mutate),false);
+});
