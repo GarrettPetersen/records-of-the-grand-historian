@@ -1,70 +1,89 @@
-name: Remote people registry
+name: Rebuild exact historical Bei Qi Shu review packets
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
 
 jobs:
-  registry:
+  recover:
+    name: Recover Bei Qi Shu ${{ matrix.chapter }} source packet
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      NODE_OPTIONS: --max-old-space-size=3072
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chapter: '038'
+            revision: 'a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9'
+            packet: '7909b0ecb03d94bb250787c087906f8ad42e2303848196c3768db73c1d3c11d1'
+            plan: 'sha256:4e71211c953a8bc1ac7f211e022ade4a4d10f46b0b8b110dffbb0d006c140929'
+            seal: 'sha256:78d0b771e8ce135b3052f3ed4ac56d581a29b6deb8ec84fff3283633617f75a3'
+            bytes: 2269484
+            parts: '["dbb6f0750be6133a1bb069d53bde0c2b5ea0682b46c2057f6402894b49ee1542","9d7ca2fecb6b97ae4f3abb2bf66d7a34836435ddb615b2cbaca1ddd24232fe63","5358970ca3f4f9e251644d39b4dec5ff9feb37409f1b7ce8a454d526d1609a62"]'
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Build original registry and verify the exact packet and part seals
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+          HISTORICAL_REVISION: ${{ matrix.revision }}
+          EXPECTED_PACKET: ${{ matrix.packet }}
+          EXPECTED_PLAN: ${{ matrix.plan }}
+          EXPECTED_SEAL: ${{ matrix.seal }}
+          EXPECTED_BYTES: ${{ matrix.bytes }}
+          EXPECTED_PARTS: ${{ matrix.parts }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export BEI_RECOVERY_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$HISTORICAL_REVISION"
+          export BEI_RECOVERY_OUT="$RUNNER_TEMP/beiqishu-source-packet-$CHAPTER"
           node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+            --out "$BEI_RECOVERY_REGISTRY" --revision "$HISTORICAL_REVISION" > "$RUNNER_TEMP/registry-build.json"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import {
+            buildChapterIdentityReviewPacket,
+            validatePreparedIdentityReviewArtifacts,
+          } from './scripts/prepare-people-chapter-identity.mjs';
+
+          const env = process.env;
+          const prepared = await buildChapterIdentityReviewPacket({
+            book: 'beiqishu',
+            chapter: env.CHAPTER,
+            registry: env.BEI_RECOVERY_REGISTRY,
+            sourceRevision: env.HISTORICAL_REVISION,
+            transportMaxBytes: 393216,
+          });
+          const { sourceBytes } = validatePreparedIdentityReviewArtifacts(prepared);
+          const packetHash = createHash('sha256').update(sourceBytes).digest('hex');
+          assert.equal(packetHash, env.EXPECTED_PACKET, 'Original source packet hash changed');
+          assert.equal(sourceBytes.length, Number(env.EXPECTED_BYTES), 'Original source byte count changed');
+          assert.equal(prepared.plan.fingerprint, env.EXPECTED_PLAN, 'Original plan changed');
+          assert.equal(prepared.packet.registryProvenance.identityInputs, env.EXPECTED_SEAL, 'Original registry input seal changed');
+          assert.deepEqual(prepared.receipt.reviewParts.map(part => part.sha256), JSON.parse(env.EXPECTED_PARTS),
+            'Original transport partition changed');
+          mkdirSync(env.BEI_RECOVERY_OUT);
+          writeFileSync(join(env.BEI_RECOVERY_OUT, 'source-review-packet.json'), sourceBytes, { flag: 'wx' });
+          writeFileSync(join(env.BEI_RECOVERY_OUT, 'preparation-receipt.json'),
+            JSON.stringify(prepared.receipt, null, 2) + '\n', { flag: 'wx' });
+          console.log(`Recovered exact original Bei Qi Shu ${env.CHAPTER} source packet ${packetHash}`);
+          NODE
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: historical-beiqishu-${{ matrix.chapter }}-source-packet
+          path: ${{ runner.temp }}/beiqishu-source-packet-${{ matrix.chapter }}/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
