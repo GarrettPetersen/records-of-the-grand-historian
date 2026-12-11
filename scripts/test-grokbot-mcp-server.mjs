@@ -137,7 +137,7 @@ test('HTTP endpoint requires bearer auth and exposes only the narrow lane tools'
   assert.deepEqual(calls, [{ worker: 'grokbot-01' }]);
 });
 
-test('authenticated status reads the real Git queue and fails closed when its fetch breaks', async t => {
+test('authenticated status refreshes through a tracking-ref lock and fails closed when the remote is unavailable', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'grokbot-mcp-queue-test-'));
   const origin = path.join(directory, 'origin.git');
   const publisher = path.join(directory, 'publisher');
@@ -211,22 +211,36 @@ test('authenticated status reads the real Git queue and fails closed when its fe
   }
 
   expectStatus(await getStatus(), 'claimed');
+  assert.equal(git(runtime, 'cat-file', '-t', firstRevision), 'commit');
   const ref = `refs/remotes/origin/${DEFAULT_PEOPLE_QUEUE_BRANCH}`;
-  assert.equal(git(runtime, 'rev-parse', ref), firstRevision);
-
   const lock = path.join(runtime, '.git', `${ref}.lock`);
+  fs.mkdirSync(path.dirname(lock), { recursive: true });
   fs.writeFileSync(lock, '', { flag: 'wx' });
+
   const secondRevision = publishLedger('ready');
-  // HTTP health can pass even when the worker cannot refresh its ownership data.
+  expectStatus(await getStatus(), 'ready');
+  assert.equal(git(runtime, 'cat-file', '-t', secondRevision), 'commit');
+  assert.equal(git(runtime, 'for-each-ref', ref), '');
+  assert.equal(fs.existsSync(lock), true);
+
+  // A live bridge and cached commit cannot substitute for a reachable queue.
+  git(runtime, 'remote', 'set-url', 'origin', path.join(directory, 'unavailable.git'));
   assert.equal((await (await fetch(`${base}/health`)).json()).ok, true);
   const blocked = await getStatus();
   assert.equal(blocked.isError, true);
-  assert.match(blocked.content[0].text, /Cannot fetch shared people queue/u);
-  assert.equal(git(runtime, 'rev-parse', ref), firstRevision);
+  assert.match(blocked.content[0].text, /Could not read from remote repository/u);
 
-  fs.unlinkSync(lock);
+  git(runtime, 'remote', 'set-url', 'origin', pathToFileURL(origin).href);
+  git(publisher, 'rm', PEOPLE_QUEUE_FILE);
+  git(publisher, 'commit', '--no-gpg-sign', '-m', 'Queue without a ledger');
+  git(publisher, 'push', 'origin', DEFAULT_PEOPLE_QUEUE_BRANCH);
+  const missingLedger = await getStatus();
+  assert.equal(missingLedger.isError, true);
+  assert.match(missingLedger.content[0].text, /exists without people-work-queue\.json/u);
+
+  publishLedger('ready');
   expectStatus(await getStatus(), 'ready');
-  assert.equal(git(runtime, 'rev-parse', ref), secondRevision);
+  assert.equal(git(runtime, 'for-each-ref', ref), '');
 });
 
 test('bootstrap URL is high-entropy, single-use, and never cacheable', async t => {
