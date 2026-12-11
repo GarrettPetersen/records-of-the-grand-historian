@@ -281,7 +281,8 @@ function sourceAttestationRepairScope(previous, current, before, after, proposal
       value.event.trim().length >= 20 && Object.keys(value).length === 2;
     const boundedDate = recordDated(change.id, person, value);
     assert(change.kind === 'replace' && predicate === 'attestation' && afterPredicate === predicate && afterPerson === person &&
-      (certainty === afterCertainty || (undated && certainty === 'strongly-inferred' && afterCertainty === 'explicit')) &&
+      (certainty === afterCertainty || (undated && afterCertainty === 'explicit' &&
+        ['strongly-inferred', 'explicit-event-contextual-date'].includes(certainty))) &&
       Array.isArray(evidence) && evidence.length && Array.isArray(afterEvidence) &&
       new Set(afterEvidence).size === afterEvidence.length && afterEvidence.every(unit => unitIds.has(unit)) &&
       evidence.every(unit => afterEvidence.includes(unit)) && (undated || boundedDate),
@@ -303,13 +304,13 @@ function sourceAttestationRepairScope(previous, current, before, after, proposal
   return { subjects, dated, expandedEvidence };
 }
 
-function replayFamilyChronologyCuration(previous, current, before, after, curation) {
+function replayFamilyChronologyCuration(previous, current, before, after, curation,
+  result = replayFocusedChronologyCuration(before, curation)) {
   assert.deepEqual(current.units, previous.units, 'Family-only curation requires exact source units');
   assert.equal(previous.sourceHash, sha256(JSON.stringify(previous.units)), 'Source units differ from their seal');
   assert.equal(current.sourceHash, previous.sourceHash, 'Family-only curation cannot change the source seal');
   assert(curation.claims.length && !curation.removedOccurrences.length && !curation.changedActiveHints.length,
     'Family-only curation requires exact relation changes with the same mentions and hints');
-  const result = replayFocusedChronologyCuration(before, curation);
   assert.deepEqual(after, result.candidate, 'Candidate differs from the exact family curation');
   for (const edit of curation.claims) {
     for (const row of [edit.before, edit.after].filter(Boolean)) {
@@ -338,6 +339,39 @@ function replayFamilyChronologyCuration(previous, current, before, after, curati
   return result;
 }
 
+function replayCombinedSourceChronology(previous, current, before, after, proposal, curation, withdrawal) {
+  const withExtraction = extraction => ({
+    ...previous, ...dateAuditItems(extraction), extractionHash: sha256(JSON.stringify(extraction)),
+  });
+  const dateOnly = applyDateRepairProposal(before, proposal, previous);
+  const datedPacket = withExtraction(dateOnly);
+  const repair = sourceAttestationRepairScope(previous, datedPacket, before, dateOnly, proposal);
+  assert.equal(dateOnly.claims.length, before.claims.length, 'The attestation repair changed claim positions');
+
+  const graph = replayFocusedChronologyCuration(dateOnly, curation);
+  const curatedPacket = withExtraction(graph.candidate);
+  replayFamilyChronologyCuration(datedPacket, curatedPacket, dateOnly, graph.candidate, curation, graph);
+  const removal = replaySourcePersonWithdrawal(curatedPacket, current, graph.candidate, after, withdrawal);
+  assert(!after.claims.some(([, , value]) => value?.intermediaryPersonIds?.includes(withdrawal.personId)),
+    'A surviving family claim still uses the withdrawn person');
+
+  const previousIds = new Map([...removal.previousIds].map(([id, intermediateId]) => {
+    assert(graph.previousIds.has(intermediateId), 'A date item lost its original claim position');
+    return [id, graph.previousIds.get(intermediateId)];
+  }));
+  const currentIds = new Map([...previousIds].map(([id, originalId]) => [originalId, id]));
+  const dateWitnessRequirements = repair.dated.map(({ id: originalId, sourceDate }) => {
+    const id = currentIds.get(originalId);
+    const item = current.items.find(row => row.id === id);
+    assert.equal((item?.value.dateContext ?? item?.value)?.sourceDate?.text, sourceDate,
+      'A source withdrawal retired or rewrote a repaired date');
+    return { id, sourceDate };
+  });
+  return {
+    previousIds, dateWitnessRequirements, subjects: [...repair.subjects, ...graph.subjects, ...removal.subjects],
+  };
+}
+
 export function prepareHeldChronologyReview({
   previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, englishEditorialRepair = false,
 }) {
@@ -350,11 +384,20 @@ export function prepareHeldChronologyReview({
   assert(!sourceCuration || alreadyAudited, 'Source curation requires an approved chronology report');
   assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
     'English-only chronology recovery requires an approved report and isolated English repairs');
-  assert(!sourceWithdrawal || (alreadyAudited && !dateRepairProposal && !sourceCuration && !englishEditorialRepair),
-    'Person withdrawal requires an approved chronology report and an isolated source correction');
+  const combinedSourceRepair = Boolean(dateRepairProposal && sourceCuration && sourceWithdrawal);
+  assert(!sourceWithdrawal || (alreadyAudited && !englishEditorialRepair &&
+    (combinedSourceRepair || (!dateRepairProposal && !sourceCuration))),
+  'Person withdrawal requires an approved chronology report and an exact source correction');
   if (alreadyAudited) {
     validateNewDateAuditReport(historical, previous);
-    if (dateRepairProposal) {
+    if (combinedSourceRepair) {
+      const transition = replayCombinedSourceChronology(previous, current, previousExtraction, currentExtraction,
+        dateRepairProposal, sourceCuration, sourceWithdrawal);
+      previousItemIds = transition.previousIds;
+      repairSubjects = transition.subjects;
+      dateWitnessRequirements = transition.dateWitnessRequirements;
+      reviewMode = 'combined-source-chronology';
+    } else if (dateRepairProposal) {
       if (sourceCuration) {
         const dateOnly = applyDateRepairProposal(previousExtraction, dateRepairProposal, previous);
         const intermediate = { ...current, ...dateAuditItems(dateOnly) };
@@ -454,9 +497,9 @@ export function prepareHeldChronologyReview({
     unitsToReview: current.units.filter(row => changedUnits.has(row.id) || !reviewedUnits.has(row.id)).map(row => row.id),
     items, people,
     ...((sourceCuration || sourceWithdrawal) ? {
-      ...(sourceCuration
-        ? { sourceCurationSha256: sha256(encode(sourceCuration)) }
-        : { sourceWithdrawalSha256: sha256(encode(sourceWithdrawal)) }),
+      ...(sourceCuration ? { sourceCurationSha256: sha256(encode(sourceCuration)) } : {}),
+      ...(sourceWithdrawal ? { sourceWithdrawalSha256: sha256(encode(sourceWithdrawal)) } : {}),
+      ...(combinedSourceRepair ? { dateRepairProposalSha256: sha256(encode(dateRepairProposal)) } : {}),
       reboundItems: items.retained.flatMap(id => {
         const previousId = previousItemIds.get(id);
         return previousId && previousId !== id ? [{ id, previousId }] : [];
