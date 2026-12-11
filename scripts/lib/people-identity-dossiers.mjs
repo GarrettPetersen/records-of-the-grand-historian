@@ -428,6 +428,35 @@ function inferredOrphanFatherWitness(person, sourceId, quote, text, sourceUnits,
       claim.value.unionCategory === 'marriage' && claim.value.relationshipState === 'widowed')).length === 1;
 }
 
+// The child's biography, explicitly orphaned age and a named paternal uncle
+// can support the one inferred father without supplying a name or life year.
+function inferredOrphanWithPaternalUncleWitness(person, sourceId, quote, text, sourceUnits, sourcePeople) {
+  const orphan = /^(?<given>\p{Script=Han}{1,2})年(?<age>[一二三四五六七八九])歲而孤，伯父[\p{Script=Han}]{2,22}(?=[，。；：])/u.exec(text);
+  const unit = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!orphan || !quote.startsWith(orphan[0]) || !unit || !person.localId.startsWith(unit[1]) ||
+      !person.mentionException?.trim() || person.mentions.length || !(sourcePeople instanceof Map)) return false;
+  const previousUnit = offset => `${unit[1]}s${String(Number(unit[2]) - offset).padStart(unit[2].length, '0')}`;
+  if (!sourceUnits.get(previousUnit(1))?.startsWith('祖')) return false;
+  const headingId = previousUnit(2);
+  const heading = /^(?<person>\p{Script=Han}{2,7})，字\p{Script=Han}{1,6}(?=[，。])/u.exec(sourceUnits.get(headingId) ?? '');
+  if (!heading || heading.groups.person === orphan.groups.given || !heading.groups.person.endsWith(orphan.groups.given)) return false;
+  const names = person.claims.filter(c => c.predicate === 'name');
+  if (!names.length || !names.every(c => c.subject === person.localId && c.certainty === 'strongly-inferred' &&
+      c.value.kind === 'descriptive-kinship' && [undefined, '父'].includes(c.value.zh) && c.evidence.includes(sourceId))) return false;
+  const children = person.claims.filter(c => c.subject === person.localId && c.predicate === 'family-relationship' &&
+    c.certainty === 'strongly-inferred' && c.evidence.includes(sourceId) && c.value.relation === 'parent-of' &&
+    c.value.parentage === 'biological' && c.value.kinshipTerm?.zh === '父' && !c.value.negated);
+  const child = children.length === 1 ? sourcePeople.get(children[0].value.personId) : null;
+  if (!child || child.localId === person.localId || !child.localId.startsWith(unit[1])) return false;
+  const exact = (c, predicate, evidence) => c.subject === child.localId && c.predicate === predicate &&
+    c.certainty === 'explicit' && c.evidence.includes(evidence);
+  return child.claims.some(c => exact(c, 'name', headingId) && ['personal', 'personal-name'].includes(c.value.kind) &&
+    normalizeKey('zh:' + c.value.zh) === normalizeKey('zh:' + heading.groups.person)) &&
+    child.claims.some(c => exact(c, 'name', headingId) && ['given', 'given-name'].includes(c.value.kind) && c.value.zh === orphan.groups.given) &&
+    child.claims.some(c => exact(c, 'age', sourceId) && c.value.event === 'orphaned' &&
+      c.value.age === '一二三四五六七八九'.indexOf(orphan.groups.age) + 1);
+}
+
 function primaryWitnessNameEvidence(person,nameKeysForPerson){
         const evidence = new Map(), claims = new Map(person.claims.filter(claim => claim.predicate === 'name').map(claim => [claim.id, claim.evidence]));
         for (const key of nameKeysForPerson(person)) if (key.language === 'zh') for (const claimId of key.sources) {
@@ -484,6 +513,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredElderBrotherFatherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredWidowNephewWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
           inferredOrphanFatherWitness(person,sourceId,quote,text,sourceUnits,sourcePeople,nameKeysForPerson,nameEvidence)||
+          inferredOrphanWithPaternalUncleWitness(person,sourceId,quote,text,sourceUnits,sourcePeople)||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           maternalEdictWitness(person,sourceId,quote,text,sourcePeople)||
