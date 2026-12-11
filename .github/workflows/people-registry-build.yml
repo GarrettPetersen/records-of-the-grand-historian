@@ -1,70 +1,104 @@
-name: Remote people registry
+name: Rebuild exact historical Liang Shu review packets
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
 
 jobs:
-  registry:
+  recover:
+    name: Recover Liang Shu ${{ matrix.chapter }} source packet
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      NODE_OPTIONS: --max-old-space-size=3072
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chapter: '030'
+            revision: 'a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9'
+            packet: '696128eebafbea5db65f4b4923f700773b36a21584a5b61335811f7b2f67ea44'
+            plan: 'sha256:87330e029ddde6820161b439f53e697a748971ca84cabe05e6859fa20a792425'
+            seal: 'sha256:78d0b771e8ce135b3052f3ed4ac56d581a29b6deb8ec84fff3283633617f75a3'
+            bytes: 2494690
+            parts: '["702151f83ee9643e31d809e357c4f1db9c9577edd17a748687663d861f44308b","cfdd71b2fc546944eb1bb7fbd6cc3d1c77cea9e24970d41f841179e680dce56d","7f03d22632ce59a9ecfe296f8a2ec23e77958a24543ea9481a6d764d9a23da87"]'
+          - chapter: '035'
+            revision: 'e61eedae77bea163ec10120e88e806cde91315dd'
+            packet: 'c583c1240f892ace4e279123b4b70dfb9553e831e38138b3569939462580e01c'
+            plan: 'sha256:bc9caf1b6a4553ad1810c69b5f3e5728849ac56eb6beccdc4595926197f149eb'
+            seal: 'sha256:9323dda8f48d7228796ec459cefc7c307fe43231e57240f8570cadd3f781ca4d'
+            bytes: 2671796
+            parts: '["9ff3067933fdf769f0906c15032f8c368570bb0e0eb1a7956a576bd02b526d39","aef2bccb2a02b323b6e2d440aabd68c70217494e5c7e140459a2a364ceb52757","64e978bea454f32244bd1b1c44f00f58ee6ad0a3aeaa21f1939f9217d4c51561","b53e28a985074deb4e474b87565b6fb5bd511d25ea4cfd1a133b3d052214b902"]'
+          - chapter: '037'
+            revision: '110c2f92a0e7994af8d9218f76c80ccd72b98d5c'
+            packet: '639040534c7ab1be7d2389e56720dcef245bdc5d9edc0d11a8ce74df32839636'
+            plan: 'sha256:588ceae76a7ba112c0671d1aa13945fce6cd977333ea44227d531c07cfb0a648'
+            seal: 'sha256:bf6dcaddf6c4bc9adb772d52f2566e39d7e78150563aca7e5141662578030215'
+            bytes: 1668333
+            parts: '["dc537af343fe014155d058eda820d9573507be440ea7b68b238577e4e9b7e874","5d7a9ab0346c88d9f91c0a1c2b5503ae1b2a565bdf151f57539c571c2b7122e9"]'
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          cache: npm
+      - run: npm ci
+      - name: Build original registry and verify the exact packet and part seals
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+          HISTORICAL_REVISION: ${{ matrix.revision }}
+          EXPECTED_PACKET: ${{ matrix.packet }}
+          EXPECTED_PLAN: ${{ matrix.plan }}
+          EXPECTED_SEAL: ${{ matrix.seal }}
+          EXPECTED_BYTES: ${{ matrix.bytes }}
+          EXPECTED_PARTS: ${{ matrix.parts }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export LIANG_RECOVERY_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$HISTORICAL_REVISION"
+          export LIANG_RECOVERY_OUT="$RUNNER_TEMP/liangshu-source-packet-$CHAPTER"
           node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+            --out "$LIANG_RECOVERY_REGISTRY" --revision "$HISTORICAL_REVISION" > "$RUNNER_TEMP/registry-build.json"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import {
+            buildChapterIdentityReviewPacket,
+            validatePreparedIdentityReviewArtifacts,
+          } from './scripts/prepare-people-chapter-identity.mjs';
+
+          const env = process.env;
+          const prepared = await buildChapterIdentityReviewPacket({
+            book: 'liangshu',
+            chapter: env.CHAPTER,
+            registry: env.LIANG_RECOVERY_REGISTRY,
+            sourceRevision: env.HISTORICAL_REVISION,
+            transportMaxBytes: 393216,
+          });
+          const { sourceBytes } = validatePreparedIdentityReviewArtifacts(prepared);
+          const packetHash = createHash('sha256').update(sourceBytes).digest('hex');
+          assert.equal(packetHash, env.EXPECTED_PACKET, 'Original source packet hash changed');
+          assert.equal(sourceBytes.length, Number(env.EXPECTED_BYTES), 'Original source byte count changed');
+          assert.equal(prepared.plan.fingerprint, env.EXPECTED_PLAN, 'Original plan changed');
+          assert.equal(prepared.packet.registryProvenance.identityInputs, env.EXPECTED_SEAL, 'Original registry input seal changed');
+          assert.deepEqual(prepared.receipt.reviewParts.map(part => part.sha256), JSON.parse(env.EXPECTED_PARTS),
+            'Original transport partition changed');
+          mkdirSync(env.LIANG_RECOVERY_OUT);
+          writeFileSync(join(env.LIANG_RECOVERY_OUT, 'source-review-packet.json'), sourceBytes, { flag: 'wx' });
+          writeFileSync(join(env.LIANG_RECOVERY_OUT, 'preparation-receipt.json'),
+            JSON.stringify(prepared.receipt, null, 2) + '\n', { flag: 'wx' });
+          console.log(`Recovered exact original Liang Shu ${env.CHAPTER} source packet ${packetHash}`);
+          NODE
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: historical-liangshu-${{ matrix.chapter }}-source-packet
+          path: ${{ runner.temp }}/liangshu-source-packet-${{ matrix.chapter }}/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
