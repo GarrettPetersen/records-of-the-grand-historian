@@ -3,15 +3,16 @@
   "auditVersion": 1,
   "book": "beiqishu",
   "chapter": "034",
-  "sourceHash": "sha256:ed17cc2ff1558a8245bbb23a0b5fa6b59f6b6c809e80fe396d63206d49aec5f1",
-  "extractionHash": "sha256:d6e6bc800e46a18cd8095e064aabe608a387c7a30bcdaae56372ac65d36d3b91",
+  "sourceHash": "sha256:67678db0e3929b4489f07fe4fc360551c969ff531dc0875b8994b8044b1d6af1",
+  "extractionHash": "sha256:e0ac216e8b468fe148882b1b6a30bb88c1b8c14ada2ab0ceeddf98be24e2add1",
   "status": "audited",
   "reviewer": {
-    "name": "Codex independent Beiqishu 034 chronology auditor",
+    "name": "Independent Bei Qi Shu 034 chronology reviewer",
+    "agentId": "bc-04b93458-4e8b-49d5-9b7b-4e664fc74d63",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T02:45:54.711Z",
-  "summary": "Complete independent audit of all 222 Chinese units, 164 temporal or active-hint items, and 66 people. Current chronology, ownership, conversions, and receptions are source-supported; no findings remain.",
+  "reviewedAt": "2026-12-11T11:18:07.687Z",
+  "summary": "The pinned Chinese witnesses match the current units. In s0002 and s0014, Zunyan corrects the spelling of 遵彥 without changing the referent or adding a dated event; 秦王 remains a childhood name. In s0023, 男 means baron, and 不拜 still records nonacceptance without supplying a date. None of the edited units is cited in the reviewed chronology. The dated witnesses still support the prior office, age, title, attestation, execution, and posthumous-grant checks. For claim-307, s0086 supplies the date and names the authority; s0166 supplies neither on its own. The active hints and person-level chronology check carry unchanged. This approval does not certify canonical identity.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -1285,7 +1286,7 @@
       "id": "claim-263",
       "verdict": "supported",
       "event": "Chronology and ownership for p066's attestation record.",
-      "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "reason": "s0193 identifies 宋欽道 as 魏吏部尚書弁孫, which licenses an unnamed intervening parent as a local genealogical inference and does not date that parent. 魏吏部尚書 is 弁's Wei office, not a life event of p066. The unit has no year, reign, age, office, death, or 魏-齊間 for the father. The before-record's AD 500–550 explicit-event-contextual-date is a reception overlay, not wording in this sentence. The after-record (undatedSourceAttestation; strongly-inferred grandson implication; no western interval) matches the local Chinese.",
       "evidence": [
         {
           "unit": "s0193",
@@ -2197,11 +2198,11 @@
       "id": "hints-p066",
       "verdict": "supported",
       "event": "Chronology and ownership for p066's active-date-hints record.",
-      "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "reason": "The local chapter never assigns years to the unnamed father. s0193's 弁孫 clause is kinship only. Qindao's own Qi offices and death with 楊愔 later in the same chapter are not p066 events. The prior s0001 heading 楊愔 燕子獻 宋欽道 鄭頤 names 欽道, not the father, and is not a date. Cross-chapter 肅宗末/明帝末 and 武定末 belong to 紀 and 欽道 in Wei Shu/Bei Shi and cannot be imported as Bei Qi Shu 034 hints. Empty value [] is required.",
       "evidence": [
         {
-          "unit": "s0001",
-          "quote": "楊愔 燕子獻 宋欽道 鄭頤"
+          "unit": "s0193",
+          "quote": "宋欽道，廣平人，魏吏部尚書弁孫也。"
         }
       ]
     }
@@ -2925,15 +2926,97 @@
     {
       "id": "p066",
       "verdict": "supported",
-      "reason": "All source units were checked for omitted life chronology, age, ownership, and later reception; no person-level defect was found.",
+      "reason": "Local wording supports a historical family-member person as the unnamed father of 宋欽道 (宋欽道父) without a given name, age, office, or death in this chapter. No omitted local life chronology was found. Do not add 紀 or 宋紀 as a local Chinese name, and do not treat Wei Shu/Bei Shi 紀's career as this person's Bei Qi Shu 034 record. Clearing hints while keeping historicity and the existing English/Chinese descriptors is correct.",
       "evidence": [
         {
-          "unit": "s0001",
-          "quote": "楊愔 燕子獻 宋欽道 鄭頤"
+          "unit": "s0193",
+          "quote": "宋欽道，廣平人，魏吏部尚書弁孫也。"
         }
       ]
     }
   ],
   "findings": [],
-  "references": []
+  "references": [
+    {
+      "kind": "chapter",
+      "book": "weishu",
+      "chapter": "068",
+      "unit": "s0221",
+      "quote": "長子維，字伯緒。",
+      "sourceHash": "sha256:dd1286278dd81692c773c65df09f0477d0243629e083be924953b310f4f7833e",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "weishu",
+      "chapter": "068",
+      "unit": "s0222",
+      "quote": "維弟紀，字仲烈。",
+      "sourceHash": "sha256:9ef019eb470cbe8e270a5f78004454fb7bb11d01ce2e7e2cebe4343f09c11434",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "beishi",
+      "chapter": "026",
+      "unit": "s0092",
+      "quote": "長子維，字伯緒，襲父爵。",
+      "sourceHash": "sha256:1d3f14ebccb310cad53214979b27e6de62f52d8189aa50222dc23645be8b3f01",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "beishi",
+      "chapter": "026",
+      "unit": "s0095",
+      "quote": "太尉、清河王懌輔政，以維名臣子，薦為通直郎，辟其弟紀行參軍。",
+      "sourceHash": "sha256:99da6979f71d2156c00dc180f3b633c273accffa7c9704dd760006548d10cee7",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "weishu",
+      "chapter": "068",
+      "unit": "s0250",
+      "quote": "紀，肅宗末，為北道行臺。",
+      "sourceHash": "sha256:6c328fb6be252e84867fec4c23a4df8677526d8525f76ac4a43239e4d0011b7e",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "weishu",
+      "chapter": "068",
+      "unit": "s0251",
+      "quote": "卒於晉陽。",
+      "sourceHash": "sha256:7440fe6ec50845e6c697d99ce90956bf2f9ec312cd6229d9528605adbe59728f",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "weishu",
+      "chapter": "068",
+      "unit": "s0252",
+      "quote": "子欽道，武定末，冀州別駕。",
+      "sourceHash": "sha256:1d59169c72d9938b49df6756f6fc16fb3fc8452c0bf9437fc29e579b15610e04",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "beishi",
+      "chapter": "026",
+      "unit": "s0123",
+      "quote": "紀，明帝末為北道行台，卒晉陽。",
+      "sourceHash": "sha256:adc86085fbc425b48fe7738c51a36c543f54db9fa75c08aafeaaf72d4f17bddb",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    },
+    {
+      "kind": "chapter",
+      "book": "beishi",
+      "chapter": "026",
+      "unit": "s0124",
+      "quote": "子欽道。",
+      "sourceHash": "sha256:78f1c260d85752d52b55e0e257a05dd9bb08b2ad560297f623696507ce6d5dff",
+      "reason": "Independently reviewed genealogy identifies the unnamed intermediary without transferring external life dates into the local chapter."
+    }
+  ]
 }
