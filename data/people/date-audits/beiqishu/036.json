@@ -4,13 +4,15 @@
   "book": "beiqishu",
   "chapter": "036",
   "sourceHash": "sha256:f0e2e59f7c289fc394d08eae644d2fffa08dd8df8ebf1f558d27c222349f66a4",
-  "extractionHash": "sha256:ff7d23d4356be04d5a7ce288ee654585be8b6c7a5584e894cecb7939753c9daf",
+  "extractionHash": "sha256:3bee65c06a2deed704953b2f7eed1f952cb294da8b1dfd79273e33379bba2995",
   "status": "audited",
   "reviewer": {
-    "name": "Codex independent Beiqishu 036 chronology auditor",
+    "name": "Retained independent Bei Qi Shu 036 reviewer",
+    "agentId": "bc-51910f3f-5567-482c-9728-e83a4685efd6",
+    "runId": "run-9d5376c2-9c3c-4976-a024-ee688cb35d55",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T02:46:58.395Z",
+  "reviewedAt": "2026-12-10T19:35:51.441Z",
   "summary": "Complete independent audit of all 111 Chinese units, 124 temporal or active-hint items, and 46 people. Current chronology, ownership, conversions, and receptions are source-supported; no findings remain.",
   "reviewedUnits": [
     "s0001",
@@ -885,12 +887,16 @@
     {
       "id": "claim-206",
       "verdict": "supported",
-      "event": "Chronology and ownership for p032's attestation record.",
-      "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "event": "Undated attestation: deceased elder brother implied by s0101 kinship frame",
+      "reason": "Current claim-206 correctly records undatedSourceAttestation with evidence limited to s0101, separates Xing Shao’s narrated care from unstated years of the inferred brother, and does not reuse s0078 funeral-consultation context to date p032. Aligns with prior independent chronology support after recovery.",
       "evidence": [
         {
           "unit": "s0101",
           "quote": "事寡嫂甚謹，養孤子恕，慈受特深。"
+        },
+        {
+          "unit": "s0078",
+          "quote": "及文宣皇帝崩，凶禮多見訊訪，勑撰哀策。"
         }
       ]
     },
@@ -1437,12 +1443,12 @@
     {
       "id": "hints-p032",
       "verdict": "supported",
-      "event": "Chronology and ownership for p032's active-date-hints record.",
-      "reason": "Independent Chinese-source review confirms event ownership, source wording, date precision, and active-hint treatment; no unsupported endpoint or reception error was found.",
+      "event": "Withdraw active-date-hints for p032",
+      "reason": "Empty hints are correct: no supplied unit assigns calendar years to the inferred deceased elder brother; prior AD 550–559 reception on p032 is rejected.",
       "evidence": [
         {
-          "unit": "s0001",
-          "quote": "邢卲，字子才，河間鄚人，魏太常貞之後。"
+          "unit": "s0101",
+          "quote": "事寡嫂甚謹，養孤子恕，慈受特深。"
         }
       ]
     },
@@ -1960,11 +1966,19 @@
     {
       "id": "p032",
       "verdict": "supported",
-      "reason": "All source units were checked for omitted life chronology, age, ownership, and later reception; no person-level defect was found.",
+      "reason": "Changed person row uses a single English descriptive-kinship label with null Chinese personal name, historicity historical, empty hints, and no fabricated 邢卲兄 or 兄 name surface. Correctly represents inference-only individuation compatible with W1 and graph edges; lexical uncertainty for the man’s name remains explicit.",
       "evidence": [
         {
           "unit": "s0001",
           "quote": "邢卲，字子才，河間鄚人，魏太常貞之後。"
+        },
+        {
+          "unit": "s0101",
+          "quote": "寡嫂"
+        },
+        {
+          "unit": "s0101",
+          "quote": "孤子恕"
         }
       ]
     },
