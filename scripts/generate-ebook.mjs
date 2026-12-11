@@ -1843,7 +1843,7 @@ function renderFrontMatter(product, bookInfo) {
   <section epub:type="frontmatter">
     <h1>${escapeXml(product.title)}</h1>
     ${product.subtitle ? `<h2>${escapeXml(product.subtitle)}</h2>` : ''}
-    <p>Original work: ${escapeXml(bookInfo.chinese || '')} (${escapeXml(bookInfo.pinyin || '')}), by ${escapeXml(product.author)}.</p>
+    <p>Original work: ${escapeXml(bookInfo.chinese || '')} (${escapeXml(bookInfo.pinyin || '')}), by ${escapeXml(product.author)}${/[.!?]$/u.test(product.author) ? '' : '.'}</p>
     <p>English translation: ${escapeXml(product.translator)}.</p>
     ${product.publisher ? `<p>Published by ${escapeXml(product.publisher)}.</p>` : ''}
     <p>${escapeXml(product.rights || '')}</p>
