@@ -1,11 +1,12 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
+// intermediary of an explicit kinship edge (X孫, X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
 
 // Descent terms: ancestor → intermediaries (in listed order) → descendant.
 const DESCENT = new Map([
+  ['孫', { generation: 2, line: 'paternal', requireNamedGrandson: true }],
   ['曾孫', { generation: 3, line: 'paternal' }],
   ['外孫', { generation: 2, line: 'maternal' }],
 ]);
@@ -86,7 +87,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
       ...edges(a).filter(c => c.value.relation === 'sibling-of' && c.value.personId === b.localId).map(c => [c, a, b]),
       ...edges(b).filter(c => c.value.relation === 'sibling-of' && c.value.personId === a.localId).map(c => [c, b, a])];
     for (const [c, s, o] of found) {
-      if ((c.value.line ?? 'maternal') !== 'maternal' ||
+      if (c.value.negated === true || (c.value.line ?? 'maternal') !== 'maternal' ||
           [c.value.subjectRole, c.value.objectRole].some(r => r !== undefined && !/brother|sister|sibling/.test(r))) return false;
       sex.add(s, roleSex(c.value.subjectRole)); sex.add(o, roleSex(c.value.objectRole));
     }
@@ -117,10 +118,22 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     const middle = path.slice(1, -1);
     if (path.some(p => sex.of(p) === 'conflict') || !linesAgree(links, sex) ||
         (contract.line === 'paternal' ? middle.some(p => sex.of(p) === 'female') : !middle.every(p => sex.of(p) === 'female'))) return false;
+    if (contract.requireNamedGrandson) {
+      // A bare 孫 needs a named biographical subject and a named grandfather
+      // within the same quoted sentence, rather than an elided subject.
+      const sentence = /^([^。！？；]+)。?$/u.exec(quote)?.[1];
+      if (!sentence || v.negated === true || links.some(([, found]) => found.some(c => c.value.negated === true)) ||
+          ancRole !== 'grandfather' || descRole !== 'grandson') return false;
+      const clauses = sentence.split(/[，、]/u);
+      const opening = normalize(clauses[0]), lineage = normalize(clauses.at(-1));
+      return named(desc).some(n => opening === n) &&
+        named(anc).some(n => [n + term, n + normalize('之') + term].some(ending =>
+          lineage.endsWith(ending) || lineage.endsWith(ending + normalize('也'))));
+    }
     return named(anc).some(n => nq.includes(n + term) || nq.includes(n + normalize('之') + term)) && bound(desc, subject);
   };
 
-  const maternalUncle = (subject, e, term) => {
+  const maternalUncle = (subject, e, term, reverseNephew) => {
     const v = e.value, other = get(v.personId);
     if (v.relation !== 'kin-of' || v.line !== 'maternal' || v.intermediaryPersonIds.length !== 1 || !other) return false;
     for (const [nephew, uncle, nephewRole, uncleRole] of [[subject, other, v.subjectRole, v.objectRole], [other, subject, v.objectRole, v.subjectRole]]) {
@@ -133,6 +146,15 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
       [nephew, uncle, person].forEach(sex.claims);
       if ([nephew, uncle, person].some(p => sex.of(p) === 'conflict') || sex.of(person) !== 'female' ||
           sex.of(uncle) !== 'male' || !linesAgree([[person, link]], sex)) continue;
+      if (reverseNephew) {
+        // The full sentence must bind both named endpoints. 其甥 in the
+        // meeting clause describes the named uncle's nephew.
+        if (subject.localId === uncle.localId && uncleRole === 'maternal-uncle' &&
+            nephewRole === 'nephew' && v.negated !== true && link.every(c => c.value.negated !== true) &&
+            named(uncle).includes(normalize(reverseNephew[1])) &&
+            named(nephew).includes(normalize(reverseNephew[2]))) return true;
+        continue;
+      }
       // The named uncle must follow 舅 in the quote (or his evidenced name is 舅…).
       if (named(uncle).some(n => nq.includes(term + n) || (n.length > term.length && n.startsWith(term) && nq.includes(n))) &&
           bound(nephew, subject)) return true;
@@ -166,10 +188,14 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
   const people = new Map([[person.localId, person]]);
   for (const p of sourcePeople.values()) if (p?.localId !== person.localId && get(p?.localId) === p) people.set(p.localId, p);
   const clauses = text.startsWith(quote) ? /^其女婿([^，。；]+)，([^，。；]+)。?$/u.exec(quote) : null;
+  const reverseNephew = quote === text
+    ? /^([^，。！？；：「」]+?)(?:遽)?出避之，(?:道|路)?(?:逢|遇|見)其甥([^，。！？；：「」]+)。?$/u.exec(quote)
+    : null;
   const pronounPaths = new Set();
   for (const subject of people.values()) for (const e of edges(subject)) {
     const v = e.value, zh = v.kinshipTerm?.zh;
-    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' || !quote.includes(zh)) continue;
+    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' ||
+        (!quote.includes(zh) && !(zh === UNCLE && reverseNephew))) continue;
     if (clauses && zh === '女婿' && (v.intermediaryPersonIds === undefined ||
         (Array.isArray(v.intermediaryPersonIds) && v.intermediaryPersonIds.length === 1 && v.intermediaryPersonIds[0] === person.localId))) {
       const subjectClause = normalize(clauses[1]);
@@ -182,7 +208,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     if (!Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
-    if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
+    if (zh === UNCLE && maternalUncle(subject, e, normalize(zh), quote.includes(UNCLE) ? null : reverseNephew)) return true;
     if (['婿', '壻'].includes(zh) && v.intermediaryPersonIds.length === 1 && sonInLaw(subject, e, (husband, father) =>
       named(husband).some(n => nq.includes(n)) && named(father).some(n => nq.includes(n + normalize('之' + zh))))) return true;
   }
