@@ -333,3 +333,48 @@ test('ritual self-address does not prove unnamed biological intermediaries', () 
     assert.equal(check(relative, address.replace('于', '於')), false);
   }
 });
+
+test('a named uncle meeting his named nephew binds their unnamed maternal intermediary', () => {
+  const source = 'beiqishu:033:s0161';
+  const passage = '諧遽出避之，道逢其甥高德正。';
+  const evaluate = (quote, amend = () => {}) => {
+    const [uncle, nephew, mother] = ['p065', 'p068', 'p067'].map(id => ({
+      localId: 'beiqishu:033:' + id, claims: [], mentions: [],
+    }));
+    const family = (person, value, certainty = 'strongly-inferred') => ({
+      subject: person.localId, predicate: 'family-relationship', value, certainty, evidence: [source],
+    });
+    const kin = family(uncle, {
+      relation: 'kin-of', personId: nephew.localId, line: 'maternal',
+      subjectRole: 'maternal-uncle', objectRole: 'nephew', kinshipTerm: { zh: '舅' },
+      intermediaryPersonIds: [mother.localId],
+    }, 'explicit');
+    const parent = family(mother, {
+      relation: 'parent-of', personId: nephew.localId, parentage: 'biological',
+      subjectRole: 'mother', objectRole: 'son',
+    });
+    const sibling = family(mother, {
+      relation: 'sibling-of', personId: uncle.localId, subjectRole: 'sister', objectRole: 'brother',
+    });
+    uncle.claims.push(kin);
+    mother.mentionException = 'Unnamed maternal intermediary.';
+    mother.claims.push(parent, sibling, {
+      predicate: 'name', value: { kind: 'descriptive-kinship', zh: '高德正母' },
+      certainty: 'strongly-inferred', evidence: [source],
+    });
+    const people = new Map([uncle, nephew, mother].map(person => [person.localId, person]));
+    const names = new Map([[uncle, ['諧']], [nephew, ['高德正']]]);
+    amend({ kin, parent, sibling, names, uncle, nephew });
+    return inferredIntermediaryWitness(mother, source, quote, passage, people, person => names.get(person), normalize);
+  };
+  assert.equal(evaluate(passage), true);
+  assert.equal(evaluate('道逢其甥高德正。'), false);
+  assert.equal(evaluate(passage, ({ names, uncle }) => names.delete(uncle)), false);
+  assert.equal(evaluate(passage, ({ names, nephew }) => names.delete(nephew)), false);
+  assert.equal(evaluate(passage, ({ kin }) => { kin.certainty = 'strongly-inferred'; }), false);
+  assert.equal(evaluate(passage, ({ kin }) => { kin.value.negated = true; }), false);
+  assert.equal(evaluate(passage, ({ parent }) => { parent.value.parentage = 'adoptive'; }), false);
+  assert.equal(evaluate(passage, ({ parent }) => { parent.value.negated = true; }), false);
+  assert.equal(evaluate(passage, ({ sibling }) => { sibling.evidence = ['beiqishu:033:s0162']; }), false);
+  assert.equal(evaluate(passage, ({ sibling }) => { sibling.value.negated = true; }), false);
+});
