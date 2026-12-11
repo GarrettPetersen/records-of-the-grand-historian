@@ -1,11 +1,12 @@
 // Binds a native Chinese witness to an unnamed person recorded as the
-// intermediary of an explicit kinship edge (X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
+// intermediary of an explicit kinship edge (X孫, X之曾孫, X外孫, 舅Y, X之婿/壻, 其女婿). The person is
 // individuated only by a verified graph path between source-bound endpoints.
 // This is witness binding: it supplies no literal name or mention and does
 // not review any asserted identity, name, date or content.
 
 // Descent terms: ancestor → intermediaries (in listed order) → descendant.
 const DESCENT = new Map([
+  ['孫', { generation: 2, line: 'paternal', requireNamedGrandson: true }],
   ['曾孫', { generation: 3, line: 'paternal' }],
   ['外孫', { generation: 2, line: 'maternal' }],
 ]);
@@ -117,6 +118,18 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     const middle = path.slice(1, -1);
     if (path.some(p => sex.of(p) === 'conflict') || !linesAgree(links, sex) ||
         (contract.line === 'paternal' ? middle.some(p => sex.of(p) === 'female') : !middle.every(p => sex.of(p) === 'female'))) return false;
+    if (contract.requireNamedGrandson) {
+      // A bare 孫 needs a named biographical subject and a named grandfather
+      // within the same quoted sentence, rather than an elided subject.
+      const sentence = /^([^。！？；]+)。?$/u.exec(quote)?.[1];
+      if (!sentence || v.negated === true || links.some(([, found]) => found.some(c => c.value.negated === true)) ||
+          ancRole !== 'grandfather' || descRole !== 'grandson') return false;
+      const clauses = sentence.split(/[，、]/u);
+      const opening = normalize(clauses[0]), lineage = normalize(clauses.at(-1));
+      return named(desc).some(n => opening === n) &&
+        named(anc).some(n => [n + term, n + normalize('之') + term].some(ending =>
+          lineage.endsWith(ending) || lineage.endsWith(ending + normalize('也'))));
+    }
     return named(anc).some(n => nq.includes(n + term) || nq.includes(n + normalize('之') + term)) && bound(desc, subject);
   };
 
