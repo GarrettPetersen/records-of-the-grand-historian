@@ -37,6 +37,13 @@ source and extraction bytes. The reported groups are leads: a title or shared
 name may correctly map to multiple people. Use the source to distinguish those
 cases and keep the native approvals and redirect checks.
 
+The shortlist also lists people supported solely by claims under
+`claimOnlyPeople`, with exact source units, incoming kinship relationships and
+date hints. Review these in the owner pass, including before an identity
+plan exists. Confirm that the evidence supports the specific person and
+the direction of the kinship. Check dates separately, since a date in the
+surrounding narrative may refer to another person or event.
+
 Assign one capable reasoning model in a persistent Cursor cloud conversation to
 own the draft through source review, extraction, chronology, identity proposals,
 validation and corrections. Select an actually available model explicitly; do not

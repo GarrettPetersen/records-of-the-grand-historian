@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { contentUnits, REPO_ROOT, sha256 } from './lib/people-content.mjs';
+import { hasDateBearingChronology } from './lib/people-date-values.mjs';
 import { identityArtifactHash } from './lib/people-identity-artifacts.mjs';
 import { peopleDigest } from './lib/people-identity-seal.mjs';
 
@@ -28,8 +29,12 @@ const byId=new Map(units.map((unit,index)=>[unit.id,{unit,index}]));
 if (byId.size!==units.length) throw new Error('Duplicate source unit IDs');
 const compact=extraction.schemaVersion===2;
 const local=id=>id.split(':').at(-1);
-const people=compact ? extraction.people.map(row=>({id:row[0],zh:row[1][1],en:row[1][0]})) :
-  extraction.people.map(row=>({id:local(row.localId),zh:row.preferredNameSuggestion?.zh,en:row.preferredNameSuggestion?.en}));
+const people=compact ? extraction.people.map(row=>({
+  id:row[0],zh:row[1][1],en:row[1][0],dateHints:row[4]?.a??[],
+})) : extraction.people.map(row=>({
+  id:local(row.localId),zh:row.preferredNameSuggestion?.zh,en:row.preferredNameSuggestion?.en,
+  dateHints:row.identityHints?.activeDateHints??[],
+}));
 const canonicalByLocal = new Map();
 let identityPlanFingerprint;
 if (identityPlanFile !== undefined) {
@@ -65,9 +70,37 @@ const chunks=extraction.run?.chunks??[];
 const names=Map.groupBy(people.filter(person=>person.zh?.trim()),person=>person.zh.trim().normalize('NFC'));
 const evidenceUnits=new Set();
 const groups=[];
+const claimOnlyPeople = new Map(people.filter(person => !byPerson.has(person.id)).map(person =>
+  [person.id, {id:person.id, en:person.en, zh:person.zh, dateHints:person.dateHints, claims:[]}]));
+if (claimOnlyPeople.size) {
+  for (const [index, row] of extraction.claims.entries()) {
+    const claim = compact
+      ? {id:`claim-${index+1}`,subject:row[0],predicate:row[1],value:row[2],evidence:row[4]}
+      : row;
+    const subject = local(claim.subject);
+    const relative = claim.predicate === 'family-relationship' && claim.value?.personId
+      ? claim.value.personId.replace(`${book}:${chapter}:`,'')
+      : null;
+    const owners = [...new Set([subject, relative])].filter(id => claimOnlyPeople.has(id));
+    if (!owners.length) continue;
+    const witnesses = claim.evidence.map(id => {
+      const unitId = local(id);
+      if (!byId.has(unitId) || (id.includes(':') && id !== `${book}:${chapter}:${unitId}`)) {
+        throw new Error(`Nonlocal or unknown source unit ${id} for claim-only person`);
+      }
+      evidenceUnits.add(unitId);
+      return unitId;
+    });
+    const entry = {id:claim.id, subject, predicate:claim.predicate, unitIds:witnesses,
+      ...(relative ? {relatedPerson:relative, relation:claim.value.relation} : {}),
+      ...(hasDateBearingChronology(claim.value) ? {dateBearing:true} : {})};
+    for (const id of owners) claimOnlyPeople.get(id).claims.push(entry);
+  }
+}
 for (const [name,records] of names) {
   if (records.length<2) continue;
-  const members=records.map(person=>{
+  const members=records.map(({id,zh,en})=>{
+    const person={id,zh,en};
     const mentionIds=[...new Set((byPerson.get(person.id)??[]).map(row=>row[1]))];
     for (const id of mentionIds) if (!byId.has(id)) throw new Error('Unknown source unit '+id);
     mentionIds.sort((a,b)=>byId.get(a).index-byId.get(b).index);
@@ -96,6 +129,10 @@ console.log(JSON.stringify({
   ...(identityPlanFingerprint ? {
     identityPlanFingerprint,
     groupsWithSeparateCanonicals:groups.filter(group => group.needsMembershipReview).length,
+  } : {}),
+  ...(claimOnlyPeople.size ? {
+    claimOnlyPeople:[...claimOnlyPeople.values()],
+    claimOnlyInstruction:'Check whether each cited unit supports this specific person, kinship direction and any date. A generation gap or a nearby date does not establish an identified relative or their activity.',
   } : {}),
   groups,sources:units.filter(unit=>evidenceUnits.has(unit.id)).map(({id,zh,literal,en})=>({
     id,zh,literal,idiomatic:en,sourceHash:sha256(zh),
