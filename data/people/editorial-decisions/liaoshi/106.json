@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 3,
+  "book": "liaoshi",
+  "chapter": "106",
+  "input": {
+    "chapterFingerprint": "sha256:c8eaccac6d779437bfa53a1ede8ff5a2c606a5450c514e342ac3e5b56f99cd44",
+    "proposalsFingerprint": "sha256:fc65d5fb6cee80421e147449dfc74b8baabe1b348d8924d3eeac527b0a826617"
+  },
+  "reviewer": {
+    "kind": "cursor-agent",
+    "name": "Independent Liao Shi 106 reviewer",
+    "model": "gpt-6.2-sol",
+    "agentId": "bc-30cea7e4-1f68-4602-ae6d-0ad5b97f35f9",
+    "runId": "run-e3502a58-3fee-4e19-b32e-834d3810b98d",
+    "completedAt": "2026-12-11T06:53:50.831Z"
+  },
+  "proposals": [
+    {
+      "id": "liaoshi:106:r0001",
+      "unit": {
+        "id": "s0035",
+        "kind": "paragraph-sentence",
+        "blockIndex": 4,
+        "collection": "sentences",
+        "itemIndex": 3
+      },
+      "field": "literal",
+      "before": "At age thirteen Wuguni died; he himself had early lost his parents and again met his grandfather's bereavement; his grief exceeded the rites, and the clan praised and sighed at it.",
+      "after": "When Pulibu was thirteen, Wuguni died. Having lost his parents early, he now also lost his grandfather. He grieved beyond what the rites prescribed, and his clan praised and marveled at him.",
+      "reason": "年十三 qualifies the biography subject (蕭蒲離不, established s0033–s0036), not 兀古匿; 卒 is Wuguni’s death. 自以…復遭祖喪 is Pulibu’s mourning; 族裏嘉嘆 praises him.",
+      "confidence": "high"
+    },
+    {
+      "id": "liaoshi:106:r0002",
+      "unit": {
+        "id": "s0035",
+        "kind": "paragraph-sentence",
+        "blockIndex": 4,
+        "collection": "sentences",
+        "itemIndex": 3
+      },
+      "field": "idiomatic",
+      "before": "At thirteen, when Wuguni died, he felt that he had already lost his parents early and now faced his grandfather's death as well; his mourning exceeded the prescribed rites, and his kinsmen praised and marveled at it.",
+      "after": "When he was thirteen, Wuguni died. He felt that he had already lost his parents early and now faced his grandfather's death as well; his mourning exceeded the prescribed rites, and his kinsmen praised and marveled at it.",
+      "reason": "Same grammatical repair as literal: age attaches to Pulibu (he), not Wuguni. Idiomatic may use he where literal names Pulibu once for flow in continuous biography.",
+      "confidence": "high"
+    }
+  ],
+  "decisions": [
+    {
+      "repairId": "liaoshi:106:r0001",
+      "decision": "accept",
+      "after": null,
+      "reason": "In s0033, Wuguni is the grandfather who raised Pulibu after his parents died. In s0035, 年十三 gives Pulibu's age, while 兀古匿卒 names Wuguni as the person who died. 復遭祖喪 and 哀毀逾禮 describe Pulibu's loss and mourning, which his clan commends in 族裏嘉嘆. Naming Pulibu explicitly fixes the age attachment.",
+      "sourceWitness": {
+        "source": "chapter-text",
+        "citation": "s0035",
+        "excerpt": "年十三，兀古匿卒，自以早失怙恃，復遭祖喪，哀毀逾禮，族裏嘉嘆。"
+      }
+    },
+    {
+      "repairId": "liaoshi:106:r0002",
+      "decision": "accept",
+      "after": null,
+      "reason": "The continuous biography makes Pulibu the antecedent of “he”: s0033–s0034 describe his upbringing and character, and s0036 continues with his own speech about losing his parents and having no one left to guide him. The new opening assigns 年十三 to Pulibu and 卒 to Wuguni, while the rest preserves Pulibu's response in 自以…復遭祖喪 and the clan's reaction.",
+      "sourceWitness": {
+        "source": "chapter-text",
+        "citation": "s0035",
+        "excerpt": "年十三，兀古匿卒，自以早失怙恃，復遭祖喪，哀毀逾禮，族裏嘉嘆。"
+      }
+    }
+  ],
+  "claimRetractions": [],
+  "claimRevisions": [],
+  "claimAdditions": []
+}
