@@ -57,14 +57,21 @@ const cloud = {...existingCloudOptions, ...peopleLookupCloudOptions(), repos: []
 // For a retained cloud agent: agent.send(prompt, {cloud: peopleLookupCloudOptions()});
 ```
 
-Only inject these two lookup variables, never the host environment or the Cloudflare
-API token. If shipping the CLI, include `scripts/people-lookup.mjs`, its client module
-and `scripts/load-dotenv.mjs`, not a cloned corpus. Its terminal tool can call:
+Inject only the lookup URL and lookup token. From the host checkout, use the
+tracked client to verify the lookup generation and make bounded requests.
+Set `PEOPLE_LOOKUP_URL` to the verified deployment origin before running this:
 
 ```sh
-node scripts/people-lookup.mjs --manifest
-node scripts/people-lookup.mjs --name 'Cao Cao'
-node scripts/people-lookup.mjs --person per_ID --member jinshu:053:p001
+node --input-type=module - <<'JS'
+import { peopleLookup } from './scripts/lib/people-lookup-client.mjs';
+
+const registry = await peopleLookup('/v1/manifest');
+const search = await peopleLookup('/v1/search?' + new URLSearchParams({
+  q: '桓彝',
+  limit: '8',
+}));
+console.log({ generation: registry.generation, total: search.total, truncated: search.truncated });
+JS
 ```
 
 A packet-only cloud agent can also use its existing terminal tool directly, without
@@ -86,14 +93,17 @@ available for launchers; existing cloud jobs are not retroactively reconfigured.
 
 ## Storage, deployment and recovery
 
-Implementation: `services/people-lookup/`, with a private R2 bucket and Worker. Data
+The Worker and its operator commands are maintained on the
+`codex/people-chapter-owner-lookup` service branch under `services/people-lookup/`.
+The service uses a private R2 bucket. Data
 uses immutable native dossier byte ranges, checksums and 4,096 bounded hash-index
 shards. SQLite Durable Object serializes a global budget; no corpus SQL import or
 application database server is required. Local preparation streams the native files
 and creates about 107 MiB of lookup indexes, not another 5 GiB checkout. Uploads
 stream 32 MiB source chunks from the existing native store.
 
-From the host checkout, after checking resource ownership:
+Run the deployment commands from an approved operator runtime containing the
+service-branch scripts. Check host resources and ownership before preparation:
 
 ```sh
 npm run people:disk:check
