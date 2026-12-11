@@ -435,3 +435,44 @@ test('a childhood father-loss passage binds the inferred father through the name
     assert.throws(() => verify(f), /does not support this person/u);
   }
 });
+
+test('a named child’s orphanhood and paternal uncle attest only the inferred father', () => {
+  const prefix = 'beiqishu:030:';
+  const sourceId = prefix + 's0181';
+  const headingId = prefix + 's0179';
+  const passage = '昂年七歲而孤，伯父吏部尚書孝芬嘗謂所親曰：「此兒終當遠至，是吾家千里駒也。」';
+  const bind = (quote = passage, edit = () => {}) => {
+    const [child, father] = ['p003', 'p081'].map(id => ({ localId: prefix + id, claims: [], mentions: [] }));
+    const claim = (row, predicate, value, certainty, evidence) => ({
+      subject: row.localId, predicate, value, certainty, evidence: [evidence],
+    });
+    const age = claim(child, 'age', { age: 7, event: 'orphaned' }, 'explicit', sourceId);
+    child.claims.push(age, claim(child, 'name', { kind: 'personal-name', zh: '崔昂' }, 'explicit', headingId),
+      claim(child, 'name', { kind: 'given-name', zh: '昂' }, 'explicit', headingId));
+    const parent = claim(father, 'family-relationship', {
+      relation: 'parent-of', parentage: 'biological', kinshipTerm: { zh: '父' }, personId: child.localId,
+    }, 'strongly-inferred', sourceId);
+    father.mentionException = 'Unnamed father inferred from the child’s orphanhood.';
+    father.claims.push(parent, claim(father, 'name', {
+      kind: 'descriptive-kinship', en: 'Father of Cui Ang',
+    }, 'strongly-inferred', sourceId));
+    const source = new Map([[headingId, '崔昂，字懷遠，博陵安平人也。'],
+      [prefix + 's0180', '祖挺，魏幽州刺史。'], [sourceId, passage]]);
+    const people = new Map([child, father].map(row => [row.localId, row]));
+    edit({ age, parent, source, child, father });
+    return assertDossierPrimaryWitness({ localId: father.localId, book: 'beiqishu', chapter: '030',
+      unitId: 's0181', quote }, father, source, () => [], new Map(), people);
+  };
+  assert.doesNotThrow(() => bind());
+  for (const quote of ['昂年七歲而孤', '伯父吏部尚書孝芬', '此兒終當遠至']) {
+    assert.throws(() => bind(quote), /current primary source/u);
+  }
+  for (const edit of [
+    ({ age }) => { age.value.age = 8; },
+    ({ age }) => { age.evidence = [headingId]; },
+    ({ parent }) => { parent.value.parentage = 'adoptive'; },
+    ({ father, parent }) => { parent.value.personId = father.localId; },
+    ({ source }) => { source.set(headingId, '杜昂，字懷遠，博陵安平人也。'); },
+    ({ source }) => { source.delete(prefix + 's0180'); },
+  ]) assert.throws(() => bind(passage, edit), /current primary source/u);
+});
