@@ -4,6 +4,7 @@ import { exactSpanAt, sha256 } from './people-content.mjs';
 import {
   dateAuditItems, dateAuditReferencesCurrent, validateDateAuditReport, validateNewDateAuditReport,
 } from './people-date-audit.mjs';
+import { applyDateRepairProposal } from './people-date-workflow.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
 
 const encode = value => JSON.stringify(value, null, 2) + '\n';
@@ -69,16 +70,52 @@ function assertMentionOccurrenceTransition(previous, current, before, after) {
     'Mention-only composition requires occurrence additions with every prior occurrence retained');
 }
 
-function scopedChecks(previous, current, checks, changedUnits, affectedPeople) {
+function assertEnglishEditorialTransition(previous, current, before, after) {
+  assert.equal(before.schemaVersion, 2, 'English-only chronology composition requires compact extraction');
+  const { input: beforeInput, translationRepairs: priorRepairs, ...original } = before;
+  const { input: afterInput, translationRepairs: currentRepairs, ...candidate } = after;
+  assert.deepEqual(candidate, original, 'English-only chronology composition preserves every claim, person and compact occurrence');
+  const { chapterFingerprint: oldFingerprint, unitDigests: oldDigests, ...originalInput } = beforeInput;
+  const { chapterFingerprint: newFingerprint, unitDigests: newDigests, ...candidateInput } = afterInput;
+  assert.deepEqual(candidateInput, originalInput, 'Extraction scanner or source coverage changed');
+  assert(Array.isArray(priorRepairs) && Array.isArray(currentRepairs) && currentRepairs.length > priorRepairs.length,
+    'English-only chronology composition requires appended editorial repairs');
+  assert.deepEqual(currentRepairs.slice(0, priorRepairs.length), priorRepairs, 'Existing editorial repair accounting changed');
+  const expected = structuredClone(previous.units);
+  const byUnit = byId(expected);
+  for (const [id, field, from, to, , , status] of currentRepairs.slice(priorRepairs.length)) {
+    const unit = byUnit.get(id);
+    assert(unit && ['literal', 'idiomatic'].includes(field) && status === 'applied' &&
+      typeof to === 'string' && to.trim() && from !== to, 'Expected an exact applied English text repair');
+    const key = field === 'idiomatic' ? 'en' : 'literal';
+    assert.equal(unit[key], from, `English repair does not match the prior source at ${id}`);
+    unit[key] = to;
+  }
+  assert.deepEqual(current.units, expected, 'Candidate source differs from the exact applied English repairs');
+  for (const packet of [previous, current]) {
+    assert.equal(packet.sourceHash, sha256(JSON.stringify(packet.units)), 'Source units differ from their seal');
+    assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(before),
+      'Chronology packet differs from the unchanged extraction claims');
+  }
+  assert.deepEqual(current.unitPeople, previous.unitPeople, 'Unit-to-person membership changed');
+  assert.deepEqual(occurrenceInventory(previous, before), occurrenceInventory(current, after),
+    'An English correction changed a compact occurrence');
+}
+
+function scopedChecks(previous, current, checks, changedUnits, affectedPeople, previousIds = new Map()) {
   const old = byId(previous);
   const report = byId(checks);
   const output = { retained: [], review: [], retired: [] };
-  const currentIds = new Set(current.map(row => row.id));
+  const currentIds = new Set(current.map(row => previousIds.get(row.id) ?? row.id));
+  const withoutOrdinal = ({ id, claimIndex, ...row }) => row;
   for (const row of current) {
-    const check = report.get(row.id);
+    const previousId = previousIds.get(row.id) ?? row.id;
+    const before = old.get(previousId);
+    const check = report.get(previousId);
     const affected = affectedPeople.has(row.personId ?? row.id) ||
       [...(row.evidence ?? []), ...(check?.evidence ?? []).map(ref => ref.unit)].some(id => changedUnits.has(id));
-    output[check?.verdict === 'supported' && same(old.get(row.id), row) && !affected ? 'retained' : 'review'].push(row.id);
+    const unchanged = before && (previousIds.has(row.id) ? same(withoutOrdinal(before), withoutOrdinal(row)) : same(before, row));
+    output[check?.verdict === 'supported' && unchanged && !affected ? 'retained' : 'review'].push(row.id);
   }
   for (const row of previous) {
     if (!currentIds.has(row.id)) output.retired.push(row.id);
@@ -86,15 +123,171 @@ function scopedChecks(previous, current, checks, changedUnits, affectedPeople) {
   return output;
 }
 
+// The host supplies exact proposed source-curation operations. Replaying them
+// does not approve any change. A surviving author's review must cover all
+// affected people, including those tied to a changed unit.
+export function replayFocusedChronologyCuration(before, curation) {
+  assert.deepEqual(curation.scope, { book: before.book, chapter: before.chapter }, 'Source curation chapter differs');
+  assert.equal(curation.beforeExtractionHash, sha256(JSON.stringify(before)), 'Source curation baseline differs');
+  assert(Array.isArray(curation.claims) && Array.isArray(curation.removedOccurrences) &&
+    Array.isArray(curation.changedActiveHints), 'Exact source curation operations required');
+  const candidate = structuredClone(before);
+  const subjects = new Set(), removedPositions = new Set(), edited = new Set();
+  for (const { ordinalBeforeEdit, before: original, after } of curation.claims) {
+    const index = ordinalBeforeEdit - 1;
+    assert(Number.isSafeInteger(ordinalBeforeEdit) && index >= 0 && !edited.has(index) &&
+      Array.isArray(original) && same(candidate.claims[index], original), 'Missing, duplicate, or stale source claim edit');
+    edited.add(index);
+    subjects.add(original[0]);
+    if (after === null) removedPositions.add(index);
+    else {
+      assert(Array.isArray(after) && after.length === 5 && same(after.slice(0, 2), original.slice(0, 2)),
+        'Source curation cannot substitute a different claim owner or predicate');
+      candidate.claims[index] = structuredClone(after);
+    }
+  }
+  candidate.claims = candidate.claims.filter((_, index) => !removedPositions.has(index));
+  for (const id of curation.changedActiveHints) {
+    const person = candidate.people.find(row => row[0] === id);
+    assert(person?.[4]?.a?.length && subjects.has(id), 'Active-hint withdrawal must accompany an exact source claim correction');
+    person[4].a = [];
+  }
+  for (const occurrence of curation.removedOccurrences) {
+    const [id, kind, language, label, locations] = occurrence;
+    assert(Array.isArray(locations) && locations.length, 'Expected exact source locations to remove');
+    const index = candidate.surfaces.findIndex(row => same(row.slice(0, 4), [id, kind, language, label]) &&
+      locations.every(location => row[4].some(value => same(value, location))));
+    assert(index >= 0 && Array.isArray(locations) && locations.length, 'Missing source occurrence to remove');
+    const row = candidate.surfaces[index];
+    for (const location of locations) {
+      const position = row[4].findIndex(value => same(value, location));
+      assert(position >= 0, 'Source occurrence is missing or already removed');
+      row[4].splice(position, 1);
+    }
+    if (!row[4].length) candidate.surfaces.splice(index, 1);
+    subjects.add(id);
+  }
+  assert.equal(curation.afterExtractionHash, sha256(JSON.stringify(candidate)), 'Replayed source curation differs from its candidate seal');
+  const previousIds = new Map();
+  let ordinal = 1;
+  for (let index = 0; index < before.claims.length; index++) {
+    if (removedPositions.has(index)) continue;
+    previousIds.set(`claim-${ordinal++}`, `claim-${index + 1}`);
+  }
+  return { candidate, subjects, previousIds };
+}
+
+function sourceAttestationRepairScope(previous, current, before, after, proposal) {
+  assert.deepEqual(current.units, previous.units, 'An attestation repair requires exact source units');
+  assert.equal(previous.sourceHash, sha256(JSON.stringify(previous.units)), 'Source units differ from their seal');
+  assert.equal(current.sourceHash, previous.sourceHash);
+  assert.equal(proposal.book, previous.book);
+  assert.equal(proposal.chapter, previous.chapter);
+  assert(Array.isArray(proposal.changes) && proposal.changes.some(change => ['replace', 'date-context'].includes(change.kind)),
+    'An exact source-bound date repair is required');
+  const subjects = new Set();
+  const datedSubjects = new Set();
+  const unitIds = new Set(current.units.map(unit => unit.id));
+  const originalItems = byId(previous.items);
+  const dated = [];
+  let expandedEvidence = false;
+  function recordDated(id, person, value) {
+    const dateWording = value?.sourceDate?.text;
+    const datedKeys = ['westernYear', 'westernInterval', 'westernBounds'];
+    if (typeof dateWording !== 'string' || !dateWording.trim() ||
+        datedKeys.filter(key => Object.hasOwn(value, key)).length !== 1 || Object.keys(value).length !== 2) return false;
+    datedSubjects.add(person);
+    dated.push({ id, sourceDate: dateWording });
+    return true;
+  }
+  for (const change of proposal.changes) {
+    if (change.kind === 'hints') continue;
+    if (change.kind === 'date-context') {
+      const item = originalItems.get(change.id);
+      assert(item?.value.dateContext && recordDated(change.id, item.personId, change.after),
+        'A contextual date correction requires an existing dated event and a source-bound date');
+      subjects.add(item.personId);
+      continue;
+    }
+    const [person, predicate, , certainty, evidence] = change.before ?? [];
+    const [afterPerson, afterPredicate, value, afterCertainty, afterEvidence] = change.after ?? [];
+    const undated = value?.undatedSourceAttestation === true && typeof value.event === 'string' &&
+      value.event.trim().length >= 20 && Object.keys(value).length === 2;
+    const boundedDate = recordDated(change.id, person, value);
+    assert(change.kind === 'replace' && predicate === 'attestation' && afterPredicate === predicate && afterPerson === person &&
+      (certainty === afterCertainty || (undated && certainty === 'strongly-inferred' && afterCertainty === 'explicit')) &&
+      Array.isArray(evidence) && evidence.length && Array.isArray(afterEvidence) &&
+      new Set(afterEvidence).size === afterEvidence.length && afterEvidence.every(unit => unitIds.has(unit)) &&
+      evidence.every(unit => afterEvidence.includes(unit)) && (undated || boundedDate),
+    'Only source-bound attestation repairs retaining the original evidence may preserve prior checks');
+    if (!same(evidence, afterEvidence)) expandedEvidence = true;
+    subjects.add(person);
+  }
+  for (const change of proposal.changes.filter(row => row.kind === 'hints')) {
+    assert(subjects.has(change.personId), 'A hint correction must accompany a source-bound repair for the same person');
+    assert(!change.after?.length || datedSubjects.has(change.personId),
+      'A replacement hint requires a dated repair for the same person');
+  }
+  assert.deepEqual(after, applyDateRepairProposal(before, proposal, previous), 'Candidate differs from the exact attestation repair proposal');
+  for (const [packet, extraction] of [[previous, before], [current, after]]) {
+    const native = dateAuditItems(extraction);
+    assert.deepEqual(packet.items, native.items, 'Date items differ from their extraction');
+    assert.deepEqual(packet.people, native.people, 'Date people differ from their extraction');
+  }
+  return { subjects, dated, expandedEvidence };
+}
+
 export function prepareHeldChronologyReview({
-  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir,
+  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, englishEditorialRepair = false,
 }) {
   const historical = JSON.parse(historicalReportBytes);
-  const isOccurrenceOnly = historical.status === 'audited';
-  if (isOccurrenceOnly) {
+  const alreadyAudited = historical.status === 'audited';
+  let reviewMode = 'held-chronology';
+  let repairSubjects = [];
+  let dateWitnessRequirements = [];
+  let previousItemIds = new Map();
+  assert(!sourceCuration || (alreadyAudited && dateRepairProposal), 'Source curation requires an approved chronology and exact date repair');
+  assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
+    'English-only chronology recovery requires an approved report and isolated English repairs');
+  if (alreadyAudited) {
     validateNewDateAuditReport(historical, previous);
-    assertMentionOccurrenceTransition(previous, current, previousExtraction, currentExtraction);
+    if (dateRepairProposal) {
+      if (sourceCuration) {
+        const dateOnly = applyDateRepairProposal(previousExtraction, dateRepairProposal, previous);
+        const intermediate = { ...current, ...dateAuditItems(dateOnly) };
+        const repair = sourceAttestationRepairScope(previous, intermediate, previousExtraction, dateOnly, dateRepairProposal);
+        const curation = replayFocusedChronologyCuration(dateOnly, sourceCuration);
+        assert.deepEqual(currentExtraction, curation.candidate, 'Candidate differs from the exact source curation');
+        assert.deepEqual({ items: current.items, people: current.people }, dateAuditItems(currentExtraction),
+          'Current chronology rows differ from the candidate extraction');
+        assert.equal(previousExtraction.claims.length, dateOnly.claims.length, 'The date repair changed claim positions before source curation');
+        previousItemIds = curation.previousIds;
+        const currentItemIds = new Map([...previousItemIds].map(([id, original]) => [original, id]));
+        const itemsById = byId(current.items);
+        dateWitnessRequirements = repair.dated.map(({ id, sourceDate }) => {
+          const currentId = currentItemIds.get(id);
+          const row = itemsById.get(currentId);
+          assert(row?.value, 'A source edit retired a repaired date');
+          assert.equal((row.value.dateContext ?? row.value).sourceDate?.text, sourceDate, 'Source curation changed repaired date wording');
+          return { id: currentId, sourceDate };
+        });
+        repairSubjects = [...repair.subjects, ...curation.subjects];
+        reviewMode = 'source-curation-chronology';
+      } else {
+        const repair = sourceAttestationRepairScope(previous, current, previousExtraction, currentExtraction, dateRepairProposal);
+        reviewMode = repair.dated.length || repair.expandedEvidence ? 'attestation-chronology' : 'undated-attestation-chronology';
+        repairSubjects = repair.subjects;
+        dateWitnessRequirements = repair.dated;
+      }
+    } else if (englishEditorialRepair) {
+      reviewMode = 'english-editorial-chronology';
+      assertEnglishEditorialTransition(previous, current, previousExtraction, currentExtraction);
+    } else {
+      reviewMode = 'mention-occurrence-chronology';
+      assertMentionOccurrenceTransition(previous, current, previousExtraction, currentExtraction);
+    }
   } else {
+    assert(!dateRepairProposal, 'An already approved chronology report is required for an undated attestation repair');
     validateDateAuditReport(historical, previous);
     assert.equal(historical.status, 'needs-revision', 'A retained and reviewed chronology draft is required');
     assert(typeof historical.reviewer?.agentId === 'string' && historical.reviewer.agentId,
@@ -116,20 +309,22 @@ export function prepareHeldChronologyReview({
     !same(sorted(previousMentions.get(row.id) ?? []), sorted(currentMentions.get(row.id) ?? []))).map(row => row.id));
   const affectedPeople = new Set([...changedUnits].flatMap(id =>
     [...(previous.unitPeople[id] ?? []), ...(current.unitPeople[id] ?? [])]));
+  for (const person of repairSubjects) affectedPeople.add(person);
   const previousPeople = byId(previous.people);
   for (const person of current.people) {
     if (!same(previousPeople.get(person.id), person)) affectedPeople.add(person.id);
   }
 
-  const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople);
+  const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople, previousItemIds);
   const people = scopedChecks(previous.people, current.people, historical.personChecks, changedUnits, affectedPeople);
-  if (isOccurrenceOnly) {
+  if (alreadyAudited) {
     const itemIds = new Set(items.review);
+    const originalItemIds = new Set(items.review.map(id => previousItemIds.get(id) ?? id));
     const personIds = new Set(people.review);
     for (const item of current.items.filter(row => itemIds.has(row.id))) {
       for (const unit of item.evidence) changedUnits.add(unit);
     }
-    const focusedChecks = [...historical.itemChecks.filter(row => itemIds.has(row.id)),
+    const focusedChecks = [...historical.itemChecks.filter(row => originalItemIds.has(row.id)),
       ...historical.personChecks.filter(row => personIds.has(row.id))];
     for (const check of focusedChecks) {
       for (const { unit } of check.evidence) changedUnits.add(unit);
@@ -138,24 +333,37 @@ export function prepareHeldChronologyReview({
   const reviewedUnits = new Set(historical.reviewedUnits);
   return {
     schemaVersion: 1,
-    kind: isOccurrenceOnly ? 'mention-occurrence-chronology-review-preflight' : 'held-chronology-review-preflight',
+    kind: `${reviewMode}-review-preflight`,
     scope: { book: current.book, chapter: current.chapter },
     historicalReportSha256: sha256(historicalReportBytes), retainedReviewerAgentId: historical.reviewer.agentId ?? null,
     historical: { sourceHash: previous.sourceHash, extractionHash: previous.extractionHash },
     candidate: { sourceHash: current.sourceHash, extractionHash: current.extractionHash },
     unitsToReview: current.units.filter(row => changedUnits.has(row.id) || !reviewedUnits.has(row.id)).map(row => row.id),
     items, people,
+    ...(sourceCuration ? {
+      sourceCurationSha256: sha256(encode(sourceCuration)),
+      reboundItems: items.retained.flatMap(id => {
+        const previousId = previousItemIds.get(id);
+        return previousId && previousId !== id ? [{ id, previousId }] : [];
+      }),
+    } : {}),
+    ...(dateWitnessRequirements.length ? { dateWitnessRequirements } : {}),
     grantsDateApproval: false,
   };
 }
 
-function mergeChecks(scope, original, reviewed, current) {
+function mergeChecks(scope, original, reviewed, current, rebounds = []) {
   assert(Array.isArray(reviewed), 'Focused independent check rows are required');
   assert.deepEqual(sorted(reviewed.map(row => row.id)), sorted(scope.review), 'Changed chronology scope is incomplete or expanded');
   const prior = byId(original);
   const fresh = byId(reviewed);
   const retained = new Set(scope.retained);
-  return current.map(row => retained.has(row.id) ? prior.get(row.id) : fresh.get(row.id));
+  const previousIds = new Map(rebounds.map(row => [row.id, row.previousId]));
+  return current.map(row => {
+    if (!retained.has(row.id)) return fresh.get(row.id);
+    const previousId = previousIds.get(row.id);
+    return previousId ? { ...prior.get(previousId), id: row.id } : prior.get(row.id);
+  });
 }
 
 export const heldChronologyPreflightHash = preflight => sha256(encode(preflight));
@@ -165,11 +373,11 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
   const historical = JSON.parse(input.historicalReportBytes);
   const reviewSha256 = sha256(reviewBytes);
   const review = JSON.parse(reviewBytes);
-  const isOccurrenceOnly = historical.status === 'audited';
-  assert.equal(capture?.kind, isOccurrenceOnly
-    ? 'verified-mention-occurrence-chronology-review-capture' : 'verified-held-chronology-review-capture');
+  const alreadyAudited = historical.status === 'audited';
+  const reviewMode = preflight.kind.slice(0, -'-review-preflight'.length);
+  assert.equal(capture?.kind, `verified-${reviewMode}-review-capture`);
   assert.equal(capture.reviewSha256, reviewSha256);
-  if (isOccurrenceOnly) {
+  if (alreadyAudited) {
     assert(typeof capture.agentId === 'string' && capture.agentId.trim(), 'An actual independent reviewer ID is required');
     assert(typeof capture.reviewerName === 'string' && capture.reviewerName.trim(), 'An actual independent reviewer name is required');
   } else {
@@ -183,8 +391,7 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
   const authors = new Set([...input.authorAgentIds, ...extractionAuthorAgentIds(input.previousExtraction),
     ...extractionAuthorAgentIds(input.currentExtraction)]);
   assert(!authors.has(capture.agentId), 'The retained reviewer must be independent of all candidate authors');
-  assert.equal(review.kind, isOccurrenceOnly
-    ? 'mention-occurrence-chronology-independent-review' : 'held-chronology-independent-review');
+  assert.equal(review.kind, `${reviewMode}-independent-review`);
   assert.equal(review.schemaVersion, 1);
   assert.equal(review.preflightSha256, heldChronologyPreflightHash(preflight));
   assert.equal(review.verdict, 'approved');
@@ -196,22 +403,31 @@ export function composeHeldChronologyReview(input, reviewBytes, capture) {
   assert.deepEqual(sorted(review.retiredPersonIds), sorted(preflight.people.retired), 'Retired person checks not accounted for');
 
   const current = input.current;
+  const normalize = text => String(text ?? '').normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu, '');
+  for (const { id, sourceDate } of preflight.dateWitnessRequirements ?? []) {
+    const item = current.items.find(row => row.id === id);
+    const check = review.itemChecks?.find(row => row.id === id);
+    const localQuotes = (check?.evidence ?? []).filter(witness => item.evidence.includes(witness.unit)).map(witness => witness.quote);
+    const quotes = [...localQuotes, ...(review.additionalReferences ?? []).map(reference => reference.quote)];
+    const wording = normalize(sourceDate);
+    assert(wording && quotes.some(quote => normalize(quote).includes(wording)), `Missing new source-date witness for ${id}`);
+  }
   const report = {
     ...historical,
     status: 'audited', reviewedAt: capture.recordedAt,
-    reviewer: isOccurrenceOnly
+    reviewer: alreadyAudited
       ? { name: capture.reviewerName, agentId: capture.agentId, runId: capture.runId, independentOfExtractor: true }
       : { ...historical.reviewer, agentId: capture.agentId, runId: capture.runId },
     sourceHash: current.sourceHash, extractionHash: current.extractionHash,
     reviewedUnits: current.units.map(row => row.id), summary: review.summary,
-    itemChecks: mergeChecks(preflight.items, historical.itemChecks, review.itemChecks, current.items),
+    itemChecks: mergeChecks(preflight.items, historical.itemChecks, review.itemChecks, current.items, preflight.reboundItems),
     personChecks: mergeChecks(preflight.people, historical.personChecks, review.personChecks, current.people),
     findings: [], references: [...historical.references, ...(review.additionalReferences ?? [])],
   };
   validateNewDateAuditReport(report, current);
   assert(dateAuditReferencesCurrent(report, { dataDir: input.dataDir }), 'Current chronology reference differs from its witness');
   return { report, receipt: {
-    kind: isOccurrenceOnly ? 'staged-mention-occurrence-chronology-composition' : 'staged-held-chronology-composition',
+    kind: `staged-${reviewMode}-composition`,
     preflightSha256: review.preflightSha256,
     historicalReportSha256: preflight.historicalReportSha256, reviewSha256,
     reviewerAgentId: capture.agentId, reviewerRunId: capture.runId, reportSha256: sha256(encode(report)),
