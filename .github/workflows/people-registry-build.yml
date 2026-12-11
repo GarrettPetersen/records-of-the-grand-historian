@@ -1,70 +1,99 @@
-name: Remote people registry
-
+name: Prepare Han Shu 058 twelve disjoint companion plans
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: dec11-hanshu058-current-twelve-companion-plans-${{ github.sha }}
   cancel-in-progress: false
-
 jobs:
-  registry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      SOURCE_PARENT: 21a7cdc66dfd6e56163cce26e70282682715a003
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Prepare native bounded dossier and prove continuity
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export QING_OUT="$RUNNER_TEMP/dec11-hanshu058-current-twelve-companion-plans"
+          mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
+          for scope in hanshu/058; do node scripts/check-new-people-date-approvals.mjs --chapter "$scope"; done
+          node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {loadProperNounMatcher} from './scripts/lib/people-candidates.mjs';
+          import {loadValidatedPeopleChapter} from './scripts/lib/people-validated-chapter.mjs';
+          import {loadCurrentIdentityEvidence} from './scripts/lib/people-identity-evidence.mjs';
+          import {chapterIdentityInputs,readChapterIdentityBundle,validateChapterIdentityBundle} from './scripts/lib/people-chapter-identity.mjs';
+          import {sha256} from './scripts/lib/people-content.mjs';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          const out=process.env.QING_OUT,registry=process.env.QING_REGISTRY;
+          const assignments=[{"book":"beiqishu","chapter":"006","people":58,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:9d795ce57cc8665c41a52abfeb37a7d60a37b11b0f6590efb8599f0a5a86b109","extraction":"sha256:b82802a623d832de3137786f5e13975ce1b2fa2aafc53a8a8795e1703e7d3257","editorial":"sha256:70fc91ad50bf3b1955946856a6286f08f29bc1e0a7fea8276a9e573d74d931ed","dateAudit":"sha256:917601e7a92b732f471d02cdcc736459d0e21b33f81252060d5bcbd218f937d2"}},{"book":"hanshu","chapter":"090","people":72,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:346713d897526f67d84e706c0365df1d71b8eb65fe867d8a2a260d9005ec15e6","extraction":"sha256:fc2fd78da2b843b5adab7df1dade4fd490f2d8e64bde61893695b0042f202bdf","editorial":"sha256:63d6f975499c058879a64ca494a672a7f73bb0f4d41e7b28b14ed3120de1ffab","dateAudit":"sha256:b0fdf81ccaf1056f78c8a85d48f6e2b868dbb0dd6871ec4b370d1d27fa980ac6"}},{"book":"houhanshu","chapter":"031","people":86,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:84b983c4a21b85b120f40181b3eab978b466e70941cef06fa0ea508e4ffc878d","extraction":"sha256:c6d7b9385e749bce001958a82d2e5e378deb23766b72e58f65ef388b3b98279c","editorial":"sha256:57ce6cba4608bf3b30b1634294776fbca0ca236e836561a1a3dbae69c5c0fd2b","dateAudit":"sha256:b5dd27eebc648a413cdaa47e8284fea6db3ca770fb33d3d3b994c21af5658eee"}},{"book":"jiuwudaishi","chapter":"143","people":60,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:0bd5cc910d486e568dcb2533355d9204c1b9106ced153f7e1ebaf343bbb97c64","extraction":"sha256:be0375172a26bce998578390736af75e9f4b26673c811da291e00402b2fa55ba","editorial":"sha256:6d9a01199041973ba09a19f6dce174bd2b80811c8e16742543e6411d330775f4","dateAudit":"sha256:77caf1b544864b865b0f223818e199f12f53e91079338c8a8aaf2490e492e58b"}},{"book":"liangshu","chapter":"030","people":94,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:8d4e9e38b6950630bf73655cf8aa2db087e2495bb1f20e749b248934d9945079","extraction":"sha256:b296c39da77718b8d2cbb77126ea11c1fab72f6d11a6357e27bee5aea337941e","editorial":"sha256:29e45079d66a8abe3c26152d799b008a669ede60c32fd65f35c195246924cafd","dateAudit":"sha256:fa9a221118b877eb2681e3df71433fac93780b74e5ee1cfe60d5e09bc6b3a25a"}},{"book":"liangshu","chapter":"035","people":107,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:5749607655c8e058181d38ae66bac03a36ecf8fcb2dc566e24f5dacb937a5b95","extraction":"sha256:a353f26df75129aaac43b436da1976f340b55521c8bcad398ffd2fe722c57ca4","editorial":"sha256:c03c2400bbe75f7d9331bad02fcd94b436c502a0b079a829ecd4811de12f2355","dateAudit":"sha256:1ed7eea8a28cd4b884a5b9d6ca8ef9cb9af2e62c475301a1d903661228b511bb"}},{"book":"liangshu","chapter":"042","people":37,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:390337cbe225fab14318ca75ac699a5e7fd41339c39a26682a555d03352ecf21","extraction":"sha256:80c04bb2d34e0ba404e2f7c28b14dcf8831b455185b33de40a0e9b92cf904c9d","editorial":"sha256:8525262ac8fbeebdbb855a62d9f3b538337e12fc9792e7c564e790718bd55559","dateAudit":"sha256:e0735148cd7f9e5d555b5ba139b4a5f40c5be4ae5ee84d3a929415a9ed0925bf"}},{"book":"nanqishu","chapter":"021","people":32,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:3e3004804c9bf21ce2b86121bb27c737aa4e885e4af687692674b952934d1b1f","extraction":"sha256:497b196db952addfb49713febf0fff4739f981f7b2b3c4908edf4b3c9d690788","editorial":"sha256:4230dacfebe1d54bca6d17dc16e79f1046b87c7ce45089eedc098231bbf2639a","dateAudit":"sha256:bb53a305ce1a96897ccf98354661e978dff565c275665b0ef5693227f1975121"}},{"book":"qingshigao","chapter":"093","people":60,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:98f142c6b99a18685ff2618341b026d734bd5775315e8fac8a168203f041face","extraction":"sha256:670ba0c1f4c80e11973f9f29d7a43180ad6c6e654e391c3216d97ff066790323","editorial":"sha256:a017b30b23337ae4e8c14364a2ee4eef72502a49035e447995c596f85024defc","dateAudit":"sha256:64d67788814b6f2c5ffb282eb520a614d9d1be7f0f74fb34cd695d99ca865496"}},{"book":"qingshigao","chapter":"391","people":41,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:93b40984802a3747713a4812583ae78da5a081046cd2ded6acb38ee0d9219aac","extraction":"sha256:0f325c76c15f3805d1cc76a92115cfb072e3c3cfca0bee93db0929d5abbe6292","editorial":"sha256:27b575b14e43adce9d6c1227a0974e37f92372ed4a249f74eaa68e1c0195ada1","dateAudit":"sha256:e263e8464e7d7619c18ccf9956f219453dc8c4374a9a43188497b7d39f1c252e"}},{"book":"shiji","chapter":"050","people":39,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:f9b50d07673ca938d57ecaa1a09bad83fd39bd5cd131a110988bb0c398eabf30","extraction":"sha256:3ac3e5011bc186df0a94febed5bd269c57b78dd3392716d74b4667ab92129277","editorial":"sha256:a7dee502a92adc724c7a4e2af7352b32f5464daa7c2b6f93dbbd931b0bc7d188","dateAudit":"sha256:f504bc5aeba1d51d4739c67e6797ac5943d83f78daf2f57ee7d7366e3e45dbf5"}},{"book":"shiji","chapter":"098","people":38,"priorRevision":"11c3ebecd03507a804e93d5aa354ba8bb3798015","expected":{"source":"sha256:658c14a2d3b5dacbe1ca0f40246413146e3741d72765870143c724bb9486ca93","extraction":"sha256:af191e8e430d2d506d06899622d5e89c3043e2975dd1b424ce1d6b8d5fb1b00b","editorial":"sha256:d7478470028e4f8b5c5c1ddef2a6a72dfe1e98a92db7cc0e13e453b77a3bf791","dateAudit":"sha256:da7b8c936a4777ef16c630abe4a6443a1b23903e931b204437907c5a5cb8770c"}}];
+          const matcher=loadProperNounMatcher(), cache=new Map();
+          const store=await readIdentityDossierStore(registry,new Map());
+          const identityView={localPersonMap:store.localPersonMap,canonicalByKnownId:store.canonicalByKnownId};
+          const continuity=[];
+          try {
+            for(const scope of ["beiqishu/006","hanshu/090","houhanshu/031","jiuwudaishi/143","liangshu/030","liangshu/035","liangshu/042","nanqishu/021","qingshigao/093","qingshigao/391","shiji/050","shiji/098"]){
+              const [book,chapter]=scope.split('/');
+              const inputs=chapterIdentityInputs(book,chapter);
+              const bundle=readChapterIdentityBundle(book,chapter);
+              const own=loadValidatedPeopleChapter(book,chapter,{properNounMatcher:matcher});
+              const sources=loadCurrentIdentityEvidence(bundle,own,matcher,cache);
+              const bundleSha256=sha256(fs.readFileSync('data/people/identity-reviews/'+scope+'.json'));
+              try {
+                const receipt=validateChapterIdentityBundle(identityView,sources,{book,chapter},bundle,inputs);
+                continuity.push({scope,inputs,bundleSha256,passed:true,caseCount:receipt.retained.length,uncertainties:receipt.ambiguity.length});
+              } catch (error) {
+                if (error.name!=='Error' && error.constructor.name!=='ChapterIdentityReviewError') throw error;
+                continuity.push({scope,inputs,bundleSha256,passed:false,error:error.message});
+              }
+            }
+            const scopes=[];
+            for(const {book,chapter,people,priorRevision,expected} of assignments){
+            assert.deepEqual(chapterIdentityInputs(book,chapter),expected);
+            const p=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:512*1024});
+            assert.equal(new Set(p.plan.cases.flatMap(c=>c.localPeople)).size,people);
+            const folder=out+'/'+book+'-'+chapter;
+            writePreparedIdentityReviewArtifacts(folder,p);
+            const localIds=[...new Set([...p.packet.people.map(q=>q.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
+            const canonicalIds=[...new Set(p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(q=>q.id)]))].sort();
+            const localPersonMap=Object.fromEntries(localIds.map(id=>{const value=store.localPersonMap.get(id);assert.ok(value,id);return [id,value];}));
+            const canonicalByKnownId=Object.fromEntries(canonicalIds.map(id=>[id,store.canonicalByKnownId.get(id)??null]));
+            fs.writeFileSync(folder+'/accepted-scope-view.json',JSON.stringify({scope:p.packet.scope,registryRevision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,localPersonMap,canonicalByKnownId},null,2)+'\n',{flag:'wx'});
+            scopes.push({scope:book+'/'+chapter,people,priorRevision,expected,plan:p.plan.fingerprint,authors:p.packet.authorAgentIds});
+            }
+            fs.writeFileSync(out+'/continuity.json',JSON.stringify({revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,scopes,continuity,productionApproval:false},null,2)+'\n',{flag:'wx'});
+          } finally {
+            store.close();
+          }
+          NATIVE
+          find "$QING_OUT" -mindepth 2 -type f \( -name 'transport-packet.json' -o -name 'transport-part-*.json' \) -delete
+          find "$QING_OUT" -mindepth 2 -type f -name source-review-packet.json -exec gzip -n -- {} +
+          cp "$QING_REGISTRY/manifest.json" "$QING_OUT/registry-manifest.json"
+          du -sb "$QING_OUT"
+          (cd "$QING_OUT" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(du -sb "$QING_OUT" | cut -f1)" -lt 16777216
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: people-dec11-hanshu058-current-twelve-companion-plans
+          path: ${{ runner.temp }}/dec11-hanshu058-current-twelve-companion-plans/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
