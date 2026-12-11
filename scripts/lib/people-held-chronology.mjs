@@ -303,6 +303,41 @@ function sourceAttestationRepairScope(previous, current, before, after, proposal
   return { subjects, dated, expandedEvidence };
 }
 
+function replayFamilyChronologyCuration(previous, current, before, after, curation) {
+  assert.deepEqual(current.units, previous.units, 'Family-only curation requires exact source units');
+  assert.equal(previous.sourceHash, sha256(JSON.stringify(previous.units)), 'Source units differ from their seal');
+  assert.equal(current.sourceHash, previous.sourceHash, 'Family-only curation cannot change the source seal');
+  assert(curation.claims.length && !curation.removedOccurrences.length && !curation.changedActiveHints.length,
+    'Family-only curation requires exact relation changes with the same mentions and hints');
+  const result = replayFocusedChronologyCuration(before, curation);
+  assert.deepEqual(after, result.candidate, 'Candidate differs from the exact family curation');
+  for (const edit of curation.claims) {
+    for (const row of [edit.before, edit.after].filter(Boolean)) {
+      assert.equal(row[1], 'family-relationship', 'Family-only curation cannot edit a different predicate');
+      const relation = row[2];
+      for (const id of [relation.personId, ...(relation.intermediaryPersonIds ?? [])]) {
+        if (id) result.subjects.add(id);
+      }
+    }
+  }
+  for (const [packet, extraction] of [[previous, before], [current, after]]) {
+    assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(extraction),
+      'Chronology packet differs from the exact extraction');
+  }
+  assert.deepEqual(current.people, previous.people, 'Family-only curation cannot change date subjects or hints');
+  const oldItems = byId(previous.items);
+  const withoutOrdinal = ({ id, claimIndex, ...row }) => row;
+  const carried = current.items.map(row => {
+    const old = oldItems.get(result.previousIds.get(row.id) ?? row.id);
+    assert(old, 'Family-only curation cannot add a date item');
+    assert.deepEqual(withoutOrdinal(row), withoutOrdinal(old), 'Family-only curation cannot change a date item');
+    return old.id;
+  });
+  assert.deepEqual(sorted(carried), sorted(previous.items.map(row => row.id)),
+    'Family-only curation cannot remove or duplicate a date item');
+  return result;
+}
+
 export function prepareHeldChronologyReview({
   previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, englishEditorialRepair = false,
 }) {
@@ -312,7 +347,7 @@ export function prepareHeldChronologyReview({
   let repairSubjects = [];
   let dateWitnessRequirements = [];
   let previousItemIds = new Map();
-  assert(!sourceCuration || (alreadyAudited && dateRepairProposal), 'Source curation requires an approved chronology and exact date repair');
+  assert(!sourceCuration || alreadyAudited, 'Source curation requires an approved chronology report');
   assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
     'English-only chronology recovery requires an approved report and isolated English repairs');
   assert(!sourceWithdrawal || (alreadyAudited && !dateRepairProposal && !sourceCuration && !englishEditorialRepair),
@@ -347,6 +382,11 @@ export function prepareHeldChronologyReview({
         repairSubjects = repair.subjects;
         dateWitnessRequirements = repair.dated;
       }
+    } else if (sourceCuration) {
+      const result = replayFamilyChronologyCuration(previous, current, previousExtraction, currentExtraction, sourceCuration);
+      previousItemIds = result.previousIds;
+      repairSubjects = [...result.subjects];
+      reviewMode = 'source-curation-chronology';
     } else if (sourceWithdrawal) {
       const result = replaySourcePersonWithdrawal(previous, current, previousExtraction, currentExtraction, sourceWithdrawal);
       repairSubjects = [...result.subjects];
