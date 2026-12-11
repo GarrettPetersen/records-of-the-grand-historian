@@ -181,10 +181,10 @@ test('bookkeeping reuse cannot cross a protected membership or anchor change, or
  const g=singletonFixture(),n=g.next();n.plan.cases[0].canonicalMembership.protectedLocalPeople.push('fixture:002:p001');const {fingerprint,...body}=n.plan;n.plan={...body,fingerprint:peopleDigest(body)};assert.equal(reconcileIdentityProofComposition(n.view,g.sources,n.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
 });
 
-function ordinalReplayFixture() {
+function ordinalReplayFixture(useLocalTarget = false) {
   const f = fixture();
   const original = f.plan.cases[0];
-  const anchor = f.people.get(original.canonicalMembership.anchorLocalId);
+  const anchor = f.people.get(useLocalTarget ? original.localPeople[0] : original.canonicalMembership.anchorLocalId);
   const originalId = anchor.claims[0].id;
   const current = `${anchor.book}:${anchor.chapter}:c0080`;
   anchor.claims[0].id = current;
@@ -209,6 +209,18 @@ test('a many-member ordinal replay qualifies through the native composer and pre
   assert.equal(validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs).retained.length, 2);
   assert.deepEqual(b.components.map(component => component.reportText), originalText);
   assert(chapterIdentityEvidenceScopes(b).some(s => s.chapter === f.anchor.chapter));
+});
+
+test('ordinal replay checks both member seals when a target member claim was renumbered', () => {
+  const f = ordinalReplayFixture(true), b = f.bundle;
+  const current = b.plan.cases.find(item => item.id === f.original.id);
+  assert.notDeepEqual(current.memberVersions, f.original.memberVersions);
+  const result = reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components, b.ordinalReplays);
+  assert.equal(result.eligible.size, 2);
+  const { fingerprint, ...body } = structuredClone(b.plan);
+  body.cases.find(item => item.id === f.original.id).memberVersions[f.anchor.localId] = peopleDigest('fabricated member');
+  assert.throws(() => reconcileIdentityProofComposition(f.view, f.sources, { ...body, fingerprint: peopleDigest(body) },
+    b.sourcePlans, b.components, b.ordinalReplays), /Target member version did not reproduce/);
 });
 
 test('ordinal replay fails for changed retrieval, missing membership, witness drift or a retained hold', () => {
