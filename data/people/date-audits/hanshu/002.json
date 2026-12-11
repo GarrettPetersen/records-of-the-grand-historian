@@ -3,12 +3,12 @@
   "auditVersion": 1,
   "book": "hanshu",
   "chapter": "002",
-  "sourceHash": "sha256:41e196f43c5d9afe495e9ca19047067c5522a40f07a816694dfd144f22b0c695",
-  "extractionHash": "sha256:96428b486e35b4a664d8db47a3381f31d15a8aa1a62725ad079a8b11d06ad133",
+  "sourceHash": "sha256:3047ab230ddd05a86ecdec6524a3c7bc0529f680a54f021811a6b171273a019e",
+  "extractionHash": "sha256:38fd866325e50da14ca6d953b9e8632c729a9adb185d3532ff8f37ced6326aba",
   "status": "audited",
   "reviewer": {
-    "name": "Codex independent Hanshu 002 final canonical date auditor",
-    "agentId": "audit_hanshu002_curated_dates",
+    "name": "Retained independent reviewer",
+    "agentId": "bc-522bc4db-718e-425f-9603-ec66ca3c3715",
     "independentOfExtractor": true,
     "independentOfCandidateCurator": true,
     "workers": [
@@ -17,11 +17,17 @@
         "agentId": "audit_hanshu002_curated_dates",
         "independentOfExtractor": true,
         "independentOfCandidateCurator": true
+      },
+      {
+        "name": "Retained independent reviewer",
+        "agentId": "bc-522bc4db-718e-425f-9603-ec66ca3c3715",
+        "independentOfExtractor": true,
+        "independentOfCandidateCurator": true
       }
     ]
   },
-  "reviewedAt": "2026-09-28T19:35:03.387Z",
-  "summary": "Fresh independent full canonical audit after the corrected 57-operation curation. All 379 Chinese source units, 151 current temporal or active-hint items, and 95 people were re-read against the canonical extraction. The 41 repaired dated events are present: 35 living-person attestations and six separately classified posthumous-reference reception events. The BC 199 s0170 東垣 campaign is assigned solely to Han Wang Xin (p018), not Han Xin (p003), from the s0150–s0151–s0170 narrative sequence. No temporal omissions, ownership errors, invalid conversions, geometry defects, or unresolved date material remain.",
+  "reviewedAt": "2026-12-11T00:09:39.084Z",
+  "summary": "The retained independent reviewer approved nine focused date items and eight person checks on the tomb-household edict and Taishang Huang. The Yueyang editorial review confirmed that the Chinese and all chronology rows remained identical. The report carries 143 unchanged item checks and 87 unchanged person checks from the historical audit.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -575,9 +581,13 @@
     {
       "id": "claim-106",
       "verdict": "supported",
-      "event": "Chronology assigned to Liu Bo: event-participation.",
-      "reason": "Fresh independent source audit confirms the current temporal record and its event owner. s0029 expressly says 追尊兄伯號曰武哀侯 under the spring first-month sequence. The AD 202 value belongs to Liu Bang's posthumous commemoration of Liu Bo, not to Liu Bo's life or active chronology; the current event-participation classification preserves that distinction.",
+      "event": "In the first month of spring of regnal year 5, Liu Bang posthumously grants his elder brother Liu Bo the title Lord Wu'ai (武哀侯). Liu Bo is the honoree, not the actor.",
+      "reason": "Ownership is correct. s0029 has no subject, but the act of 追尊 belongs to the ruler, and Liu Bo is the person receiving the title. 追尊 means a title given after death, so the retrospective-reference kind fits. The received sourceDate 五年春正月 is bound by s0001 (五年冬十月) and the calendar table. In the Qin-Han calendar the year starts in the tenth month, so a first month of spring falls in the same regnal year 5. The table puts 5/正月 from 28 Jan BC 202 and 5/二月 from 26 Feb BC 202, so BC 202 at year precision is correct. Before and after, the dateContext is identical and only the kind changed. Two caveats. (a) s0002–s0028 are not sealed, so the 'no intervening year header' link rests on the received context and the calendar fit. (b) The prior historicalCheck still says 'AD 202'. It is only listed for host refresh. The stale prose must not be carried, and the refreshed check must say BC 202.",
       "evidence": [
+        {
+          "unit": "s0001",
+          "quote": "五年冬十月"
+        },
         {
           "unit": "s0029",
           "quote": "春正月，追尊兄伯號曰武哀侯。"
@@ -1075,72 +1085,144 @@
     {
       "id": "claim-142",
       "verdict": "supported",
-      "event": "Dated reception event for Taishang Huang; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the eighth month of regnal year 10, the emperor orders the feudal kings to establish ancestral temples for Taishang Huang in their capitals. The order follows his death by a month. Taishang Huang is the honoree of the temple cult, not an actor.",
+      "reason": "The candidate separates the two events correctly. The death is s0203 (七月癸卯, burial at Wannian). The temple order is s0205 (八月), so it is a retrospective cult commemoration. The action string now says what s0205 says, ordering ancestral temples, and no longer uses the earlier 'dynastic-continuity decree' label I rejected. The regnal context is received through s0201 (十年冬十月), then s0203 (七月), s0205 (八月) and s0206 (九月 Chen Xi rebellion). The calendar table puts 10/八月 from 26 Aug BC 197 and 10/九月 from 25 Sep BC 197. So BC 197 at year precision holds. By my own arithmetic from the supplied month starts, 癸卯 falls on the 14th day of the seventh month (about 9 Aug BC 197). That is before the 八月 decree. Two caveats. (a) The candidate's event string does not say 'after his death'. The parallel proposal did. The death is carried only through s0203 in the evidence list, so adding 'after his death' to the event text is advisable. (b) s0202 is not sealed, so the link between the s0201 header and s0203 rests on block order.",
       "evidence": [
+        {
+          "unit": "s0201",
+          "quote": "十年冬十月"
+        },
+        {
+          "unit": "s0203",
+          "quote": "秋七月癸卯，太上皇崩，葬萬年。"
+        },
         {
           "unit": "s0205",
           "quote": "八月，令諸侯王皆立太上皇廟于國都。"
+        },
+        {
+          "unit": "s0206",
+          "quote": "九月，代相國陳豨反。"
         }
       ]
     },
     {
       "id": "claim-143",
       "verdict": "supported",
-      "event": "Dated reception event for First Emperor of Qin; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the twelfth month of regnal year 12, the edict assigns twenty households to guard the tomb of Qin Shi Huang (秦始皇帝). He is the honoree.",
+      "reason": "s0312 states the household count explicitly: 其與秦始皇帝守冢二十家. The action string now matches the text and no longer relies on the generic 'dynastic-continuity' label. s0311 names 秦皇帝 as the first extinct line, while s0312 names 秦始皇帝 as the tomb recipient. The two surfaces are linked by the edict's order and household counts, but the text does not say they are the same person. This is not a canonical identity certification. The regnal anchor is s0281 (十二年冬十月). The table puts 12/十月 from 12 Nov BC 196, 12/十一月 from 12 Dec BC 196 and 12/十二月 from 10 Jan BC 195. The 十二月 runs to 9 Feb BC 195 (12/正月 starts 9 Feb), so the whole month is in BC 195. The year-only value is correct. s0282–s0310 are not sealed, so the link from the s0281 header to s0311 rests on received context and the calendar fit.",
       "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "其與秦始皇帝守冢二十家"
         }
       ]
     },
     {
       "id": "claim-144",
       "verdict": "supported",
-      "event": "Dated reception event for King Yin of Chu; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the twelfth month of regnal year 12, the edict assigns ten households to guard the tomb of King Yin of Chu (楚隱王).",
+      "reason": "The name 楚隱王 is in s0311, and the Chu share is 楚、魏、齊各十家 in s0312. The Chu ten is an allocation to the state's line and is read onto the Chu ruler named in s0311. 守冢 and 視其冢 show a tomb grant, so this is retrospective reception and no activity in 195 BC is asserted. The local row keeps the Hanshu surface and does not add Chen She. That linkage appears only in the Shiji parallel, which is listed separately below. The date is BC 195 for the same reasons as claim-143.",
       "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "楚、魏、齊各十家，趙及魏公子亡忌各五家，令視其冢"
         }
       ]
     },
     {
       "id": "claim-145",
       "verdict": "supported",
-      "event": "Dated reception event for King Anli of Wei; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the twelfth month of regnal year 12, the edict assigns ten households to guard the tomb of King Anli of Wei (魏安釐王).",
+      "reason": "魏安釐王 is named in s0311. The Wei share is the middle item of 楚、魏、齊各十家 in s0312, so the count of ten is explicit. Wuji's five households are a separate grant (claim-148), so Wei's ten does not absorb his. The date and retrospective kind are as for claim-143.",
       "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "楚、魏、齊各十家"
         }
       ]
     },
     {
       "id": "claim-146",
       "verdict": "supported",
-      "event": "Dated reception event for King Min of Qi; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the twelfth month of regnal year 12, the edict assigns ten households to guard the tomb of King Min of Qi (齊愍王).",
+      "reason": "齊愍王 is named in s0311. The Qi share is the last item of 楚、魏、齊各十家 in s0312, which gives ten. Qi is a plain share and is not pooled with Chu and Wei. The date and retrospective kind are as for claim-143.",
       "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "楚、魏、齊各十家"
         }
       ]
     },
     {
       "id": "claim-147",
       "verdict": "supported",
-      "event": "Dated reception event for King Daoxiang of Zhao; it is not a life attestation.",
-      "reason": "Fresh independent source audit confirms that the dated decree names an earlier ruler as honoree. The classification is a posthumous reference and deliberately does not assert life or activity in the decree year.",
+      "event": "In the twelfth month of regnal year 12, the edict assigns five households to guard the tomb of King Daoxiang of Zhao (趙悼襄王).",
+      "reason": "趙悼襄王 is named in s0311. The Zhao count is the first half of 趙及魏公子亡忌各五家 in s0312, and 各 distributes five to Zhao and five to Wuji. The count of five is therefore explicit and separate from Wuji's five. The date and retrospective kind are as for claim-143. The Hanshu count controls. The Shiji parallel records a different Zhao figure (see the supplemental finding).",
       "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "趙及魏公子亡忌各五家"
+        }
+      ]
+    },
+    {
+      "id": "claim-148",
+      "verdict": "supported",
+      "event": "In the twelfth month of regnal year 12, the edict assigns five households to guard the tomb of Prince Wuji of Wei (魏公子亡忌). He is the honoree.",
+      "reason": "This is a new row, and it is warranted. s0312 names him separately from the five rulers in s0311, with a count of five and the tomb-oversight clause. This closes the coverage gap I raised before. He is not in the s0311 extinct-line list, so s0311 supports only the date context. The date is the same twelfth month of BC 195. The household arithmetic across the six grants is 20, 10, 10, 10, 5 and 5, which matches s0312 and gives sixty households in total. There is no assertion of any life date. The local surface in s0312 is 亡忌, while the person row's Chinese name is 魏公子無忌, so the local form should be attested in the names. See the person check.",
+      "evidence": [
+        {
+          "unit": "s0281",
+          "quote": "十二年冬十月"
+        },
+        {
+          "unit": "s0311",
+          "quote": "十二月，詔曰："
+        },
+        {
+          "unit": "s0312",
+          "quote": "趙及魏公子亡忌各五家，令視其冢，復亡與它事。」"
         }
       ]
     },
@@ -1663,12 +1745,36 @@
     {
       "id": "hints-p044",
       "verdict": "supported",
-      "event": "Chronology assigned to Taishang Huang: active-date-hints.",
-      "reason": "Fresh independent source audit confirms the current temporal record and its event owner. Independent source review confirms the cited event owner and preserved chronological precision. This check does not convert a relative’s action, later honor, or rhetorical reference into a personal life endpoint.",
+      "event": "Active-date hints 六年 and 十年 for Taishang Huang. In regnal year 6 the emperor visits the Duke of Tai (太公) every five days after returning to 櫟陽. In the same regnal year the emperor honors the Duke of Tai with the title Taishang Huang. He dies in the seventh month of regnal year 10. No month or day is asserted for the year-6 activity.",
+      "reason": "This resolves my earlier research-blocked hold on the 六年 half. The year frame is now closed on both sides. s0106 opens regnal year 6 with 六年冬十月, and the next year header in the sequence is s0151 (七年冬十月). So the units between them fall inside regnal year 6, which runs from its tenth month to the next tenth month. s0134 (三月) sits in that span, and s0136 follows it in order. s0136 shows him alive and being visited every five days (五日一朝). That is activity in year 6, and it is not a later honor or a reception event. It carries no month or day of its own. All that can be said is that it follows the s0134 三月 in sequence and comes before s0151. No precise day is assumed. The earlier blocker was that s0136 used 太公 and nothing sealed linked it to 太上皇. s0149 now supplies the link: 今上尊太公曰太上皇. That one sentence names both forms and states that the emperor honors the Duke of Tai as Taishang Huang. It also falls between s0106 and s0151, so the elevation is in year 6 too. s0136 (太公) and s0149 (太上皇) are consistent in order, because the title is given after the s0136 visit and in the same year. The 十年 hint stands as before. s0201 gives the year, and s0203 gives his death in 七月 of that year, before the eighth-month temple order (s0205), which stays a reception event and not activity. The units between s0106 and s0151 are not all sealed (for example s0107–s0133, s0135, s0137–s0148 and s0150). The year-6 attribution therefore rests on the stated sequence in which s0151 is the next year header after s0106. The Western year is not claimed for these hints, which are regnal. The old historicalCheck cited only s0136 and had no year marker. It must be refreshed to cite s0106, s0136, s0149 and s0151, and must not assert a month or day.",
       "evidence": [
+        {
+          "unit": "s0106",
+          "quote": "六年冬十月，令天下縣邑城。"
+        },
+        {
+          "unit": "s0134",
+          "quote": "三月，上置酒，封雍齒"
+        },
         {
           "unit": "s0136",
           "quote": "上歸櫟陽，五日一朝太公。"
+        },
+        {
+          "unit": "s0149",
+          "quote": "今上尊太公曰太上皇。」"
+        },
+        {
+          "unit": "s0151",
+          "quote": "七年冬十月，上自將擊韓王信於銅鞮，斬其將。"
+        },
+        {
+          "unit": "s0201",
+          "quote": "十年冬十月"
+        },
+        {
+          "unit": "s0203",
+          "quote": "秋七月癸卯，太上皇崩，葬萬年。"
         }
       ]
     },
@@ -2462,11 +2568,15 @@
     {
       "id": "p016",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read across the full chapter; no uncaptured dated life event, ownership error, or misleading active-date hint remains.",
+      "reason": "He has no hints or life dates. His only dated item is the honor in claim-106, received as retrospective. The date context is unchanged and the BC 202 conversion holds.",
       "evidence": [
         {
           "unit": "s0029",
           "quote": "春正月，追尊兄伯號曰武哀侯。"
+        },
+        {
+          "unit": "s0001",
+          "quote": "五年冬十月"
         }
       ]
     },
@@ -2798,11 +2908,31 @@
     {
       "id": "p044",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "The hold is cleared. The person row's two hints, 六年 and 十年, are now both evidenced locally. For 六年, the title-link sentence s0149 equates 太公 and 太上皇. s0136 shows the Duke of Tai being visited, so he is alive in year 6, and s0149 falls between the s0106 year-6 header and the s0151 year-7 header. The row's title entries also match the text. The 太公 title is attested in s0136, and the 太上皇 title in s0149. For 十年, s0201 gives the regnal year and s0203 gives his death in 七月 of that year. The s0205 temple order is not counted as activity or as a life endpoint. No month or day is given for year 6, and none is assumed. I do not adjudicate the row's descriptor 'Father of Liu Bang' or the other sub-fields (place, relatives), which the sealed units here do not evidence. Neither affects the two hints.",
       "evidence": [
         {
-          "unit": "s0205",
-          "quote": "八月，令諸侯王皆立太上皇廟于國都。"
+          "unit": "s0106",
+          "quote": "六年冬十月，令天下縣邑城。"
+        },
+        {
+          "unit": "s0136",
+          "quote": "上歸櫟陽，五日一朝太公。"
+        },
+        {
+          "unit": "s0149",
+          "quote": "今上尊太公曰太上皇。」"
+        },
+        {
+          "unit": "s0151",
+          "quote": "七年冬十月，上自將擊韓王信於銅鞮，斬其將。"
+        },
+        {
+          "unit": "s0201",
+          "quote": "十年冬十月"
+        },
+        {
+          "unit": "s0203",
+          "quote": "秋七月癸卯，太上皇崩，葬萬年。"
         }
       ]
     },
@@ -3139,18 +3269,18 @@
     {
       "id": "p075",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "He has no hints. His only dated item is the reception in claim-143, with a retrospective kind and the unchanged BC 195 date. The local surfaces are 秦皇帝 (s0311) and 秦始皇帝 (s0312). The row names 秦始皇, and its 'First Emperor' gloss is a descriptor only. This is not a canonical identity certification.",
       "evidence": [
         {
-          "unit": "s0311",
-          "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+          "unit": "s0312",
+          "quote": "其與秦始皇帝守冢二十家"
         }
       ]
     },
     {
       "id": "p076",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "He has no hints. The local form 楚隱王 matches the row's Chinese name. The dated item is the retrospective tomb grant, and no life activity is asserted for the decree year.",
       "evidence": [
         {
           "unit": "s0311",
@@ -3161,7 +3291,7 @@
     {
       "id": "p077",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "He has no hints. The local form 魏安釐王 matches the row's Chinese name. The dated item is the retrospective tomb grant.",
       "evidence": [
         {
           "unit": "s0311",
@@ -3172,7 +3302,7 @@
     {
       "id": "p078",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "He has no hints. The local form 齊愍王 matches the row's Chinese name. The dated item is the retrospective tomb grant.",
       "evidence": [
         {
           "unit": "s0311",
@@ -3183,22 +3313,26 @@
     {
       "id": "p079",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read. The dated decree mention is correctly retained only as a reception event, not as evidence of activity in that year.",
+      "reason": "He has no hints. The local form 趙悼襄王 matches the row's Chinese name. The dated item is the retrospective tomb grant, and its count of five is explicit in s0312.",
       "evidence": [
         {
           "unit": "s0311",
           "quote": "十二月，詔曰：「秦皇帝、楚隱王、魏安釐王、齊愍王、趙悼襄王皆絕亡後。"
+        },
+        {
+          "unit": "s0312",
+          "quote": "趙及魏公子亡忌各五家"
         }
       ]
     },
     {
       "id": "p080",
       "verdict": "supported",
-      "reason": "All current temporal material and relevant Chinese occurrences were independently re-read across the full chapter; no uncaptured dated life event, ownership error, or misleading active-date hint remains.",
+      "reason": "He has no hints. The date and event ownership are supported by the added claim-148, with no life date asserted. His dated item is one retrospective tomb grant and nothing else. The row's Chinese name is 魏公子無忌, but the local surface is 魏公子亡忌. The attested variant should be recorded among the names. This is a name-form note only and does not certify identity.",
       "evidence": [
         {
           "unit": "s0312",
-          "quote": "其與秦始皇帝守冢二十家，楚、魏、齊各十家，趙及魏公子亡忌各五家，令視其冢，復亡與它事。」"
+          "quote": "趙及魏公子亡忌各五家，令視其冢，復亡與它事。」"
         }
       ]
     },
