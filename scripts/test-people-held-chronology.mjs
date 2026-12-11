@@ -462,3 +462,76 @@ test('withdraws a source-bound spurious person and requires independent review o
   assert.throws(() => prepareHeldChronologyReview({ ...input, currentExtraction: collateralEdit }),
     /Candidate differs from the exact isolated person withdrawal/);
 });
+
+test('composes a date repair, family curation, and source withdrawal under one independent review', () => {
+  const input = occurrenceFixture();
+  const before = input.previousExtraction;
+  Object.assign(before, { book: 'jinshu', chapter: '001', input: { unitCount: 3 }, translationRepairs: [] });
+  before.people[0][4] = { a: ['AD 400'] };
+  before.people[1].push({}, [], [['family-member', 'strongly-inferred', ['s0001']]]);
+  before.surfaces[1] = ['p002', 'kinship-reference', 'en', 'his father', [['s0001', [0]]]];
+  const originalDate = ['p001', 'attestation', { sourceDate: { text: '甲' },
+    westernYear: { era: 'AD', year: 400, precision: 'year' } }, 'explicit', ['s0001']];
+  const olderRelation = ['p001', 'family-relationship', { personId: 'p003' }, 'strongly-inferred', ['s0003']];
+  const withdrawnRelation = ['p001', 'family-relationship', { personId: 'p002' }, 'strongly-inferred', ['s0001']];
+  before.claims.push(olderRelation, originalDate, withdrawnRelation);
+  const previousUnits = structuredClone(input.previous.units);
+  previousUnits[0].en = 'Jia and his father';
+  const currentUnits = structuredClone(previousUnits);
+  currentUnits[0].en = 'Jia';
+  const packet = (extraction, units, unitPeople) => ({
+    ...input.previous, ...dateAuditItems(extraction), units, unitPeople,
+    sourceHash: sha256(JSON.stringify(units)), extractionHash: sha256(JSON.stringify(extraction)),
+  });
+  input.previous = packet(before, previousUnits, { s0001: ['p001', 'p002'], s0002: [], s0003: ['p003'] });
+  const historical = JSON.parse(input.historicalReportBytes);
+  Object.assign(historical, { sourceHash: input.previous.sourceHash, extractionHash: input.previous.extractionHash });
+  historical.itemChecks.unshift(check('claim-2', 's0001', '甲'));
+  input.historicalReportBytes = Buffer.from(encode(historical));
+  const scope = { book: 'jinshu', chapter: '001' };
+  const correctedDate = ['p001', 'attestation', { sourceDate: { text: '乙與丁' },
+    westernYear: { era: 'AD', year: 401, precision: 'year' } }, 'explicit', ['s0001', 's0002']];
+  input.dateRepairProposal = {
+    ...scope, sourceHash: input.previous.sourceHash, extractionHash: input.previous.extractionHash,
+    changes: [
+      { kind: 'replace', id: 'claim-2', before: originalDate, after: correctedDate,
+        reason: 'The second passage gives the date for the same event.' },
+      { kind: 'hints', personId: 'p001', before: ['AD 400'], after: ['AD 401'],
+        reason: 'The active date follows the corrected source attestation.' },
+    ],
+  };
+  const dateOnly = applyDateRepairProposal(before, input.dateRepairProposal, input.previous);
+  const curated = structuredClone(dateOnly);
+  curated.claims.shift();
+  input.sourceCuration = {
+    scope, beforeExtractionHash: sha256(JSON.stringify(dateOnly)), afterExtractionHash: sha256(JSON.stringify(curated)),
+    claims: [{ ordinalBeforeEdit: 1, before: olderRelation, after: null }], removedOccurrences: [], changedActiveHints: [],
+  };
+  const after = structuredClone(curated);
+  after.people = after.people.filter(([id]) => id !== 'p002');
+  after.surfaces = after.surfaces.filter(([id]) => id !== 'p002');
+  after.claims.pop();
+  after.translationRepairs.push(['s0001', 'idiomatic', 'Jia and his father', 'Jia',
+    'The father is absent from the source', 'high', 'applied']);
+  input.currentExtraction = after;
+  input.current = packet(after, currentUnits, { s0001: ['p001'], s0002: [], s0003: ['p003'] });
+  input.sourceWithdrawal = {
+    scope, personId: 'p002', beforeExtractionHash: sha256(JSON.stringify(curated)), afterExtractionHash: input.current.extractionHash,
+  };
+
+  const preflight = prepareHeldChronologyReview(input);
+  assert.equal(preflight.kind, 'combined-source-chronology-review-preflight');
+  assert.deepEqual(preflight.dateWitnessRequirements, [{ id: 'claim-1', sourceDate: '乙與丁' }]);
+  assert.deepEqual(preflight.items.retired, ['hints-p002']);
+  assert.deepEqual(preflight.people.retired, ['p002']);
+  const quotes = { 'claim-1': ['s0002', '乙與丁'], p001: ['s0001', '甲'], p003: ['s0003', '丙'] };
+  const review = { ...freshReview(input), kind: 'combined-source-chronology-independent-review',
+    itemChecks: preflight.items.review.map(id => check(id, ...quotes[id.replace(/^hints-/, '')])),
+    personChecks: preflight.people.review.map(id => check(id, ...quotes[id])) };
+  const capture = { kind: 'verified-combined-source-chronology-review-capture', reviewerName: 'Independent reviewer' };
+  assert.equal(compose(input, review, capture).report.extractionHash, input.current.extractionHash);
+  assert.throws(() => compose(input, { ...review, itemChecks: review.itemChecks.map(row =>
+    row.id === 'claim-1' ? check(row.id, 's0001', '甲') : row) }, capture), /Missing new source-date witness for claim-1/);
+  assert.throws(() => prepareHeldChronologyReview({ ...input,
+    sourceWithdrawal: { ...input.sourceWithdrawal, beforeExtractionHash: input.previous.extractionHash } }));
+});
