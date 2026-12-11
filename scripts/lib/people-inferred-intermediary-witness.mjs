@@ -151,7 +151,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
         // meeting clause describes the named uncle's nephew.
         if (subject.localId === uncle.localId && uncleRole === 'maternal-uncle' &&
             nephewRole === 'nephew' && v.negated !== true && link.every(c => c.value.negated !== true) &&
-            named(uncle).some(n => normalize(reverseNephew[1]).startsWith(n)) &&
+            named(uncle).includes(normalize(reverseNephew[1])) &&
             named(nephew).includes(normalize(reverseNephew[2]))) return true;
         continue;
       }
@@ -189,7 +189,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
   for (const p of sourcePeople.values()) if (p?.localId !== person.localId && get(p?.localId) === p) people.set(p.localId, p);
   const clauses = text.startsWith(quote) ? /^其女婿([^，。；]+)，([^，。；]+)。?$/u.exec(quote) : null;
   const reverseNephew = quote === text
-    ? /^([^，。！？；：「」]+)，(?:道|路)?(?:逢|遇|見)其甥([^，。！？；：「」]+)。?$/u.exec(quote)
+    ? /^([^，。！？；：「」]+?)(?:遽)?出避之，(?:道|路)?(?:逢|遇|見)其甥([^，。！？；：「」]+)。?$/u.exec(quote)
     : null;
   const pronounPaths = new Set();
   for (const subject of people.values()) for (const e of edges(subject)) {

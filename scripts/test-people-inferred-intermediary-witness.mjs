@@ -94,6 +94,54 @@ test('bare 孫 binds an unnamed father through both named endpoints and both sou
   assert.equal(witness(passage, ({ lower }) => { lower.value.negated = true; }), false);
 });
 
+test('named nephew passage binds his unnamed mother through both source-bound family links', () => {
+  const scope = 'beiqishu:033:';
+  const sourceId = scope + 's0161';
+  const passage = '諧遽出避之，道逢其甥高德正。';
+  const witness = (quote, mutate = () => {}, source = passage) => {
+    const [uncle, nephew, mother] = ['p065', 'p051', 'p067'].map(id => ({
+      localId: scope + id, claims: [], mentions: [],
+    }));
+    const claim = (person, predicate, value, certainty) => ({
+      subject: person.localId, predicate, value, certainty, evidence: [sourceId],
+    });
+    const kin = claim(uncle, 'family-relationship', {
+      relation: 'kin-of', personId: nephew.localId, line: 'maternal',
+      subjectRole: 'maternal-uncle', objectRole: 'nephew', kinshipTerm: { zh: '舅' },
+      intermediaryPersonIds: [mother.localId],
+    }, 'explicit');
+    const sibling = claim(mother, 'family-relationship', {
+      relation: 'sibling-of', personId: uncle.localId, line: 'maternal',
+      subjectRole: 'sister', objectRole: 'brother',
+    }, 'strongly-inferred');
+    const parent = claim(mother, 'family-relationship', {
+      relation: 'parent-of', personId: nephew.localId, parentage: 'biological',
+      subjectRole: 'mother', objectRole: 'son',
+    }, 'strongly-inferred');
+    uncle.claims.push(kin);
+    mother.mentionException = 'Unnamed mother inferred from the attested maternal uncle.';
+    mother.claims.push(claim(mother, 'name', { kind: 'descriptive-kinship', zh: '高德正母' }, 'strongly-inferred'), sibling, parent);
+    const people = new Map([uncle, nephew, mother].map(person => [person.localId, person]));
+    const compareName = value => chineseVariantComparisonKey('zh:' + value).slice(3);
+    const names = new Map([[uncle, [compareName('諧')]], [nephew, [compareName('高德正')]]]);
+    mutate({ kin, sibling, parent, names, uncle, nephew });
+    return inferredIntermediaryWitness(mother, sourceId, quote, source, people, p => names.get(p) ?? [], compareName);
+  };
+  assert.equal(witness(passage), true);
+  assert.equal(witness('道逢其甥高德正。'), false);
+  for (const differentSubject of ['諧子遽出避之，道逢其甥高德正。', '諧弟出避之，道逢其甥高德正。']) {
+    assert.equal(witness(differentSubject, undefined, differentSubject), false);
+  }
+  assert.equal(witness(passage, ({ names, uncle }) => names.delete(uncle)), false);
+  assert.equal(witness(passage, ({ names, nephew }) => names.delete(nephew)), false);
+  assert.equal(witness(passage, ({ kin }) => { kin.certainty = 'strongly-inferred'; }), false);
+  assert.equal(witness(passage, ({ kin }) => { kin.value.intermediaryPersonIds = [scope + 'p066']; }), false);
+  assert.equal(witness(passage, ({ sibling }) => { sibling.evidence = [scope + 's0162']; }), false);
+  assert.equal(witness(passage, ({ sibling }) => { sibling.value.negated = true; }), false);
+  assert.equal(witness(passage, ({ parent }) => { parent.value.parentage = 'adoptive'; }), false);
+  assert.equal(witness(passage, ({ parent }) => { parent.value.negated = true; }), false);
+});
+
 test('son-in-law evidence requires both named endpoints and the sealed marriage and parent links', () => {
   const scope = 'beiqishu:032:';
   const sourceId = scope + 's0195';
@@ -332,49 +380,4 @@ test('ritual self-address does not prove unnamed biological intermediaries', () 
     assert.equal(check(relative, address, `讀祝文曰：「${address}。」`), false);
     assert.equal(check(relative, address.replace('于', '於')), false);
   }
-});
-
-test('a named uncle meeting his named nephew binds their unnamed maternal intermediary', () => {
-  const source = 'beiqishu:033:s0161';
-  const passage = '諧遽出避之，道逢其甥高德正。';
-  const evaluate = (quote, amend = () => {}) => {
-    const [uncle, nephew, mother] = ['p065', 'p068', 'p067'].map(id => ({
-      localId: 'beiqishu:033:' + id, claims: [], mentions: [],
-    }));
-    const family = (person, value, certainty = 'strongly-inferred') => ({
-      subject: person.localId, predicate: 'family-relationship', value, certainty, evidence: [source],
-    });
-    const kin = family(uncle, {
-      relation: 'kin-of', personId: nephew.localId, line: 'maternal',
-      subjectRole: 'maternal-uncle', objectRole: 'nephew', kinshipTerm: { zh: '舅' },
-      intermediaryPersonIds: [mother.localId],
-    }, 'explicit');
-    const parent = family(mother, {
-      relation: 'parent-of', personId: nephew.localId, parentage: 'biological',
-      subjectRole: 'mother', objectRole: 'son',
-    });
-    const sibling = family(mother, {
-      relation: 'sibling-of', personId: uncle.localId, subjectRole: 'sister', objectRole: 'brother',
-    });
-    uncle.claims.push(kin);
-    mother.mentionException = 'Unnamed maternal intermediary.';
-    mother.claims.push(parent, sibling, {
-      predicate: 'name', value: { kind: 'descriptive-kinship', zh: '高德正母' },
-      certainty: 'strongly-inferred', evidence: [source],
-    });
-    const people = new Map([uncle, nephew, mother].map(person => [person.localId, person]));
-    const names = new Map([[uncle, ['諧']], [nephew, ['高德正']]]);
-    amend({ kin, parent, sibling, names, uncle, nephew });
-    return inferredIntermediaryWitness(mother, source, quote, passage, people, person => names.get(person), normalize);
-  };
-  assert.equal(evaluate(passage), true);
-  assert.equal(evaluate('道逢其甥高德正。'), false);
-  assert.equal(evaluate(passage, ({ names, uncle }) => names.delete(uncle)), false);
-  assert.equal(evaluate(passage, ({ names, nephew }) => names.delete(nephew)), false);
-  assert.equal(evaluate(passage, ({ kin }) => { kin.certainty = 'strongly-inferred'; }), false);
-  assert.equal(evaluate(passage, ({ kin }) => { kin.value.negated = true; }), false);
-  assert.equal(evaluate(passage, ({ parent }) => { parent.value.parentage = 'adoptive'; }), false);
-  assert.equal(evaluate(passage, ({ parent }) => { parent.value.negated = true; }), false);
-  assert.equal(evaluate(passage, ({ sibling }) => { sibling.evidence = ['beiqishu:033:s0162']; }), false);
-  assert.equal(evaluate(passage, ({ sibling }) => { sibling.value.negated = true; }), false);
 });
