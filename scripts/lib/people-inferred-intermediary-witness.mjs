@@ -135,7 +135,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
 
   // A named grandson clause can entail a single anonymous intermediate
   // generation without asserting that the path is biological or paternal.
-  const derivedGrandson = (grandson, edge) => {
+  const namedGrandson = (grandson, edge) => {
     const { value } = edge;
     const grandfather = get(value.personId);
     if (!grandfather || value.relation !== 'descendant-of' || value.generationDistance !== 2 ||
@@ -164,14 +164,16 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
       [title + name + normalize('孫'), title + name + normalize('之孫')].some(phrase => lineage === phrase || lineage === phrase + normalize('也'))));
     if (!anchored) return false;
 
-    const derivedPair = (parent, child) => {
+    const supportCertainties = new Set();
+    const reciprocalPair = (parent, child) => {
       const linking = (a, b, relation, subjectRole, objectRole) => {
         const links = (a.claims ?? []).filter(c =>
           c.subject === a.localId && c.predicate === 'family-relationship' &&
           c.value?.relation === relation && c.value.personId === b.localId);
         if (links.length !== 1) return false;
         const [{ certainty, evidence, value }] = links;
-        return certainty === 'derived' && Array.isArray(evidence) && evidence.length === 1 && evidence[0] === sourceId &&
+        supportCertainties.add(certainty);
+        return ['derived', 'uncertain'].includes(certainty) && Array.isArray(evidence) && evidence.length === 1 && evidence[0] === sourceId &&
           value.subjectRole === subjectRole && value.objectRole === objectRole &&
           (value.generationDistance === undefined || value.generationDistance === 1) &&
           value.negated === undefined && value.parentage === undefined && value.line === undefined &&
@@ -180,7 +182,7 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
       return linking(parent, child, 'parent-of', 'parent', 'child') &&
         linking(child, parent, 'child-of', 'child', 'parent');
     };
-    return derivedPair(grandfather, person) && derivedPair(person, grandson);
+    return reciprocalPair(grandfather, person) && reciprocalPair(person, grandson) && supportCertainties.size === 1;
   };
 
   const maternalUncle = (subject, e, term) => {
@@ -244,11 +246,60 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     }
     if (!Array.isArray(v.intermediaryPersonIds) || !v.intermediaryPersonIds.includes(person.localId) ||
         new Set(v.intermediaryPersonIds).size !== v.intermediaryPersonIds.length) continue;
-    if (zh === '孫' && derivedGrandson(subject, e)) return true;
+    if (zh === '孫' && namedGrandson(subject, e)) return true;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
     if (zh === UNCLE && maternalUncle(subject, e, normalize(zh))) return true;
     if (['婿', '壻'].includes(zh) && v.intermediaryPersonIds.length === 1 && sonInLaw(subject, e, (husband, father) =>
       named(husband).some(n => nq.includes(n)) && named(father).some(n => nq.includes(n + normalize('之' + zh))))) return true;
   }
   return pronounPaths.size === 1;
+}
+
+// A named biography subject is immediately followed by a joint parental-loss
+// clause. Bind each separately recorded parent without inferring a marriage.
+export function bereavedParentsWitness(person, sourceId, quote, units, people, sourceNames, normalize) {
+  if (!(people instanceof Map) || typeof person?.localId !== 'string' ||
+      !person.mentionException?.trim() || person.mentions.length) return false;
+  const position = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  const text = units.get(sourceId);
+  const clause = /^父母[蚤早]喪，鞠於祖父([\p{Script=Han}]{2,7})。$/u.exec(text ?? '');
+  if (!position || !clause || quote !== text) return false;
+  const [, prefix, ordinal] = position;
+  const headingId = prefix + 's' + String(Number(ordinal) - 1).padStart(ordinal.length, '0');
+  const heading = /^([\p{Script=Han}]{2,7})，字[\p{Script=Han}]{1,7}，[^，。；]+之[^，。；]*孫。$/u.exec(units.get(headingId) ?? '');
+  if (!heading) return false;
+  const scoped = [...people.values()].filter(row => row.localId.startsWith(prefix));
+  const named = (row, unit, name) => sourceNames(row, unit).includes(normalize(name));
+  const children = scoped.filter(row => named(row, headingId, heading[1]));
+  if (children.length !== 1) return false;
+  const [child] = children;
+  const edges = (row, relation) => row.claims.filter(c =>
+    c.subject === row.localId && c.predicate === 'family-relationship' && c.evidence.includes(sourceId) &&
+    c.value.relation === relation);
+  const typed = (claim, subjectRole, objectRole, term) => claim.certainty === 'strongly-inferred' &&
+    claim.value.negated === undefined && claim.value.parentage === 'biological' &&
+    claim.value.subjectRole === subjectRole && claim.value.objectRole === objectRole && claim.value.kinshipTerm?.zh === term;
+  const parents = [];
+  for (const [role, term] of [['father', '父'], ['mother', '母']]) {
+    const links = edges(child, 'child-of').filter(c => c.value.objectRole === role || c.value.kinshipTerm?.zh === term);
+    if (links.length !== 1 || !typed(links[0], 'son', role, term)) return false;
+    const parent = people.get(links[0].value.personId);
+    if (!parent?.localId.startsWith(prefix) || parent === child || !parent.mentionException?.trim() || parent.mentions.length) return false;
+    const names = parent.claims.filter(c => c.predicate === 'name');
+    if (!names.length || !names.every(c => c.certainty === 'strongly-inferred' &&
+      c.subject === parent.localId && c.value.kind === 'descriptive-kinship' && c.evidence.includes(sourceId))) return false;
+    const back = edges(parent, 'parent-of').filter(c => c.value.personId === child.localId);
+    if (back.length !== 1 || !typed(back[0], role, 'son', term)) return false;
+    parents.push(parent);
+  }
+  const [father, mother] = parents;
+  if (father === mother || !parents.includes(person)) return false;
+  const grandparents = edges(child, 'descendant-of').filter(c => c.value.kinshipTerm?.zh === '祖父');
+  if (grandparents.length !== 1) return false;
+  const [grandparent] = grandparents;
+  const ancestor = people.get(grandparent.value.personId);
+  return grandparent.certainty === 'explicit' && grandparent.value.negated === undefined &&
+    grandparent.value.line === 'paternal' && grandparent.value.generationDistance === 2 &&
+    grandparent.value.intermediaryPersonIds?.length === 1 && grandparent.value.intermediaryPersonIds[0] === father.localId &&
+    !!ancestor?.localId.startsWith(prefix) && ![child, father, mother].includes(ancestor) && named(ancestor, sourceId, clause[1]);
 }

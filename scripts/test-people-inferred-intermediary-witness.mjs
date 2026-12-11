@@ -333,3 +333,33 @@ test('ritual self-address does not prove unnamed biological intermediaries', () 
     assert.equal(check(relative, address.replace('于', '於')), false);
   }
 });
+
+test('Liao 106 anonymous family witnesses bind only to their exact source paths', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/liaoshi106-family-witness.json', import.meta.url), 'utf8'));
+  function check(personId, unitId, edit = () => {}, quote) {
+    const people = new Map(structuredClone(fixture.people).map(person => [person.localId, person]));
+    const units = new Map(fixture.units.map(unit => [`liaoshi:106:${unit.id}`, unit.zh]));
+    const localId = `liaoshi:106:${personId}`;
+    const person = people.get(localId);
+    edit(people, units);
+    return assertDossierPrimaryWitness({
+      localId, book: 'liaoshi', chapter: '106', unitId,
+      quote: quote ?? units.get(`liaoshi:106:${unitId}`),
+    }, person, units, localNameKeys, new Map(), people);
+  }
+
+  for (const [person, unit] of [['p007', 's0019'], ['p010', 's0033'], ['p011', 's0033']]) {
+    assert.doesNotThrow(() => check(person, unit));
+  }
+  assert.throws(() => check('p007', 's0019', people => {
+    const link = people.get('liaoshi:106:p007').claims.find(claim => claim.value.relation === 'parent-of');
+    link.certainty = 'derived';
+  }), /Witness does not support this person/);
+  assert.throws(() => check('p007', 's0019', people => {
+    const link = people.get('liaoshi:106:p007').claims.find(claim => claim.value.relation === 'parent-of');
+    link.value.parentage = 'biological';
+  }), /Witness does not support this person/);
+  assert.throws(() => check('p010', 's0033', (_, units) => units.delete('liaoshi:106:s0032')), /Witness does not support this person/);
+  assert.throws(() => check('p011', 's0033', people => people.delete('liaoshi:106:p010')), /Witness does not support this person/);
+  assert.throws(() => check('p011', 's0033', () => {}, '父母蚤喪'), /Witness does not support this person/);
+});
