@@ -35,7 +35,7 @@ export const KINDLE_PRODUCTS = {
   },
   jinshu: {
     bookId: 'jinshu',
-    amazonUrl: 'https://www.amazon.com/dp/B0HTMF6H7Z',
+    amazonUrl: 'https://link.amazon/B06Xjsojs',
     title: 'Book of Jin',
     chinese: '晉書',
     coverPath: '/covers/books/jinshu.svg',
