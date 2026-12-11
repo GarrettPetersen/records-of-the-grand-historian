@@ -29,6 +29,14 @@ independent review. Use the shortlist as a retrieval aid. A shared name requires
 source evidence for a merge, and all approved changes still use native membership
 composition and redirect verification.
 
+When an exact hosted identity plan is available, rerun that command with
+`--identity-plan PLAN_JSON` before dispatching independent review. Inspect the
+groups marked `needsMembershipReview` and send them to the same chapter owner
+as one focused pass. The comparison checks the plan fingerprint and the exact
+source and extraction bytes. The reported groups are leads: a title or shared
+name may correctly map to multiple people. Use the source to distinguish those
+cases and keep the native approvals and redirect checks.
+
 Assign one capable reasoning model in a persistent Cursor cloud conversation to
 own the draft through source review, extraction, chronology, identity proposals,
 validation and corrections. Select an actually available model explicitly; do not
