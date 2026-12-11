@@ -124,3 +124,18 @@ test('missing or invalid confidence fails loud; journal-index confidence map sti
   assert.deepEqual(mapped.missing, []);
   assert.deepEqual(mapped.appended, [x.s.preservedRows[1]]);
 });
+
+test('short Chinese source reasons are formatted verbatim and remain bound to the owner journal', () => {
+  const raw = '兄溫抑而不用.';
+  const journal = [{ unitId: 's0208', field: 'idiomatic', before: 'Before', after: 'After', reason: raw, confidence: 'high' }];
+  const original = ['s0208', 'idiomatic', 'Before', 'After', raw, 'high', 'applied'];
+  const formatted = ['s0208', 'idiomatic', 'Before', 'After', 'Source wording: ' + raw, 'high', 'applied'];
+  assert.deepEqual(assembleOwnerRepairChain({ journal, manualRows: [] }).rows, [formatted]);
+  assert.deepEqual(assembleOwnerRepairChain({ journal, manualRows: [original] }).rows, [formatted]);
+  assert.deepEqual(assembleOwnerRepairChain({ journal, manualRows: [formatted] }).rows, [formatted]);
+  const changed = [...formatted]; changed[4] = 'Source wording: 另一事.';
+  assert.throws(() => assembleOwnerRepairChain({ journal, manualRows: [changed] }), /reason is bound to neither/);
+  const accepted = { id: 'jinshu:074:r0001', index: 0, unitId: 's0208', field: 'idiomatic', before: 'Before', after: 'After', reasons: [raw] };
+  assert.deepEqual(assembleOwnerRepairChain({ journal, manualRows: [original], contracts: [accepted] }).rows, [original]);
+  assert.equal(journal[0].reason, raw);
+});
