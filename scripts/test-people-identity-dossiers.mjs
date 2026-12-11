@@ -9,6 +9,52 @@ import { buildIdentityDossierIndex, planChapterIdentityReview, validateRetainedD
 const inputs = Object.fromEntries(['source', 'extraction', 'editorial', 'dateAudit'].map((key, i) => [key, `sha256:${String(i + 1).repeat(64)}`]));
 const limits = { maxDossiersPerCase: 8, maxKeysPerCase: 16, maxPostingReadsPerKey: 8 };
 const keyReader = person => person.keys;
+
+function luChronicleFixture() {
+  const localId = 'houhanshu:122:p056', unitId = 's0139', sourceId = 'houhanshu:122:' + unitId;
+  const text = '左傳桓七年「焚咸丘」，杜預曰縣西有咸亭。定十三年齊伐晉之所。';
+  const person = {
+    localId,
+    preferredNameSuggestion: { zh: '魯定公' },
+    claims: [
+      { subject: localId, predicate: 'name', certainty: 'explicit', evidence: [sourceId],
+        value: { kind: 'title', zh: '定公', en: 'Duke Ding' } },
+      { subject: localId, predicate: 'attestation', certainty: 'explicit', evidence: [sourceId],
+        value: { sourceDate: { text: '定十三年' }, westernYear: { era: 'BC', year: 497, precision: 'year' } } },
+    ],
+    mentions: [{ person: localId, unit: { id: unitId }, kind: 'title-reference',
+      spans: { zh: [], en: [{ exact: 'Duke Ding' }] } }],
+  };
+  return { person, sourceId, text, witness: { localId, book: 'houhanshu', chapter: '122', unitId, quote: text } };
+}
+
+test('Lu chronicle reign years attest the named ruler through the exact dated title reference', () => {
+  const { person, sourceId, text, witness } = luChronicleFixture();
+  const sources = new Map([[sourceId, text]]);
+  assert.doesNotThrow(() => assertDossierPrimaryWitness(witness, person, sources, () => []));
+  const direct = '左傳定十三年齊伐晉之所。';
+  assert.doesNotThrow(() => assertDossierPrimaryWitness({ ...witness, quote: '左傳定十三年' }, person,
+    new Map([[sourceId, direct]]), () => []));
+});
+
+test('Lu reign labels cannot bind a neighboring reign, unrelated actor, or bare year', () => {
+  const { person, sourceId, text, witness } = luChronicleFixture();
+  const sources = new Map([[sourceId, text]]);
+  const reject = (quote, revised = person, currentSources = sources) =>
+    assert.throws(() => assertDossierPrimaryWitness({ ...witness, quote }, revised, currentSources, () => []),
+      /Witness does not support this person/);
+  reject('左傳桓七年');
+  reject('定十三年');
+  reject('定十三年齊伐晉之所。');
+  reject(text, { ...person, preferredNameSuggestion: { zh: '齊定公' } });
+  reject(text, { ...person, mentions: [] });
+  reject(text, { ...person, claims: person.claims.slice(0, 1) });
+  const noChronicle = '定十三年齊伐晉之所。';
+  reject(noChronicle, person, new Map([[sourceId, noChronicle]]));
+  const wrongYear = '左傳定十二年。';
+  reject(wrongYear, person, new Map([[sourceId, wrongYear]]));
+});
+
 function inferredFatherFixture(text='楊盛遣兄子倦入寇長蛇。',relativeNames=['楊盛','倦']){
  const localId='fixture:001:p099',unit='fixture:001:s0001';
  const father={localId,mentionException:'Individuated only as the elder brother and father implied by 兄子.',mentions:[],claims:[
