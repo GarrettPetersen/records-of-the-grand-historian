@@ -55,3 +55,23 @@ incorrect attribution and still-current false-merge holds cannot qualify a chapt
 
 Registry update and proof reconciliation run through the shared resource monitor,
 so synchronous source sealing does not prevent the regular host measurements.
+
+## Preparing a hosted review batch
+
+Run this preflight against the exact candidate inputs before generating a registry
+or dispatching reviewers. Repeat `--chapter` for each chapter in the batch.
+
+```sh
+node scripts/check-new-people-date-approvals.mjs --identity-preflight \
+  --chapter beiqishu/040 --chapter beiqishu/049
+```
+
+The command checks recorded extractor identities and protected release chronology.
+Recover authentic author provenance or source-specific date evidence for failed
+chapters before scheduling them. The command leaves the chapter and approvals
+untouched. Run the normal packet, validation, and publication steps for passing
+chapters.
+
+The dedicated hosted registry workflow uses sparse checkout to omit `public/`.
+Use the same checkout pattern for custom registry preparation jobs and keep the
+full checkout in the website build.
