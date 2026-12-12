@@ -518,7 +518,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           maternalEdictWitness(person,sourceId,quote,text,sourcePeople)||
           luChronicleReignWitness(person,sourceId,quote,text)||
-          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
+          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,(relative,unit=sourceId)=>sourceUnitNames(relative,unit,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3),sourceUnits)||
           bereavedParentsWitness(person,sourceId,quote,sourceUnits,sourcePeople,(relative,id)=>sourceUnitNames(relative,id,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople)||
