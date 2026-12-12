@@ -31,3 +31,24 @@ test('binds optional existing review summaries to the exact packet', () => {
   assert.equal(findings[1].identicalReasonCount, undefined);
   assert.throws(() => triageDateEvidence(packet, { ...report, extractionHash: 'old' }), /exact chapter packet/u);
 });
+
+test('surfaces unstructured Western dates in retrospective event actions as diagnostics', () => {
+  const retrospective = (id, action, extra = {}) => ({ ...claim(id, 'p001', ['s0002'], {
+    kind: 'retrospective-reference', action, ...extra,
+  }), predicate: 'event-participation' });
+  const focused = { ...packet, items: [
+    retrospective('claim-180', 'A later temple dream traditionally dated AD 951.'),
+    retrospective('claim-181', 'Honored in 951 AD and again in BC 1 and BC 1.'),
+    retrospective('claim-182', 'A later honor with a structured date.', { dateContext: date }),
+    retrospective('claim-183', 'A later honor in AD 529.', { dateContext: date }),
+    retrospective('claim-184', 'A later honor with no precise year.'),
+    { ...retrospective('claim-185', 'A bare reference to AD 951.'), predicate: 'attestation' },
+  ] };
+  const before = structuredClone(focused);
+  const result = triageDateEvidence(focused);
+  assert.deepEqual(result.proseDateFindings.map(row => [row.itemId, row.years, row.citedUnits]), [
+    ['claim-180', ['AD 951'], ['s0002']],
+    ['claim-181', ['951 AD', 'BC 1'], ['s0002']],
+  ]);
+  assert.deepEqual(focused, before);
+});

@@ -1,4 +1,7 @@
-import { temporalContainers } from './people-date-values.mjs';
+import { hasConcreteWesternChronology, temporalContainers } from './people-date-values.mjs';
+import { personClaimReception } from './people-reception.mjs';
+
+const proseWesternYear = /\b(?:AD|BC)\s+[1-9]\d*\b|\b[1-9]\d*\s+(?:AD|BC)\b/gu;
 
 export function triageDateEvidence(packet, report) {
   if (report && (report.book !== packet.book || report.chapter !== packet.chapter ||
@@ -11,7 +14,16 @@ export function triageDateEvidence(packet, report) {
   for (const { reason } of reviews.values()) reasonCounts.set(reason, (reasonCounts.get(reason) ?? 0) + 1);
   const dateLabels = new Map();
   const dated = [];
+  const proseDateFindings = [];
   for (const item of packet.items) {
+    const action = item.value?.action;
+    if (item.predicate === 'event-participation' && personClaimReception(item) &&
+        typeof action === 'string' && !hasConcreteWesternChronology(item.value)) {
+      const years = [...new Set(action.match(proseWesternYear) ?? [])];
+      if (years.length) proseDateFindings.push({
+        itemId: item.id, personId: item.personId, action, years, citedUnits: item.evidence,
+      });
+    }
     const labels = new Set(temporalContainers(item.value).flatMap(value => {
       const label = value.sourceDate?.text?.trim();
       return label && (value.westernYear || value.westernInterval || value.westernBounds) ? [label] : [];
@@ -43,5 +55,5 @@ export function triageDateEvidence(packet, report) {
       ...(review ? { verdict: review.verdict, reportedEvent: review.event, identicalReasonCount: reasonCounts.get(review.reason) } : {}) });
   }
   return { book: packet.book, chapter: packet.chapter, sourceHash: packet.sourceHash, extractionHash: packet.extractionHash,
-    datedClaims: new Set(dated.map(({ item }) => item.id)).size, findings };
+    datedClaims: new Set(dated.map(({ item }) => item.id)).size, findings, proseDateFindings };
 }

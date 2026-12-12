@@ -377,6 +377,12 @@ date wording and an indexed mention of the claim’s person. It lists up to
 three nearby units where the wording occurs and counts how many people use
 that date wording. Supply `--report PATH` to show prior event descriptions
 and repeated reasons from a report for the exact same source and extraction.
+`proseDateFindings` lists retrospective event actions with a Western year in the
+description and no structured Western date. Review the chronology for the
+specific event against the dated primary source. Keep an unsupported year out
+of the description, and use the normal date fields when the evidence establishes
+a date. These findings are review prompts and do not change records or approval.
+
 Use `--out PATH` to save the triage list.
 
 Read the dated event and surrounding source for each priority case. Context,
