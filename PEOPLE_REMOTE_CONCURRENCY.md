@@ -20,6 +20,16 @@ Count actual running assignments, uncertain dispatches and existing sticky work
 across both lanes; neither a returned chat nor a stale roster flag proves idleness.
 Preserve atomic claims, stable actors and independent review provenance.
 
+For bound Cursor cloud windows, check terminal returns together with
+`node scripts/collect-people-cursor-returns.mjs --job DIR --job DIR`. Supply only
+the coordinator's exact job directories, with `binding.json`,
+`provider-handle.json` and the sealed prompt and packet. The default is
+read-only. The owning coordinator can add `--stage` to retain the exact returned
+bytes as `exact-provider-result.txt`. Existing exact bytes are never replaced.
+A timeout leaves the run unverified; it is not a retry authorization. Continue
+with the normal native capture and ledger transaction for each finished return.
+A staged raw result grants no review approval or permission to dispatch.
+
 Each chapter retains one persistent owner and one independent combined reviewer.
 Parallelize different chapters and independently owned research/code tasks, never
 two writers to the same candidate. Freeze a candidate before its reviewer starts.
