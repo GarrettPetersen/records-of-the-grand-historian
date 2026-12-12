@@ -390,7 +390,7 @@ function inferredWidowNephewWitness(person, sourceId, quote, text, sourcePeople,
 
 // In a possessive wife-brother clause the unnamed wife is distinct from
 // the named brother. Bind both the nearby subject and the same-unit family edges.
-function inferredWifeFromElderBrotherWitness(person, sourceId, quote, text, sourcePeople, sourceUnits, nameKeysForPerson, nameEvidence) {
+export function inferredWifeFromElderBrotherWitness(person, sourceId, quote, text, sourcePeople, sourceUnits, nameKeysForPerson, nameEvidence) {
   const clause = /^令其妻兄([\p{Script=Han}]{2,4})奏之。$/u.exec(text);
   const unit = /^(.*:)s([0-9]+)$/u.exec(sourceId);
   if (!clause || quote !== text || !unit || !person.localId.startsWith(unit[1]) ||
