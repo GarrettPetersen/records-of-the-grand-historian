@@ -388,6 +388,52 @@ function inferredWidowNephewWitness(person, sourceId, quote, text, sourcePeople,
       value => value.parentage === 'biological' && value.subjectRole === 'son' && value.objectRole === 'mother');
 }
 
+// In a possessive wife-brother clause the unnamed wife is distinct from
+// the named brother. Bind both the nearby subject and the same-unit family edges.
+function inferredWifeFromElderBrotherWitness(person, sourceId, quote, text, sourcePeople, sourceUnits, nameKeysForPerson, nameEvidence) {
+  const clause = /^令其妻兄([\p{Script=Han}]{2,4})奏之。$/u.exec(text);
+  const unit = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!clause || quote !== text || !unit || !person.localId.startsWith(unit[1]) ||
+      !person.mentionException?.trim() || person.mentions.length || !(sourcePeople instanceof Map)) return false;
+
+  const labels = person.claims.filter(claim => claim.predicate === 'name');
+  if (labels.length !== 1 || labels[0].subject !== person.localId ||
+      labels[0].certainty !== 'explicit' || labels[0].value.kind !== 'descriptive-kinship' ||
+      !labels[0].evidence.includes(sourceId)) return false;
+
+  const previous = unit[1] + 's' + String(Number(unit[2]) - 1).padStart(unit[2].length, '0');
+  const precedingText = sourceUnits.get(previous);
+  if (!precedingText) return false;
+  const key = text => normalizeKey('zh:' + text).slice(3);
+  const precedingSubject = key(precedingText).replace(/^又/u, '');
+  const relatives = [...sourcePeople.values()].filter(relative =>
+    relative.localId !== person.localId && relative.localId.startsWith(unit[1]));
+  const hasEdge = (relative, relation, term, target, matches) => relative.claims.some(claim =>
+    claim.subject === relative.localId && claim.predicate === 'family-relationship' &&
+    claim.certainty === 'explicit' && claim.evidence.includes(sourceId) && !claim.value.negated &&
+    claim.value.relation === relation && claim.value.personId === target &&
+    claim.value.kinshipTerm?.zh === term && matches(claim.value));
+
+  const spouses = relatives.filter(relative => {
+    const name = relative.preferredNameSuggestion.zh;
+    return name && key(labels[0].value.zh ?? '') === key(name + '妻') &&
+      sourceUnitNames(relative, previous, nameKeysForPerson, nameEvidence)
+        .some(name => precedingSubject.startsWith(name)) &&
+      hasEdge(relative, 'spouse-of', '妻', person.localId,
+        value => value.unionCategory === 'marriage' && value.relationshipState === 'active');
+  });
+  if (spouses.length !== 1) return false;
+  const [spouse] = spouses;
+  const brothers = relatives.filter(relative => relative.localId !== spouse.localId &&
+    sourceUnitNames(relative, sourceId, nameKeysForPerson, nameEvidence).includes(key(clause[1])) &&
+    hasEdge(relative, 'sibling-of', '妻兄', person.localId,
+      value => value.subjectRole === 'elder-brother' && value.objectRole === 'younger-sister' &&
+        value.subjectRelativeAge === 'elder') &&
+    hasEdge(relative, 'kin-of', '妻兄', spouse.localId,
+      value => value.subjectRole === 'brother-in-law' && value.objectRole === 'sister\'s-husband'));
+  return brothers.length === 1;
+}
+
 function acceptedAliasWitness(person,sourceId,quote,sourcePeople,acceptedCanonical,nameKeysForPerson,nameEvidence){
   if(typeof person.mentionException!=='string'||!person.mentionException.trim()||(person.mentions??[]).length||
     !(sourcePeople instanceof Map)||!(acceptedCanonical instanceof Map)||!acceptedCanonical.get(person.localId))return false;
@@ -522,5 +568,6 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           bereavedParentsWitness(person,sourceId,quote,sourceUnits,sourcePeople,(relative,id)=>sourceUnitNames(relative,id,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople)||
+          inferredWifeFromElderBrotherWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
           acceptedAliasWitness(person,sourceId,quote,sourcePeople,acceptedCanonical,nameKeysForPerson,nameEvidence)), `Witness does not support this person in the current primary source: ${witness.localId} ${sourceId} quote=${JSON.stringify(quote)}`);
 }
