@@ -1,70 +1,112 @@
-name: Remote people registry
+name: Recover exact historical glossary source packets
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
 
 jobs:
-  registry:
+  recover:
+    name: Recover ${{ matrix.book }}/${{ matrix.chapter }} source packet
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      NODE_OPTIONS: --max-old-space-size=3072
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - book: 'beiqishu'
+            chapter: '006'
+            revision: 'c271abb995e5101bcb93e258cff242a33210299e'
+            packet: '130235b2696929f7192f5c98c023d1a3f993efbc6bf9fa65336c330167c5a23d'
+            plan: 'sha256:1e06ace29cabdfc457cc181fc5786062aeeaca08b8025645cbdf03cf6062de21'
+            seal: 'sha256:33f187d63b01327d4ce1df495f2a14a506f30eabb5b5751fbb4ecefbccbca144'
+            bytes: 2434416
+            parts: '["97daf947c6677da71d737b9964ce27b550d91df09ec12bbbf35933455042de4a","3bfffcae78d40990c982430565d9b814e167492e2eba845ac27bd46206005dfe","267726b4992043bada4693ca60da5a72f014b2756d82038ea1dd02c87c6e3637","1de904e3a1543c6b841b8d79f94728b04a5fec49a6efcc94ee0fef52fb13bbb0"]'
+          - book: 'hanshu'
+            chapter: '090'
+            revision: 'a8b5bf79f39c400f8adb2360f03d6aa6fa2f20d9'
+            packet: 'c554e8e1d76f3e9dcbd1240267e5ccc0df2e3a614d7327070e0d3a1504dfb639'
+            plan: 'sha256:2715bad03546a3db398f0c9a30859b7b15ed7afcf6e3bc2cb084fa9c85e8fb97'
+            seal: 'sha256:78d0b771e8ce135b3052f3ed4ac56d581a29b6deb8ec84fff3283633617f75a3'
+            bytes: 1982613
+            parts: '["1ec790da58adf3aa2988bfc1f65f211250ea30b3ec1778a57fa445651a0c8071","445241455def4250267c2651b1b0d35ba1095cbf57b2ed562a6608dc74af0bd2","4281ea51b8ccb2559364a403f82dfba2ee1d5d8f94d4ef7edd4632c37489b28e"]'
+          - book: 'liangshu'
+            chapter: '042'
+            revision: '110c2f92a0e7994af8d9218f76c80ccd72b98d5c'
+            packet: 'effccee7ae542a248f0bef48d1d907b5e6af1b09aff44c2e9ecf6f678bb626f4'
+            plan: 'sha256:2fbafe8fefce3b66541bce6b411d1ac43c1b8efc46d3a817ef14e2276ed970bc'
+            seal: 'sha256:bf6dcaddf6c4bc9adb772d52f2566e39d7e78150563aca7e5141662578030215'
+            bytes: 1261338
+            parts: '["567280b7a4bc2c499839825b88f7679ba5e40faf92bdbadaed3d7c450b3eb09c","ea905c6ba755a93bf90d9488a9b90ae0e0488b32faaf6abe8e4076a3f685c2e7"]'
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Build original registry and verify the exact packet and part seals
+        env:
+          BOOK: ${{ matrix.book }}
+          CHAPTER: ${{ matrix.chapter }}
+          HISTORICAL_REVISION: ${{ matrix.revision }}
+          EXPECTED_PACKET: ${{ matrix.packet }}
+          EXPECTED_PLAN: ${{ matrix.plan }}
+          EXPECTED_SEAL: ${{ matrix.seal }}
+          EXPECTED_BYTES: ${{ matrix.bytes }}
+          EXPECTED_PARTS: ${{ matrix.parts }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          test ! -e public
+          mkdir -p "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers"
+          export LIANG_RECOVERY_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$HISTORICAL_REVISION"
+          export LIANG_RECOVERY_OUT="$RUNNER_TEMP/historical-identity-source-packet"
           node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+            --out "$LIANG_RECOVERY_REGISTRY" --revision "$HISTORICAL_REVISION" > "$RUNNER_TEMP/registry-build.json"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import {
+            buildChapterIdentityReviewPacket,
+            validatePreparedIdentityReviewArtifacts,
+          } from './scripts/prepare-people-chapter-identity.mjs';
+
+          const env = process.env;
+          const prepared = await buildChapterIdentityReviewPacket({
+            book: env.BOOK,
+            chapter: env.CHAPTER,
+            registry: env.LIANG_RECOVERY_REGISTRY,
+            sourceRevision: env.HISTORICAL_REVISION,
+            transportMaxBytes: 393216,
+          });
+          const { sourceBytes } = validatePreparedIdentityReviewArtifacts(prepared);
+          const packetHash = createHash('sha256').update(sourceBytes).digest('hex');
+          assert.equal(packetHash, env.EXPECTED_PACKET, 'Original source packet hash changed');
+          assert.equal(sourceBytes.length, Number(env.EXPECTED_BYTES), 'Original source byte count changed');
+          assert.equal(prepared.plan.fingerprint, env.EXPECTED_PLAN, 'Original plan changed');
+          assert.equal(prepared.packet.registryProvenance.identityInputs, env.EXPECTED_SEAL, 'Original registry input seal changed');
+          assert.deepEqual(prepared.receipt.reviewParts.map(part => part.sha256), JSON.parse(env.EXPECTED_PARTS),
+            'Original transport partition changed');
+          mkdirSync(env.LIANG_RECOVERY_OUT);
+          writeFileSync(join(env.LIANG_RECOVERY_OUT, 'source-review-packet.json'), sourceBytes, { flag: 'wx' });
+          writeFileSync(join(env.LIANG_RECOVERY_OUT, 'preparation-receipt.json'),
+            JSON.stringify(prepared.receipt, null, 2) + '\n', { flag: 'wx' });
+          console.log(`Recovered exact original ${env.BOOK}/${env.CHAPTER} source packet ${packetHash}`);
+          NODE
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: historical-${{ matrix.book }}-${{ matrix.chapter }}-source-packet
+          path: ${{ runner.temp }}/historical-identity-source-packet/
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
