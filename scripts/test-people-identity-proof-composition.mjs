@@ -6,7 +6,7 @@ import { buildIdentityDossierIndex, planChapterIdentityReview, IDENTITY_REVIEW_L
 import { localNameKeys } from './lib/people-resolution.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportPolicy } from './lib/people-identity-review-transport.mjs';
 import { createIdentityReviewBundle } from './lib/people-identity-review-record.mjs';
-import { captureIdentityProofComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
+import { captureIdentityProofComponent, capturePublishedUnpartitionedIdentityComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
 import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE, chapterIdentityEvidenceScopes } from './lib/people-chapter-identity.mjs';
 import { selectedIdentityUncertainty, acceptedIdentityUncertaintyInstruction, assertIdentityUncertaintyPreserved } from './lib/people-identity-uncertainty.mjs';
 
@@ -374,4 +374,44 @@ test('a defective witness in an original report leaves other cases available for
   const approved = validate(f, f.bundle([component, corrected]));
   assert.equal(approved.retained.length, 2);
   assert.equal(approved.publicationApproval, false);
+});
+
+test('recovered published packets exclude only cases with missing external mention context',()=>{
+  const f=fixture(), [first,second]=f.captured, [firstCase,secondCase]=f.plan.cases;
+  const packet=JSON.parse(first.packetBytes), report=JSON.parse(first.reportBytes);
+  delete packet.reviewCaseIds;
+  report.reviews.push(...JSON.parse(second.reportBytes).reviews);
+  const anchorId=firstCase.canonicalMembership.anchorLocalId;
+  const anchor=packet.people.find(person=>person.localId===anchorId);
+  const external=f.sources.get(`fixture:${anchor.chapter}`);
+  const additional=structuredClone(anchor.mentions[0]);
+  additional.id+='-2';
+  additional.unit.id='s0002';
+  anchor.mentions.push(additional);
+  external.localPeople.get(anchorId).mentions.push(structuredClone(additional));
+  external.packet.units.push({...external.packet.units[0],id:'s0002',itemIndex:1});
+  const packetBytes=bytes(packet), reportBytes=bytes(report);
+  const transportBytes=Buffer.from(JSON.stringify(compactChapterIdentityReviewPacket(packet))+'\n');
+  const job={...first.job,authorAgentIds:packet.authorAgentIds,
+    sourcePacketSha256:identityArtifactHash(packetBytes),reportSha256:identityArtifactHash(reportBytes),
+    transportSha256:identityArtifactHash(transportBytes)};
+  const published={kind:'chapter-identity-review',scope:f.scope,plan:f.plan,report,
+    receipt:{actualReviewerAgentId:job.agentId,authorAgentIds:job.authorAgentIds,reportFingerprint:peopleDigest(report),
+      chapterChinese:first.component.receipt.chapterChinese}};
+  const policy=identityReviewTransportPolicy();
+  assert.throws(()=>captureIdentityProofComponent(packetBytes,reportBytes,transportBytes,job,policy),/Missing semantic primary Chinese/u);
+  const {component}=capturePublishedUnpartitionedIdentityComponent(packetBytes,reportBytes,transportBytes,job,policy,published);
+  assert.equal(component.reportText,reportBytes.toString());
+  assert.equal(component.receipt.sourceEvidenceVersion,2);
+  assert.deepEqual(component.receipt.sourcePeople.filter(person=>person.fingerprint===null).map(person=>person.localId),[anchorId]);
+  const initial=reconcileIdentityProofComposition(f.view,f.sources,f.plan,[],[component]);
+  assert.deepEqual(initial.remainingCaseIds,[firstCase.id]);
+  assert.deepEqual(initial.selections,[{componentId:component.id,caseIds:[secondCase.id]}]);
+  assert.throws(()=>validate(f,{...f.bundle([component]),selections:[{componentId:component.id,caseIds:[firstCase.id,secondCase.id]}]}),/Incomplete|selection/u);
+  const fresh=f.makeCapture(f.plan,firstCase,'independent-followup');
+  const selection=f.bundle([component,fresh.component]);
+  assert.equal(validate(f,selection).retained.length,2);
+  assert.deepEqual(selection.selections.find(row=>row.componentId===component.id).caseIds,[secondCase.id]);
+  assert.throws(()=>capturePublishedUnpartitionedIdentityComponent(packetBytes,reportBytes,transportBytes,job,policy,
+    {...published,receipt:{...published.receipt,reportFingerprint:peopleDigest('unverified')}}),/Exact originally published/u);
 });
