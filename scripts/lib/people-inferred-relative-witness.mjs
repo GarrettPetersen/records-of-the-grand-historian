@@ -22,6 +22,7 @@ export function inferredKinshipWitness(person, sourceId, quote, units, people, n
   const pointsTo = (relative, certainty, fields, other) => !!other &&
     edges(relative, certainty, {...fields, personId: other.localId}).length === 1;
   const graph = [...people.values()].filter(relative => relative.localId.startsWith(prefix));
+  const clauses = normalize(quote).split(/[，。；]/u);
 
   // A named person's mother is the subject's paternal aunt, so the graph
   // must link that aunt's unnamed brother to the named subject as his father.
@@ -35,7 +36,7 @@ export function inferredKinshipWitness(person, sourceId, quote, units, people, n
     if (aunts.length !== 1 || aunts[0].value.kinshipTerm?.zh !== '姑') return false;
     const aunt = get(aunts[0].value.personId);
     if (!pointsTo(aunt, 'strongly-inferred', {relation:'sibling-of', line:'paternal'}, person)) return false;
-    const namedNephews = graph.filter(relative => named(relative, sourceId, name => normalize(quote).includes(name + normalize('母即其姑'))) &&
+    const namedNephews = graph.filter(relative => named(relative, sourceId, name => clauses.includes(name + normalize('母即其姑'))) &&
       pointsTo(relative, 'explicit', {relation:'child-of', parentage:'biological', subjectRole:'son', objectRole:'mother'}, aunt));
     return namedNephews.length === 1 && new Set([person, child, aunt, namedNephews[0]]).size === 4;
   }
@@ -69,7 +70,7 @@ export function inferredKinshipWitness(person, sourceId, quote, units, people, n
   });
   if (siblings.length !== 1 || siblings[0].value.kinshipTerm?.zh !== '兄') return false;
   const uncle = get(siblings[0].value.personId);
-  if (!named(uncle, sourceId, name => normalize(quote).includes(name + normalize('以兄女妻之')))) return false;
+  if (!named(uncle, sourceId, name => clauses.includes(name + normalize('以兄女妻之')))) return false;
   const nieces = graph.filter(relative => {
     const kin = edges(relative, 'explicit', {relation:'kin-of', personId:uncle.localId,
       subjectRole:'niece', objectRole:'uncle', line:'paternal'});

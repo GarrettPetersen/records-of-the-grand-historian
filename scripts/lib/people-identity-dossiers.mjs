@@ -305,6 +305,20 @@ function sourceUnitNames(person,sourceId,nameKeysForPerson,nameEvidence){
   return [...(nameEvidence.get(person.localId).get(sourceId)??[])].filter(Boolean);
 }
 
+// Check the occurrence in the full source so a cropped 母弟 inside 異母弟
+// cannot establish a shared mother.
+function quotedSharedMother(quote, text) {
+  const markers = [...quote.matchAll(/母弟/gu)].map(match => match.index);
+  if (!markers.length) return false;
+  let occurrence = text.indexOf(quote);
+  if (occurrence < 0) return false;
+  while (occurrence >= 0) {
+    if (!markers.some(offset => !/[異异非]/u.test(text[occurrence + offset - 1] ?? ''))) return false;
+    occurrence = text.indexOf(quote, occurrence + 1);
+  }
+  return true;
+}
+
 function inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence){
   const names=person.claims.filter(c=>c.predicate==='name');
   if(typeof person.mentionException!=='string'||!person.mentionException.trim()||(person.mentions??[]).length||
@@ -313,7 +327,7 @@ function inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysF
     c.value.relation==='parent-of'&&c.value.kinshipTerm?.zh==='母'&&c.value.subjectRole==='mother'&&c.value.objectRole==='son'&&c.value.line==='maternal'&&c.value.personId!==person.localId);
   const relations=p=>(p?.claims??[]).filter(c=>c.subject===p.localId&&c.predicate==='family-relationship'&&c.evidence.includes(sourceId));
   // 母弟 identifies two brothers as sharing the otherwise unnamed mother.
-  if(quote.includes('母弟'))for(const a of parents)for(const b of parents){
+  if(quotedSharedMother(quote,text))for(const a of parents)for(const b of parents){
     if(a.value.personId===b.value.personId)continue;
     const child=sourcePeople.get(a.value.personId),other=sourcePeople.get(b.value.personId);
     if(other&&sourceNameOccurs(child,sourceId,text,nameKeysForPerson,nameEvidence)&&relations(child).some(c=>

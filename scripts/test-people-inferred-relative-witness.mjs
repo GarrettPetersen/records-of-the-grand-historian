@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDossierPrimaryWitness, DossierWitnessError } from './lib/people-identity-dossiers.mjs';
+import { reviewedInferredSourceReferences } from './lib/people-inferred-source-references.mjs';
 import { localNameKeys } from './lib/people-resolution.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures-people-xintangshu-213-witnesses.json', import.meta.url)));
@@ -54,4 +55,44 @@ test('the unnamed mother needs the exact named older brother in the adjoining un
   const exact = setup('xintangshu:213:p031');
   exact.units.delete('xintangshu:213:s0057');
   assert.throws(() => verify(exact), DossierWitnessError);
+});
+
+
+test('negated aunt and marriage clauses do not bind an inferred relative', () => {
+  for (const [localId, clause] of [
+    ['xintangshu:213:p004', '希逸母即其姑'],
+    ['xintangshu:213:p093', '師道以兄女妻之'],
+  ]) {
+    const exact = setup(localId);
+    verify(exact);
+    exact.witness.quote = exact.witness.quote.replace(clause, '非' + clause);
+    exact.units.set('xintangshu:213:' + exact.witness.unitId, exact.witness.quote);
+    assert.throws(() => verify(exact), DossierWitnessError);
+  }
+});
+
+test('reviewed exact graph witnesses yield inferred references without inline mentions', () => {
+  const descriptions = new Map([
+    ['s0002', 'Xiyi’s mother was his paternal aunt.'],
+    ['s0056', 'Shidao was his younger half-brother by a different mother.'],
+    ['s0131', 'Shidao married his elder brother’s daughter to Wang Chengqing.'],
+  ]);
+  const scope = {book:'xintangshu',chapter:'213'};
+  for (const {localId} of fixture.witnesses) {
+    const exact = setup(localId);
+    const units = [...exact.units].map(([sourceId,zh], index) => {
+      const id = sourceId.split(':').at(-1);
+      return {id, zh, en:descriptions.get(id), kind:'paragraph-sentence', blockIndex:index, collection:'sentences', itemIndex:0};
+    });
+    const person = exact.people.get(localId);
+    const corpus = {chapters:[{extraction:scope,packet:{units}}],localPeople:exact.people};
+    const reviewed = {scope,retained:[{caseId:'fixture',canonicalPersonId:'per_FIXTURE',localPeople:[localId],sourceWitnesses:[exact.witness]}]};
+    assert.deepEqual(reviewedInferredSourceReferences([person], corpus, 'per_FIXTURE', []), []);
+    const [reference] = reviewedInferredSourceReferences([person], corpus, 'per_FIXTURE', [reviewed]);
+    assert.equal(reference.unitId, exact.witness.unitId);
+    assert.deepEqual(reference.kinds, ['inferred-kinship']);
+    assert.deepEqual(reference.languages, ['zh','en']);
+    assert.deepEqual(reference.mentionRefs, []);
+    assert.deepEqual(person.mentions, []);
+  }
 });

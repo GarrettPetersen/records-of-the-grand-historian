@@ -477,3 +477,18 @@ test('a named child’s orphanhood and paternal uncle attest only the inferred f
     ({ source }) => { source.delete(prefix + 's0180'); },
   ]) assert.throws(() => bind(passage, edit), /current primary source/u);
 });
+
+test('cropped different-mother wording cannot supply a full sibling witness', () => {
+  const fixture = inferredMotherFixture(true);
+  const unit = 'fixture:001:s0001';
+  for (const text of [
+    '懿左常侍張敞諫懿曰：殿下以異母弟之親。',
+    '懿左常侍張敞諫懿曰：殿下以异母弟之親。',
+    '懿左常侍張敞諫懿曰：殿下以母弟之親。或曰異母弟。',
+  ]) {
+    fixture.source.set(unit, text);
+    assert.throws(() => assertDossierPrimaryWitness(
+      fixture.witness, fixture.father, fixture.source, fixture.keys, new Map(), fixture.relatives,
+    ), /Witness does not support/);
+  }
+});
