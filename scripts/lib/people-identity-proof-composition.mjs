@@ -183,6 +183,9 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
   const appliedReplays = new Set();
   need(Array.isArray(sourcePlans) && Array.isArray(components), 'Explicit original plans/components required');
   for (const parent of sourcePlans) { assertPlan(parent); need(!parents.has(parent.fingerprint), 'Duplicate original plan'); parents.set(parent.fingerprint,parent); }
+  const componentById = new Map(components.map(component => [component.id, component]));
+  const currentApprovedCases = new Set(components.filter(component => component.sourcePlanFingerprint === plan.fingerprint)
+    .flatMap(component => JSON.parse(component.reportText).reviews.filter(row => row.verdict === 'approve').map(row => row.caseId)));
   const eligible = new Map(), invalidated = [], held = [], componentIds = new Set(), currentFingerprints = new Map();
   for (const component of components) {
     need(!componentIds.has(component.id), 'Duplicate captured identity component'); componentIds.add(component.id);
@@ -223,10 +226,11 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
         if (!currentFingerprints.has(id)) currentFingerprints.set(id, semanticIdentitySourceFingerprint(person,source.packet));
         if (currentFingerprints.get(id) !== original.dependencies.get(id)) { reason = 'Primary context, claims or name occurrences changed: ' + id; break; }
       }
-      // A prior plan's hold resolution is historical approval, not a current
-      // resolution. Preserve it and request a fresh binding for this case while
-      // continuing to validate unrelated rows in the same captured component.
-      if (!reason && row.resolvesHolds?.length && parent.fingerprint !== plan.fingerprint)
+      // Reuse only an exact resolved case from one original plan. All current
+      // Chinese, semantic dependencies, membership and retrieval must still match.
+      if (!reason && row.resolvesHolds?.length && parent.fingerprint !== plan.fingerprint &&
+          (!same(before,current) || currentApprovedCases.has(row.caseId) ||
+           row.resolvesHolds.some(id => componentById.get(id)?.sourcePlanFingerprint !== parent.fingerprint)))
         reason = 'Hold resolution requires a fresh current-plan capture from the original independent reviewer';
       if (reason) { invalidated.push({ componentId: component.id,caseId: row.caseId,reason }); continue; }
       if (row.verdict === 'hold') { held.push({ componentId: component.id,caseId: row.caseId,reason: row.reason }); continue; }
@@ -251,13 +255,13 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
           reportSha256: component.receipt.reportSha256, sourcePlanFingerprint: parent.fingerprint }, candidateSearchChanged: !same(before,current) });
     }
   }
-  // Ordinary approvals cannot clear a hold. Require an explicit reference in
-  // a fresh captured CURRENT-plan approval by the original independent reviewer.
+  // Ordinary approvals cannot clear a hold. Both a current capture and an
+  // exact historical replay must explicitly name every applicable original hold.
   for (const [caseId, proof] of eligible) for (const componentId of proof.resolvesHolds) {
     const hold = held.find(row => row.componentId === componentId && row.caseId === caseId);
     need(hold, 'Hold resolution must reference an applicable retained hold for this case');
-    const original = components.find(component => component.id === componentId);
-    need(proof.resolutionPlan === plan.fingerprint &&
+    const original = componentById.get(componentId);
+    need((proof.resolutionPlan === plan.fingerprint || proof.resolutionPlan === original.sourcePlanFingerprint) &&
       proof.sourceReview.agentId === original.receipt.actualReviewerAgentId &&
       proof.sourceReview.runId !== original.receipt.runId,
       'Hold resolution requires a fresh current-plan capture from the original independent reviewer');
