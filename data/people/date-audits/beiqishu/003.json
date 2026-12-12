@@ -3,22 +3,15 @@
   "auditVersion": 1,
   "book": "beiqishu",
   "chapter": "003",
-  "sourceHash": "sha256:49ff6e657cf9d83d8df2810dce84a8366b62212ae9f6adcef80a18ddced7f1c3",
-  "extractionHash": "sha256:13a879adfb6428619ac6c74bd2be1ad6790c77218e87e5e39d87c734bc881c7c",
+  "sourceHash": "sha256:1c2e15fafdeded9f08bdf75d3cb373d40b3623e2d319d708aa6bb405335c032a",
+  "extractionHash": "sha256:4b43c9426d821e7512ce53d717f4b8abb1457d525203560cf2958fe9c15898ea",
   "status": "audited",
   "reviewer": {
-    "name": "Independent Beiqishu 003 candidate chronology auditor",
-    "independentOfExtractor": true,
-    "workers": [
-      {
-        "name": "Independent Beiqishu 003 candidate chronology auditor",
-        "agentId": "full-reaudit-candidate-beiqishu003",
-        "independentOfExtractor": true
-      }
-    ]
+    "name": "Independent Bei Qi Shu 003 final reviewer",
+    "agentId": "bc-180359f6-86cf-4747-8aa8-ee48b1c2d4d0",
+    "runId": "run-e66ef817-5822-4785-868e-6148c5e41a3d",
+    "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T00:34:26.343Z",
-  "summary": "Complete independent re-audit of all 164 Chinese units, all 121 temporal/hint items, and all 41 people in the repaired Beiqishu 003 candidate. Gao Cheng’s death and age are correctly bounded to the chapter’s Wuding 5 (AD 547) sequence without a fabricated Western day or birth year. Cui Xian’s appointment and active hint correctly preserve the after-Xinghe-2 relation as on or after AD 540. No unresolved chronology, temporal-geometry, reception-ownership, or person-hint defects remain.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -185,6 +178,8 @@
     "s0163",
     "s0164"
   ],
+  "reviewedAt": "2026-12-12T09:35:09.066Z",
+  "summary": "All nine paired English corrections are approved. 司徒 (Hou Jing) is now 'Minister over the Masses' in s0021, s0036, s0060 and s0074. Han Gui's 司空 stays 'Minister of Works' in s0023. 以城應之 is rendered neutrally in both fields and in claim-69's action ('answered-with-city'). The s0056 idiomatic 'can' became 'shall'. The linked title occurrence for p009 in s0021 is correct. The companion change to the native office label (claim-55, 'Minister over the Masses') follows the exact 司徒 at s0021. It is outside the chronology id sets, so it has no check entry here. The xinhai rebellion stays in Wuding 5 (AD 547). s0019 names 武定四年十一月 (AD 546), s0020 gives 五年正月丙午, and s0021 follows with 辛亥 and no month marker in between. The claim-68, claim-69, claim-100 and claim-101 evidence now cites s0019, s0020 and s0021, as I asked. The Gao Cheng AD 549 conclusions and the separate p029 / p042 conclusions are unchanged, since no edit touches s0104 or s0135. Three advisories are non-blocking. (1) claim-48 and claim-92 cite only s0020, so the era name 武定 comes from s0019, and adding it would give parity with the xinhai rows. (2) claim-108 and hints-p016 rest on the Wuding 5 sequence, because s0034 has no date token. (3) Please confirm by occurrence search that no 司徒 or 司空 rendering exists outside the supplied units.",
   "itemChecks": [
     {
       "id": "claim-16",
@@ -381,40 +376,44 @@
     {
       "id": "claim-45",
       "verdict": "supported",
-      "event": "Gao Cheng’s age at assassination in the Wuding 5 sequence",
-      "reason": "The preceding running chronology explicitly enters Wuding 5, and the cited sentence records Gao Cheng’s death and sui age twenty-nine on xinmao. AD 547 is therefore supported for this event; no Western month, day, or birth year is asserted.",
+      "event": "Gao Cheng's age at death, 29 (Chinese reckoning), on the xinmao day of the assassination, Wuding 7 (AD 549)",
+      "reason": "s0135 gives 辛卯 and age 29 at death, with no Wuding year. Bei Shi 006 s0775 dates 遇盜而崩 to the eighth month 辛卯, and s0788 repeats 時年二十九. The year seven is carried by the annal sequence s0767 (七年四月) -> s0774 (七月) -> s0775 (八月), not by s0775 itself. ZZTJ 162 s0434d puts 辛卯 in AD 549. Age 29 therefore belongs to the AD 549 death day, not to the year-five facts. 'sui' is the conventional reckoning, and it fits age 12 at the AD 532 marriage reviewed earlier (s0005, not in this packet).",
       "evidence": [
         {
           "unit": "s0135",
-          "quote": "辛卯，王遇盜而殂，時年二十九。"
+          "quote": "辛卯，王遇盜而殂，時年二十九"
         }
-      ],
-      "unit": "s0135",
-      "quote": "辛卯，王遇盜而殂，時年二十九。"
+      ]
     },
     {
       "id": "claim-46",
       "verdict": "supported",
-      "event": "Gao Cheng’s assassination and death in the Wuding 5 sequence",
-      "reason": "The preceding running chronology explicitly enters Wuding 5, and the cited sentence records Gao Cheng’s death on xinmao. AD 547 is supported for the death sequence; xinmao is retained as source wording and does not justify a Western month or day.",
+      "event": "Gao Cheng's death by assassination on the xinmao day, Wuding 7 (AD 549), kept apart from the Wuding 5 (AD 547) events",
+      "reason": "The death is a 辛卯 assassination (遇盜而殂). s0155 says the killers moved the bed away and he was killed, which Bei Shi 006 s0788 repeats (去床，因見弒) and ZZTJ s0434i repeats (賊去床，弒之). The AD 549 date comes from Bei Shi 006 (year seven, eighth month) and ZZTJ 162. The AD 547 / Wuding 5 sourceDate is correctly gone from the death. The place stays null, since the Chinese gives none in the death clause.",
       "evidence": [
         {
           "unit": "s0135",
-          "quote": "辛卯，王遇盜而殂，時年二十九。"
+          "quote": "辛卯，王遇盜而殂"
+        },
+        {
+          "unit": "s0155",
+          "quote": "賊黨去床，因而見殺"
         }
-      ],
-      "unit": "s0135",
-      "quote": "辛卯，王遇盜而殂，時年二十九。"
+      ]
     },
     {
       "id": "claim-48",
       "verdict": "supported",
-      "event": "death chronology for Gao Huan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Huan's death on the bingwu day in the first month of Wuding 5 (AD 547)",
+      "reason": "s0020 gives 五年正月丙午 and 神武崩, which is the year-five fact of AD 547. The era name 武定 comes from the immediately preceding s0019 (武定四年十一月). Advisory: add s0019 to the evidence for parity with the xinhai rows. The value is unchanged and unaffected by this packet's edits.",
       "evidence": [
         {
           "unit": "s0020",
-          "quote": "五年正月丙午，神武崩，秘不發喪。"
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
         }
       ]
     },
@@ -428,31 +427,45 @@
           "unit": "s0017",
           "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
         }
-      ],
-      "unit": "s0017",
-      "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
+      ]
     },
     {
       "id": "claim-68",
       "verdict": "supported",
-      "event": "event-participation chronology for Hou Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Hou Jing's rebellion and hold on Henan on the xinhai day, first month of Wuding 5 (AD 547)",
+      "reason": "s0019 (武定四年十一月) names the era, s0020 gives 五年正月丙午, and s0021 follows directly with 辛亥 and no new month marker. Together they support Wuding 5, first month, AD 547, which is the year-five fact. The cited evidence now witnesses the composite sourceDate. The date belongs to the rebellion only, and nothing here moves it to AD 549. 司徒 is Hou Jing's title, and 司空 is Han Gui's in s0023.",
       "evidence": [
         {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "辛亥，司徒侯景據河南反"
         }
       ]
     },
     {
       "id": "claim-69",
       "verdict": "supported",
-      "event": "event-participation chronology for Sima Shiyun",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Sima Shiyun, Inspector of Ying, answered Hou Jing's rebellion with the city on the xinhai day (AD 547)",
+      "reason": "The repair is accepted. The action 'answered-with-city' is neutral and matches 以城應之. It no longer implies that he opened a gate or surrendered the city. The date chain is the same as claim-68, with s0019, s0020 and s0021 cited, and the role and certainty are unchanged.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "潁州刺史司馬世雲以城應之"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
         }
       ]
     },
@@ -471,24 +484,36 @@
     {
       "id": "claim-71",
       "verdict": "supported",
-      "event": "event-participation chronology for Lan Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Lan Jing among the assassins who killed Gao Cheng on the xinmao day, AD 549",
+      "reason": "The earlier defect is fixed. s0135 now supplies the 辛卯 date token and the death. s0153 has Jing drawing the knife and threatening to kill, and s0155 has the assassins killing him. s0157 treats Jing as one of the 賊. The same-day reading is supported by blockIndex 15. AD 549 comes from the Wuding 7 eighth-month 辛卯 in Bei Shi 006 (s0775, with the year-seven anchor s0767) and ZZTJ 162 s0434d, both reviewed last round. 'Killed' means the assassins' act in which Jing took part. The text does not say who struck the blow.",
       "evidence": [
+        {
+          "unit": "s0135",
+          "quote": "辛卯，王遇盜而殂"
+        },
         {
           "unit": "s0153",
           "quote": "京揮刀曰：「來將殺汝！」"
+        },
+        {
+          "unit": "s0155",
+          "quote": "賊黨去床，因而見殺"
+        },
+        {
+          "unit": "s0157",
+          "quote": "臠割京等"
         }
       ]
     },
     {
       "id": "claim-72",
       "verdict": "supported",
-      "event": "event-participation chronology for Gao Yang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Yang, Duke of Taiyuan, entered and punished the assassins at the time of the xinmao assassination (AD 549)",
+      "reason": "s0157's 時 is the immediate aftermath of the assassination. Gao Yang, Duke of Taiyuan, entered, punished the 賊 and dismembered Jing and the others. This is a legal reprisal, correctly 'executed' (臠割), not a multi-year span. ZZTJ s0434p narrates the same response in the AD 549 section. sourceDate 時 is local to the cited unit.",
       "evidence": [
         {
           "unit": "s0157",
-          "quote": "時太原公洋在城東雙堂，入而討賊，臠割京等，皆漆其頭。"
+          "quote": "入而討賊，臠割京等"
         }
       ]
     },
@@ -507,12 +532,20 @@
     {
       "id": "claim-74",
       "verdict": "supported",
-      "event": "event-participation chronology for Gao Cheng",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Cheng writes to Hou Jing, Wuding 5 autumn sequence (547)",
+      "reason": "s0035 has Gao Cheng ('王') sending the letter after the Wuding 5 entries through s0031; no later year heading intervenes. The year is by sequence from s0020. Evidence should add s0020 and s0031.",
       "evidence": [
         {
           "unit": "s0035",
-          "quote": "王以為信然，謂可誘而致，乃遺景書曰："
+          "quote": "王以為信然，謂可誘而致，乃遺景書曰"
+        },
+        {
+          "unit": "s0031",
+          "quote": "辛未，朝鄴，固辭丞相"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩"
         }
       ]
     },
@@ -603,38 +636,40 @@
     {
       "id": "claim-90",
       "verdict": "supported",
-      "event": "Gao Cheng’s dated death-sequence attestation",
-      "reason": "This is the same dated Wuding 5 death-sequence evidence: the cited Chinese states that the king died on xinmao aged twenty-nine. The repaired AD 547 context retains the day name without inventing a Western day.",
+      "event": "Gao Cheng's death attested on the xinmao day, Wuding 7 (AD 549), apart from the year-five (AD 547) events",
+      "reason": "The attestation of Gao Cheng on 辛卯 has its date token in the cited s0135. The AD 549 year and the Wuding 7 context come from Bei Shi 006 s0775 and ZZTJ 162 s0434d. The Wuding 5 binding is rightly removed. The earlier year-five facts (s0020 on bingwu, the first-month death of Gao Huan, AD 547) are untouched.",
       "evidence": [
         {
           "unit": "s0135",
-          "quote": "辛卯，王遇盜而殂，時年二十九。"
+          "quote": "辛卯，王遇盜而殂"
         }
-      ],
-      "unit": "s0135",
-      "quote": "辛卯，王遇盜而殂，時年二十九。"
+      ]
     },
     {
       "id": "claim-91",
       "verdict": "supported",
-      "event": "attestation chronology for Gao Huan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Huan's western campaign, illness and withdrawal in the eleventh month of Wuding 4 (AD 546)",
+      "reason": "s0019 gives 武定四年十一月 with 神武西討, 不豫 and 班師 in one unit. Wuding 4 is AD 546, and this is Gao Huan's act. Gao Cheng's attending him in the same unit is a separate fact. The row is unaffected by this packet's edits.",
       "evidence": [
         {
           "unit": "s0019",
-          "quote": "武定四年十一月，神武西討，不豫班師，文襄馳赴軍所，侍衛還晉陽。"
+          "quote": "武定四年十一月，神武西討，不豫班師，文襄馳赴軍所，侍衛還晉陽"
         }
       ]
     },
     {
       "id": "claim-92",
       "verdict": "supported",
-      "event": "attestation chronology for Gao Huan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Huan's attested death in the first month of Wuding 5 (AD 547), bingwu day",
+      "reason": "s0020 gives the year-five month and day. The era name comes from s0019, as with claim-48, and the same advisory applies. AD 547 is kept apart from the AD 549 assassination.",
       "evidence": [
         {
           "unit": "s0020",
-          "quote": "五年正月丙午，神武崩，秘不發喪。"
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
         }
       ]
     },
@@ -720,31 +755,45 @@
           "unit": "s0017",
           "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
         }
-      ],
-      "unit": "s0017",
-      "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
+      ]
     },
     {
       "id": "claim-100",
       "verdict": "supported",
-      "event": "attestation chronology for Hou Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Hou Jing's attested rebellion on the xinhai day, Wuding 5 (AD 547), event-contextual date",
+      "reason": "It shares claim-68's date chain. s0019 gives the era, s0020 the year five and first month, and s0021 the xinhai day and Hou Jing's rebellion. AD 547 belongs to the rebellion only, with no span and no later date.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "司徒侯景據河南反"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
         }
       ]
     },
     {
       "id": "claim-101",
       "verdict": "supported",
-      "event": "attestation chronology for Sima Shiyun",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Sima Shiyun's attested response to Hou Jing's rebellion on the xinhai day, Wuding 5 (AD 547)",
+      "reason": "He is dated by the same s0019, s0020 and s0021 chain, and his only attested act is the xinhai response. No span, birth or death date is supported or added.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "潁州刺史司馬世雲以城應之"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
         }
       ]
     },
@@ -811,24 +860,28 @@
     {
       "id": "claim-107",
       "verdict": "supported",
-      "event": "attestation chronology for Gao Yang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Yang's reprisal against the assassins, attested as 'at that time' of the xinmao assassination (AD 549)",
+      "reason": "This is the same 時-bounded aftermath as claim-72. 時 is in s0157 and the reprisal is in the assassination year, AD 549. Nothing in the unit supports a 547-549 window.",
       "evidence": [
         {
           "unit": "s0157",
-          "quote": "時太原公洋在城東雙堂，入而討賊，臠割京等，皆漆其頭。"
+          "quote": "時太原公洋在城東雙堂，入而討賊"
         }
       ]
     },
     {
       "id": "claim-108",
       "verdict": "supported",
-      "event": "attestation chronology for Cai Zundao",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Cai Zundao's return north with word that Hou Jing wished to repent, Wuding 5 (AD 547)",
+      "reason": "s0034 has no date token of its own. AD 547 rests on the chapter sequence, in which year-five events run through the letter exchange, and on the s0035 letter that follows. That sequence was reviewed in earlier rounds. Advisory: if literal anchoring is wanted, please cite the unit that carries the year-five seventh-month marker, and I request its exact ID. The ownership is correct: the act is Cai Zundao's, not Hou Jing's.",
       "evidence": [
         {
           "unit": "s0034",
-          "quote": "又景將蔡遵道北歸，稱景有悔過之心。"
+          "quote": "又景將蔡遵道北歸，稱景有悔過之心"
+        },
+        {
+          "unit": "s0035",
+          "quote": "王以為信然，謂可誘而致，乃遺景書曰"
         }
       ]
     },
@@ -847,12 +900,16 @@
     {
       "id": "claim-110",
       "verdict": "supported",
-      "event": "attestation chronology for Wife of Hou Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated attestation of Hou Jing's favored wife (寵妻) named in Gao Cheng's letter, with no date for her own life",
+      "reason": "Unchanged. The letter's context (AD 547) is not copied onto her, and 愛子 stays unmarked for number and unnamed. The s0056 idiomatic correction ('shall renew') has no chronology effect.",
       "evidence": [
         {
           "unit": "s0056",
-          "quote": "君門眷屬，可以無患，寵妻愛子，亦送相還，仍為通家，共成親好。"
+          "quote": "寵妻愛子，亦送相還"
+        },
+        {
+          "unit": "s0056",
+          "quote": "仍為通家，共成親好"
         }
       ]
     },
@@ -883,24 +940,24 @@
     {
       "id": "claim-113",
       "verdict": "supported",
-      "event": "attestation chronology for Jizhong",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated rhetorical allusion to Zhai Zhong (祭仲) in Hou Jing's reply, with no personal date",
+      "reason": "s0079 mentions 祭仲 only as an example in Hou Jing's reply. The chapter gives no year, era or dynasty for him. The letter's own date does not attach to a figure it alludes to, and any BC date would be external.",
       "evidence": [
         {
           "unit": "s0079",
-          "quote": "賜嗤不能東封函谷，受制於人，當似教僕賢祭仲而褒季氏。"
+          "quote": "當似教僕賢祭仲而褒季氏"
         }
       ]
     },
     {
       "id": "claim-114",
       "verdict": "supported",
-      "event": "attestation chronology for King Zhou of Shang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated rhetorical allusion to King Zhou of Shang (紂) in Hou Jing's reply, with no personal date",
+      "reason": "s0083 uses 紂之百克 and 殷監 as a warning. Neither gives a year or reign date, so the person stays undated. 十亂 in the same sentence refers to the ten ministers who brought order, not to rebels, and is not a dated item.",
       "evidence": [
         {
           "unit": "s0083",
-          "quote": "然億兆夷人，卒降十亂，紂之百克，終自無後，潁川之戰，即是殷監。"
+          "quote": "紂之百克，終自無後，潁川之戰，即是殷監"
         }
       ]
     },
@@ -943,36 +1000,36 @@
     {
       "id": "claim-118",
       "verdict": "supported",
-      "event": "attestation chronology for Wang Ling",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated allusion to Wang Ling siding with Han in Hou Jing's reply, with no personal date",
+      "reason": "s0103 has only 昔 ('long ago') and 附漢, with no year or Chu-Han date. The Western year of the episode is external, and the chapter gives none.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "昔王陵附漢，母在不歸"
         }
       ]
     },
     {
       "id": "claim-119",
       "verdict": "supported",
-      "event": "attestation chronology for Mother of Wang Ling",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated allusion to Wang Ling's mother, mentioned only as 母在不歸",
+      "reason": "The mother is the same undated allusion as Wang Ling. She has no date of her own, and nothing is borrowed from his act or from a Han-Chu year.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "母在不歸"
         }
       ]
     },
     {
       "id": "claim-120",
       "verdict": "supported",
-      "event": "attestation chronology for Grand Emperor of Han",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Undated allusion to the hostage 太上 imprisoned in Chu, kept distinct from the broth requester",
+      "reason": "s0104 gives only 太上囚楚 and no year. The hostage is separate from the King of Han, who is the broth-requesting speaker and is on p042. The Chinese leaves the requester unstated, so no act of asking is moved onto p029. The hostage's own title and identity come from the Shiji parallel (see findings), not from s0104.",
       "evidence": [
         {
           "unit": "s0104",
-          "quote": "太上囚楚，乞羹自若。"
+          "quote": "太上囚楚，乞羹自若"
         }
       ]
     },
@@ -1003,24 +1060,44 @@
     {
       "id": "claim-123",
       "verdict": "supported",
-      "event": "attestation chronology for Cui Jishu",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Cheng ordered Cui Jishu to punch the Eastern Wei ruler during a drinking episode whose date is unstated",
+      "reason": "The proposed expansion to [s0117, s0118, s0119, s0120, s0121, s0122] closes the evidence gap I flagged last round, and the untimed judgment stands. s0117 supplies the drinking and Gao Cheng's toast to 陛下. s0118 names the Eastern Wei ruler as the displeased speaker. s0119-s0121 are Gao Cheng's angry exchange with him (朕, 朕, 狗腳朕). In s0122 the 之 that Jishu strikes is that ruler. The whole scene is introduced only by 嘗, 'once'. None of s0117-s0122 carries a calendar year, an era, a month or a sexagenary day. Nothing links it to the year-five edict sequence or to the xinmao day. The only supportable relative chronology is before the xinmao death, so no year is added and the value keeps undatedSourceAttestation true. The claim also adds no AD 549, 547 or 547-549 span for p032.",
       "evidence": [
         {
+          "unit": "s0117",
+          "quote": "王嘗侍飲，舉大觴曰：「臣澄勸陛下酒。」"
+        },
+        {
+          "unit": "s0118",
+          "quote": "東魏主不悅曰：「自古無不亡之國，朕亦何用如此生！」"
+        },
+        {
+          "unit": "s0119",
+          "quote": "王怒曰：「朕！"
+        },
+        {
+          "unit": "s0120",
+          "quote": "朕！"
+        },
+        {
+          "unit": "s0121",
+          "quote": "狗腳朕！」"
+        },
+        {
           "unit": "s0122",
-          "quote": "使崔季舒毆之三拳，奮衣而出。"
+          "quote": "使崔季舒毆之三拳，奮衣而出"
         }
       ]
     },
     {
       "id": "claim-124",
       "verdict": "supported",
-      "event": "attestation chronology for Cui Jishu",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Cui Jishu's recitation of Bao Mingyuan's poem days before the xinmao assassination (AD 549)",
+      "reason": "Cui Jishu's recitation is dated by 數日前, 'days before', which is relative to the 辛卯 death in s0135. The death is in the eighth month of AD 549, so a few days earlier is still AD 549 with no year-boundary issue. AD 549 therefore belongs to Cui's recitation, as the owner says, and the date token is local to s0140. The earlier poet is not dated by this row.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
+          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩"
         }
       ]
     },
@@ -1063,33 +1140,37 @@
     {
       "id": "claim-128",
       "verdict": "supported",
-      "event": "attestation chronology for Bao Mingyuan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Bao Mingyuan as the earlier quoted poet in Cui Jishu's recitation, an undated retrospective mention with no year",
+      "reason": "I agree with the native projection and not with the dateContext alternate. Bao Mingyuan only appears as the earlier author of a quoted poem, a retrospective quoted-author reference. s0140 gives no date for his life or for the poem. The only dated act is Cui Jishu's recitation (claim-124), so AD 549 must not attach to p036. The projected shape (retrospective-reference, quoted-author, quoted-work, no dateContext) preserves that. If the schema ever needs an explicit marker, the owner's undatedSourceAttestation:true is acceptable as long as no westernYear is added.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
+          "quote": "誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
         }
       ]
     },
     {
       "id": "claim-129",
       "verdict": "supported",
-      "event": "attestation chronology for Lan Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Lan Jing's undated capture by Eastern Wei and kitchen assignment, a flashback earlier than the xinmao assassination",
+      "reason": "初 introduces a flashback. The text gives no year for the capture or for Gao Cheng's order assigning Jing to the kitchen. The invented 遇盜前 and AD 547-549 span is rightly cleared. The only supportable bound is relative: earlier than the assassination narrative (not later than AD 549), with no AD 547 start.",
       "evidence": [
         {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚"
         }
       ]
     },
     {
       "id": "claim-130",
       "verdict": "supported",
-      "event": "attestation chronology for Lan Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Lan Jing's attested role in the xinmao assassination of Gao Cheng, AD 549",
+      "reason": "The earlier defect is fixed, because s0135 supplies the 辛卯 date token. s0153 gives Jing's own act on that day. AD 549 comes from the same Wuding 7 and ZZTJ parallels as claim-71. The 547-549 interval is gone.",
       "evidence": [
+        {
+          "unit": "s0135",
+          "quote": "辛卯，王遇盜而殂"
+        },
         {
           "unit": "s0153",
           "quote": "京揮刀曰：「來將殺汝！」"
@@ -1099,12 +1180,16 @@
     {
       "id": "claim-131",
       "verdict": "supported",
-      "event": "attestation chronology for Lan Qin",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Lan Qin's request to ransom his captured son Jing, in a 初 flashback earlier than the AD 549 assassination",
+      "reason": "初 opens a flashback with no start year. s0143 gives Lan Qin's own act (欽請贖之) and Gao Cheng's refusal. The upper bound onOrBefore AD 549 follows from narrative order before the xinmao assassination. It applies to the attested ransom request, not to a birth or death of Lan Qin. The invented AD 547-549 start stays removed.",
       "evidence": [
         {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚"
+        },
+        {
+          "unit": "s0143",
+          "quote": "欽請贖之，王不許"
         }
       ]
     },
@@ -1135,12 +1220,12 @@
     {
       "id": "claim-134",
       "verdict": "supported",
-      "event": "attestation chronology for Chen Yuankang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Chen Yuankang with Cui Jishu in Gao Cheng's abdication-planning conference on the assassination day (AD 549)",
+      "reason": "s0149's 將欲受禪 is the planning scene that opens the assassination narrative. Bei Shi 006 s0780 has Chen Yuankang and Cui Jishu dismiss attendants with the Prince as he is about to receive the abdication, in the East Cypress Hall. ZZTJ s0434d dates that conference to 辛卯. AD 549 is therefore correct, and the 547-549 interval is not. The row binds only the abdication-planning scene, not the earlier 初 and 時 flashbacks (s0142, s0144, s0146), which stay undated.",
       "evidence": [
         {
           "unit": "s0149",
-          "quote": "將欲受禪，與陳元康、崔季舒等屏斥左右，署擬百官。"
+          "quote": "將欲受禪，與陳元康、崔季舒等屏斥左右，署擬百官"
         }
       ]
     },
@@ -1157,28 +1242,58 @@
       ]
     },
     {
-      "id": "hints-p001",
+      "id": "claim-138",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Gao Cheng",
-      "reason": "The repaired hints retain only individually supported dated activity through the Wuding 5 / AD 547 death sequence. The unsupported AD 547–549 interval is absent, so the hints no longer extend Gao Cheng’s life beyond the directly dated death.",
+      "event": "The King of Han as the speaker asking for a share of the broth while the hostage 太上 is held in Chu, an undated allusion",
+      "reason": "The speaker is not in s0104 or in the Chinese of s0103. The identification comes from the Shiji 007 parallel: s0457 has the hostage 太公 on the platform, and s0458 has 漢王 saying 則幸分我一桮羹, so 'a share of' is from the parallel. 'strongly-inferred' and the named-source-report provenance are correctly set, and no date is attached. This row is kept separate from p029, the hostage. The hostage term in s0104 is 太上 and in Shiji it is 太公, so the match is episode-level.",
       "evidence": [
         {
-          "unit": "s0135",
-          "quote": "辛卯，王遇盜而殂，時年二十九。"
+          "unit": "s0104",
+          "quote": "太上囚楚，乞羹自若"
         }
-      ],
-      "unit": "s0135",
-      "quote": "辛卯，王遇盜而殂，時年二十九。"
+      ]
+    },
+    {
+      "id": "claim-139",
+      "verdict": "supported",
+      "event": "Undated attestation of the King of Han as the broth requester, left implicit in the chapter's own Chinese",
+      "reason": "The row correctly states that the chapter Chinese leaves the requester implicit and keeps the attestation undated. The speaker comes from Shiji 007 s0458. Certainty stays strongly-inferred, because s0104 itself names no King of Han and no Han-Chu year is imported.",
+      "evidence": [
+        {
+          "unit": "s0104",
+          "quote": "乞羹自若"
+        }
+      ]
+    },
+    {
+      "id": "hints-p001",
+      "verdict": "supported",
+      "event": "Gao Cheng's active years AD 531-549, with the year-five (AD 547) events and the xinmao assassination (AD 549) kept separate",
+      "reason": "The list adds AD 549 for the assassination (s0135, with Bei Shi 006 and ZZTJ 162). It keeps AD 547, which comes from the Wuding 5 first-month 丙午 death of Gao Huan (s0020) and the other year-five acts, and AD 546. s0020 is not changed. This review checks only the addition of 549 and the retention of 547. The earlier entries (531-540, 546) were approved before and are not in this packet.",
+      "evidence": [
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
+        },
+        {
+          "unit": "s0135",
+          "quote": "辛卯，王遇盜而殂"
+        }
+      ]
     },
     {
       "id": "hints-p002",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Gao Huan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for Gao Huan: AD 546 (western campaign and illness) and AD 547 (death)",
+      "reason": "AD 546 comes from s0019 and AD 547 from s0020, which is the year-five death. No other year is added. The old s0001 citation does not date him, so these two units are the evidence.",
       "evidence": [
         {
-          "unit": "s0001",
-          "quote": "世宗文襄皇帝，諱澄，字子惠，神武長子也，母曰婁太后。"
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
         }
       ]
     },
@@ -1252,31 +1367,33 @@
           "unit": "s0017",
           "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
         }
-      ],
-      "unit": "s0017",
-      "quote": "文襄乃奏吏部郎崔暹為御史中尉，糾劾權豪，無所縱捨，於是風俗更始，私枉路絕。"
+      ]
     },
     {
       "id": "hints-p009",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Hou Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hint for Hou Jing: AD 547 only, the year-five rebellion",
+      "reason": "AD 547 follows from claim-68 and claim-100 with the s0019, s0020 and s0021 chain. No other dated act is attested, so no later year is added. The title correction does not touch the hint.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "辛亥，司徒侯景據河南反"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
         }
       ]
     },
     {
       "id": "hints-p010",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Sima Shiyun",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hint for Sima Shiyun: AD 547 only, from his answer to the rebellion",
+      "reason": "His only attested act is the xinhai response in AD 547, as in claim-69 and claim-101. No birth or death date is stated.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "潁州刺史司馬世雲以城應之"
         }
       ]
     },
@@ -1331,24 +1448,32 @@
     {
       "id": "hints-p015",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Gao Yang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Gao Yang's year-five edict-administration (AD 547) and his punishment of the assassins (AD 549), kept as two separate years",
+      "reason": "The two years stay separate, with no interval. AD 547 rests on the independent claim-106 (s0029, the renyin edict placing Gao Yang over military and state affairs in the Wuding 5 sequence after s0020). AD 549 rests on s0157, where 時 is the aftermath of the assassination, with ZZTJ s0434p in the same year. Advisory: s0029 does not itself contain the string 武定五年 given as claim-106's sourceDate.text. The year-five anchor is the sequence from s0020. See the request below.",
       "evidence": [
         {
           "unit": "s0029",
-          "quote": "壬寅，魏帝詔太原公洋攝理軍國，遣中使敦喻。"
+          "quote": "壬寅，魏帝詔太原公洋攝理軍國"
+        },
+        {
+          "unit": "s0157",
+          "quote": "時太原公洋在城東雙堂，入而討賊"
         }
       ]
     },
     {
       "id": "hints-p016",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Cai Zundao",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hint for Cai Zundao: AD 547 only, from his report on Hou Jing's repentance",
+      "reason": "It follows claim-108, with the same sequence dependency and the same advisory. s0060 quotes his report about 司徒 (Hou Jing), which keeps the ownership with Cai Zundao and Hou Jing. No life dates are stated.",
       "evidence": [
         {
           "unit": "s0034",
-          "quote": "又景將蔡遵道北歸，稱景有悔過之心。"
+          "quote": "又景將蔡遵道北歸，稱景有悔過之心"
+        },
+        {
+          "unit": "s0060",
+          "quote": "但見蔡遵道云：「司徒本無西歸之心，深有悔過之意」"
         }
       ]
     },
@@ -1379,12 +1504,12 @@
     {
       "id": "hints-p019",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Wife of Hou Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for Hou Jing's wife: none, because the letter gives her no date of her own",
+      "reason": "An empty list is correct. The letter's AD 547 context is not a date for her life, and she appears only as 寵妻 in a promise to send her back.",
       "evidence": [
         {
           "unit": "s0056",
-          "quote": "君門眷屬，可以無患，寵妻愛子，亦送相還，仍為通家，共成親好。"
+          "quote": "寵妻愛子，亦送相還"
         }
       ]
     },
@@ -1415,24 +1540,24 @@
     {
       "id": "hints-p022",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Jizhong",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for Zhai Zhong: none, an undated allusion only",
+      "reason": "An empty list is correct. s0079 offers 祭仲 only as an example and gives no year or period.",
       "evidence": [
         {
           "unit": "s0079",
-          "quote": "賜嗤不能東封函谷，受制於人，當似教僕賢祭仲而褒季氏。"
+          "quote": "賢祭仲而褒季氏"
         }
       ]
     },
     {
       "id": "hints-p023",
       "verdict": "supported",
-      "event": "active-date-hints chronology for King Zhou of Shang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for King Zhou of Shang: none, an undated allusion only",
+      "reason": "An empty list is correct. s0083 gives no date for him. Any BC year or Shang-end date would be external to the chapter.",
       "evidence": [
         {
           "unit": "s0083",
-          "quote": "然億兆夷人，卒降十亂，紂之百克，終自無後，潁川之戰，即是殷監。"
+          "quote": "紂之百克，終自無後"
         }
       ]
     },
@@ -1475,36 +1600,36 @@
     {
       "id": "hints-p027",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Wang Ling",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for Wang Ling: none, an undated allusion only",
+      "reason": "An empty list is correct. 昔 gives only relative pastness, and the chapter has no Chu-Han year for the allusion.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "昔王陵附漢，母在不歸"
         }
       ]
     },
     {
       "id": "hints-p028",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Mother of Wang Ling",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for Wang Ling's mother: none, an undated allusion only",
+      "reason": "An empty list is correct. She appears only inside the Wang Ling allusion and gets no year of her own from Wang Ling's act.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "母在不歸"
         }
       ]
     },
     {
       "id": "hints-p029",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Grand Emperor of Han",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hints for the hostage 太上: none, an undated allusion only",
+      "reason": "An empty list is correct. s0104 dates nothing about the hostage, and no Han-Chu year is carried in from the Shiji parallel.",
       "evidence": [
         {
           "unit": "s0104",
-          "quote": "太上囚楚，乞羹自若。"
+          "quote": "太上囚楚"
         }
       ]
     },
@@ -1535,12 +1660,12 @@
     {
       "id": "hints-p032",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Cui Jishu",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Cui Jishu's recitation days before the assassination (AD 549), with the drinking anecdote undated",
+      "reason": "AD 549 is kept only for the recitation, dated 數日前 before the xinmao death (s0140), and is also supported by his presence at the abdication-planning conference (s0149, reviewed last round). The Ye drinking blows (claim-123) add no year, and the retired AD 547-549 is correctly absent.",
       "evidence": [
         {
-          "unit": "s0122",
-          "quote": "使崔季舒毆之三拳，奮衣而出。"
+          "unit": "s0140",
+          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰"
         }
       ]
     },
@@ -1583,36 +1708,44 @@
     {
       "id": "hints-p036",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Bao Mingyuan",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "No active-date hint for Bao Mingyuan, who appears only as the quoted earlier poet in an undated retrospective mention",
+      "reason": "An empty list is correct. s0140 only quotes 鮑明遠 and gives no life-date for him. The old AD 450 was an unsourced active date and is rightly removed.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
+          "quote": "誦鮑明遠詩曰"
         }
       ]
     },
     {
       "id": "hints-p037",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Lan Jing",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Lan Jing's participation in the xinmao assassination (AD 549), with capture and kitchen posting undated",
+      "reason": "AD 549 comes from the assassination rows (claim-71, claim-130), which have the 辛卯 anchor in s0135. The capture and kitchen episodes are only 初-bounded (before the assassination) and add no hint year. The invented 547 start is gone.",
       "evidence": [
         {
+          "unit": "s0135",
+          "quote": "辛卯，王遇盜而殂"
+        },
+        {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚"
         }
       ]
     },
     {
       "id": "hints-p038",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Lan Qin",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Active-date hint for Lan Qin: only 'on or before AD 549', from the undated flashback",
+      "reason": "The hint is an upper bound on the attested ransom request, from narrative order before the xinmao assassination. It is not a statement about his birth or death. No start year is invented, and no AD 547 start is attached to his son's capture.",
       "evidence": [
         {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "初，梁將蘭欽子京為東魏所虜"
+        },
+        {
+          "unit": "s0143",
+          "quote": "欽請贖之，王不許"
         }
       ]
     },
@@ -1643,12 +1776,24 @@
     {
       "id": "hints-p041",
       "verdict": "supported",
-      "event": "active-date-hints chronology for Chen Yuankang",
-      "reason": "Independently checked the cited Chinese unit and the event owner. The retained temporal wording and normalized granularity are supported by this chapter; no unstated life endpoint or borrowed relative chronology is introduced.",
+      "event": "Chen Yuankang active in AD 549 only, at the abdication-planning conference on the xinmao assassination day",
+      "reason": "Chen Yuankang's only dated activity in the provided units is the abdication-planning conference of the assassination day (s0149, with Bei Shi 006 s0780 and ZZTJ s0434d), which is AD 549. ZZTJ s0434s also has him dying the same night after the attack. AD 549 replaces the interval. Other chapter units for p041 are not in this packet.",
       "evidence": [
         {
           "unit": "s0149",
-          "quote": "將欲受禪，與陳元康、崔季舒等屏斥左右，署擬百官。"
+          "quote": "與陳元康、崔季舒等屏斥左右"
+        }
+      ]
+    },
+    {
+      "id": "hints-p042",
+      "verdict": "supported",
+      "event": "Active-date hints for the King of Han as broth requester: none, an undated allusion with no Han-Chu year",
+      "reason": "An empty list is correct. The speaker enters only through the parallel, and the chapter gives no year. Dates such as BC 203 or BC 205 would be external imports.",
+      "evidence": [
+        {
+          "unit": "s0104",
+          "quote": "乞羹自若"
         }
       ]
     }
@@ -1657,22 +1802,34 @@
     {
       "id": "p001",
       "verdict": "supported",
-      "reason": "The repaired hints retain only individually supported dated activity through the Wuding 5 / AD 547 death sequence. The unsupported AD 547–549 interval is absent, so the hints no longer extend Gao Cheng’s life beyond the directly dated death.",
+      "reason": "Gao Cheng is the 王 who died on 辛卯 at 29 (AD 549) after the Wuding 5 events. The AD 547 and AD 549 facts are kept separate: s0020 is Gao Huan's death in the first month of year five, and the assassination is Wuding 7 / AD 549.",
       "evidence": [
         {
           "unit": "s0135",
-          "quote": "辛卯，王遇盜而殂，時年二十九。"
+          "quote": "辛卯，王遇盜而殂，時年二十九"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩"
         }
       ]
     },
     {
       "id": "p002",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Gao Huan is the 神武 of s0001 and s0019-s0020, father of Gao Cheng. The Chinese here uses 神武, so the personal name 高歡 is the established identification, not stated locally. Hints ['AD 546','AD 547'] match the western campaign and the death. Nothing else in these units dates him.",
       "evidence": [
         {
           "unit": "s0001",
-          "quote": "世宗文襄皇帝，諱澄，字子惠，神武長子也，母曰婁太后。"
+          "quote": "神武長子也"
+        },
+        {
+          "unit": "s0019",
+          "quote": "武定四年十一月，神武西討，不豫班師"
+        },
+        {
+          "unit": "s0020",
+          "quote": "五年正月丙午，神武崩，秘不發喪"
         }
       ]
     },
@@ -1745,22 +1902,30 @@
     {
       "id": "p009",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Hou Jing is the 司徒 (Minister over the Masses) who holds Henan in rebellion on the xinhai day, AD 547. His title is distinct from Han Gui's 司空 in s0023, and the hints ['AD 547'] are right. The p009 title occurrence in s0021 is correctly 'Minister over the Masses Hou Jing', and the 司徒 of s0036, s0060 and s0074 is the same person.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "辛亥，司徒侯景據河南反"
+        },
+        {
+          "unit": "s0023",
+          "quote": "遣司空韓軌率衆討之"
+        },
+        {
+          "unit": "s0060",
+          "quote": "但見蔡遵道云：「司徒本無西歸之心，深有悔過之意」"
         }
       ]
     },
     {
       "id": "p010",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Sima Shiyun is the Inspector of Ying (潁州刺史) who answers Hou Jing with the city on the xinhai day, AD 547. The only hint is AD 547, and the neutral 以城應之 rendering adds no unstated act.",
       "evidence": [
         {
           "unit": "s0021",
-          "quote": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之。"
+          "quote": "潁州刺史司馬世雲以城應之"
         }
       ]
     },
@@ -1811,22 +1976,30 @@
     {
       "id": "p015",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Gao Yang is identified as the Duke of Taiyuan (太原公洋, by title with the bare given name). The hints ['AD 547','AD 549'] are two separately sourced years. The year-five edict stays distinct from the aftermath of the assassination, with no 547-549 span.",
       "evidence": [
         {
           "unit": "s0029",
-          "quote": "壬寅，魏帝詔太原公洋攝理軍國，遣中使敦喻。"
+          "quote": "壬寅，魏帝詔太原公洋攝理軍國"
+        },
+        {
+          "unit": "s0157",
+          "quote": "時太原公洋在城東雙堂，入而討賊"
         }
       ]
     },
     {
       "id": "p016",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Cai Zundao is Hou Jing's officer (景將) who returns north and reports Hou Jing's repentance. The 司徒 in his quoted report is Hou Jing. The hint AD 547 rests on the year-five sequence, with the s0034 advisory above. No life dates are stated.",
       "evidence": [
         {
           "unit": "s0034",
-          "quote": "又景將蔡遵道北歸，稱景有悔過之心。"
+          "quote": "又景將蔡遵道北歸，稱景有悔過之心"
+        },
+        {
+          "unit": "s0060",
+          "quote": "但見蔡遵道云：「司徒本無西歸之心，深有悔過之意」"
         }
       ]
     },
@@ -1855,11 +2028,11 @@
     {
       "id": "p019",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "She is the favored wife of the letter's addressee, Hou Jing, and she is unnamed. The record rightly leaves her undated, and hints [] are right. The s0056 idiomatic edit does not affect the record.",
       "evidence": [
         {
           "unit": "s0056",
-          "quote": "君門眷屬，可以無患，寵妻愛子，亦送相還，仍為通家，共成親好。"
+          "quote": "寵妻愛子，亦送相還"
         }
       ]
     },
@@ -1888,22 +2061,22 @@
     {
       "id": "p022",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "祭仲 appears only as a rhetorical example, with no date. The record is undated, and hints [] are right. The descriptor 'Statesman of Zheng' is outside knowledge, not stated in s0079.",
       "evidence": [
         {
           "unit": "s0079",
-          "quote": "賜嗤不能東封函谷，受制於人，當似教僕賢祭仲而褒季氏。"
+          "quote": "當似教僕賢祭仲而褒季氏"
         }
       ]
     },
     {
       "id": "p023",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "紂 appears only as the allusion 紂之百克. The record is undated, and hints [] are right. The Shang-end descriptor is outside the chapter.",
       "evidence": [
         {
           "unit": "s0083",
-          "quote": "然億兆夷人，卒降十亂，紂之百克，終自無後，潁川之戰，即是殷監。"
+          "quote": "紂之百克，終自無後"
         }
       ]
     },
@@ -1943,33 +2116,33 @@
     {
       "id": "p027",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Wang Ling is mentioned only in the 昔 allusion. The record is undated, and hints [] are right.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "昔王陵附漢，母在不歸"
         }
       ]
     },
     {
       "id": "p028",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Wang Ling's mother is unnamed and appears only inside his allusion. The record is undated, and hints [] are right.",
       "evidence": [
         {
           "unit": "s0103",
-          "quote": "昔王陵附漢，母在不歸；"
+          "quote": "母在不歸"
         }
       ]
     },
     {
       "id": "p029",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "The hostage is 太上 in s0104. Reading him as the father of Han Gaozu rests on the Shiji parallel (the hostage 太公 in s0457) and the Han court title, not on a local statement. He is distinct from the King of Han who speaks the broth line. The record stays undated, and hints [] are right.",
       "evidence": [
         {
           "unit": "s0104",
-          "quote": "太上囚楚，乞羹自若。"
+          "quote": "太上囚楚，乞羹自若"
         }
       ]
     },
@@ -1998,11 +2171,15 @@
     {
       "id": "p032",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Cui Jishu is named in s0140 and in the drinking anecdote. The one hint, AD 549, is bound to the recitation before the xinmao death. The drinking anecdote stays undated.",
       "evidence": [
         {
+          "unit": "s0140",
+          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰"
+        },
+        {
           "unit": "s0122",
-          "quote": "使崔季舒毆之三拳，奮衣而出。"
+          "quote": "使崔季舒毆之三拳，奮衣而出"
         }
       ]
     },
@@ -2042,33 +2219,41 @@
     {
       "id": "p036",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Bao Mingyuan appears only as the quoted earlier poet in Cui's recitation. His life is untimed, no AD 549 is imputed to him, and the empty hints are correct.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "數日前，崔季舒無故於北宮門外諸貴之前誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
+          "quote": "誦鮑明遠詩曰：「將軍旣下世，部曲亦罕存。」"
         }
       ]
     },
     {
       "id": "p037",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Lan Jing is the son of the Liang general Lan Qin (蘭欽子京), later an assassin. The name is bare 京, as before, so the full form 蘭京 is a derived form. The only hint, AD 549, is the assassination day. The capture and kitchen episodes remain undated flashback with the received relative order, 初 before the assassination.",
       "evidence": [
         {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚"
+        },
+        {
+          "unit": "s0153",
+          "quote": "京揮刀曰：「來將殺汝！」"
         }
       ]
     },
     {
       "id": "p038",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Lan Qin is the Liang general and father of Jing (蘭欽子京) who asks to ransom his son. The hint 'on or before AD 549' is an upper bound from the flashback's narrative order. It is not a death or birth date.",
       "evidence": [
         {
           "unit": "s0142",
-          "quote": "初，梁將蘭欽子京為東魏所虜，王命以配廚。"
+          "quote": "梁將蘭欽子京為東魏所虜"
+        },
+        {
+          "unit": "s0143",
+          "quote": "欽請贖之，王不許"
         }
       ]
     },
@@ -2097,15 +2282,155 @@
     {
       "id": "p041",
       "verdict": "supported",
-      "reason": "All local Chinese occurrences and retained temporal material were independently checked for omitted life dates, ownership errors, age reckoning, and later reception. No additional unsupported personal chronology was found for this record.",
+      "reason": "Chen Yuankang is named with Cui Jishu in the abdication-planning scene (s0149), which is the assassination day, AD 549. Bei Shi 006 s0780 and ZZTJ s0434d agree. The hints are ['AD 549'].",
       "evidence": [
         {
           "unit": "s0149",
-          "quote": "將欲受禪，與陳元康、崔季舒等屏斥左右，署擬百官。"
+          "quote": "將欲受禪，與陳元康、崔季舒等屏斥左右，署擬百官"
+        }
+      ]
+    },
+    {
+      "id": "p042",
+      "verdict": "supported",
+      "reason": "The record is English-only and rests on the parallel. The King of Han is the speaker in Shiji 007 s0458, but s0104 does not name him, so he has no Chinese name here and certainty stays strongly-inferred. He is separate from the hostage p029 and undated, with hints [].",
+      "evidence": [
+        {
+          "unit": "s0104",
+          "quote": "太上囚楚，乞羹自若"
         }
       ]
     }
   ],
   "findings": [],
-  "references": []
+  "references": [
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0775",
+      "quote": "八月辛卯，遇盜而崩",
+      "reason": "Dates the xinmao assassination to the eighth month. Year seven comes from the annal sequence (see s0767), so the death is Wuding 7 (AD 549) and not year five.",
+      "sourceHash": "sha256:adca4c48af7b867d90750fd5f5a8289fc91fbe09766ffad9bba0ec298d4b990d"
+    },
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0767",
+      "quote": "七年四月甲辰",
+      "reason": "Year-seven anchor for the Bei Shi sequence that carries s0775.",
+      "sourceHash": "sha256:3db1191ed3f0f6ed1dfaa6babf34c5eceba17de61be59a7d2d813b3e4e1145e0"
+    },
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0788",
+      "quote": "賊黨至，去床，因見弒，時年二十九",
+      "reason": "Parallel for the assassins at the bed and the age of 29 at death.",
+      "sourceHash": "sha256:4bcb11eb4f66d59529f8929b3109d941b3393818edc3722d4e7dac4708adb167"
+    },
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0780",
+      "quote": "時文襄將受魏禪，與陳元康、崔季舒屏左右謀於北城東柏堂",
+      "reason": "Places Chen Yuankang and Cui Jishu at the abdication-planning conference tied to the assassination.",
+      "sourceHash": "sha256:9ea3b3c4bd244c3ef28cc003b913c4f6bcaa37cd2f3979b84027ffa74a1c539f"
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434d",
+      "quote": "辛卯，澄與散騎常侍陳元康",
+      "reason": "Dates the abdication-planning conference to 辛卯 in the AD 549 section.",
+      "sourceHash": "sha256:f55b586aa520211ad2941ebc5e9fb232c595a1e6229e3faef8f2ec09eb8959b4"
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434i",
+      "quote": "賊去床，弒之",
+      "reason": "Parallel for the killing at the bed.",
+      "sourceHash": "sha256:58489e9a0da9ce1422da0327f4aafa5e9fb167606698e2a5d377013cc8ed953d"
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434p",
+      "quote": "入討群賊，斬而臠之",
+      "reason": "Gao Yang's reprisal against the assassins in the same year.",
+      "sourceHash": "sha256:8016684cc0b974f70202e37695f5f926654efe74043989c76552415248090d88"
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434s",
+      "quote": "至夜而卒",
+      "reason": "Chen Yuankang's death after the attack, supporting that he is active in AD 549 only.",
+      "sourceHash": "sha256:07c85a8caa318fcf9ea89fabb8c7872062e8042af51a47cd86f9b01462c6047e"
+    },
+    {
+      "book": "shiji",
+      "chapter": "007",
+      "unit": "s0457",
+      "quote": "置太公其上，告漢王曰",
+      "reason": "The hostage on the platform is 太公, the father. This is episode-level support for p029, not a verbal match with 太上.",
+      "sourceHash": "sha256:40687c221bc951217a1bdf40a55401193fa5fe00c93c3be98757ff2946d38746"
+    },
+    {
+      "book": "shiji",
+      "chapter": "007",
+      "unit": "s0458",
+      "quote": "吾翁即若翁，必欲烹而翁，則幸分我一桮羹",
+      "reason": "The Han king is the speaker who asks for a share of the broth (分), not the hostage. This supports p042, claim-138 and claim-139. 分 and 'a share of' are from Shiji, not from s0104.",
+      "sourceHash": "sha256:04b92b6c51e0d06789b929876cf4205423900efd984c712b7eb8bca946cef7be"
+    },
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0788",
+      "quote": "時年二十九",
+      "sourceHash": "sha256:4bcb11eb4f66d59529f8929b3109d941b3393818edc3722d4e7dac4708adb167",
+      "reason": "s0135 gives 辛卯 and age 29 at death, with no Wuding year. Bei Shi 006 s0775 dates 遇盜而崩 to the eighth month 辛卯, and s0788 repeats 時年二十九. The year seven is carried by the annal sequence s0767 (七年四月) -> s0774 (七月) -> s0775 (八月), not by s0775 itself. ZZTJ 162 s0434d puts 辛卯 in AD 549. Age 29 therefore belongs to the AD 549 death day, not to the year-five facts. 'sui' is the conventional reckoning, and it fits age 12 at the AD 532 marriage reviewed earlier (s0005, not in this packet)."
+    },
+    {
+      "book": "beishi",
+      "chapter": "006",
+      "unit": "s0788",
+      "quote": "去床，因見弒",
+      "sourceHash": "sha256:4bcb11eb4f66d59529f8929b3109d941b3393818edc3722d4e7dac4708adb167",
+      "reason": "The death is a 辛卯 assassination (遇盜而殂). s0155 says the killers moved the bed away and he was killed, which Bei Shi 006 s0788 repeats (去床，因見弒) and ZZTJ s0434i repeats (賊去床，弒之). The AD 549 date comes from Bei Shi 006 (year seven, eighth month) and ZZTJ 162. The AD 547 / Wuding 5 sourceDate is correctly gone from the death. The place stays null, since the Chinese gives none in the death clause."
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434p",
+      "quote": "太原公洋在城東雙堂",
+      "sourceHash": "sha256:8016684cc0b974f70202e37695f5f926654efe74043989c76552415248090d88",
+      "reason": "s0157's 時 is the immediate aftermath of the assassination. Gao Yang, Duke of Taiyuan, entered, punished the 賊 and dismembered Jing and the others. This is a legal reprisal, correctly 'executed' (臠割), not a multi-year span. ZZTJ s0434p narrates the same response in the AD 549 section. sourceDate 時 is local to the cited unit."
+    },
+    {
+      "book": "zizhitongjian",
+      "chapter": "162",
+      "unit": "s0434d",
+      "quote": "謀受魏禪，署擬百官",
+      "sourceHash": "sha256:f55b586aa520211ad2941ebc5e9fb232c595a1e6229e3faef8f2ec09eb8959b4",
+      "reason": "s0149's 將欲受禪 is the planning scene that opens the assassination narrative. Bei Shi 006 s0780 has Chen Yuankang and Cui Jishu dismiss attendants with the Prince as he is about to receive the abdication, in the East Cypress Hall. ZZTJ s0434d dates that conference to 辛卯. AD 549 is therefore correct, and the 547-549 interval is not. The row binds only the abdication-planning scene, not the earlier 初 and 時 flashbacks (s0142, s0144, s0146), which stay undated."
+    },
+    {
+      "book": "shiji",
+      "chapter": "007",
+      "unit": "s0457",
+      "quote": "置太公其上，告漢王曰",
+      "reason": "Retained and unchanged. The hostage on the platform is 太公, which gives episode-level support for p029. It is not a verbal match with 太上, and this packet's edits do not touch p029.",
+      "sourceHash": "sha256:40687c221bc951217a1bdf40a55401193fa5fe00c93c3be98757ff2946d38746"
+    },
+    {
+      "book": "shiji",
+      "chapter": "007",
+      "unit": "s0458",
+      "quote": "吾翁即若翁，必欲烹而翁，則幸分我一桮羹",
+      "reason": "Retained and unchanged. The Han king is the speaker who asks for a share of the broth, which supports p042, claim-138 and claim-139. 分 and 'a share of' come from Shiji, not from s0104, and p029 and p042 stay separate.",
+      "sourceHash": "sha256:04b92b6c51e0d06789b929876cf4205423900efd984c712b7eb8bca946cef7be"
+    }
+  ]
 }

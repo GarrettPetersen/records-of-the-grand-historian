@@ -1,206 +1,897 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "beiqishu",
   "chapter": "003",
-  "input": {
-    "chapterFingerprint": "sha256:490888daf0ef9627bc828fa62bc8510d27a7807ef9a3b07e64bb00596c2a96a3",
-    "proposalsFingerprint": "sha256:799fe45c7a4b9402b60e123514370d2cf3674a829cd4c870354574fcffdabedb"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-c422e874-ced2-4766-a152-0a98bf0f07e9",
-    "runId": "run-eeaec07c-aa59-4346-8e70-0a8de6716d94",
-    "completedAt": "2026-08-12T10:34:54.658Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "beiqishu:003:r0001",
-      "unit": {
-        "id": "s0104",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:490888daf0ef9627bc828fa62bc8510d27a7807ef9a3b07e64bb00596c2a96a3",
+        "proposalsFingerprint": "sha256:799fe45c7a4b9402b60e123514370d2cf3674a829cd4c870354574fcffdabedb"
       },
-      "field": "idiomatic",
-      "before": "the Dowager Empress was held prisoner in Chu yet asked for soup as calmly as ever.",
-      "after": "the Grand Emperor was held prisoner in Chu yet asked for soup as calmly as ever.",
-      "reason": "Chinese 太上 here is the Grand Emperor (Han Gaozu's father), not a Dowager Empress.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:003:r0002",
-      "unit": {
-        "id": "s0017",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 10
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-c422e874-ced2-4766-a152-0a98bf0f07e9",
+        "runId": "run-eeaec07c-aa59-4346-8e70-0a8de6716d94",
+        "completedAt": "2026-08-12T10:34:54.658Z"
       },
-      "field": "idiomatic",
-      "before": "Gao Cheng then had Cui Xuan of the Ministry of Personnel appointed Vice Censor-in-Chief; he impeached the powerful without sparing any, custom was renewed, and private wrongdoing and bribery ceased.",
-      "after": "Gao Cheng then had Cui Xian of the Ministry of Personnel appointed Vice Censor-in-Chief; he impeached the powerful without sparing any, custom was renewed, and private wrongdoing and bribery ceased.",
-      "reason": "崔暹 is standardly Cui Xian (暹 xiān), not Cui Xuan.",
-      "confidence": "medium"
-    },
-    {
-      "id": "beiqishu:003:r0003",
-      "unit": {
-        "id": "s0157",
-        "kind": "paragraph-sentence",
-        "blockIndex": 15,
-        "collection": "sentences",
-        "itemIndex": 23
-      },
-      "field": "idiomatic",
-      "before": "At the time Prince of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
-      "after": "At the time Duke of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
-      "reason": "Chinese 太原公 is Duke of Taiyuan, matching s0029; Prince overstates the title.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:003:r0004",
-      "unit": {
-        "id": "s0083",
-        "kind": "paragraph-sentence",
-        "blockIndex": 9,
-        "collection": "sentences",
-        "itemIndex": 4
-      },
-      "field": "idiomatic",
-      "before": "Yet when the hundred millions of the Yi people submitted, the ten rebels of Zhou fell; Zhou's hundred victories in the end left him without heirs—the battle at Yingchuan is the warning of Yin.",
-      "after": "Yet when the hundred millions of the Yi people submitted, Zhou's ten capable ministers prevailed; King Zhou's hundred victories in the end left him without heirs—the battle at Yingchuan is the warning of Yin.",
-      "reason": "十亂 are Zhou's capable ministers, distinct from 紂 (King Zhou); the English conflates both as Zhou.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "beiqishu:003:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0104’s 太上, paired with Wang Ling’s mother in Chu, is the Grand Emperor (太上皇, Han Gaozu’s father), not a Dowager Empress; the proposed replacement restores the correct identity without other change.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0104",
-        "excerpt": "太上囚楚，乞羹自若"
-      }
-    },
-    {
-      "repairId": "beiqishu:003:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0017 names 崔暹; 暹 is xiān, so Cui Xian is the standard reading and Cui Xuan is a real romanization error, not a stylistic preference.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0017",
-        "excerpt": "崔暹"
-      }
-    },
-    {
-      "repairId": "beiqishu:003:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0157 has 太原公洋; 公 is Duke, not Prince (王), so Duke of Taiyuan corrects an overstated title while leaving the rest of the sentence intact.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0157",
-        "excerpt": "太原公洋"
-      }
-    },
-    {
-      "repairId": "beiqishu:003:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0083 contrasts 十亂 (Zhou’s ten capable ministers, 亂臣) with 紂之百克 (King Zhou of Shang’s hundred victories); the original wrongly turns 十亂 into “ten rebels” and collapses both figures into “Zhou.” The proposal separates them accurately.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0083",
-        "excerpt": "卒降十亂，紂之百克"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": [
-    {
-      "repairId": "beiqishu:003:r0001",
-      "before": {
-        "id": "beiqishu:003:c0093",
-        "subject": "beiqishu:003:p029",
-        "predicate": "name",
-        "value": {
-          "kind": "title",
-          "en": "Dowager Empress",
-          "zh": "太上",
-          "pinyin": "Taishang"
+      "proposals": [
+        {
+          "id": "beiqishu:003:r0001",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "the Dowager Empress was held prisoner in Chu yet asked for soup as calmly as ever.",
+          "after": "the Grand Emperor was held prisoner in Chu yet asked for soup as calmly as ever.",
+          "reason": "Chinese 太上 here is the Grand Emperor (Han Gaozu's father), not a Dowager Empress.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:003:s0104"
-        ]
-      },
-      "after": {
-        "id": "beiqishu:003:c0093",
-        "subject": "beiqishu:003:p029",
-        "predicate": "name",
-        "value": {
-          "kind": "title",
-          "en": "Grand Emperor",
-          "zh": "太上",
-          "pinyin": "Taishang"
+        {
+          "id": "beiqishu:003:r0002",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "Gao Cheng then had Cui Xuan of the Ministry of Personnel appointed Vice Censor-in-Chief; he impeached the powerful without sparing any, custom was renewed, and private wrongdoing and bribery ceased.",
+          "after": "Gao Cheng then had Cui Xian of the Ministry of Personnel appointed Vice Censor-in-Chief; he impeached the powerful without sparing any, custom was renewed, and private wrongdoing and bribery ceased.",
+          "reason": "崔暹 is standardly Cui Xian (暹 xiān), not Cui Xuan.",
+          "confidence": "medium"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:003:s0104"
-        ]
-      },
-      "reason": "Accepted r0001 shows English Dowager Empress came only from the mistranslation of 太上; the title claim must read Grand Emperor while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0104",
-        "excerpt": "太上"
-      }
+        {
+          "id": "beiqishu:003:r0003",
+          "unit": {
+            "id": "s0157",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 23
+          },
+          "field": "idiomatic",
+          "before": "At the time Prince of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
+          "after": "At the time Duke of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
+          "reason": "Chinese 太原公 is Duke of Taiyuan, matching s0029; Prince overstates the title.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0004",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Yet when the hundred millions of the Yi people submitted, the ten rebels of Zhou fell; Zhou's hundred victories in the end left him without heirs—the battle at Yingchuan is the warning of Yin.",
+          "after": "Yet when the hundred millions of the Yi people submitted, Zhou's ten capable ministers prevailed; King Zhou's hundred victories in the end left him without heirs—the battle at Yingchuan is the warning of Yin.",
+          "reason": "十亂 are Zhou's capable ministers, distinct from 紂 (King Zhou); the English conflates both as Zhou.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:003:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0104’s 太上, paired with Wang Ling’s mother in Chu, is the Grand Emperor (太上皇, Han Gaozu’s father), not a Dowager Empress; the proposed replacement restores the correct identity without other change.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "太上囚楚，乞羹自若"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0017 names 崔暹; 暹 is xiān, so Cui Xian is the standard reading and Cui Xuan is a real romanization error, not a stylistic preference.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0017",
+            "excerpt": "崔暹"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0157 has 太原公洋; 公 is Duke, not Prince (王), so Duke of Taiyuan corrects an overstated title while leaving the rest of the sentence intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0157",
+            "excerpt": "太原公洋"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0083 contrasts 十亂 (Zhou’s ten capable ministers, 亂臣) with 紂之百克 (King Zhou of Shang’s hundred victories); the original wrongly turns 十亂 into “ten rebels” and collapses both figures into “Zhou.” The proposal separates them accurately.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "卒降十亂，紂之百克"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [
+        {
+          "repairId": "beiqishu:003:r0001",
+          "before": {
+            "id": "beiqishu:003:c0093",
+            "subject": "beiqishu:003:p029",
+            "predicate": "name",
+            "value": {
+              "kind": "title",
+              "en": "Dowager Empress",
+              "zh": "太上",
+              "pinyin": "Taishang"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:003:s0104"
+            ]
+          },
+          "after": {
+            "id": "beiqishu:003:c0093",
+            "subject": "beiqishu:003:p029",
+            "predicate": "name",
+            "value": {
+              "kind": "title",
+              "en": "Grand Emperor",
+              "zh": "太上",
+              "pinyin": "Taishang"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:003:s0104"
+            ]
+          },
+          "reason": "Accepted r0001 shows English Dowager Empress came only from the mistranslation of 太上; the title claim must read Grand Emperor while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "太上"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0002",
+          "before": {
+            "id": "beiqishu:003:c0037",
+            "subject": "beiqishu:003:p008",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Cui Xuan",
+              "zh": "崔暹",
+              "pinyin": "Cui Xian"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:003:s0017"
+            ]
+          },
+          "after": {
+            "id": "beiqishu:003:c0037",
+            "subject": "beiqishu:003:p008",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Cui Xian",
+              "zh": "崔暹",
+              "pinyin": "Cui Xian"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:003:s0017"
+            ]
+          },
+          "reason": "Accepted r0002 shows English Cui Xuan came only from the bad romanization of 崔暹; the personal-name claim must read Cui Xian while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0017",
+            "excerpt": "崔暹"
+          }
+        }
+      ]
     },
     {
-      "repairId": "beiqishu:003:r0002",
-      "before": {
-        "id": "beiqishu:003:c0037",
-        "subject": "beiqishu:003:p008",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Cui Xuan",
-          "zh": "崔暹",
-          "pinyin": "Cui Xian"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:003:s0017"
-        ]
+      "input": {
+        "chapterFingerprint": "sha256:84d5da449a45d0e97fc4eeae563a2b7bf0c07ae4c5264bd6bbf113681aa67735",
+        "proposalsFingerprint": "sha256:26c30fd108083c88fbf2eb0725cb7c793ea734b7dd7a6a1b91809672379ce3f9"
       },
-      "after": {
-        "id": "beiqishu:003:c0037",
-        "subject": "beiqishu:003:p008",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Cui Xian",
-          "zh": "崔暹",
-          "pinyin": "Cui Xian"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:003:s0017"
-        ]
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Bei Qi Shu 003 reviewer",
+        "model": null,
+        "agentId": "bc-180359f6-86cf-4747-8aa8-ee48b1c2d4d0",
+        "runId": "run-4d80715e-4754-4efb-b115-a8c73b826fd0",
+        "completedAt": "2026-12-11T15:05:13.184Z"
       },
-      "reason": "Accepted r0002 shows English Cui Xuan came only from the bad romanization of 崔暹; the personal-name claim must read Cui Xian while keeping zh, pinyin, id, subject, predicate, certainty, and evidence.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0017",
-        "excerpt": "崔暹"
-      }
+      "proposals": [
+        {
+          "id": "beiqishu:003:r0005",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Your household kin need not fear; your cherished wife and beloved sons I will also send back—we shall again be allied houses and form a close bond.",
+          "after": "Your family need fear nothing. I’ll send back your cherished wife and your beloved child or children. Our houses can renew their alliance and friendship.",
+          "reason": "It keeps 愛子 unmarked for number ('child or children'). 'Also' (亦) is dropped and 'can' is added, which are acceptable in an idiomatic rendering. It conveys 通家 and 親好 adequately.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0006",
+          "unit": {
+            "id": "s0079",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "You mock me for being unable to seal Hangu Pass in the east and for being controlled by others—it is as if you praised Jizhong and commended the Ji clan.",
+          "after": "You mock me for being unable to seal Hangu Pass in the east and for being controlled by others—it is as if you were teaching me to esteem Zhai Zhong and commend the Ji clan.",
+          "reason": "It restores 教僕 and the two attitudes 賢 and 褒. Zhai Zhong is separated from the Ji clan (季氏). Identity dependency: reading 祭 as the surname Zhai, and 季氏 as a clan, rests on outside identification; neither is glossed in the chapter.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0007",
+          "unit": {
+            "id": "s0079",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "You mock me for being unable to seal Hangu Pass in the east and for being controlled by others — it is as if you praised Jizhong and commended the Ji clan.",
+          "after": "You mock me for being unable to seal Hangu Pass in the east and for being controlled by others — it is as if you taught me to regard Zhai Zhong as worthy and to praise the Ji clan.",
+          "reason": "It is faithful to 教僕賢…而褒…, with 賢 as 'regard as worthy' and 褒 as 'praise'. The same identity dependency applies to Zhai Zhong and the Ji clan.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0008",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Yet when the hundred millions of the Yi people submitted, Zhou's ten capable ministers prevailed; King Zhou's hundred victories in the end left him without heirs—the battle at Yingchuan is the warning of Yin.",
+          "after": "Yet the vast multitudes of the Yi people finally yielded to the ten able ministers. King Zhou of Shang won a hundred victories and still left no successor. Yingchuan offers the same warning as the fall of Yin.",
+          "reason": "It reads 卒降十亂 as yielding to the ten ordering ministers and removes the clash between the Zhou dynasty and King Zhou. 'The fall of Yin' paraphrases 殷監. Identity dependency: 紂 as King Zhou of Shang, and 十亂 as the founding ten ministers, are not named in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0009",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Yet when the hundred millions of the Yi people submitted, the ten rebels of Zhou fell; Zhou's hundred victories in the end left him without heirs — the battle at Yingchuan is the warning of Yin.",
+          "after": "Yet the vast multitudes of the Yi people finally submitted to the ten ministers who brought order. Though King Zhou of Shang won a hundred victories, in the end he left no successor. The battle at Yingchuan is the warning of Yin.",
+          "reason": "It corrects the misreading of 十亂 as rebels and of 降 as 'fell'. 'Of Shang' and 'who brought order' are glosses, acceptable here, and the identity dependency is the same as in the idiomatic field.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0010",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Long ago Wang Ling sided with Han while his mother was alive in Chu and would not return;",
+          "after": "Long ago Wang Ling sided with Han and, though his mother was still alive, did not return;",
+          "reason": "Wang Ling is the subject of 不歸, and 'in Chu' is dropped because this unit does not say it. The identification of this Wang Ling is not stated in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0011",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Long ago Wang Ling sided with Han while his mother lived and did not return;",
+          "after": "Long ago Wang Ling attached himself to Han; his mother being alive, he did not return;",
+          "reason": "It is literal on 附 and the 母在 clause, with Wang Ling as the clear subject of 不歸 and no place name added.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0012",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "the Grand Emperor was held prisoner in Chu yet asked for soup as calmly as ever.",
+          "after": "When Chu held the Grand Emperor prisoner, the King of Han calmly asked for a share of the broth.",
+          "reason": "Shiji 007 s0458 has the King of Han as the speaker of the broth request, so the old English wrongly gave it to the prisoner. 太上 is only the hostage. Identity dependency: the King of Han as the soup-asker, and 'a share of', come from that parallel, not from s0104, whose 乞羹自若 has no stated subject. 'Grand Emperor' and any tie to Liu Bang also come from outside the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0013",
+          "unit": {
+            "id": "s0142",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Earlier, Zi Jing, son of the Liang general Lan Qin, had been captured by Eastern Wei; Gao Cheng ordered him assigned to the kitchen staff.",
+          "after": "Earlier, Jing, son of the Liang general Lan Qin, had been captured by Eastern Wei; Gao Cheng ordered him assigned to the kitchen staff.",
+          "reason": "In 蘭欽子京, 子 is 'son' and 京 is the given name, so 'Zi Jing' misparsed it. Identity dependency: his surname Lan is only inferred through the father.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0014",
+          "unit": {
+            "id": "s0142",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Earlier, Zi Jing, son of Liang General Lan Qin, had been captured by Eastern Wei; the Prince ordered him assigned to the kitchen staff.",
+          "after": "Earlier, Jing, son of Liang General Lan Qin, had been captured by Eastern Wei; the Prince ordered him assigned to the kitchen staff.",
+          "reason": "Same correction: the filial 子 is separate from the name 京. The rest of the literal matches 為東魏所虜 and 命以配廚.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0015",
+          "unit": {
+            "id": "s0157",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 23
+          },
+          "field": "literal",
+          "before": "At the time Prince of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
+          "after": "At the time Duke of Taiyuan Gao Yang was at the Twin Hall east of the city; he entered and punished the traitors, dismembering Jing and the rest and lacquering their heads.",
+          "reason": "太原公 is Duke of Taiyuan, matching s0029. 'Gao Yang' is an identification of the single name 洋, supplied by context in s0029; the literal elsewhere writes 'Yang'.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:003:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "It keeps 愛子 unmarked for number ('child or children'). 'Also' (亦) is dropped and 'can' is added, which are acceptable in an idiomatic rendering. It conveys 通家 and 親好 adequately.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0056",
+            "excerpt": "寵妻愛子，亦送相還"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "It restores 教僕 and the two attitudes 賢 and 褒. Zhai Zhong is separated from the Ji clan (季氏). Identity dependency: reading 祭 as the surname Zhai, and 季氏 as a clan, rests on outside identification; neither is glossed in the chapter.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0079",
+            "excerpt": "賢祭仲而褒季氏"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "It is faithful to 教僕賢…而褒…, with 賢 as 'regard as worthy' and 褒 as 'praise'. The same identity dependency applies to Zhai Zhong and the Ji clan.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0079",
+            "excerpt": "當似教僕賢祭仲而褒季氏"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "It reads 卒降十亂 as yielding to the ten ordering ministers and removes the clash between the Zhou dynasty and King Zhou. 'The fall of Yin' paraphrases 殷監. Identity dependency: 紂 as King Zhou of Shang, and 十亂 as the founding ten ministers, are not named in the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "紂之百克，終自無後"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "It corrects the misreading of 十亂 as rebels and of 降 as 'fell'. 'Of Shang' and 'who brought order' are glosses, acceptable here, and the identity dependency is the same as in the idiomatic field.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "卒降十亂"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "Wang Ling is the subject of 不歸, and 'in Chu' is dropped because this unit does not say it. The identification of this Wang Ling is not stated in the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0103",
+            "excerpt": "母在不歸"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "It is literal on 附 and the 母在 clause, with Wang Ling as the clear subject of 不歸 and no place name added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0103",
+            "excerpt": "昔王陵附漢，母在不歸"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "Shiji 007 s0458 has the King of Han as the speaker of the broth request, so the old English wrongly gave it to the prisoner. 太上 is only the hostage. Identity dependency: the King of Han as the soup-asker, and 'a share of', come from that parallel, not from s0104, whose 乞羹自若 has no stated subject. 'Grand Emperor' and any tie to Liu Bang also come from outside the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "乞羹自若"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "In 蘭欽子京, 子 is 'son' and 京 is the given name, so 'Zi Jing' misparsed it. Identity dependency: his surname Lan is only inferred through the father.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0142",
+            "excerpt": "梁將蘭欽子京"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same correction: the filial 子 is separate from the name 京. The rest of the literal matches 為東魏所虜 and 命以配廚.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0142",
+            "excerpt": "初，梁將蘭欽子京為東魏所虜"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "太原公 is Duke of Taiyuan, matching s0029. 'Gao Yang' is an identification of the single name 洋, supplied by context in s0029; the literal elsewhere writes 'Yang'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0157",
+            "excerpt": "太原公洋"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:84d5da449a45d0e97fc4eeae563a2b7bf0c07ae4c5264bd6bbf113681aa67735",
+        "proposalsFingerprint": "sha256:06bdd2764328cba60b359da36ac0fb98fd02e5ec38ab383d5dd282a8213ee08c"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Bei Qi Shu 003 reviewer",
+        "model": null,
+        "agentId": "bc-180359f6-86cf-4747-8aa8-ee48b1c2d4d0",
+        "runId": "run-6f951aa4-2cd3-4aa8-943c-fe4df008154a",
+        "completedAt": "2026-12-11T15:14:48.592Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:003:r0016",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "On xinhai day Minister of Works Hou Jing rebelled and held Henan, and Ying Inspector Sima Shiyun opened the city to him.",
+          "after": "On xinhai day Minister of Works Hou Jing rebelled and held Henan, and Ying Inspector Sima Shiyun joined Hou Jing with the city.",
+          "reason": "以城應之 is responding to the rebel with the city, so 'joined … with the city' fits, and 'opened the city to him' overstated it. Naming Hou Jing again removes the pronoun ambiguity, and the unsupported 'under his command' is gone. Slightly stiff in English, but accurate.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0017",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "On xinhai, Minister of Works Hou Jing held Henan in rebellion, and Sima Shiyun, Inspector of Ying Province, opened the city to him.",
+          "after": "On xinhai, Minister of Works Hou Jing held Henan in rebellion, and Sima Shiyun, Inspector of Ying Province, answered him with the city.",
+          "reason": "It keeps 應 as 'answered' (responded to a call) and 以城 as 'with the city'. The added 'opened' and the 'under his command' gloss are removed. 'Him' clearly refers to Hou Jing.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0018",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Your household kin need not fear; your cherished wife and beloved sons I will also send back — we shall again be allied houses and form a close bond.",
+          "after": "Your household kin need not fear. I will also send back your cherished wife and your beloved child or children. Our houses shall again be allied and form a close bond.",
+          "reason": "愛子 keeps its number unmarked ('child or children'), 亦 survives as 'also', and 'shall again' restores the plain statement 仍為通家，共成親好 without the softening modal. The Chinese has no number for 寵妻愛子.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:003:r0019",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "the Dowager Empress was imprisoned in Chu yet begged for soup as calmly as ever.",
+          "after": "The Grand Emperor was held prisoner in Chu; broth was asked for with the same composure as ever.",
+          "reason": "Grand Emperor is retained for 太上, and the earlier 'Dowager Empress' error is gone. The passive leaves the requester of 乞羹 implicit, as the Chinese has no subject. The King of Han reading from Shiji 007 s0458 stays in the idiomatic field and is not imported here. Minor: 乞 can also be 'begged for', but 'asked for' is acceptable.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:003:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "以城應之 is responding to the rebel with the city, so 'joined … with the city' fits, and 'opened the city to him' overstated it. Naming Hou Jing again removes the pronoun ambiguity, and the unsupported 'under his command' is gone. Slightly stiff in English, but accurate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0021",
+            "excerpt": "以城應之"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "It keeps 應 as 'answered' (responded to a call) and 以城 as 'with the city'. The added 'opened' and the 'under his command' gloss are removed. 'Him' clearly refers to Hou Jing.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0021",
+            "excerpt": "以城應之"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "愛子 keeps its number unmarked ('child or children'), 亦 survives as 'also', and 'shall again' restores the plain statement 仍為通家，共成親好 without the softening modal. The Chinese has no number for 寵妻愛子.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0056",
+            "excerpt": "仍為通家，共成親好"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "Grand Emperor is retained for 太上, and the earlier 'Dowager Empress' error is gone. The passive leaves the requester of 乞羹 implicit, as the Chinese has no subject. The King of Han reading from Shiji 007 s0458 stays in the idiomatic field and is not imported here. Minor: 乞 can also be 'begged for', but 'asked for' is acceptable.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "乞羹自若"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:6a1f65d7ac14a6e8de5257a6adf35ce69fa7f7596597fb3a1b0106615e023867",
+        "proposalsFingerprint": "sha256:a1b0a31baa2f3ec78c09d7bbd9e1c7a4afdb5c967ed4b38819be040ed5ce9448"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Bei Qi Shu 003 final reviewer",
+        "model": null,
+        "agentId": "bc-180359f6-86cf-4747-8aa8-ee48b1c2d4d0",
+        "runId": "run-10c13a76-8c6d-42f1-81f5-88b39ef289a6",
+        "completedAt": "2026-12-12T09:32:30.847Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:003:r0020",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "On xinhai, Minister of Works Hou Jing held Henan in rebellion, and Sima Shiyun, Inspector of Ying Province, answered him with the city.",
+          "after": "On xinhai, Minister over the Masses Hou Jing held Henan in rebellion, and Sima Shiyun, Inspector of Ying Province, answered him with the city.",
+          "confidence": "high",
+          "reason": "s0021 has 司徒, not 司空; Minister over the Masses is required, and literal 以城應之 as “answered him with the city” stays neutral."
+        },
+        {
+          "id": "beiqishu:003:r0021",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "On xinhai day Minister of Works Hou Jing rebelled and held Henan, and Ying Inspector Sima Shiyun joined Hou Jing with the city.",
+          "after": "On xinhai day Minister over the Masses Hou Jing rebelled and held Henan, and Ying Inspector Sima Shiyun joined Hou Jing with the city.",
+          "confidence": "high",
+          "reason": "Same 司徒 correction. Distinct from s0023 司空 / Minister of Works for Han Gui."
+        },
+        {
+          "id": "beiqishu:003:r0022",
+          "unit": {
+            "id": "s0036",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "The late king and the Minister of Works shared hardship through peril and isolation; I, his orphan, depended on you — you were his special charge. Righteousness ran from first to last; affection endured through the cold years.",
+          "after": "The late king and the Minister over the Masses shared hardship through peril and isolation; I, his orphan, depended on you — you were his special charge. Righteousness ran from first to last; affection endured through the cold years.",
+          "confidence": "high",
+          "reason": "s0036 先王與司徒 is 司徒; render Minister over the Masses."
+        },
+        {
+          "id": "beiqishu:003:r0023",
+          "unit": {
+            "id": "s0036",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The late king and the Minister of Works shared hardship through peril and isolation; I, his orphan, depended on you—you were his special charge. Righteousness ran from first to last; affection endured through the cold years.",
+          "after": "The late king and the Minister over the Masses shared hardship through peril and isolation; I, his orphan, depended on you—you were his special charge. Righteousness ran from first to last; affection endured through the cold years.",
+          "confidence": "high",
+          "reason": "Same 司徒 / Minister over the Masses correction."
+        },
+        {
+          "id": "beiqishu:003:r0024",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "I, the orphan, ought not to send this today, but I saw Cai Zundao say: \"The Minister of Works originally had no mind to go west and deeply wished to repent\" — I do not know whether these words are empty or real.",
+          "after": "I, the orphan, ought not to send this today, but I saw Cai Zundao say: \"The Minister over the Masses originally had no mind to go west and deeply wished to repent\" — I do not know whether these words are empty or real.",
+          "confidence": "high",
+          "reason": "Quoted 司徒本無西歸之心 is 司徒; not Minister of Works."
+        },
+        {
+          "id": "beiqishu:003:r0025",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "I, the orphan, ought not to send this today, but I saw Cai Zundao say, \"The Minister of Works originally had no mind to go west and deeply wished to repent\"—I do not know whether these words are empty or real.",
+          "after": "I, the orphan, ought not to send this today, but I saw Cai Zundao say, \"The Minister over the Masses originally had no mind to go west and deeply wished to repent\"—I do not know whether these words are empty or real.",
+          "confidence": "high",
+          "reason": "Same 司徒 / Minister over the Masses correction in the Cai Zundao quotation."
+        },
+        {
+          "id": "beiqishu:003:r0026",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Moreover the honored king in former days treated me as an equal; we strove together with one heart and jointly upheld the imperial house — though power was unequal and cold and heat differed slightly, Chancellor and Minister of Works were only like geese in flight.",
+          "after": "Moreover the honored king in former days treated me as an equal; we strove together with one heart and jointly upheld the imperial house — though power was unequal and cold and heat differed slightly, Chancellor and Minister over the Masses were only like geese in flight.",
+          "confidence": "high",
+          "reason": "s0074 丞相司徒 pairs Chancellor with 司徒; Minister over the Masses."
+        },
+        {
+          "id": "beiqishu:003:r0027",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Moreover the honored king in former days treated me as an equal; we strove together with one heart and jointly upheld the imperial house—though power was unequal and cold and heat differed slightly, Chancellor and Minister of Works were only like geese in flight.",
+          "after": "Moreover the honored king in former days treated me as an equal; we strove together with one heart and jointly upheld the imperial house—though power was unequal and cold and heat differed slightly, Chancellor and Minister over the Masses were only like geese in flight.",
+          "confidence": "high",
+          "reason": "Same 司徒 / Minister over the Masses correction."
+        },
+        {
+          "id": "beiqishu:003:r0028",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Your family need fear nothing. I’ll send back your cherished wife and your beloved child or children. Our houses can renew their alliance and friendship.",
+          "after": "Your family need fear nothing. I’ll send back your cherished wife and your beloved child or children. Our houses shall renew their alliance and friendship.",
+          "confidence": "high",
+          "reason": "仍為通家，共成親好 is a plain promise to renew the household bond, not a modal “can.”"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:003:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "司徒 is Minister over the Masses, not Minister of Works, which is 司空. In s0023 that title belongs to Han Gui, and it is rightly unchanged. 'answered him with the city' keeps 以城應之 neutral. It says he responded by means of the city, without saying he opened a gate, surrendered or came under Hou Jing's command, and it matches claim-69's action 'answered-with-city'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0021",
+            "excerpt": "辛亥，司徒侯景據河南反，潁州刺史司馬世雲以城應之"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "It has the same 司徒 correction as the literal field. 'joined Hou Jing with the city' conveys 以城應之 without 'opened the city' or 'under his command'. Naming Hou Jing again removes the pronoun ambiguity.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0021",
+            "excerpt": "司徒侯景據河南反，潁州刺史司馬世雲以城應之"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "The 司徒 who shared hardship with the late king is Hou Jing, the addressee of the letter that opens at s0035. Only the title changes, from 'Minister of Works' to 'Minister over the Masses'. The rest of the sentence is unchanged from the master. I judge the title repair only.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0036",
+            "excerpt": "先王與司徒契闊夷險"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "It has the same title correction as the literal field, and 司徒 is Hou Jing in a letter addressed to him. Nothing else changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0036",
+            "excerpt": "先王與司徒契闊夷險"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "In Cai Zundao's quoted report 司徒 is Hou Jing, whose officer he is (s0034: 稱景有悔過之心). 'Minister over the Masses' is the correct rendering. The quoted words (no mind to go west, wished to repent) fit Hou Jing and not Han Gui, whose title is 司空.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "但見蔡遵道云：「司徒本無西歸之心，深有悔過之意」"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "It has the same title correction as the literal field. 司徒 is Hou Jing, the subject of Cai Zundao's report, and the rest of the sentence is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "但見蔡遵道云：「司徒本無西歸之心，深有悔過之意」"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "丞相司徒 pairs the Chancellor (the honored king) with the 司徒 (the speaker, Hou Jing, as the reply's 'me'). 'Minister over the Masses' is the right rendering. The Chinese contains no 司空, so 'Minister of Works' was wrong here too.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0074",
+            "excerpt": "丞相司徒，雁行而已"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "It has the same 司徒 correction as the literal field, and only the title changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0074",
+            "excerpt": "丞相司徒，雁行而已"
+          }
+        },
+        {
+          "repairId": "beiqishu:003:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "This resolves my advisory from last round. 仍為通家，共成親好 is a plain declarative promise, so 'shall renew' matches it, and 'can' softened it. 愛子 is still unmarked for number ('child or children'). This is an English-only change and has no chronology effect.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0056",
+            "excerpt": "仍為通家，共成親好"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
     }
   ]
 }
