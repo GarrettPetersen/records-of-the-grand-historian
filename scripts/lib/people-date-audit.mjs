@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { DATA_DIR, PEOPLE_DIR, contentUnits, readJson, sha256, writeJsonAtomic } from './people-content.mjs';
 import { temporalContainers, westernBoundsErrors, westernYearOrder } from './people-date-values.mjs';
 import { personClaimReception, personReceptionErrors } from './people-reception.mjs';
+import { reconcileRetrospectiveExtraction } from './people-reception-reconciliation.mjs';
+import { extractionAuthorAgentIds, extractionAuthorProvenance } from './people-extraction-authorship.mjs';
 
 export const DATE_AUDIT_VERSION = 1;
 export const DATE_AUDIT_STATES = ['un-audited', 'audited', 'needs-revision', 'research-blocked', 'stale'];
@@ -76,6 +79,11 @@ export function buildDateAuditPacket(book, chapter, { dataDir = DATA_DIR, people
   validateDateAuditScope(book, chapter);
   const source = readJson(path.join(dataDir, book, `${chapter}.json`));
   const extraction = suppliedExtraction ?? readJson(path.join(peopleDir, 'extractions', book, `${chapter}.json`));
+  return buildDateAuditPacketFromData(book, chapter, source, extraction);
+}
+
+export function buildDateAuditPacketFromData(book, chapter, source, extraction) {
+  validateDateAuditScope(book, chapter);
   if (extraction.book !== book || extraction.chapter !== chapter) throw new Error('Date audit extraction scope mismatch');
   const units = contentUnits(source).map(({ id, zh, en, literal, blockIndex }) => ({ id, zh, en, literal, blockIndex }));
   const { people, items } = dateAuditItems(extraction);
@@ -109,7 +117,7 @@ export function dateAuditReasonErrors(report) {
     .map(check => `Reason for ${check.id} must be substantive text`);
 }
 
-export function validateDateAuditReport(report, packet) {
+function validateDateAuditEvidence(report, packet, requireCurrentDiagnostics) {
   if (report.schemaVersion !== 1 || report.auditVersion !== DATE_AUDIT_VERSION || report.book !== packet.book || report.chapter !== packet.chapter) throw new Error('Date audit report version or scope mismatch');
   if (report.sourceHash !== packet.sourceHash || report.extractionHash !== packet.extractionHash) throw new Error('Date audit report is stale');
   if (!['audited', 'needs-revision', 'research-blocked'].includes(report.status)) throw new Error('Invalid date audit report status');
@@ -119,7 +127,7 @@ export function validateDateAuditReport(report, packet) {
   nonempty(report.summary, 'Audit summary', 20);
   if (!Array.isArray(report.itemChecks) || !Array.isArray(report.personChecks) || !Array.isArray(report.findings) || !Array.isArray(report.references)) throw new Error('Missing date audit checks, findings, or references');
   const complete = report.status === 'audited';
-  if (complete && dateAuditDiagnostics(packet).length) throw new Error('Date approval retains invalid temporal geometry or reception ownership');
+  if (complete && requireCurrentDiagnostics && dateAuditDiagnostics(packet).length) throw new Error('Date approval retains invalid temporal geometry or reception ownership');
   exactMembers(report.reviewedUnits, packet.units.map(unit => unit.id), 'Reviewed units', complete);
   exactMembers(report.itemChecks.map(item => item.id), packet.items.map(item => item.id), 'Date checks', complete);
   exactMembers(report.personChecks.map(person => person.id), packet.people.map(person => person.id), 'Person checks', complete);
@@ -175,6 +183,10 @@ export function validateDateAuditReport(report, packet) {
   return report;
 }
 
+export function validateDateAuditReport(report, packet) {
+  return validateDateAuditEvidence(report, packet, true);
+}
+
 function chronologyReasonKey(reason, personName) {
   const normalize = text => text.toLowerCase().replace(/\s+/gu, ' ').trim();
   const normalized = normalize(reason);
@@ -192,7 +204,7 @@ function repeatsChronologyReason(checks, personNames) {
   return [...counts.values()].some(count => count >= Math.ceil(checks.length * 0.8));
 }
 
-function assertNoSharedWeakChronologyWitness(checks, unitPeople, personId, subject) {
+function sharedWeakChronologyWitness(checks, unitPeople, personId, subject) {
   const weakCitationsByUnit = new Map();
   for (const check of checks) {
     const id = personId(check);
@@ -200,16 +212,16 @@ function assertNoSharedWeakChronologyWitness(checks, unitPeople, personId, subje
     if (evidence.some(({ unit }) => unitPeople[unit]?.includes(id))) continue;
     for (const unit of new Set(evidence.map(citation => citation.unit))) {
       if (!weakCitationsByUnit.has(unit)) weakCitationsByUnit.set(unit, []);
-      weakCitationsByUnit.get(unit).push(id);
+      weakCitationsByUnit.get(unit).push({ checkId: check.id, personId: id });
     }
   }
   const rankedUnits = [...weakCitationsByUnit].sort((left, right) => right[1].length - left[1].length);
   const likelyShared = rankedUnits[0]?.[1].length > checks.length / 2 ? rankedUnits.slice(0, 1) : rankedUnits.slice(0, 2);
-  const unmentioned = new Set(likelyShared.flatMap(([, people]) => people)).size;
-  if (unmentioned > checks.length / 2) {
-    const witnesses = likelyShared.map(([unit]) => unit).join(' and ');
-    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${unmentioned} ${subject} absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
-  }
+  const rows = [...new Map(likelyShared.flatMap(([, people]) => people).map(row => [row.checkId, row])).values()];
+  const unmentioned = new Set(rows.map(row => row.personId)).size;
+  return unmentioned > checks.length / 2
+    ? { subject, units: likelyShared.map(([unit]) => unit), affectedPeople: unmentioned, checks: rows }
+    : null;
 }
 
 // Detect concentrated reuse of weak source citations in otherwise complete
@@ -217,19 +229,36 @@ function assertNoSharedWeakChronologyWitness(checks, unitPeople, personId, subje
 // Existing certificates can still be opened for targeted source-based recovery.
 export function validateNewDateAuditReport(report, packet) {
   validateDateAuditReport(report, packet);
-  if (report.status !== 'audited') return report;
+  const [finding] = sharedWeakChronologyWitnesses(report, packet);
+  if (finding) {
+    const witnesses = finding.units.join(' and ');
+    throw new Error(`Date approval repeats one justification and cites ${witnesses} for ${finding.affectedPeople} ${finding.subject} absent from their cited witnesses; retain the independent review and supply source-specific chronology evidence`);
+  }
+  return report;
+}
+
+export function inspectDateAuditRecoveryScope(report, packet) {
+  validateDateAuditReport(report, packet);
+  return sharedWeakChronologyWitnesses(report, packet);
+}
+
+function sharedWeakChronologyWitnesses(report, packet) {
+  if (report.status !== 'audited') return [];
+  const findings = [];
   const { personChecks, itemChecks } = report;
   if (personChecks.length >= 10 && (repeatsChronologyReason(personChecks) || repeatsChronologyReason(itemChecks))) {
-    assertNoSharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
+    const finding = sharedWeakChronologyWitness(personChecks, packet.unitPeople, check => check.id, 'people');
+    if (finding) findings.push(finding);
   }
   const peopleByHint = new Map(packet.items.filter(row => row.predicate === 'active-date-hints' && row.value.length)
     .map(row => [row.id, row.personId]));
   const activeHints = itemChecks.filter(check => peopleByHint.has(check.id));
   const namesByHint = new Map(packet.people.map(({ id, names }) => [`hints-${id}`, names?.en ?? names?.[0]]));
   if (activeHints.length >= 10 && repeatsChronologyReason(activeHints, namesByHint)) {
-    assertNoSharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
+    const finding = sharedWeakChronologyWitness(activeHints, packet.unitPeople, check => peopleByHint.get(check.id), 'active-date hint owners');
+    if (finding) findings.push(finding);
   }
-  return report;
+  return findings;
 }
 
 function dateAuditReferencesMatch(report, loadChapter) {
@@ -242,13 +271,135 @@ function dateAuditReferencesMatch(report, loadChapter) {
 }
 
 export function dateAuditReferencesCurrent(report, { dataDir = DATA_DIR } = {}) {
-  return report.references.every(reference => {
-    if (reference.kind === 'external') return reference.sourceHash === sha256(reference.quote);
-    const file = path.join(dataDir, reference.book, `${reference.chapter}.json`);
-    if (!fs.existsSync(file)) return false;
-    const unit = contentUnits(readJson(file)).find(unit => unit.id === reference.unit);
-    return unit && sha256(unit.zh) === reference.sourceHash && unit.zh.includes(reference.quote);
+  return dateAuditReferencesMatch(report, (book, chapter) => {
+    const file = path.join(dataDir, book, `${chapter}.json`);
+    return fs.existsSync(file) ? readJson(file) : null;
   });
+}
+
+// This prepares evidence for a new independent review. The original report
+// remains bound to its historical extraction and grants no current approval.
+export function prepareRetrospectiveDateAuditContinuation({ book, chapter, source, historicalExtraction,
+  currentExtraction, historicalReportBytes, loadReferenceChapter = () => null }) {
+  validateDateAuditScope(book, chapter);
+  const report = JSON.parse(historicalReportBytes);
+  if (report.status !== 'audited') throw new Error('Complete historical independent review required');
+  const historical = buildDateAuditPacketFromData(book, chapter, source, historicalExtraction);
+  const current = buildDateAuditPacketFromData(book, chapter, source, currentExtraction);
+  const { candidate, changes } = reconcileRetrospectiveExtraction(historicalExtraction);
+  if (!changes.length || JSON.stringify(candidate) !== JSON.stringify(currentExtraction)) {
+    throw new Error('Current extraction differs from the exact retrospective vocabulary migration');
+  }
+  const changedIds = new Set(changes.map(change => change.id));
+  if (dateAuditDiagnostics(historical).some(issue => !changedIds.has(issue.item)) ||
+      dateAuditDiagnostics(current).length || unresolvedDateAuditItems(current).length) {
+    throw new Error('Unrelated chronology defect prevents focused retrospective review');
+  }
+  validateDateAuditEvidence(report, historical, false);
+  if (!dateAuditReferencesMatch(report, loadReferenceChapter)) throw new Error('Historical date reference changed or is unavailable');
+  exactMembers(current.items.map(item => item.id), historical.items.map(item => item.id), 'Current date check set', true);
+  const checks = new Map(report.itemChecks.map(check => [check.id, check]));
+  if (changes.some(change => !checks.has(change.id))) throw new Error('Changed claim is outside the reviewed chronology');
+  return { kind: 'retrospective-date-continuation-preflight', schemaVersion: 1,
+    scope: { book, chapter }, sourceHash: current.sourceHash, currentExtractionHash: current.extractionHash,
+    historicalExtractionHash: historical.extractionHash, historicalReportSha256: sha256(historicalReportBytes),
+    reviewer: report.reviewer, changes: changes.map(change => ({ ...change, historicalCheck: checks.get(change.id) })),
+    unchanged: { dateItems: current.items.length - changes.length, people: current.people.length, sourceUnits: current.units.length },
+    needsFreshIndependentReview: true, grantsDateApproval: false };
+}
+
+// Screen independently of the sealed continuation hash so existing captures
+// retain their exact contract. These are publication blockers to route before
+// dispatch, not a new determination about the historical dates.
+export function inspectRetrospectiveRetainedWitnesses(input) {
+  const preflight = prepareRetrospectiveDateAuditContinuation(input);
+  const packet = buildDateAuditPacketFromData(input.book, input.chapter, input.source, input.currentExtraction);
+  const findings = sharedWeakChronologyWitnesses(JSON.parse(input.historicalReportBytes), packet);
+  return { kind: 'retrospective-retained-witness-screen', scope: preflight.scope,
+    preflightHash: sha256(JSON.stringify(preflight)), historicalReportSha256: preflight.historicalReportSha256,
+    sourceHash: preflight.sourceHash, extractionHash: preflight.currentExtractionHash,
+    findings, needsSourceSpecificRepairs: findings.length > 0, grantsDateApproval: false };
+}
+
+// The coordinator supplies capture metadata from the actual independent run.
+// The reviewer explicitly reaffirms the retained coverage against the current
+// preflight, and authors fresh checks for exactly the changed claims.
+export function reserveFreshRetrospectiveDateReviewer(input) {
+  const { scope, preflightHash, findings } = inspectRetrospectiveRetainedWitnesses(input);
+  if (findings.length) {
+    const affected = findings.map(({ affectedPeople, subject, units }) =>
+      `${affectedPeople} ${subject} citing ${units.join(' and ')}`).join(', ');
+    throw new Error(`Retained chronology witnesses require source-specific repair before reservation: ${affected}`);
+  }
+  return { schemaVersion: 1, kind: 'fresh-retrospective-date-review-reservation',
+    scope, preflightHash, nonce: randomUUID(), reservedAt: new Date().toISOString() };
+}
+
+function assertRetrospectiveReviewerIndependence(extraction, scope, preflightHash, capture, reservationBytes, historicalReviewedAt) {
+  if (!reservationBytes && !capture.freshAgentCreation) {
+    if (extractionAuthorAgentIds(extraction).includes(capture.agentId)) {
+      throw new Error('An extraction author cannot independently approve the retrospective continuation');
+    }
+    return;
+  }
+  if (!reservationBytes || !capture.freshAgentCreation) throw new Error('A sealed reservation and observed fresh agent creation are both required');
+  const reservation = JSON.parse(reservationBytes);
+  const creation = capture.freshAgentCreation;
+  const reservedAt = Date.parse(reservation.reservedAt);
+  const createdAt = Date.parse(creation.observedAt);
+  if (reservation.schemaVersion !== 1 || reservation.kind !== 'fresh-retrospective-date-review-reservation' ||
+      reservation.preflightHash !== preflightHash || reservation.scope?.book !== scope.book ||
+      reservation.scope?.chapter !== scope.chapter || !/^[a-f0-9-]{36}$/u.test(reservation.nonce ?? '') ||
+      creation.provider !== 'cursor-sdk' || creation.method !== 'Agent.create' || creation.agentId !== capture.agentId ||
+      creation.reservationSha256 !== sha256(reservationBytes) ||
+      !(Date.parse(historicalReviewedAt) < reservedAt && reservedAt < createdAt && createdAt <= Date.parse(capture.recordedAt))) {
+    throw new Error('Fresh reviewer capture does not match the pre-creation reservation');
+  }
+  if (extractionAuthorProvenance(extraction).ids.includes(capture.agentId)) {
+    throw new Error('A known extraction author cannot independently approve the retrospective continuation');
+  }
+}
+
+export function composeRetrospectiveDateAuditContinuation(input, reviewBytes, capture, reservationBytes = null) {
+  const preflight = prepareRetrospectiveDateAuditContinuation(input);
+  const preflightHash = sha256(JSON.stringify(preflight));
+  const reviewSha256 = sha256(reviewBytes);
+  const review = JSON.parse(reviewBytes);
+  if (capture?.schemaVersion !== 1 || capture.kind !== 'captured-independent-retrospective-date-review' ||
+      capture.preflightHash !== preflightHash || capture.reviewSha256 !== reviewSha256) {
+    throw new Error('Missing or mismatched independent retrospective review capture');
+  }
+  nonempty(capture.agentId, 'Actual retrospective reviewer agent');
+  nonempty(capture.runId, 'Actual retrospective review run');
+  nonempty(capture.reviewerName, 'Actual retrospective reviewer name');
+  if (!Number.isFinite(Date.parse(capture.recordedAt))) throw new Error('Invalid retrospective review capture time');
+  const historical = JSON.parse(input.historicalReportBytes);
+  assertRetrospectiveReviewerIndependence(input.currentExtraction, preflight.scope, preflightHash, capture, reservationBytes, historical.reviewedAt);
+  if (review.schemaVersion !== 1 || review.kind !== 'retrospective-date-continuation-review' ||
+      review.preflightHash !== preflightHash || review.verdict !== 'approved' || review.retainUnchangedChecks !== true ||
+      !Array.isArray(review.itemChecks)) {
+    throw new Error('Fresh approval of changed checks and retained chapter coverage required');
+  }
+  exactMembers(review.itemChecks.map(check => check.id), preflight.changes.map(change => change.id), 'Retrospective changed checks', true);
+  const fresh = new Map(review.itemChecks.map(check => [check.id, check]));
+  if (Date.parse(capture.recordedAt) <= Date.parse(historical.reviewedAt)) {
+    throw new Error('Retrospective continuation capture must be newer than the historical report');
+  }
+  const packet = buildDateAuditPacketFromData(input.book, input.chapter, input.source, input.currentExtraction);
+  const report = {
+    schemaVersion: 1, auditVersion: DATE_AUDIT_VERSION, book: input.book, chapter: input.chapter,
+    sourceHash: packet.sourceHash, extractionHash: packet.extractionHash, status: 'audited',
+    reviewer: { name: capture.reviewerName, agentId: capture.agentId, independentOfExtractor: true },
+    reviewedAt: capture.recordedAt, summary: review.summary,
+    reviewedUnits: historical.reviewedUnits, personChecks: historical.personChecks,
+    itemChecks: historical.itemChecks.map(check => fresh.get(check.id) ?? check), findings: [], references: historical.references,
+  };
+  validateDateAuditReport(report, packet);
+  return { kind: 'staged-retrospective-date-continuation', schemaVersion: 1, report,
+    receipt: { preflightHash, reviewSha256, historicalReportSha256: preflight.historicalReportSha256,
+      actualReviewerAgentId: capture.agentId, runId: capture.runId, changedItemIds: [...fresh.keys()],
+      ...(reservationBytes ? { freshAgentCreation: capture.freshAgentCreation } : {}),
+      reportHash: sha256(JSON.stringify(report)), canonicalWrites: 0 } };
 }
 
 export function dateAuditStatus(book, chapter, options = {}) {
