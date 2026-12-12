@@ -408,6 +408,31 @@ test('an applied English correction reopens only its chronology dependencies', (
   const changedExtraction = structuredClone(input.currentExtraction);
   changedExtraction.surfaces[0][4][0][1].push(1);
   assert.throws(() => prepareHeldChronologyReview({ ...input, currentExtraction: changedExtraction }), /preserves every claim/);
+
+  const combined = structuredClone(input.currentExtraction);
+  combined.translationRepairs[0][3] = 'Jia and Jia, with Yi';
+  combined.surfaces.push(['p002', 'personal-name', 'en', 'Yi', [['s0001', [0]]]]);
+  const combinedUnits = structuredClone(input.current.units);
+  combinedUnits[0].en = combined.translationRepairs[0][3];
+  const combinedInput = { ...input, englishOccurrenceAdditions: true, currentExtraction: combined,
+    current: { ...input.current, units: combinedUnits, sourceHash: sha256(JSON.stringify(combinedUnits)),
+      extractionHash: sha256(JSON.stringify(combined)), unitPeople: { ...input.current.unitPeople, s0001: ['p001', 'p002'] } } };
+  const combinedPlan = prepareHeldChronologyReview(combinedInput);
+  assert.equal(combinedPlan.kind, 'english-occurrence-chronology-review-preflight');
+  assert.deepEqual(combinedPlan.items.review, ['hints-p001', 'hints-p002']);
+  assert.deepEqual(combinedPlan.people.review, ['p001', 'p002']);
+  assert.deepEqual(combinedPlan.items.retained, ['hints-p003']);
+  const combinedReview = { ...freshReview(combinedInput), kind: 'english-occurrence-chronology-independent-review',
+    itemChecks: [check('hints-p001', 's0001', '甲'), check('hints-p002', 's0002', '乙')],
+    personChecks: [check('p001', 's0001', '甲'), check('p002', 's0002', '乙')] };
+  const combinedCapture = { ...capture, kind: 'verified-english-occurrence-chronology-review-capture' };
+  const combinedReport = compose(combinedInput, combinedReview, combinedCapture).report;
+  assert.deepEqual(combinedReport.personChecks.slice(2), original.personChecks.slice(2));
+  assert.throws(() => compose(combinedInput, { ...combinedReview, personChecks: combinedReview.personChecks.slice(0, 1) },
+    combinedCapture), /scope is incomplete/u);
+  const removedOccurrence = { ...combined, surfaces: combined.surfaces.slice(1) };
+  assert.throws(() => prepareHeldChronologyReview({ ...combinedInput, currentExtraction: removedOccurrence }),
+    /every prior occurrence retained/u);
 });
 
 test('withdraws a source-bound spurious person and requires independent review of the surviving subject', () => {
