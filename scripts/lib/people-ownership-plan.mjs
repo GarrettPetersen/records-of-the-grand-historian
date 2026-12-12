@@ -123,10 +123,48 @@ export function invalidateWholeDecisions(document, affected) {
   const removed = document.decisions.filter(d => d.localPeople.some(id => affected.has(id)));
   return { document: { ...document, decisions: document.decisions.filter(d => !d.localPeople.some(id => affected.has(id))) }, removed };
 }
-export function guardOwnershipDelta(before, after, affected, expandedBefore, expandedAfter, { packet, reclassifications = [] } = {}) {
+// Retiring an unsurfaced inference is an identity change, not an occurrence
+// reclassification. Review it by stable local ID so array compaction does not
+// turn each untouched person and claim into a new editorial decision.
+export function ownershipDeltas(before, after, retiredPeople, driftApi) {
+  const reviewable = extraction => {
+    if (!retiredPeople.length) return extraction;
+    const claims = Object.create(null);
+    for (const row of extraction.claims) {
+      const key = `${row[0]}:${hash(json(row)).slice(7)}`;
+      (claims[key] ??= []).push(row);
+    }
+    return {
+      ...extraction,
+      people: Object.fromEntries(extraction.people.map(row => [row[0], row])),
+      claims,
+    };
+  };
+  return copy(driftApi.computeCurationDrift(
+    driftApi.parseCurationDriftJson(json(reviewable(before))),
+    driftApi.parseCurationDriftJson(json(reviewable(after))),
+  ));
+}
+
+export function guardOwnershipDelta(before, after, affected, expandedBefore, expandedAfter, { packet, reclassifications = [], retiredPeople = [] } = {}) {
   const oldIds = new Set(before.people.map(p => p[0])), newIds = new Set(after.people.map(p => p[0]));
   requireTrue(newIds.size === after.people.length, 'Duplicate person IDs');
-  for (const id of oldIds) requireTrue(newIds.has(id), `Existing person ID lost: ${id}`);
+  requireTrue(Array.isArray(retiredPeople) && new Set(retiredPeople).size === retiredPeople.length, 'Invalid retired person IDs');
+  const retired = new Set(retiredPeople);
+  for (const id of oldIds) requireTrue(newIds.has(id) || retired.has(id), `Existing person ID lost without reviewed retirement: ${id}`);
+  for (const id of retired) {
+    requireTrue(oldIds.has(id) && !newIds.has(id) && affected.has(id), `Retirement must name an affected removed person: ${id}`);
+    const row = before.people.find(person => person[0] === id);
+    const names = row[5];
+    requireTrue(typeof row[4].x === 'string' && row[4].x.trim() && names.length > 0 &&
+      names.every(([name, certainty]) => name.kind === 'descriptive-kinship' && certainty === 'strongly-inferred') &&
+      !before.surfaces.some(surface => surface[0] === id), `Only an unsurfaced inferred kinship record can be retired: ${id}`);
+  }
+  if (retired.size) {
+    requireTrue(!after.people.some(row => row[4].r.some(id => retired.has(id))) &&
+      !after.claims.some(row => retired.has(row[0]) || reference(row[2], retired)) &&
+      !after.surfaces.some(row => retired.has(row[0])), 'Candidate still refers to a retired person');
+  }
   for (const id of newIds) requireTrue(/^p\d{3,}$/.test(id), `Unsupported person ID: ${id}`);
   for (const id of affected) requireTrue(oldIds.has(id), `Affected person is not an existing ID: ${id}`);
   const targets = new Set([...affected, ...[...newIds].filter(id => !oldIds.has(id))]);
@@ -175,8 +213,11 @@ export async function prepareOwnershipPlan({ root, commit, book, chapter, candid
   requireTrue(Array.isArray(proposal.affectedPeople) && proposal.affectedPeople.length && new Set(proposal.affectedPeople).size === proposal.affectedPeople.length, 'Explicit existing affected IDs required');
   const reclassifications = proposal.mentionReclassifications ?? [];
   same(review.mentionReclassifications ?? [], reclassifications, 'Source review lacks exact mention reclassifications');
-  guardOwnershipDelta(before, candidate, new Set(proposal.affectedPeople), expandedBefore, expandedAfter, { packet, reclassifications });
-  const deltas = copy(api.d.computeCurationDrift(api.d.parseCurationDriftJson(json(before)), api.d.parseCurationDriftJson(json(candidate))));
+  const retiredPeople = proposal.retiredPeople ?? [];
+  same(review.retiredPeople ?? [], retiredPeople, 'Source review lacks exact person retirements');
+  guardOwnershipDelta(before, candidate, new Set(proposal.affectedPeople), expandedBefore, expandedAfter,
+    { packet, reclassifications, retiredPeople });
+  const deltas = ownershipDeltas(before, candidate, retiredPeople, api.d);
   requireTrue(deltas.length > 0, 'Empty ownership repair');
   same(proposal.deltas, deltas, 'Unreviewed or inaccurate semantic delta'); same(review.deltas, deltas, 'Source review does not cover exact deltas');
   requireTrue(Array.isArray(review.deltaChecks) && review.deltaChecks.length === deltas.length, 'Every semantic delta requires source review');
