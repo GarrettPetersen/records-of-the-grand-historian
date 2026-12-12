@@ -1,0 +1,83 @@
+name: Prepare New Tang 213 and Han 104 identities
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dec12-new-tang213-han104-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=3072
+      SOURCE_PARENT: 4849eb5ba65316ea068ab06043a4a0399bbfe4ed
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund
+      - name: Prepare both bounded dossiers from one exact registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
+          export QING_OUT="$RUNNER_TEMP/dec12-new-tang213-han104"
+          mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
+          test ! -e public
+          test "$(git diff --name-only "$SOURCE_PARENT" HEAD)" = ".github/workflows/dec12-new-tang213-han104-identity-preflight.yml"
+          node scripts/check-new-people-date-approvals.mjs --chapter xintangshu/213 --chapter hanshu/104
+          node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
+          import {chapterIdentityInputs} from './scripts/lib/people-chapter-identity.mjs';
+          import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
+          const out=process.env.QING_OUT,registry=process.env.QING_REGISTRY;
+          const assignments=[{"book":"xintangshu","chapter":"213","people":143,"expected":{"source":"sha256:51709ebbaef1edad659048c373c4fa9365d76f4c756a32f85c2781bbd579541b","extraction":"sha256:50415063d624112016727ce4fdf24509bc31d82cdf05e5eb49e3148341e2ca96","editorial":"sha256:38e8209844358a6addc90f18d23f164459d275ee8e01d047f6569c86a40041c9","dateAudit":"sha256:b395d0722109bd6d3eacfe1d8c2d7bb51d745ba02c3714a050eb175d5c166576"},"priorRevision":"4849eb5ba65316ea068ab06043a4a0399bbfe4ed","recordedAuthors":4},{"book":"hanshu","chapter":"104","people":150,"expected":{"source":"sha256:af091ff9c61cad109431dbf2aad2f9a870bbbd0ffcaf24a4941fed63ab0933d7","extraction":"sha256:b99487a76f3001912c84bbdef37c84ac888d8bca75882964f55a67f14bef89e0","editorial":"sha256:04c592422be1cd9eb66f9084368812dda314faea36b2c8c4750dba86220441fe","dateAudit":"sha256:c622c96ca11f66c0537ce1ab23ef4ed33801474602f08208776cc586553f05b2"},"priorRevision":"4849eb5ba65316ea068ab06043a4a0399bbfe4ed","recordedAuthors":6}];
+          const store=await readIdentityDossierStore(registry,new Map());
+          try {
+            const scopes=[];
+            for(const {book,chapter,people,priorRevision,expected} of assignments){
+            assert.deepEqual(chapterIdentityInputs(book,chapter),expected);
+            const p=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:512*1024});
+            if(people!==null)assert.equal(new Set(p.plan.cases.flatMap(c=>c.localPeople)).size,people);
+            const folder=out+'/'+book+'-'+chapter;
+            writePreparedIdentityReviewArtifacts(folder,p);
+            const localIds=[...new Set([...p.packet.people.map(q=>q.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
+            const canonicalIds=[...new Set(p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(q=>q.id)]))].sort();
+            const localPersonMap=Object.fromEntries(localIds.map(id=>{const value=store.localPersonMap.get(id);assert.ok(value,id);return [id,value];}));
+            const canonicalByKnownId=Object.fromEntries(canonicalIds.map(id=>[id,store.canonicalByKnownId.get(id)??null]));
+            fs.writeFileSync(folder+'/accepted-scope-view.json',JSON.stringify({scope:p.packet.scope,registryRevision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,localPersonMap,canonicalByKnownId},null,2)+'\n',{flag:'wx'});
+            scopes.push({scope:book+'/'+chapter,people:new Set(p.plan.cases.flatMap(c=>c.localPeople)).size,priorRevision,expected,plan:p.plan.fingerprint,authors:p.packet.authorAgentIds});
+            }
+            fs.writeFileSync(out+'/continuity.json',JSON.stringify({revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,scopes,productionApproval:false},null,2)+'\n',{flag:'wx'});
+          } finally {
+            store.close();
+          }
+          NATIVE
+          find "$QING_OUT" -mindepth 2 -type f \( -name 'transport-packet.json' -o -name 'transport-part-*.json' \) -delete
+          find "$QING_OUT" -mindepth 2 -type f -name source-review-packet.json -exec gzip -n -- {} +
+          cp "$QING_REGISTRY/manifest.json" "$QING_OUT/registry-manifest.json"
+          du -sb "$QING_OUT"
+          (cd "$QING_OUT" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(du -sb "$QING_OUT" | cut -f1)" -lt 50331648
+      - uses: actions/upload-artifact@v4
+        with:
+          name: people-dec12-new-tang213-han104
+          path: ${{ runner.temp }}/dec12-new-tang213-han104/
+          if-no-files-found: error
+          retention-days: 14
