@@ -366,6 +366,30 @@ Keep quotations copyright-compliant. The recorder checks excerpt integrity, not
 remote-source truth; verify sources before recording them. External changes need
 deliberate re-review, not silent network access during builds.
 
+### Triage event ownership before independent review
+
+```sh
+node scripts/people-date-audit.mjs triage --book BOOK --chapter NNN
+```
+
+This command flags dated claims when no cited source unit contains both the
+date wording and an indexed mention of the claim’s person. It lists up to
+three nearby units where the wording occurs and counts how many people use
+that date wording. Supply `--report PATH` to show prior event descriptions
+and repeated reasons from a report for the exact same source and extraction.
+`proseDateFindings` lists retrospective event actions with a Western year in the
+description and no structured Western date. Review the chronology for the
+specific event against the dated primary source. Keep an unsupported year out
+of the description, and use the normal date fields when the evidence establishes
+a date. These findings are review prompts and do not change records or approval.
+
+Use `--out PATH` to save the triage list.
+
+Read the dated event and surrounding source for each priority case. Context,
+exact inference, and paraphrases can legitimately place a person in time.
+Co-occurrence can also hide an attribution error. Keep the independent source
+review and native validation for every case.
+
 ## Initial Manual Audits
 
 - `qingshigao/120`: **audited**. All 17 available Chinese units, ten temporal/hint
