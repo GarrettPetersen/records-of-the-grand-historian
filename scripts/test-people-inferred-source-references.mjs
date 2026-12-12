@@ -148,6 +148,38 @@ const embeddedFather = {
   edge: { relation: 'child-of', parentage: 'biological', kinshipTerm: { zh: '女' } },
   inverse: { relation: 'parent-of', parentage: 'biological', subjectRole: 'father', objectRole: 'daughter', kinshipTerm: { zh: '女' } },
 };
+test('full reviewed passages cite a ruler named inside an attributed mother or descendant reference', () => {
+  const cases = [
+    {kind:'temple', name:'髙祖', phrase:'髙祖母', relationship:'mother', edge:{
+      relation:'parent-of', parentage:'biological', subjectRole:'mother', objectRole:'son', kinshipTerm:{zh:'母'},
+    }},
+    {kind:'personal', name:'堯', phrase:'堯後', relationship:'descendant', edge:{
+      relation:'descendant-of', kinshipTerm:{zh:'後'},
+    }},
+  ];
+  for (const example of cases) {
+    const f = embeddedRelativeFixture(example);
+    f.person.claims[0].value.kind = example.kind;
+    f.relation.id = 'linked-relative';
+    const witness = f.certificate.retained[0].sourceWitnesses[0];
+    witness.quote = f.source.zh;
+    const [ref] = f.run();
+    assert.equal(ref.sourceQuote, example.phrase);
+    assert.deepEqual(ref.nestedName, {zh:example.name});
+    assert.deepEqual(ref.mentionRefs, []);
+    assert.deepEqual(ref.claimRefs, ['linked-relative', 'title']);
+    assert.match(ref.inference, new RegExp(example.relationship));
+    witness.quote = example.name;
+    assert.deepEqual(f.run(), []);
+    witness.quote = f.source.zh;
+    f.relation.value.negated = true;
+    assert.deepEqual(f.run(), []);
+    delete f.relation.value.negated;
+    f.mother.mentions = [];
+    assert.deepEqual(f.run(), []);
+  }
+});
+
 test('exact reviewed names inside the linked younger brother and daughter phrases get source citations', () => {
   for (const [fixture, relation] of [[embeddedBrother, 'younger brother'], [embeddedFather, 'daughter']]) {
     const f = embeddedRelativeFixture(fixture);
