@@ -1,3 +1,41 @@
+// A named subject followed by his named paternal grandfather can identify the
+// intervening father through two source-bound parent links.
+export function inferredFatherFromGrandfatherWitness(father, sourceId, quote, sourceUnits, people, namesAt) {
+  const position = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!position || !(people instanceof Map) || !father.localId.startsWith(position[1]) ||
+      !father.mentionException?.trim() || father.mentions.length || father.preferredNameSuggestion?.zh ||
+      typeof quote !== 'string' || quote !== sourceUnits.get(sourceId)) return false;
+  const [, prefix, ordinal] = position;
+  const headingId = prefix + 's' + String(Number(ordinal) - 1).padStart(ordinal.length, '0');
+  const heading = /^(\p{Script=Han}{2,7})，?字\p{Script=Han}{1,6}，[^，。；]+人也。$/u.exec(sourceUnits.get(headingId) ?? '');
+  const grandfather = /^祖父(\p{Script=Han}{1,3})，字\p{Script=Han}{1,6}(?=[，。])/u.exec(quote);
+  if (!heading || !grandfather) return false;
+  const names = father.claims.filter(c => c.predicate === 'name');
+  if (!names.length || !names.every(c => c.subject === father.localId && c.certainty === 'strongly-inferred' &&
+      c.value.kind === 'descriptive-kinship' && !c.value.zh && c.evidence.includes(sourceId))) return false;
+
+  const family = (person, terms) => person.claims.filter(c => c.subject === person.localId &&
+    c.predicate === 'family-relationship' && c.evidence.includes(sourceId) && !c.value.negated &&
+    Object.entries(terms).every(([key, value]) => c.value[key] === value));
+  const children = family(father, { relation: 'parent-of', subjectRole: 'father', objectRole: 'son', parentage: 'biological' });
+  if (children.length !== 1 || children[0].certainty !== 'strongly-inferred' ||
+      children[0].value.kinshipTerm?.zh !== '父' || (children[0].value.line ?? 'paternal') !== 'paternal' ||
+      (children[0].value.generationDistance ?? 1) !== 1) return false;
+  const child = people.get(children[0].value.personId);
+  if (!child?.localId.startsWith(prefix) || child === father || !namesAt(child, headingId, heading[1])) return false;
+  const grandparents = family(child, { relation: 'child-of', subjectRole: 'grandson', objectRole: 'grandfather',
+    generationDistance: 2, line: 'paternal', parentage: 'biological' });
+  if (grandparents.length !== 1 || grandparents[0].certainty !== 'explicit' ||
+      grandparents[0].value.kinshipTerm?.zh !== '祖父') return false;
+  const ancestor = people.get(grandparents[0].value.personId);
+  if (!ancestor?.localId.startsWith(prefix) || ancestor === child || ancestor === father ||
+      !namesAt(ancestor, sourceId, grandfather[1])) return false;
+  const links = family(ancestor, { relation: 'parent-of', subjectRole: 'father', objectRole: 'son',
+    personId: father.localId, line: 'paternal', parentage: 'biological' });
+  return links.length === 1 && links[0].certainty === 'strongly-inferred' &&
+    links[0].value.kinshipTerm?.zh === '祖父' && (links[0].value.generationDistance ?? 1) === 1;
+}
+
 // A source-audited paternal kinship graph can individuate an unnamed father.
 // This is witness binding, not content approval or a new direct name mention.
 export function inferredPaternalWitness(person, sourceId, quote, text, sourcePeople, nameOccurs) {
