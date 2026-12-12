@@ -1,3 +1,4 @@
+import { inferredKinshipWitness } from './people-inferred-relative-witness.mjs';
 import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {collectiveEmpressWitness, inferredSpouseWitness} from './people-inferred-spouse-witness.mjs';
 import {bereavedParentsWitness, inferredIntermediaryWitness} from './people-inferred-intermediary-witness.mjs';
@@ -566,6 +567,8 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysForPerson,nameEvidence)||
           maternalEdictWitness(person,sourceId,quote,text,sourcePeople)||
           luChronicleReignWitness(person,sourceId,quote,text)||
+          inferredKinshipWitness(person, sourceId, quote, sourceUnits, sourcePeople,
+            (relative, id) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence), value => normalizeKey('zh:'+value).slice(3))||
           inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           bereavedParentsWitness(person,sourceId,quote,sourceUnits,sourcePeople,(relative,id)=>sourceUnitNames(relative,id,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
