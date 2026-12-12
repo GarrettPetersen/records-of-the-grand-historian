@@ -1,70 +1,67 @@
-name: Remote people registry
-
+name: Validate Bei 039 companion ordinal evidence
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      SOURCE_PARENT: 90457d1fe36fee703a353f0a8598f243bb05350c
+      DOSSIERS: c59da7e29ab37d3334c740620e4b5ffe8d86c09d
+      ARTIFACT_ID: '16598561246'
+      ARTIFACT_SHA256: e01e8d43b6c97fa1e39b9879308497d41911fcdaf3137f4f57ddb4ef01b69a2b
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Verify exact hosted registry input and source revisions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
+          test ! -e public
+          git fetch --no-tags --depth=2 origin refs/heads/codex/dec12-bei039-post049-reviewed-identity
+          test "$(git rev-parse FETCH_HEAD)" = "$DOSSIERS"
+          test "$(git rev-parse "$DOSSIERS^")" = "$SOURCE_PARENT"
+          changed="$(git diff --name-only "$DOSSIERS" "$GITHUB_SHA" -- data)"
+          test -z "$changed"
+          prior="$RUNNER_TEMP/exact-dossiers"
+          mkdir "$prior"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact.json"
+          jq -e --arg digest "sha256:$ARTIFACT_SHA256" '.workflow_run.head_sha == env.DOSSIERS and .digest == $digest and (.size_in_bytes < 12582912)' "$RUNNER_TEMP/artifact.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/dossiers.zip"
+          printf '%s  %s\n' "$ARTIFACT_SHA256" "$RUNNER_TEMP/dossiers.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/dossiers.zip" -d "$prior"
+          (cd "$prior" && sha256sum -c SHA256SUMS)
+      - name: Validate ordinal adapters on exact native proof scopes
+        shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          out="$RUNNER_TEMP/bei039-ordinal-validation"
+          mkdir "$out"
+          mapfile -t scopes < <(jq -r '.rows[].scope' scripts/people-companion-ordinal-proof-candidates.json)
+          test "${#scopes[@]}" -eq 14
+          for scope in "${scopes[@]}"; do
+            NODE_OPTIONS=--max-old-space-size=1300 node scripts/validate-people-companion-ordinal-proofs.mjs "$RUNNER_TEMP/exact-dossiers" "$scope" "$out" | tee -a "$out/summary.ndjson"
+          done
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: people-dec12-bei039-ordinal-companion-validation
+          path: ${{ runner.temp }}/bei039-ordinal-validation/
+          retention-days: 14
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
