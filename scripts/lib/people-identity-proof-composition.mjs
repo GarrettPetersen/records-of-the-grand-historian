@@ -49,7 +49,7 @@ function assertComponent(component, sourcePlan) {
     typeof r.actualReviewerAgentId === 'string' && r.actualReviewerAgentId && typeof r.runId === 'string' && r.runId.trim() &&
     Array.isArray(r.authorAgentIds) && r.authorAgentIds.length && r.authorAgentIds.every(a => typeof a === 'string' && a) &&
     !r.authorAgentIds.includes(r.actualReviewerAgentId) && [r.sourcePacketSha256,r.transportSha256,r.reportSha256].every(sha) &&
-    fingerprint(r.chapterChinese) && r.sourceEvidenceVersion === 1 && typeof component.reportText === 'string' &&
+    fingerprint(r.chapterChinese) && [1,2].includes(r.sourceEvidenceVersion) && typeof component.reportText === 'string' &&
     identityArtifactHash(Buffer.from(component.reportText)) === r.reportSha256, 'Invalid original component capture provenance');
   const report = JSON.parse(component.reportText);
   need(only(report, ['schemaVersion','planFingerprint','reviewer','reviews']) && only(report.reviewer, ['agentId','name']) &&
@@ -65,7 +65,10 @@ function assertComponent(component, sourcePlan) {
     for (const id of dependencyIds(cases.get(row.caseId), row)) required.add(id);
   }
   need(Array.isArray(r.sourcePeople) && r.sourcePeople.length === required.size && new Set(r.sourcePeople.map(p => p.localId)).size === required.size &&
-    r.sourcePeople.every(p => only(p,['localId','fingerprint']) && required.has(p.localId) && fingerprint(p.fingerprint)), 'Missing original semantic source dependencies');
+    r.sourcePeople.every(p => only(p,['localId','fingerprint']) && required.has(p.localId) &&
+      (fingerprint(p.fingerprint) || (r.sourceEvidenceVersion === 2 && p.fingerprint === null &&
+        p.localId.split(':').slice(0,2).join(':') !== sourcePlan.scope.book + ':' + sourcePlan.scope.chapter))) &&
+    (r.sourceEvidenceVersion === 1 || r.sourcePeople.some(p => p.fingerprint === null)), 'Missing original semantic source dependencies');
   return { report, cases, dependencies: new Map(r.sourcePeople.map(p => [p.localId,p.fingerprint])) };
 }
 
@@ -98,6 +101,31 @@ export function identityOrdinalReplayMembers(plan, replays = []) {
 // original report text verbatim, including its ORIGINAL plan fingerprint. The
 // semantic dependency receipt is derived from the exact original source packet.
 export function captureIdentityProofComponent(packetBytes, reportBytes, transportBytes, job, transportPolicy, aggregateJob = null) {
+  return captureComponent(packetBytes, reportBytes, transportBytes, job, transportPolicy, aggregateJob, false);
+}
+
+// The original native published proof identifies the same reviewer and exact
+// report. Pre-partition packets sometimes omit external non-witness mention
+// units. Preserve the report bytes but make those cases permanently ineligible.
+export function capturePublishedUnpartitionedIdentityComponent(packetBytes, reportBytes, transportBytes, job, transportPolicy, published) {
+  const packet = JSON.parse(packetBytes), report = JSON.parse(reportBytes), transport = JSON.parse(transportBytes);
+  need(published?.kind === 'chapter-identity-review' && !published.receipt.reviewParts &&
+    published.receipt.actualReviewerAgentId === job.agentId && published.receipt.reportFingerprint === peopleDigest(report) &&
+    same(published.report, report) && same(published.scope,packet.scope) && same(published.plan,packet.plan) &&
+    same(published.receipt.authorAgentIds,job.authorAgentIds) && transport.kind === 'bounded-dossier-source-review-transport' &&
+    report.reviews.length === packet.plan.cases.length && report.reviews.every(row => row.verdict === 'approve') &&
+    published.receipt.chapterChinese === identityChapterChineseFingerprint({
+      units: packet.units.filter(u => u.book === packet.scope.book && u.chapter === packet.scope.chapter),
+    }),
+    'Exact originally published unpartitioned capture required');
+  for(const row of report.reviews) for(const witness of row.sourceWitnesses) {
+    const unit=packet.units.find(u=>u.book===witness.book && u.chapter===witness.chapter && u.id===witness.unitId);
+    need(unit?.zh.includes(witness.quote), 'Historical packet omitted an actual review witness');
+  }
+  return captureComponent(packetBytes, reportBytes, transportBytes, job, transportPolicy, null, true);
+}
+
+function captureComponent(packetBytes, reportBytes, transportBytes, job, transportPolicy, aggregateJob, allowExternalMentionGaps) {
   const packet = JSON.parse(packetBytes), report = JSON.parse(reportBytes), transport = JSON.parse(transportBytes);
   need(packet.schemaVersion === 1 && packet.kind === 'source-chapter-dossier-review-packet', 'Original source packet required');
   assertPlan(packet.plan);
@@ -125,16 +153,26 @@ export function captureIdentityProofComponent(packetBytes, reportBytes, transpor
     need(cases.has(row.caseId) && Array.isArray(row.sourceWitnesses), 'Unknown captured identity case');
     for (const id of dependencyIds(cases.get(row.caseId), row)) required.add(id);
   }
+  const sourcePeople = [...required].sort().map(localId => {
+    const person = people.get(localId);
+    need(person, 'Missing captured primary person ' + localId);
+    const units = packet.units.filter(u => u.book === person.book && u.chapter === person.chapter);
+    if (allowExternalMentionGaps && (person.book !== packet.scope.book || person.chapter !== packet.scope.chapter)) {
+      const available = new Set(units.map(unit => unit.id));
+      const prefix = person.book + ':' + person.chapter + ':';
+      need(person.claims.every(claim => claim.evidence.every(id => id.startsWith(prefix) && available.has(id.slice(prefix.length)))),
+        'Historical packet omitted primary claim evidence');
+      if (person.mentions.some(mention => !available.has(mention.unit.id))) return { localId, fingerprint: null };
+    }
+    return { localId, fingerprint: semanticIdentitySourceFingerprint(person, { units }) };
+  });
   const body = { schemaVersion: 1, kind: 'captured-identity-proof-component', sourcePlanFingerprint: packet.plan.fingerprint,
     reportText: Buffer.from(reportBytes).toString('utf8'), receipt: {
       actualReviewerAgentId: job.agentId, runId: job.runId, authorAgentIds: [...new Set(authorGroups.flat())],
       sourcePacketSha256: job.sourcePacketSha256, transportSha256: job.transportSha256, reportSha256: job.reportSha256,
-      reviewedCaseIds: transport.reviewCases.map(c => c.caseId), sourceEvidenceVersion: 1,
+      reviewedCaseIds: transport.reviewCases.map(c => c.caseId), sourceEvidenceVersion: sourcePeople.some(p => p.fingerprint === null) ? 2 : 1,
       chapterChinese: identityChapterChineseFingerprint({ units: packet.units.filter(u => u.book === packet.scope.book && u.chapter === packet.scope.chapter) }),
-      sourcePeople: [...required].sort().map(localId => {
-        const person = people.get(localId); need(person, 'Missing captured primary person ' + localId);
-        return { localId, fingerprint: semanticIdentitySourceFingerprint(person, { units: packet.units.filter(u => u.book === person.book && u.chapter === person.chapter) }) };
-      }) } };
+      sourcePeople } };
   const component = { id: peopleDigest(body), ...body }; assertComponent(component, packet.plan);
   return { sourcePlan: packet.plan, component };
 }
@@ -221,6 +259,7 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
       else if (!row.unresolvedIdentity && !same(before,current)) reason = 'Previously certain candidate search changed; fresh ambiguity review required';
       if (!reason && component.receipt.chapterChinese !== identityChapterChineseFingerprint(evidence.own.packet)) reason = 'Full target Chinese or unit coverage changed';
       if (!reason) for (const id of dependencyIds(before,row)) {
+        if (original.dependencies.get(id) === null) { reason = 'Original review omitted external mention context: ' + id; break; }
         const person = evidence.index.localPeople.get(id), source = person && sourceChapters.get(person.book + ':' + person.chapter);
         need(source, 'Missing current native-validated review dependency ' + id);
         if (!currentFingerprints.has(id)) currentFingerprints.set(id, semanticIdentitySourceFingerprint(person,source.packet));
