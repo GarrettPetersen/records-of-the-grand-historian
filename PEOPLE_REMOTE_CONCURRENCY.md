@@ -30,6 +30,13 @@ A timeout leaves the run unverified; it is not a retry authorization. Continue
 with the normal native capture and ledger transaction for each finished return.
 A staged raw result grants no review approval or permission to dispatch.
 
+Before dispatching a branch-specific hosted registry diagnostic with a literal
+`SOURCE_PARENT`, run
+`node scripts/check-people-hosted-parent.mjs --revision EXACT_DIAGNOSTIC_SHA`.
+It compares the workflow setting at that commit to its actual Git parent.
+A continuation diagnostic may intentionally use the reviewed candidate as its
+parent. New chapter work must still pass the shared master-sync check.
+
 Each chapter retains one persistent owner and one independent combined reviewer.
 Parallelize different chapters and independently owned research/code tasks, never
 two writers to the same candidate. Freeze a candidate before its reviewer starts.
