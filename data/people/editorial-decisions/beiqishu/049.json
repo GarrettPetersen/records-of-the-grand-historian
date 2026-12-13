@@ -1,250 +1,957 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "beiqishu",
   "chapter": "049",
-  "input": {
-    "chapterFingerprint": "sha256:df33dc46483d3e6d4bb59187a05efa46fa4402db9788d80d8d23366a3e875236",
-    "proposalsFingerprint": "sha256:87095250fb671ade00585e70e474af7f8b56b4842d063155a4e615b1855103f9"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-f0b6e968-f8c0-40c6-8a51-b19d0fa83a57",
-    "runId": "run-7f71a55a-e774-4a36-b27e-93a075ecb6fe",
-    "completedAt": "2026-08-12T14:25:36.510Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "beiqishu:049:r0001",
-      "unit": {
-        "id": "s0006",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:df33dc46483d3e6d4bb59187a05efa46fa4402db9788d80d8d23366a3e875236",
+        "proposalsFingerprint": "sha256:87095250fb671ade00585e70e474af7f8b56b4842d063155a4e615b1855103f9"
       },
-      "field": "idiomatic",
-      "before": "You Wudao Rong was from Langye.",
-      "after": "Youwu Daorong was from Langye.",
-      "reason": "The Chinese surname/given-name sequence 由吾道榮 is Youwu Daorong, not You Wudao Rong.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:049:r0002",
-      "unit": {
-        "id": "s0006",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 0
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-f0b6e968-f8c0-40c6-8a51-b19d0fa83a57",
+        "runId": "run-7f71a55a-e774-4a36-b27e-93a075ecb6fe",
+        "completedAt": "2026-08-12T14:25:36.510Z"
       },
-      "field": "literal",
-      "before": "You Wudao Rong was a native of Langye.",
-      "after": "Youwu Daorong was a native of Langye.",
-      "reason": "The literal translation should preserve the correct name segmentation 由吾道榮 as Youwu Daorong.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:049:r0003",
-      "unit": {
-        "id": "s0030",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 4
-      },
-      "field": "idiomatic",
-      "before": "He bound his son and offered him as hostage, asking to be beheaded himself if he proved wrong.",
-      "after": "He bound his son and offered him as a hostage, asking that the son be beheaded if his prediction proved wrong.",
-      "reason": "The object of 斬之 is the son offered as hostage, not Wang Chun himself.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:049:r0004",
-      "unit": {
-        "id": "s0133",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 0
-      },
-      "field": "idiomatic",
-      "before": "Jiefa Xuan was from Henei.",
-      "after": "Xie Faxuan was from Henei.",
-      "reason": "解法選 is the personal name Xie Faxuan; the current English incorrectly segments it as Jiefa Xuan.",
-      "confidence": "medium"
-    },
-    {
-      "id": "beiqishu:049:r0005",
-      "unit": {
-        "id": "s0133",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 0
-      },
-      "field": "literal",
-      "before": "Jiefa Xuan was a native of Henei.",
-      "after": "Xie Faxuan was a native of Henei.",
-      "reason": "The literal translation should render 解法選 as Xie Faxuan rather than Jiefa Xuan.",
-      "confidence": "medium"
-    },
-    {
-      "id": "beiqishu:049:r0006",
-      "unit": {
-        "id": "s0167",
-        "kind": "paragraph-sentence",
-        "blockIndex": 17,
-        "collection": "sentences",
-        "itemIndex": 5
-      },
-      "field": "idiomatic",
-      "before": "That night Langye’s fifth son urgently summoned Yongluo, claiming an edict.",
-      "after": "That night five envoys from the Prince of Langye urgently summoned Yongluo, claiming an edict.",
-      "reason": "琅邪王五使 means five envoys of the Prince of Langye, not the prince's fifth son.",
-      "confidence": "high"
-    },
-    {
-      "id": "beiqishu:049:r0007",
-      "unit": {
-        "id": "s0167",
-        "kind": "paragraph-sentence",
-        "blockIndex": 17,
-        "collection": "sentences",
-        "itemIndex": 5
-      },
-      "field": "literal",
-      "before": "That night the fifth son of the Prince of Langye urgently summoned Yongluo, saying it was an edict summons.",
-      "after": "That night five envoys of the Prince of Langye urgently summoned Yongluo, saying it was an edict summons.",
-      "reason": "王五使 parses as the prince sent five envoys; it is not a reference to a fifth son.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "beiqishu:049:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0006 names 由吾道榮: compound surname 由吾 plus given name 道榮, i.e. Youwu Daorong. “You Wudao Rong” mis-segments the name; the proposed English is accurate.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0006",
-        "excerpt": "由吾道榮"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The same unit’s literal must match 由吾道榮 as Youwu Daorong. The original literal inherits the same false segmentation as the idiomatic line.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0006",
-        "excerpt": "由吾道榮，琅邪人。"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0030 遽縛其子詣王為質，不勝請斬之: 之 resumes the son just offered as hostage. The idiomatic wrongly makes Wang Chun himself the one to be beheaded; the proposal restores the correct patient.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0030",
-        "excerpt": "縛其子詣王為質，不勝請斬之"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0133 names 解法選: surname 解 (Xie) and given name 法選 (Faxuan). “Jiefa Xuan” invents a wrong compound-surname cut; Xie Faxuan is the correct segmentation.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0133",
-        "excerpt": "解法選"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0005",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal field for the same name must likewise render 解法選 as Xie Faxuan, not Jiefa Xuan.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0133",
-        "excerpt": "解法選，河內人。"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0006",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0167 琅邪王五使切召永洛: 五使 means five envoys, not a fifth son (which would be 第五子/五子). The original idiomatic invents kinship; the proposal matches the Chinese.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0167",
-        "excerpt": "琅邪王五使切召永洛"
-      }
-    },
-    {
-      "repairId": "beiqishu:049:r0007",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal’s “fifth son of the Prince of Langye” likewise misreads 五使. “Five envoys of the Prince of Langye” is the correct parse and natural English.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0167",
-        "excerpt": "琅邪王五使"
-      }
-    }
-  ],
-  "claimRetractions": [
-    {
-      "repairId": "beiqishu:049:r0001",
-      "claim": {
-        "id": "beiqishu:049:c0020",
-        "subject": "beiqishu:049:p008",
-        "predicate": "name",
-        "value": {
-          "kind": "alternate",
-          "en": "You Wudao Rong"
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0001",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "You Wudao Rong was from Langye.",
+          "after": "Youwu Daorong was from Langye.",
+          "reason": "The Chinese surname/given-name sequence 由吾道榮 is Youwu Daorong, not You Wudao Rong.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:049:s0006"
-        ]
-      },
-      "reason": "Accepted r0001 shows “You Wudao Rong” exists only as a mistranslation of 由吾道榮; the Chinese supports Youwu Daorong (c0019), not this alternate English segmentation.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0006",
-        "excerpt": "由吾道榮"
-      }
+        {
+          "id": "beiqishu:049:r0002",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "You Wudao Rong was a native of Langye.",
+          "after": "Youwu Daorong was a native of Langye.",
+          "reason": "The literal translation should preserve the correct name segmentation 由吾道榮 as Youwu Daorong.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0003",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "He bound his son and offered him as hostage, asking to be beheaded himself if he proved wrong.",
+          "after": "He bound his son and offered him as a hostage, asking that the son be beheaded if his prediction proved wrong.",
+          "reason": "The object of 斬之 is the son offered as hostage, not Wang Chun himself.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0004",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Jiefa Xuan was from Henei.",
+          "after": "Xie Faxuan was from Henei.",
+          "reason": "解法選 is the personal name Xie Faxuan; the current English incorrectly segments it as Jiefa Xuan.",
+          "confidence": "medium"
+        },
+        {
+          "id": "beiqishu:049:r0005",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Jiefa Xuan was a native of Henei.",
+          "after": "Xie Faxuan was a native of Henei.",
+          "reason": "The literal translation should render 解法選 as Xie Faxuan rather than Jiefa Xuan.",
+          "confidence": "medium"
+        },
+        {
+          "id": "beiqishu:049:r0006",
+          "unit": {
+            "id": "s0167",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "That night Langye’s fifth son urgently summoned Yongluo, claiming an edict.",
+          "after": "That night five envoys from the Prince of Langye urgently summoned Yongluo, claiming an edict.",
+          "reason": "琅邪王五使 means five envoys of the Prince of Langye, not the prince's fifth son.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0007",
+          "unit": {
+            "id": "s0167",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "That night the fifth son of the Prince of Langye urgently summoned Yongluo, saying it was an edict summons.",
+          "after": "That night five envoys of the Prince of Langye urgently summoned Yongluo, saying it was an edict summons.",
+          "reason": "王五使 parses as the prince sent five envoys; it is not a reference to a fifth son.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0006 names 由吾道榮: compound surname 由吾 plus given name 道榮, i.e. Youwu Daorong. “You Wudao Rong” mis-segments the name; the proposed English is accurate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "由吾道榮"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same unit’s literal must match 由吾道榮 as Youwu Daorong. The original literal inherits the same false segmentation as the idiomatic line.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "由吾道榮，琅邪人。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0030 遽縛其子詣王為質，不勝請斬之: 之 resumes the son just offered as hostage. The idiomatic wrongly makes Wang Chun himself the one to be beheaded; the proposal restores the correct patient.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "縛其子詣王為質，不勝請斬之"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0133 names 解法選: surname 解 (Xie) and given name 法選 (Faxuan). “Jiefa Xuan” invents a wrong compound-surname cut; Xie Faxuan is the correct segmentation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0133",
+            "excerpt": "解法選"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field for the same name must likewise render 解法選 as Xie Faxuan, not Jiefa Xuan.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0133",
+            "excerpt": "解法選，河內人。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0167 琅邪王五使切召永洛: 五使 means five envoys, not a fifth son (which would be 第五子/五子). The original idiomatic invents kinship; the proposal matches the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0167",
+            "excerpt": "琅邪王五使切召永洛"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal’s “fifth son of the Prince of Langye” likewise misreads 五使. “Five envoys of the Prince of Langye” is the correct parse and natural English.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0167",
+            "excerpt": "琅邪王五使"
+          }
+        }
+      ],
+      "claimRetractions": [
+        {
+          "repairId": "beiqishu:049:r0001",
+          "claim": {
+            "id": "beiqishu:049:c0020",
+            "subject": "beiqishu:049:p008",
+            "predicate": "name",
+            "value": {
+              "kind": "alternate",
+              "en": "You Wudao Rong"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:049:s0006"
+            ]
+          },
+          "reason": "Accepted r0001 shows “You Wudao Rong” exists only as a mistranslation of 由吾道榮; the Chinese supports Youwu Daorong (c0019), not this alternate English segmentation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0006",
+            "excerpt": "由吾道榮"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0004",
+          "claim": {
+            "id": "beiqishu:049:c0141",
+            "subject": "beiqishu:049:p050",
+            "predicate": "name",
+            "value": {
+              "kind": "alternate",
+              "en": "Jiefa Xuan"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "beiqishu:049:s0133"
+            ]
+          },
+          "reason": "Accepted r0004 shows “Jiefa Xuan” was created only by mis-segmenting 解法選; the Chinese supports Xie Faxuan (c0140), not this alternate form.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0133",
+            "excerpt": "解法選"
+          }
+        }
+      ],
+      "claimRevisions": []
     },
     {
-      "repairId": "beiqishu:049:r0004",
-      "claim": {
-        "id": "beiqishu:049:c0141",
-        "subject": "beiqishu:049:p050",
-        "predicate": "name",
-        "value": {
-          "kind": "alternate",
-          "en": "Jiefa Xuan"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "beiqishu:049:s0133"
-        ]
+      "input": {
+        "chapterFingerprint": "sha256:259ebdf2a01b02411361d6faf4eac99eec483854013b5c3572c82cfb64806caa",
+        "proposalsFingerprint": "sha256:1fa4a347f27d33b568f11489f0beb434bff8cbdbbb270138ca074c92d6d1826b"
       },
-      "reason": "Accepted r0004 shows “Jiefa Xuan” was created only by mis-segmenting 解法選; the Chinese supports Xie Faxuan (c0140), not this alternate form.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0133",
-        "excerpt": "解法選"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Bei Qi Shu 049 editorial reviewer",
+        "model": "grok-4.6",
+        "agentId": "bc-8ff25816-4d58-4b35-b606-a5e8534e3930",
+        "runId": "run-7ec877da-f5a9-4def-94ac-2b8cdc702e5c",
+        "completedAt": "2026-12-11T09:49:23.181Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0008",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Again, Shennong and Lord Tong discussed the properties of drugs in the Root Canon of Materia Medica; the Yellow Emperor and Qibo explained symptoms and healing prescriptions—all were prized by sages.",
+          "after": "Again, Shennong and Lord Tong discussed the properties of medicines in the Materia Medica; the Yellow Emperor and Qibo explained symptoms and prescriptions for treatment. These were all matters the sages valued.",
+          "reason": "《本草》 is the Materia Medica, not a Root Canon. 論藥性 is discussing medicinal properties; 說病候治方 is symptoms and treatment prescriptions. 皆聖人之所重也 is a closing valuation of both acts, not one merged clause. Names 神農、桐君、黃帝、岐伯 are unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0009",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Shennong and Lord Tong classified herbs in the Root Canon; the Yellow Emperor and Qibo set forth disease and cure—all arts the sages held dear.",
+          "after": "Shennong and Lord Tong discussed the properties of medicines in the Materia Medica, and the Yellow Emperor and Qibo explained symptoms and treatments. The sages valued all these arts.",
+          "reason": "Replaces ‘classified herbs’ and ‘disease and cure,’ which the Chinese does not say. 論藥性 and 病候治方 are discussion of medicinal properties and of symptoms with treatment formulas. 皆聖人之所重也 remains a separate valuation. Book and person names match s0003.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0010",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "A certain man of Jinyang, greatly skilled in the arts, therefore went in search of him.",
+          "after": "Daorong learned of a man from Jinyang who was deeply versed in the arts and went looking for him.",
+          "reason": "BQS 晉陽人某，大明法術，乃尋之 is elliptical and was read with the Jinyang man as seeker. s0010–s0011 show Daorong found the hired adept. Bei Shi s0249 聞晉陽有人大明法術，乃尋之 supplies 聞 and the true seeker. Naming Daorong blocks the inverted subject.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0011",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "A man of Jinyang, deeply versed in the arts, set out to find him.",
+          "after": "Daorong heard of a man from Jinyang who was deeply versed in the arts and set out to find him.",
+          "reason": "Same subject repair as the literal. Old idiomatic made the Jinyang man ‘set out to find him.’ Bei Shi s0249 聞…乃尋之 and s0010–s0011 make Daorong the seeker who later locates the unrecognized hired hand.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0012",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "The man was a hired hand in a private home; none knew his worth until a long search revealed him.",
+          "after": "The man worked as a hired hand in someone’s household. Nobody knew who he was, and only after a long search did Daorong find him.",
+          "reason": "是人 is the Jinyang adept, 為人家庸力 hired labor, 無識之者 that no one recognized him—not his ‘worth.’ 久乃訪知 continues Daorong’s search from s0009; naming him as finder matches the narrative and does not change the object of 訪知.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0013",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "Dao Rong returned to his home region, hid on Mount Langye, abstained from grain, ate pine shoots and tuckahoe, and sought the secret of long life.",
+          "after": "Daorong then returned to his home district, withdrew to Mount Langye, abstained from grain, ate pine, the herb shu, and tuckahoe, and sought the secret of long life.",
+          "reason": "餌松術、茯苓 is three ingestibles. 餐松餌術 in the Xu Ze parallels shows 松 and 術 as separate foods, so ‘pine shoots’ omitted 術. 仍歸本部，隱於琅邪山 stays return to the home district then seclusion on Mount Langye, not one place. 茯苓 remains tuckahoe.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0014",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "Dao Rong went home to Mount Langye, lived on pine and tuckahoe, abstained from grain, and sought immortality.",
+          "after": "Daorong returned to his home district and withdrew to Mount Langye. He gave up grain and took pine, the herb shu, and tuckahoe, seeking the secret of long life.",
+          "reason": "Old idiomatic sent him ‘home to Mount Langye’ and dropped 術. Source has 歸本部 then 隱於琅邪山, 辟穀, and 餌松術、茯苓. Xu Ze 餐松餌術 supports reading pine and shu as distinct; 求長生之秘 is the secret of long life, not a bare ‘immortality.’",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0015",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "idiomatic",
+          "before": "When the elixir was ready, Xianzu locked it in a jade box: “I love the world too well to ascend now—I will swallow it on my deathbed.”",
+          "after": "When the elixir was ready, Xianzu put it in a jade box and said, “I’m too fond of the pleasures of this world to fly up to Heaven just yet. I’ll take it when I’m about to die.”",
+          "reason": "置之玉匣 is putting the elixir in a jade box, not locking it. Quoted 貪世間作樂, 不能卽飛上天, and 待臨死時取服 are kept in order. Title 顯祖 is unchanged; s0024’s elixir remains the object of 置.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0016",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Gao Dezheng and Xu Zhicai both urged Xianzu to accept Heaven’s mandate; he then went to Ye.",
+          "after": "Gao Dezheng and Xu Zhicai both urged Xianzu to answer Heaven’s mandate and accept the abdication. He then went to Ye.",
+          "reason": "應天受禪 is to respond to Heaven and accept abdication (禪), not a generic mandate-only enthronement. 乃之鄴 is travel to Ye only. Names 高德政、徐之才、顯祖 and place 鄴 are unchanged; s0054 still has him reach Pingcheng afterward.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0017",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Gao Dezheng and Xu Zhicai urged Xianzu to take the throne, and he marched on Ye.",
+          "after": "Gao Dezheng and Xu Zhicai both urged Xianzu to heed Heaven’s mandate and accept the abdication. He then set out for Ye.",
+          "reason": "Removes ‘marched,’ which 之鄴 does not support, restores 並 and both 應天 and 受禪, and keeps 高德政、徐之才、顯祖、鄴. ‘Set out for Ye’ fits the journey that s0054 continues at Pingcheng.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0018",
+          "unit": {
+            "id": "s0172",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "In youth he understood medical arts and broadly mastered classical prescriptions; the Jade A, Plain Questions, Bright Hall, and Root Canon of Materia Medica—none did he not recite.",
+          "after": "In his youth he understood medicine and studied the classical prescriptions extensively. He recited the A–B Classic, the Plain Questions, the Bright Hall, and the Materia Medica, all of them.",
+          "reason": "《甲乙》 is the A–B Classic, not ‘Jade A.’ Four titled works 《甲乙》《素問》《明堂》《本草》 are recited (莫不咸誦). 少明醫術 and 博綜經方 remain youth, medical understanding, and broad command of canonical formulas.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0019",
+          "unit": {
+            "id": "s0172",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He mastered medicine and the classics—Jade A, Plain Questions, Bright Hall, and the materia medica canon.",
+          "after": "He took up medicine young, mastered a wide range of classical prescriptions, and could recite the A–B Classic, the Plain Questions, the Bright Hall, and the Materia Medica.",
+          "reason": "Old idiomatic dropped 少, 博綜經方, and 莫不咸誦, and used ‘Jade A.’ The after restores youth, wide mastery of 經方, and recitation of the four received titles, matching the literal repair.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0020",
+          "unit": {
+            "id": "s0174",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "When Xing Shao’s son Dabao fell ill, Siming said to Yang Yin, “The cold will pass, but the pulse shows death within a year—too late to cure.”",
+          "after": "When Xing Shao’s son Dabao fell ill with cold damage, Siming examined him and felt his pulse. Then he withdrew and told Yang Yin, “Young Master Xing’s cold damage will clear up without treatment. But his pulse shows he will die within a year. We found out too late to treat him.”",
+          "reason": "Restores 患傷寒 as cold damage; the sequence 診、候脉、退告; 不治自差 versus 脈候不出一年便死; and 覺之晚，不可治. Names 邢卲、大寶、嗣明、楊愔 stay; prognosis remains the pulse death-sign, not a single ‘fatal cold.’",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0021",
+          "unit": {
+            "id": "s0175",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "At court Xianzu said, \"Zicai's son: I would like to give him a nearby commandery.\"",
+          "after": "Yang Yin and Xing Shao were attending a banquet in the inner hall when Xianzu said, “I’d like to give Zicai’s son a nearby commandery.”",
+          "reason": "Old idiomatic collapsed 楊、邢並侍宴內殿 to ‘at court.’ Expanding 楊、邢 from s0174 as Yang Yin and Xing Shao is the local identification. Bei Shi s0216 confirms possessive 子才兒; 顯祖 is kept, not replaced by 文宣.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0022",
+          "unit": {
+            "id": "s0176",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Yang objected after the feast: “Siming says Dabao’s pulse is fatal within a year—a distant post leaves him without care.”",
+          "after": "Yang Yin thought Dabao was still too young to receive a commandery seal. After the banquet he submitted his objection: “Ma Siming says Dabao’s pulse is bad and he may die within a year. If he leaves to take up a commandery, medicine will be hard to obtain.”",
+          "reason": "Restores 以此子年少，未合剖符; 讌罷，奏; 脉惡; 一年內恐死; 若其出郡; and 醫藥難求. Old ‘fatal’ and ‘distant post’ are not in the Chinese. 楊 as Yang Yin and 此子 as Dabao follow s0174–s0175 without changing the memorial’s speaker.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0023",
+          "unit": {
+            "id": "s0190",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "When he returned from court, she was healed.",
+          "after": "By the time Siming returned from accompanying the imperial progress, the girl had recovered.",
+          "reason": "比嗣明從駕還 is by the time Siming returned from accompanying the imperial progress, not a generic return from court. 女平復 is the girl’s recovery, matching the patient in s0188. Subject 嗣明 is restored.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "《本草》 is the Materia Medica, not a Root Canon. 論藥性 is discussing medicinal properties; 說病候治方 is symptoms and treatment prescriptions. 皆聖人之所重也 is a closing valuation of both acts, not one merged clause. Names 神農、桐君、黃帝、岐伯 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "又神農、桐君論《本草》藥性，黃帝、岐伯說病候治方，皆聖人之所重也。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "Replaces ‘classified herbs’ and ‘disease and cure,’ which the Chinese does not say. 論藥性 and 病候治方 are discussion of medicinal properties and of symptoms with treatment formulas. 皆聖人之所重也 remains a separate valuation. Book and person names match s0003.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "又神農、桐君論《本草》藥性，黃帝、岐伯說病候治方，皆聖人之所重也。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "BQS 晉陽人某，大明法術，乃尋之 is elliptical and was read with the Jinyang man as seeker. s0010–s0011 show Daorong found the hired adept. Bei Shi s0249 聞晉陽有人大明法術，乃尋之 supplies 聞 and the true seeker. Naming Daorong blocks the inverted subject.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0009",
+            "excerpt": "晉陽人某，大明法術，乃尋之。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same subject repair as the literal. Old idiomatic made the Jinyang man ‘set out to find him.’ Bei Shi s0249 聞…乃尋之 and s0010–s0011 make Daorong the seeker who later locates the unrecognized hired hand.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0009",
+            "excerpt": "晉陽人某，大明法術，乃尋之。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "是人 is the Jinyang adept, 為人家庸力 hired labor, 無識之者 that no one recognized him—not his ‘worth.’ 久乃訪知 continues Daorong’s search from s0009; naming him as finder matches the narrative and does not change the object of 訪知.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0010",
+            "excerpt": "是人為人家庸力，無識之者，久乃訪知。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "餌松術、茯苓 is three ingestibles. 餐松餌術 in the Xu Ze parallels shows 松 and 術 as separate foods, so ‘pine shoots’ omitted 術. 仍歸本部，隱於琅邪山 stays return to the home district then seclusion on Mount Langye, not one place. 茯苓 remains tuckahoe.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0018",
+            "excerpt": "道榮仍歸本部，隱於琅邪山，辟穀，餌松術、茯苓，求長生之秘。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "Old idiomatic sent him ‘home to Mount Langye’ and dropped 術. Source has 歸本部 then 隱於琅邪山, 辟穀, and 餌松術、茯苓. Xu Ze 餐松餌術 supports reading pine and shu as distinct; 求長生之秘 is the secret of long life, not a bare ‘immortality.’",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0018",
+            "excerpt": "道榮仍歸本部，隱於琅邪山，辟穀，餌松術、茯苓，求長生之秘。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "置之玉匣 is putting the elixir in a jade box, not locking it. Quoted 貪世間作樂, 不能卽飛上天, and 待臨死時取服 are kept in order. Title 顯祖 is unchanged; s0024’s elixir remains the object of 置.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "及成，顯祖置之玉匣，云：「我貪世間作樂，不能卽飛上天，待臨死時取服。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "應天受禪 is to respond to Heaven and accept abdication (禪), not a generic mandate-only enthronement. 乃之鄴 is travel to Ye only. Names 高德政、徐之才、顯祖 and place 鄴 are unchanged; s0054 still has him reach Pingcheng afterward.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "高德政、徐之才並勸顯祖應天受禪，乃之鄴。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "Removes ‘marched,’ which 之鄴 does not support, restores 並 and both 應天 and 受禪, and keeps 高德政、徐之才、顯祖、鄴. ‘Set out for Ye’ fits the journey that s0054 continues at Pingcheng.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "高德政、徐之才並勸顯祖應天受禪，乃之鄴。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "《甲乙》 is the A–B Classic, not ‘Jade A.’ Four titled works 《甲乙》《素問》《明堂》《本草》 are recited (莫不咸誦). 少明醫術 and 博綜經方 remain youth, medical understanding, and broad command of canonical formulas.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0172",
+            "excerpt": "少明醫術，博綜經方，《甲乙》、《素問》、《明堂》、《本草》莫不咸誦。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "Old idiomatic dropped 少, 博綜經方, and 莫不咸誦, and used ‘Jade A.’ The after restores youth, wide mastery of 經方, and recitation of the four received titles, matching the literal repair.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0172",
+            "excerpt": "少明醫術，博綜經方，《甲乙》、《素問》、《明堂》、《本草》莫不咸誦。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "Restores 患傷寒 as cold damage; the sequence 診、候脉、退告; 不治自差 versus 脈候不出一年便死; and 覺之晚，不可治. Names 邢卲、大寶、嗣明、楊愔 stay; prognosis remains the pulse death-sign, not a single ‘fatal cold.’",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0174",
+            "excerpt": "邢卲子大寶患傷寒，嗣明為之診，候脉，退告楊愔云：「邢公子傷寒不治自差，然脈候不出一年便死，覺之晚，不可治。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "Old idiomatic collapsed 楊、邢並侍宴內殿 to ‘at court.’ Expanding 楊、邢 from s0174 as Yang Yin and Xing Shao is the local identification. Bei Shi s0216 confirms possessive 子才兒; 顯祖 is kept, not replaced by 文宣.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0175",
+            "excerpt": "楊、邢並侍宴內殿，顯祖云：「子才兒，我欲乞其隨近一郡。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "Restores 以此子年少，未合剖符; 讌罷，奏; 脉惡; 一年內恐死; 若其出郡; and 醫藥難求. Old ‘fatal’ and ‘distant post’ are not in the Chinese. 楊 as Yang Yin and 此子 as Dabao follow s0174–s0175 without changing the memorial’s speaker.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0176",
+            "excerpt": "楊以此子年少，未合剖符，讌罷，奏云：「馬嗣明稱大寶脉惡，一年內恐死，若其出郡，醫藥難求。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "比嗣明從駕還 is by the time Siming returned from accompanying the imperial progress, not a generic return from court. 女平復 is the girl’s recovery, matching the patient in s0188. Subject 嗣明 is restored.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0190",
+            "excerpt": "比嗣明從駕還，女平復。"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:259ebdf2a01b02411361d6faf4eac99eec483854013b5c3572c82cfb64806caa",
+        "proposalsFingerprint": "sha256:cead3d3e6ebc25d422ea98516e567dffb727a6db4efc1749471b86a6083d6d17"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Bei Qi Shu 049 editorial reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-dc3f4ae4-06be-41f4-b96c-4886b759c269",
+        "runId": "run-1423eb54-960b-474a-9424-a79de9bbf279",
+        "completedAt": "2026-12-11T09:55:27.233Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0024",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "Fang also privately drafted a calendar called the Spiritual Constitution Calendar, calculating that the moon is sometimes large and sometimes small and that eclipses must fall on new moon; the evidence was very clear. He often said, “He Chengtian also used this method but could not refine it; if the Spiritual Constitution is completed, for a hundred generations there will be no dispute.”",
+          "after": "Fang also privately compiled a calendar called the Spiritual Constitution Calendar. Its calculations allowed for runs of successive long months and successive short months and held that eclipses must fall on the new moon. His evidence was very clear. He often said, “He Chengtian also used this method but could not refine it; if the Spiritual Constitution is completed, for a hundred generations there will be no dispute.”",
+          "reason": "芳又私撰歷書，名為《靈憲歷》 matches 'privately compiled a calendar called the Spiritual Constitution Calendar'. 算月有頻大頻小 matches 'runs of successive long and short months', and 食必以朔 matches 'eclipses must fall on the new moon'. 證據甚甄明 and the 何承天 speech are kept faithfully.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0025",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "His private Spiritual Constitution Calendar tracked the moon’s varying size and fixed eclipses at new moon with rare clarity. “He Chengtian tried this but lacked precision,” he said; “finish this calendar and posterity will not quarrel.”",
+          "after": "Fang also privately compiled his Spiritual Constitution Calendar, allowing runs of successive long months and successive short months and placing eclipses at the new moon, with very clear evidence. He often said, “He Chengtian also used this method but could not refine it; if the Spiritual Constitution is completed, for a hundred generations there will be no dispute.”",
+          "reason": "The idiomatic field keeps 私撰, the calendar title, and the 頻大頻小 sense as successive long and short months. 食必以朔 becomes 'placing eclipses at the new moon', and 證據甚甄明 becomes 'very clear evidence'. The 每云 speech names He Chengtian and the Spiritual Constitution and stays quoted. The He Chengtian occurrence offsets (214–226) and the unit hash match this after text.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "芳又私撰歷書，名為《靈憲歷》 matches 'privately compiled a calendar called the Spiritual Constitution Calendar'. 算月有頻大頻小 matches 'runs of successive long and short months', and 食必以朔 matches 'eclipses must fall on the new moon'. 證據甚甄明 and the 何承天 speech are kept faithfully.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "芳又私撰歷書，名為《靈憲歷》，算月有頻大頻小，食必以朔，證據甚甄明，每云：「何承天亦為此法，不能精，靈憲若成，必當百代無異議。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps 私撰, the calendar title, and the 頻大頻小 sense as successive long and short months. 食必以朔 becomes 'placing eclipses at the new moon', and 證據甚甄明 becomes 'very clear evidence'. The 每云 speech names He Chengtian and the Spiritual Constitution and stays quoted. The He Chengtian occurrence offsets (214–226) and the unit hash match this after text.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "芳又私撰歷書，名為《靈憲歷》，算月有頻大頻小，食必以朔，證據甚甄明，每云：「何承天亦為此法，不能精，靈憲若成，必當百代無異議。」"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:259ebdf2a01b02411361d6faf4eac99eec483854013b5c3572c82cfb64806caa",
+        "proposalsFingerprint": "sha256:35777d71d70f55013d9804947e51035974221a0088048fd05bb16900236f64ed"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Bei Qi Shu 049 editorial reviewer",
+        "model": "grok-4.6",
+        "agentId": "bc-8ff25816-4d58-4b35-b606-a5e8534e3930",
+        "runId": "run-e0606c83-1bb0-4bfc-9334-c4c60f83d237",
+        "completedAt": "2026-12-11T10:04:58.099Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0026",
+          "unit": {
+            "id": "s0175",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Yang and Xing both attended a banquet in the inner hall; Xianzu said, “Zicai’s son—I wish to beg a nearby commandery for him.”",
+          "after": "Yang and Xing both attended the banquet in the inner hall. Xianzu said, “Zicai’s son—I wish to grant him a nearby commandery.”",
+          "reason": "Xianzu, the sovereign, says 我欲乞其隨近一郡. Yang then 奏s against 剖符 (s0176) and the appointment 遂寢 (s0177): conferral, not a petition. Departing-tone 乞＝與; ‘beg for him’ reverses the act. Grant aligns with the source and the approved idiomatic give.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "Xianzu, the sovereign, says 我欲乞其隨近一郡. Yang then 奏s against 剖符 (s0176) and the appointment 遂寢 (s0177): conferral, not a petition. Departing-tone 乞＝與; ‘beg for him’ reverses the act. Grant aligns with the source and the approved idiomatic give.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0175",
+            "excerpt": "楊、邢並侍宴內殿，顯祖云：「子才兒，我欲乞其隨近一郡。」"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:259ebdf2a01b02411361d6faf4eac99eec483854013b5c3572c82cfb64806caa",
+        "proposalsFingerprint": "sha256:6292f8f15445fbddcc69e400b95f4ae02213bb3982227ba60ab5fd0b3aa24a14"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Bei Qi Shu 049 editorial reviewer",
+        "model": "grok-4.6",
+        "agentId": "bc-8ff25816-4d58-4b35-b606-a5e8534e3930",
+        "runId": "run-bdc47da4-07fb-4c89-85a5-1bedbd016b60",
+        "completedAt": "2026-12-11T10:08:26.041Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0027",
+          "unit": {
+            "id": "s0161",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Later Wei appointed him Grand Master of Palace Leisure and allowed him to return to the mountains at times; he was not constantly at Ye.",
+          "after": "Later Wei summoned him to serve as Grand Master of Palace Counsel and allowed him to return to the mountains from time to time; he was not constantly at Ye.",
+          "reason": "Matches the previously approved literal minus only the parenthetical 太中大夫. 後魏 remains Later Wei; 徵之 is summon; 聽其時還山 and 不常在鄴 are unchanged. No source wording was broadened.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0028",
+          "unit": {
+            "id": "s0161",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Wei made him grand master of palace leisure, letting him return to the hills; he was seldom at Ye.",
+          "after": "Later Wei summoned him as Grand Master of Palace Counsel, let him return to the mountains from time to time, and he did not remain permanently at Ye.",
+          "reason": "Matches the previously approved idiomatic minus only the parenthetical 太中大夫. 後魏 is kept as Later Wei against old ‘Wei’; 徵之, 時還山, and 不常在鄴 are unchanged.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "Matches the previously approved literal minus only the parenthetical 太中大夫. 後魏 remains Later Wei; 徵之 is summon; 聽其時還山 and 不常在鄴 are unchanged. No source wording was broadened.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0161",
+            "excerpt": "後魏以太中大夫徵之，聽其時還山，不常在鄴。"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "Matches the previously approved idiomatic minus only the parenthetical 太中大夫. 後魏 is kept as Later Wei against old ‘Wei’; 徵之, 時還山, and 不常在鄴 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0161",
+            "excerpt": "後魏以太中大夫徵之，聽其時還山，不常在鄴。"
+          }
+        }
+      ],
+      "claimAdditions": [],
+      "claimRevisions": [],
+      "claimRetractions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:e3aaf6ea9f937d257dae009b07f023505e332eb402a0cc0ac8fd71832b9971ff",
+        "proposalsFingerprint": "sha256:689c29cb0f71739eda169e19236710b1dc0a72bd0ea5253dff7f1f0a15edf131"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Bei Qi Shu 049 editorial reviewer",
+        "model": null,
+        "agentId": "bc-8ff25816-4d58-4b35-b606-a5e8534e3930",
+        "runId": "run-0c17e2be-e391-44ec-baf7-047f18226912",
+        "completedAt": "2026-12-11T23:50:48.282Z"
+      },
+      "proposals": [
+        {
+          "id": "beiqishu:049:r0029",
+          "unit": {
+            "id": "s0091",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "When Emperor Wu of Wei was about to ascend the throne, he had Zunshi divine and obtained Mingyi changing to Bi, saying, “First he ascends to Heaven, afterward he enters the earth.”",
+          "after": "When Emperor Wu of Wei was about to ascend the throne, he had Zunshi divine. Zunshi obtained Mingyi changing to Bi, which says, “First he ascends to Heaven, afterward he enters the earth.”",
+          "reason": "使遵世筮之: 魏武帝 commissions, 遵世 divines. The before conjoins 遇 to the emperor; splitting 遇 onto Zunshi follows 筮之 then 遇《明夷》之《賁》曰. Title stays Emperor Wu of Wei; 魏孝武帝 is not imported.",
+          "confidence": "high"
+        },
+        {
+          "id": "beiqishu:049:r0030",
+          "unit": {
+            "id": "s0091",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Before Wei Wudi took the throne, Zunshi cast Mingyi changing to Bi: “First he rises to heaven, then he goes into the earth.”",
+          "after": "Before taking the throne, Emperor Wu of Wei ordered Wu Zunshi to divine. Zunshi cast Mingyi changing to Bi, with the line “First he rises to heaven, then he goes into the earth.”",
+          "reason": "The before drops 使 and leaves Zunshi acting alone. After: Emperor Wu of Wei orders; Zunshi casts. 吳遵世 names the same-chapter agent, not a Bei Shi subject. 魏武帝 is kept; 魏孝武帝 is not imported.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "beiqishu:049:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "使遵世筮之: 魏武帝 commissions, 遵世 divines. The before conjoins 遇 to the emperor; splitting 遇 onto Zunshi follows 筮之 then 遇《明夷》之《賁》曰. Title stays Emperor Wu of Wei; 魏孝武帝 is not imported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0091",
+            "excerpt": "魏武帝之將卽位也，使遵世筮之，遇《明夷》之《賁》曰：「初登于天，後入于地。」"
+          }
+        },
+        {
+          "repairId": "beiqishu:049:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "The before drops 使 and leaves Zunshi acting alone. After: Emperor Wu of Wei orders; Zunshi casts. 吳遵世 names the same-chapter agent, not a Bei Shi subject. 魏武帝 is kept; 魏孝武帝 is not imported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0091",
+            "excerpt": "魏武帝之將卽位也，使遵世筮之，遇《明夷》之《賁》曰：「初登于天，後入于地。」"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRevisions": []
+  ]
 }

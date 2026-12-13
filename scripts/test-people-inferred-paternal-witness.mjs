@@ -1,6 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inferredPaternalWitness} from './lib/people-inferred-paternal-witness.mjs';
+import {inferredFatherFromGrandfatherWitness, inferredPaternalWitness} from './lib/people-inferred-paternal-witness.mjs';
+
+test('adjacent paternal-grandfather evidence binds only the unnamed intermediate father', () => {
+  const prefix = 'hanshu:104:';
+  const headingId = prefix + 's0296', sourceId = prefix + 's0297';
+  const quote = '祖父遂，字長子，宣帝微時與有故，相隨博弈，數負進。';
+  const father = { localId: prefix + 'p099', mentionException: 'Unnamed inferred father.', mentions: [], claims: [] };
+  const child = { localId: prefix + 'p093', claims: [] };
+  const grandfather = { localId: prefix + 'p094', claims: [] };
+  const add = (person, predicate, certainty, value) => person.claims.push({
+    subject: person.localId, predicate, certainty, value, evidence: [sourceId],
+  });
+  add(father, 'name', 'strongly-inferred', { kind: 'descriptive-kinship', en: 'Father of Chen Zun' });
+  const parent = { relation: 'parent-of', subjectRole: 'father', objectRole: 'son', parentage: 'biological' };
+  add(father, 'family-relationship', 'strongly-inferred', { ...parent, personId: child.localId, kinshipTerm: { zh: '父' } });
+  add(grandfather, 'family-relationship', 'strongly-inferred',
+    { ...parent, personId: father.localId, line: 'paternal', kinshipTerm: { zh: '祖父' } });
+  add(child, 'family-relationship', 'explicit', { relation: 'child-of', personId: grandfather.localId,
+    subjectRole: 'grandson', objectRole: 'grandfather', generationDistance: 2, parentage: 'biological',
+    line: 'paternal', kinshipTerm: { zh: '祖父' } });
+  const people = new Map([father, child, grandfather].map(person => [person.localId, person]));
+  const units = new Map([[headingId, '陳遵字孟公，杜陵人也。'], [sourceId, quote]]);
+  const names = new Map([[headingId, [child.localId, '陳遵']], [sourceId, [grandfather.localId, '遂']]]);
+  const check = (excerpt, texts = units) => inferredFatherFromGrandfatherWitness(father, sourceId, excerpt, texts, people,
+    (person, id, name) => names.get(id)?.[0] === person.localId && names.get(id)?.[1] === name);
+  assert.equal(check(quote), true);
+  assert.equal(check('祖父遂'), false);
+  assert.equal(check(quote, new Map([[sourceId, quote]])), false);
+  father.claims[0].value.zh = '父';
+  assert.equal(check(quote), false);
+  delete father.claims[0].value.zh;
+  grandfather.claims[0].value.negated = true;
+  assert.equal(check(quote), false);
+});
 
 function fixture(kind = 'uncle', reverse = false) {
   const sourceId = 'fixture:001:s0001';

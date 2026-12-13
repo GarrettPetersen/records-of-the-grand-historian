@@ -75,3 +75,11 @@ chapters.
 The dedicated hosted registry workflow uses sparse checkout to omit `public/`.
 Use the same checkout pattern for custom registry preparation jobs and keep the
 full checkout in the website build.
+
+For a custom registry-and-export job, load the exact export module and its
+required named imports before generating the registry. Put registry generation
+after the imports in the same Node entry point, or run an import-only check
+against the workflow checkout first. Use the commit that Actions will run for
+this check. If witness presentation runs on the coordinator, export the sealed
+source packet and accepted membership view from Actions and prepare the witness
+choices from those exact bytes.

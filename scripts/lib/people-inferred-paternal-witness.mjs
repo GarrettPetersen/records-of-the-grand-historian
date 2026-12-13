@@ -1,3 +1,41 @@
+// A named subject followed by his named paternal grandfather can identify the
+// intervening father through two source-bound parent links.
+export function inferredFatherFromGrandfatherWitness(father, sourceId, quote, sourceUnits, people, namesAt) {
+  const position = /^(.*:)s([0-9]+)$/u.exec(sourceId);
+  if (!position || !(people instanceof Map) || !father.localId.startsWith(position[1]) ||
+      !father.mentionException?.trim() || father.mentions.length || father.preferredNameSuggestion?.zh ||
+      typeof quote !== 'string' || quote !== sourceUnits.get(sourceId)) return false;
+  const [, prefix, ordinal] = position;
+  const headingId = prefix + 's' + String(Number(ordinal) - 1).padStart(ordinal.length, '0');
+  const heading = /^(\p{Script=Han}{2,7})，?字\p{Script=Han}{1,6}，[^，。；]+人也。$/u.exec(sourceUnits.get(headingId) ?? '');
+  const grandfather = /^祖父(\p{Script=Han}{1,3})，字\p{Script=Han}{1,6}(?=[，。])/u.exec(quote);
+  if (!heading || !grandfather) return false;
+  const names = father.claims.filter(c => c.predicate === 'name');
+  if (!names.length || !names.every(c => c.subject === father.localId && c.certainty === 'strongly-inferred' &&
+      c.value.kind === 'descriptive-kinship' && !c.value.zh && c.evidence.includes(sourceId))) return false;
+
+  const family = (person, terms) => person.claims.filter(c => c.subject === person.localId &&
+    c.predicate === 'family-relationship' && c.evidence.includes(sourceId) && !c.value.negated &&
+    Object.entries(terms).every(([key, value]) => c.value[key] === value));
+  const children = family(father, { relation: 'parent-of', subjectRole: 'father', objectRole: 'son', parentage: 'biological' });
+  if (children.length !== 1 || children[0].certainty !== 'strongly-inferred' ||
+      children[0].value.kinshipTerm?.zh !== '父' || (children[0].value.line ?? 'paternal') !== 'paternal' ||
+      (children[0].value.generationDistance ?? 1) !== 1) return false;
+  const child = people.get(children[0].value.personId);
+  if (!child?.localId.startsWith(prefix) || child === father || !namesAt(child, headingId, heading[1])) return false;
+  const grandparents = family(child, { relation: 'child-of', subjectRole: 'grandson', objectRole: 'grandfather',
+    generationDistance: 2, line: 'paternal', parentage: 'biological' });
+  if (grandparents.length !== 1 || grandparents[0].certainty !== 'explicit' ||
+      grandparents[0].value.kinshipTerm?.zh !== '祖父') return false;
+  const ancestor = people.get(grandparents[0].value.personId);
+  if (!ancestor?.localId.startsWith(prefix) || ancestor === child || ancestor === father ||
+      !namesAt(ancestor, sourceId, grandfather[1])) return false;
+  const links = family(ancestor, { relation: 'parent-of', subjectRole: 'father', objectRole: 'son',
+    personId: father.localId, line: 'paternal', parentage: 'biological' });
+  return links.length === 1 && links[0].certainty === 'strongly-inferred' &&
+    links[0].value.kinshipTerm?.zh === '祖父' && (links[0].value.generationDistance ?? 1) === 1;
+}
+
 // A source-audited paternal kinship graph can individuate an unnamed father.
 // This is witness binding, not content approval or a new direct name mention.
 export function inferredPaternalWitness(person, sourceId, quote, text, sourcePeople, nameOccurs) {
@@ -37,6 +75,32 @@ export function inferredPaternalWitness(person, sourceId, quote, text, sourcePeo
       if (new Set([child.localId, uncle.localId, person.localId]).size !== 3 ||
           !fatherOf(person, child) || !brothers(person, uncle, v.kinshipTerm.zh)) continue;
       if (nameOccurs(uncle, quote)) return true;
+    }
+  }
+  // X從父兄Y names the two paternal cousins in order. The explicit
+  // intermediary identifies Y's unnamed father through X's separately
+  // attested father and the inferred sibling link between the two fathers.
+  const elderCousin = /^([^，。；、]+)從父兄([^，。；、]+)[，。；、]/u.exec(quote);
+  if (quote === text && elderCousin) {
+    for (const child of people) for (const edge of edges(child)) {
+      const { value } = edge;
+      if (child.localId === person.localId || edge.certainty !== 'explicit' || value.relation !== 'kin-of' ||
+          value.line !== 'paternal' || value.kinshipTerm?.zh !== '從父兄' ||
+          value.subjectRole !== 'elder-paternal-cousin' || value.objectRole !== 'younger-paternal-cousin' ||
+          value.intermediaryPersonIds?.length !== 1 || value.intermediaryPersonIds[0] !== person.localId ||
+          !nameOccurs(child, elderCousin[2])) continue;
+      const cousin = sourcePeople.get(value.personId);
+      if (!cousin || !cousin.localId.startsWith(prefix) || !nameOccurs(cousin, elderCousin[1]) ||
+          new Set([child.localId, cousin.localId, person.localId]).size !== 3) continue;
+      const isFather = (c, son) => c.value.personId === son.localId && c.value.relation === 'parent-of' &&
+        c.value.parentage === 'biological' && c.value.kinshipTerm?.zh === '父' &&
+        c.value.subjectRole === 'father' && c.value.objectRole === 'son' &&
+        (c.value.line === undefined || c.value.line === 'paternal') && c.value.negated === undefined;
+      if (!edges(person).some(c => c.certainty === 'strongly-inferred' && isFather(c, child))) continue;
+      if (people.some(father => new Set([father.localId, child.localId, cousin.localId, person.localId]).size === 4 &&
+          brothers(person, father) && father.claims.some(c => c.subject === father.localId &&
+            c.predicate === 'family-relationship' && c.certainty === 'explicit' &&
+            c.evidence.some(id => id.startsWith(prefix)) && isFather(c, cousin)))) return true;
     }
   }
   // 從弟 X ... Y 子: X is a paternal cousin and Y his explicit father.
