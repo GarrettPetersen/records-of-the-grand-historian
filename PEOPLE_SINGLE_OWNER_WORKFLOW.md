@@ -37,6 +37,13 @@ source and extraction bytes. The reported groups are leads: a title or shared
 name may correctly map to multiple people. Use the source to distinguish those
 cases and keep the native approvals and redirect checks.
 
+The exact-plan shortlist also flags claim-only relatives assigned to separate
+canonical records when their descriptive Chinese labels match, or when their
+biological father claims point to children with the same Chinese name. Compare
+the exact source units and the children’s identities before any membership
+change. The shortlist records both current assignments and the claims or name
+evidence that triggered the lead.
+
 The shortlist also lists people supported solely by claims under
 `claimOnlyPeople`, with exact source units, incoming kinship relationships and
 date hints. Review these in the owner pass, including before an identity

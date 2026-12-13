@@ -72,6 +72,18 @@ const evidenceUnits=new Set();
 const groups=[];
 const claimOnlyPeople = new Map(people.filter(person => !byPerson.has(person.id)).map(person =>
   [person.id, {id:person.id, en:person.en, zh:person.zh, dateHints:person.dateHints, claims:[]}]));
+const kinshipBuckets = new Map();
+const peopleById = new Map(people.map(person => [person.id, person]));
+const normalizedChinese = value => typeof value === 'string' ? value.normalize('NFC').trim() : '';
+function recordKinshipLead(key, description, owner, claim, relatedPerson) {
+  if (!identityPlanFingerprint || !claimOnlyPeople.has(owner)) return;
+  if (claim.unitIds.some(id => !byId.has(id))) throw new Error('Unknown source unit for claim-only kinship lead');
+  const bucket = kinshipBuckets.get(key) ?? { ...description, sources: [] };
+  bucket.sources.push({ localId: owner, canonicalPersonId: canonicalByLocal.get(owner), unitIds: claim.unitIds,
+    ...(claim.id ? { claimId: claim.id } : { nameIndex: claim.nameIndex }),
+    ...(relatedPerson ? { relatedPerson, relatedCanonicalId: canonicalByLocal.get(relatedPerson) } : {}) });
+  kinshipBuckets.set(key, bucket);
+}
 if (claimOnlyPeople.size) {
   for (const [index, row] of extraction.claims.entries()) {
     const claim = compact
@@ -95,6 +107,16 @@ if (claimOnlyPeople.size) {
       ...(relative ? {relatedPerson:relative, relation:claim.value.relation} : {}),
       ...(hasDateBearingChronology(claim.value) ? {dateBearing:true} : {})};
     for (const id of owners) claimOnlyPeople.get(id).claims.push(entry);
+    if (claim.predicate === 'name' && claim.value?.kind === 'descriptive-kinship') {
+      const label = normalizedChinese(claim.value.zh);
+      if ([...label].length >= 3) recordKinshipLead('label:' + label, { kind: 'shared-kinship-label', label }, subject, entry);
+    }
+    if (relative && claim.value?.relation === 'parent-of' && claim.value.parentage === 'biological' &&
+        claim.value.subjectRole === 'father') {
+      const childName = normalizedChinese(peopleById.get(relative)?.zh);
+      if (childName) recordKinshipLead('father:' + childName, { kind: 'fathers-of-children-with-the-same-name', childName },
+        subject, entry, relative);
+    }
   }
 }
 for (const [name,records] of names) {
@@ -123,12 +145,41 @@ for (const [name,records] of names) {
   const needsMembershipReview = new Set(membership.map(member => member.canonicalPersonId)).size > 1;
   groups.push({name,members,membership,needsMembershipReview});
 }
+if (identityPlanFingerprint && compact && claimOnlyPeople.size) {
+  for (const person of extraction.people) {
+    const owner = person[0];
+    if (!claimOnlyPeople.has(owner)) continue;
+    for (const [index, [name, , evidence]] of (person[5] ?? []).entries()) {
+      if (name.kind !== 'descriptive-kinship') continue;
+      const label = normalizedChinese(name.zh);
+      if ([...label].length < 3) continue;
+      const unitIds = evidence.map(id => {
+        if (id.includes(':') && id !== `${book}:${chapter}:${local(id)}`) throw new Error('Nonlocal claim-only name evidence');
+        return local(id);
+      });
+      recordKinshipLead('label:' + label, {kind: 'shared-kinship-label', label}, owner, {nameIndex: index + 1, unitIds});
+    }
+  }
+}
+const claimOnlyKinshipLeads = [...kinshipBuckets.values()].flatMap(bucket => {
+  const members = [...new Set(bucket.sources.map(source => source.localId))];
+  if (members.length < 2) return [];
+  if (members.some(id => !canonicalByLocal.has(id))) throw new Error('Identity plan omits a claim-only kinship lead member');
+  if (new Set(members.map(id => canonicalByLocal.get(id))).size < 2) return [];
+  for (const source of bucket.sources) for (const unitId of source.unitIds) evidenceUnits.add(unitId);
+  return [{ ...bucket, localPeople: members }];
+});
+
 console.log(JSON.stringify({
   schemaVersion:1,kind:'within-chapter-identity-triage',scope:{book,chapter},revision,
   sourceHash:peopleDigest(source),extractionHash:peopleDigest(extraction),sourceUnitCount:units.length,
   ...(identityPlanFingerprint ? {
     identityPlanFingerprint,
     groupsWithSeparateCanonicals:groups.filter(group => group.needsMembershipReview).length,
+  } : {}),
+  ...(claimOnlyKinshipLeads.length ? {
+    claimOnlyKinshipLeads,
+    claimOnlyKinshipInstruction:'Check the exact named child, paternal relationship and each source passage. Confirm that the labels and named children refer to the same people before proposing any membership change.',
   } : {}),
   ...(claimOnlyPeople.size ? {
     claimOnlyPeople:[...claimOnlyPeople.values()],
