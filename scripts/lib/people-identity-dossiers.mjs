@@ -1,3 +1,4 @@
+import { reviewedParallelIdentityWitnesses } from './people-parallel-identity-witness.mjs';
 import { inferredKinshipWitness } from './people-inferred-relative-witness.mjs';
 import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {collectiveEmpressWitness, inferredSpouseWitness} from './people-inferred-spouse-witness.mjs';
@@ -237,7 +238,12 @@ export function validateDossierIdentityEvidence(index, plan, report, sourceUnits
         const person = index.localPeople.get(witness.localId);
         requireWitness(person && (caseMembers.has(witness.localId) || witness.localId === item.canonicalMembership.anchorLocalId || item.candidateDossiers.some(dossier =>
           index.localPersonMap.get(witness.localId) === index.canonicalByKnownId.get(dossier.id))), 'Witness person is outside this case');
-        assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
+        const paired = reviewedParallelIdentityWitnesses(person, sourceUnits, row.sourceWitnesses);
+        if (paired.includes(witness)) {
+          requireWitness(row.unresolvedIdentity, 'A parallel speaker witness does not establish cross-chapter identity');
+        } else {
+          assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
+        }
       } catch (error) {
         if (!(error instanceof DossierWitnessError)) throw error;
         witnessErrors.push(`${item.id}: ${error.message}`);
@@ -590,7 +596,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           luChronicleReignWitness(person,sourceId,quote,text)||
           inferredKinshipWitness(person, sourceId, quote, sourceUnits, sourcePeople,
             (relative, id) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence), value => normalizeKey('zh:'+value).slice(3))||
-          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
+          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,(relative,unit=sourceId)=>sourceUnitNames(relative,unit,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3),sourceUnits)||
           bereavedParentsWitness(person,sourceId,quote,sourceUnits,sourcePeople,(relative,id)=>sourceUnitNames(relative,id,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople)||

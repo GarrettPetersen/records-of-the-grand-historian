@@ -1,3 +1,4 @@
+import { parallelIdentitySource } from './people-parallel-identity-witness.mjs';
 import { identityArtifactHash } from './people-identity-artifacts.mjs';
 import { peopleDigest } from './people-identity-seal.mjs';
 // Preparation pins its chosen bound; recording must reproduce that exact layout.
@@ -65,6 +66,14 @@ export function splitChapterIdentityReviewTransport(transport, maxBytes) {
     const candidateIds = new Set(cases.flatMap(c => c.candidateDossiers));
     const unitIds = new Set(targetUnits.map(u => `${u.book}:${u.chapter}:${u.id}`));
     for (const id of evidence) unitIds.add(id);
+    for (const person of people) {
+      const extra = parallelIdentitySource(person.localId);
+      if (!extra) continue;
+      const key = [extra.book, extra.chapter, extra.unitId].join(':');
+      // Earlier sealed packets remain replayable. The native paired proof
+      // itself checks exact source text before approving either witness.
+      if (byUnit.has(key)) unitIds.add(key);
+    }
     const units = [...unitIds].map(id => byUnit.get(id)).filter(Boolean);
     const available = new Set(units.map(u => `${u.book}:${u.chapter}:${u.id}`));
     const missing = [...evidence].filter(id => !available.has(id));
