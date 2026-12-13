@@ -1,127 +1,204 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "079",
-  "input": {
-    "chapterFingerprint": "sha256:8243197e4f4a109fa8b6d4040877d609e39b7707b6a415a8e9899536dac1597b",
-    "proposalsFingerprint": "sha256:01ca1d9b3d0c3fbccc1317ee8500a32a694894e8dc244bd45c930257184573c1"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-da4be1ed-ff0e-485c-95df-302c30728f36",
-    "runId": "run-b2c7b331-e5a4-4b08-bbad-aedd27c292d7",
-    "completedAt": "2026-08-12T03:53:20.894Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:079:r0001",
-      "unit": {
-        "id": "s0005",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:8243197e4f4a109fa8b6d4040877d609e39b7707b6a415a8e9899536dac1597b",
+        "proposalsFingerprint": "sha256:01ca1d9b3d0c3fbccc1317ee8500a32a694894e8dc244bd45c930257184573c1"
       },
-      "field": "idiomatic",
-      "before": "In the early Tonghe reign he earned the jinshi degree and was appointed a patrol officer in Lulong.",
-      "after": "In the early Huitong reign he earned the jinshi degree and was appointed a patrol officer in Lulong.",
-      "reason": "會同 is the Huitong reign (AD 938–947), not 統和 Tonghe; the mistranslation contradicts the following Taizong/Tianlu career sequence.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-da4be1ed-ff0e-485c-95df-302c30728f36",
+        "runId": "run-b2c7b331-e5a4-4b08-bbad-aedd27c292d7",
+        "completedAt": "2026-08-12T03:53:20.894Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:079:r0001",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "In the early Tonghe reign he earned the jinshi degree and was appointed a patrol officer in Lulong.",
+          "after": "In the early Huitong reign he earned the jinshi degree and was appointed a patrol officer in Lulong.",
+          "reason": "會同 is the Huitong reign (AD 938–947), not 統和 Tonghe; the mistranslation contradicts the following Taizong/Tianlu career sequence.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:079:r0002",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "At the beginning of Tonghe he passed the jinshi examination and became a patrol officer in Lulong.",
+          "after": "At the beginning of Huitong he passed the jinshi examination and became a patrol officer in Lulong.",
+          "reason": "會同 must be rendered Huitong, not Tonghe (統和).",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:079:r0003",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 27
+          },
+          "field": "idiomatic",
+          "before": "The emperor mourned him deeply, suspended court for two days, and posthumously appointed him Grand Preceptor of the Secretariat.",
+          "after": "The emperor mourned him deeply, suspended court for two days, and posthumously appointed him Director of the Imperial Secretariat.",
+          "reason": "尚書令 is Director/President of the Imperial Secretariat (Shangshu ling), not Grand Preceptor (太師).",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:079:r0004",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 27
+          },
+          "field": "literal",
+          "before": "The emperor sighed in grief, suspended court for two days, and posthumously appointed him Grand Preceptor of the Secretariat.",
+          "after": "The emperor sighed in grief, suspended court for two days, and posthumously appointed him Director of the Imperial Secretariat.",
+          "reason": "尚書令 is not Grand Preceptor; correct the office title.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:079:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 會同初 names the Huitong reign; Tonghe (統和) is a different later era, and the following Taizong/Tianlu sequence confirms Huitong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0005",
+            "excerpt": "會同初"
+          }
+        },
+        {
+          "repairId": "liaoshi:079:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 會同 must be Huitong, not Tonghe (統和); the literal field repeats the same era error as the idiomatic.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0005",
+            "excerpt": "會同初"
+          }
+        },
+        {
+          "repairId": "liaoshi:079:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 贈尚書令 is a posthumous Shangshu ling appointment; Grand Preceptor would be 太師, so Director of the Imperial Secretariat is the correct office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0029",
+            "excerpt": "贈尚書令"
+          }
+        },
+        {
+          "repairId": "liaoshi:079:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 尚書令 is not Grand Preceptor; correcting the literal title to Director of the Imperial Secretariat matches the source.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0029",
+            "excerpt": "贈尚書令"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:079:r0002",
-      "unit": {
-        "id": "s0005",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:1b79657930b6501c4f3094931a09197c1e35395ea2dca70bbce2a534962dead0",
+        "proposalsFingerprint": "sha256:ded26c53770fb98a1a3c69e251fb87947eff05e35e28f51d82597f4f1a3a0377"
       },
-      "field": "literal",
-      "before": "At the beginning of Tonghe he passed the jinshi examination and became a patrol officer in Lulong.",
-      "after": "At the beginning of Huitong he passed the jinshi examination and became a patrol officer in Lulong.",
-      "reason": "會同 must be rendered Huitong, not Tonghe (統和).",
-      "confidence": "high"
-    },
-    {
-      "id": "liaoshi:079:r0003",
-      "unit": {
-        "id": "s0029",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 27
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Cursor independent Liao 079 source review",
+        "model": "grok-4.7",
+        "agentId": "bc-dd950d06-2960-4aa9-a070-6412c60122e2",
+        "runId": "run-4c2f8ef9-127f-4037-b452-b1727b8ee85b",
+        "completedAt": "2026-12-13T16:13:49.509Z"
       },
-      "field": "idiomatic",
-      "before": "The emperor mourned him deeply, suspended court for two days, and posthumously appointed him Grand Preceptor of the Secretariat.",
-      "after": "The emperor mourned him deeply, suspended court for two days, and posthumously appointed him Director of the Imperial Secretariat.",
-      "reason": "尚書令 is Director/President of the Imperial Secretariat (Shangshu ling), not Grand Preceptor (太師).",
-      "confidence": "high"
-    },
-    {
-      "id": "liaoshi:079:r0004",
-      "unit": {
-        "id": "s0029",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 27
-      },
-      "field": "literal",
-      "before": "The emperor sighed in grief, suspended court for two days, and posthumously appointed him Grand Preceptor of the Secretariat.",
-      "after": "The emperor sighed in grief, suspended court for two days, and posthumously appointed him Director of the Imperial Secretariat.",
-      "reason": "尚書令 is not Grand Preceptor; correct the office title.",
-      "confidence": "high"
+      "proposals": [
+        {
+          "id": "liaoshi:079:r0005",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "literal",
+          "before": "The emperor read it and praised it, granted him the title Merit of Co-assisting, appointed him Military Commissioner of the Wuding Army, and he died.",
+          "after": "The emperor read it and praised it, granted Guo Xi the title Merit of Co-assisting, and appointed him military commissioner of the Wuding Army. Guo Xi later died.",
+          "reason": "Biography subject is Guo Xi; 卒 closes his career after offices granted by 上, not the emperor’s death.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:079:r0006",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "idiomatic",
+          "before": "The emperor read the memorial and praised it, granted him the title Merit of Co-assisting, appointed him military commissioner of the Wuding army, and he later died.",
+          "after": "The emperor read Guo Xi’s memorial and praised it. He granted Guo Xi the title Merit of Co-assisting and appointed him military commissioner of the Wuding Army. Guo Xi later died.",
+          "reason": "Same clausal structure: emperor’s praise and appointments, then Guo Xi’s death; retain memorial and office details in both fields.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:079:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "In Guo Xi’s biography, 上覽而稱善，賜協贊功臣，拜武定軍節度使 is the emperor’s reading and reward, and 卒 is the biography subject’s death. Naming Guo Xi as the man who died matches the Chinese and does not make the emperor the subject of 卒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0072",
+            "excerpt": "上覽而稱善，賜協贊功臣，拜武定軍節度使，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:079:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same clause gives the praise, the title 協贊功臣, and the Wuding Army appointment to the emperor’s grant, then ends with Guo Xi’s 卒. The idiomatic English keeps those offices and assigns the death to Guo Xi.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0072",
+            "excerpt": "上覽而稱善，賜協贊功臣，拜武定軍節度使，卒。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:079:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 會同初 names the Huitong reign; Tonghe (統和) is a different later era, and the following Taizong/Tianlu sequence confirms Huitong.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0005",
-        "excerpt": "會同初"
-      }
-    },
-    {
-      "repairId": "liaoshi:079:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 會同 must be Huitong, not Tonghe (統和); the literal field repeats the same era error as the idiomatic.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0005",
-        "excerpt": "會同初"
-      }
-    },
-    {
-      "repairId": "liaoshi:079:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 贈尚書令 is a posthumous Shangshu ling appointment; Grand Preceptor would be 太師, so Director of the Imperial Secretariat is the correct office.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0029",
-        "excerpt": "贈尚書令"
-      }
-    },
-    {
-      "repairId": "liaoshi:079:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 尚書令 is not Grand Preceptor; correcting the literal title to Director of the Imperial Secretariat matches the source.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0029",
-        "excerpt": "贈尚書令"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }

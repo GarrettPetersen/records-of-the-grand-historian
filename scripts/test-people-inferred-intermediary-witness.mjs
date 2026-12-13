@@ -527,3 +527,46 @@ test('named maternal cousins support both unnamed mothers through the exact pedi
     assert.equal(bind(index, passage, ({ kin }) => { kin.value.subjectRelativeAge = 'younger'; }), false);
   }
 });
+
+test('an adjacent named biography binds an unnamed mother through a titled maternal uncle', () => {
+  const scope = 'liangshu:019:', intro = scope + 's0048', unit = scope + 's0049';
+  const text = '其舅雍州刺史宗愨，嘗陳器物，試諸甥侄。';
+  function match(mutate = () => {}) {
+    const sources = new Map([[intro, '樂藹字蔚遠，南陽淯陽人。'], [unit, text]]);
+    const [nephew, uncle, mother] = ['p003', 'p035', 'p036'].map(id => ({
+      localId: scope + id, claims: [], mentions: [],
+    }));
+    mother.mentionException = 'Unnamed maternal intermediary';
+    const add = (person, predicate, value, certainty = 'strongly-inferred', evidence = [unit]) => {
+      const claim = { subject: person.localId, predicate, value, certainty, evidence };
+      person.claims.push(claim);
+      return claim;
+    };
+    add(mother, 'name', { kind: 'descriptive-kinship', en: 'Mother of Yue Ai' });
+    const relationship = add(nephew, 'family-relationship', { relation: 'kin-of', personId: uncle.localId,
+      kinshipTerm: { zh: '舅' }, line: 'maternal', subjectRole: 'nephew', objectRole: 'maternal-uncle',
+      intermediaryPersonIds: [mother.localId] }, 'explicit');
+    const parent = add(nephew, 'family-relationship', { relation: 'child-of', personId: mother.localId,
+      kinshipTerm: { zh: '母' }, parentage: 'biological', line: 'maternal' });
+    const sibling = add(uncle, 'family-relationship', { relation: 'sibling-of', personId: mother.localId });
+    const people = new Map([nephew, uncle, mother].map(p => [p.localId, p]));
+    const evidence = new Map([[nephew.localId + intro, ['樂藹']], [uncle.localId + unit, ['宗愨']]]);
+    const fixture = { sources, relationship, parent, sibling, people, evidence, quote: text, mother };
+    mutate(fixture);
+    return inferredIntermediaryWitness(mother, unit, fixture.quote, sources.get(unit), people,
+      (relative, evidenceUnit = unit) => evidence.get(relative.localId + evidenceUnit) ?? [], normalize, sources);
+  }
+  assert.equal(match(), true);
+  for (const [description, mutate] of Object.entries({
+    'cropped quote': f => { f.quote = '舅雍州刺史宗愨'; },
+    'absent introduction': f => f.sources.delete(intro),
+    'wrong nephew': f => f.sources.set(intro, '張甲字蔚遠。'),
+    'intervening unit': f => f.sources.set(intro + 'a', '他事。'),
+    'wrong named uncle': f => { f.quote = text.replace('宗愨', '張甲'); f.sources.set(unit, f.quote); },
+    'negated kinship': f => { f.relationship.value.negated = true; },
+    'negated parent': f => { f.parent.value.negated = true; },
+    'negated sibling': f => { f.sibling.value.negated = true; },
+    'wrong mother': f => { f.relationship.value.intermediaryPersonIds = [scope + 'p037']; },
+    'contradictory sex': f => { f.mother.claims.push({ predicate: 'sex', value: { sex: 'male' } }); },
+  })) assert.equal(match(mutate), false, description);
+});

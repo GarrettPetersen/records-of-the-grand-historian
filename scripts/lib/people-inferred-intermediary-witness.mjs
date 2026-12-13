@@ -320,6 +320,20 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     : null;
   const reply = replyId && !sourceUnits?.has(sourceId + 'a') ? sourceUnits?.get(replyId) : null;
   const speaker = typeof reply === 'string' ? /^([\p{Script=Han}]{1,8})曰：「舅/u.exec(reply)?.[1] : null;
+  // A biography may introduce the nephew by name in one sentence and name
+  // his maternal uncle after a governor's title in the next. Do not accept a
+  // bare 舅 or a title-spanning substring as proof of that antecedent.
+  const titledUncle = quote === text
+    ? /^其舅[\p{Script=Han}]{1,3}州刺史(?<name>[\p{Script=Han}]{2,6})(?=，|。)/u.exec(text)
+    : null;
+  const currentNumber = titledUncle ? /:s(\d+)$/u.exec(sourceId)?.[1] : null;
+  const previousId = currentNumber && Number(currentNumber) > 0
+    ? prefix + 's' + String(Number(currentNumber) - 1).padStart(currentNumber.length, '0')
+    : null;
+  const introduction = previousId && !sourceUnits?.has(previousId + 'a') ? sourceUnits?.get(previousId) : null;
+  const introducedNephew = typeof introduction === 'string'
+    ? /^([\p{Script=Han}]{2,6})字/u.exec(introduction)?.[1]
+    : null;
   const pronounPaths = new Set();
   for (const subject of people.values()) for (const e of edges(subject)) {
     const v = e.value, zh = v.kinshipTerm?.zh;
@@ -348,6 +362,14 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
           named(nephew).includes(normalize(nephewEncounter.groups.nephew)) &&
           (unitNames(nephew, replyId) ?? []).includes(normalize(speaker)), true)) {
       pronounPaths.add(`encounter:${subject.localId}:${v.personId}`);
+      continue;
+    }
+    if (zh === UNCLE && introducedNephew && v.subjectRole === 'nephew' && v.objectRole === 'maternal-uncle' &&
+        names.every(c => !c.value.zh) && maternalUncle(subject, e, (nephew, uncle) =>
+          nephew.localId === subject.localId &&
+          (unitNames(nephew, previousId) ?? []).includes(normalize(introducedNephew)) &&
+          named(uncle).includes(normalize(titledUncle.groups.name)), true)) {
+      pronounPaths.add(`titled-uncle:${subject.localId}:${v.personId}`);
       continue;
     }
     if (zh === UNCLE && maternalUncle(subject, e, (nephew, uncle) => {
