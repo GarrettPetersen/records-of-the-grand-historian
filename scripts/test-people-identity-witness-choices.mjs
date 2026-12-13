@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { expandIdentityWitnessChoices, prepareIdentityWitnessChoices } from './prepare-people-identity-witness-choices.mjs';
+import { displayIdentityWitnessChoices, expandIdentityWitnessChoices, prepareIdentityWitnessChoices, suggestIdentityWitnessOffers } from './prepare-people-identity-witness-choices.mjs';
 import { peopleDigest } from './lib/people-identity-seal.mjs';
 
 const people = ['fixture:001:p001', 'fixture:001:p002'];
@@ -13,6 +13,24 @@ const packet = Buffer.from(JSON.stringify({ kind: 'source-chapter-dossier-review
   units: [{ ...scope, id: 's0001', zh: '程顥雲' }, { ...scope, id: 's0002', zh: '文宗即位' }] }));
 const offers = [{ caseId: 'case-0', localId: people[0], unitId: 's0001', quote: '程顥' },
   { caseId: 'case-1', localId: people[1], unitId: 's0002', quote: '文宗' }];
+
+test('suggests native-valid evidence in selected cases and preserves context for a short name', () => {
+  const source = JSON.parse(packet);
+  source.reviewCaseIds = ['case-0'];
+  source.people[0] = { localId: people[0], preferredNameSuggestion: { zh: '顥', en: 'Hao' }, claims: [],
+    mentions: [{ unit: { id: 's0001' }, spans: { zh: [{ exact: '顥' }] } },
+      { unit: { id: 's0002' }, spans: { zh: [{ exact: '顥' }] } }] };
+  const scopedPacket = Buffer.from(JSON.stringify(source));
+  const result = suggestIdentityWitnessOffers(scopedPacket);
+  assert.deepEqual(result.offers, [{ ...offers[0], quote: '程顥雲' }]);
+  assert.deepEqual(result.needsContext, [{ caseId: 'case-0', localId: people[0] }]);
+  assert.deepEqual(result.missing, []);
+  assert.equal(prepareIdentityWitnessChoices(scopedPacket, result.offers).sourcePacketSha256, result.sourcePacketSha256);
+  source.people[0].mentions.shift();
+  const missing = suggestIdentityWitnessOffers(Buffer.from(JSON.stringify(source)));
+  assert.deepEqual(missing.offers, []);
+  assert.deepEqual(missing.missing, [{ caseId: 'case-0', localId: people[0] }]);
+});
 
 test('an independent choice supplies exact native coordinates without rewriting the verdict or prose', () => {
   const deck = prepareIdentityWitnessChoices(packet, offers);
@@ -35,6 +53,53 @@ test('typos, substituted cases, duplicate response rows and edited decks fail cl
   assert.throws(() => expandIdentityWitnessChoices(packet, deck, { ...response, reviews: [...response.reviews, response.reviews[0]] }), /Duplicate identity/u);
   const forgedDeck = { ...deck, choiceDeckSha256: 'forged' };
   assert.throws(() => expandIdentityWitnessChoices(packet, forgedDeck, response), /differs from the sealed/u);
+});
+
+test('short witness labels resolve only for the exact deck and selected case', () => {
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const { choices, choiceDeckSha256, planFingerprint } = displayIdentityWitnessChoices(packet, deck);
+  assert.deepEqual(choices, [
+    { ref: 'W1', caseId: 'case-0', caseRef: 'C1', witness: deck.choices[0].witness },
+    { ref: 'W2', caseId: 'case-1', caseRef: 'C2', witness: deck.choices[1].witness },
+  ]);
+  const response = { choiceDeckSha256, planFingerprint,
+    reviews: choices.map(({ caseId, ref }) => ({ caseId, witnessRefs: [ref] })) };
+  assert.deepEqual(expandIdentityWitnessChoices(packet, deck, response).reviews,
+    choices.map(({ caseId, witness }) => ({ caseId, sourceWitnesses: [witness] })));
+  const reordered = prepareIdentityWitnessChoices(packet, [...offers].reverse());
+  assert.throws(() => expandIdentityWitnessChoices(packet, reordered, response), /bind the exact witness deck/u);
+  for (const fields of [{ witnessRefs: ['W2'] }, { witnessRefs: ['W3'] }]) {
+    assert.throws(() => expandIdentityWitnessChoices(packet, deck, {
+      ...response, reviews: [{ ...response.reviews[0], ...fields }, response.reviews[1]],
+    }), /belongs to another case/u);
+  }
+  assert.throws(() => expandIdentityWitnessChoices(packet, deck, {
+    ...response, reviews: [{ ...response.reviews[0], witnessChoiceIds: [deck.choices[0].id] }, response.reviews[1]],
+  }), /one witness choice field/u);
+});
+
+test('case labels are bound to the exact packet and expand without changing the native report', () => {
+  const deck = prepareIdentityWitnessChoices(packet, offers);
+  const { choices, cases, choiceDeckSha256, planFingerprint } = displayIdentityWitnessChoices(packet, deck);
+  assert.deepEqual(cases, [{ caseId: 'case-0', ref: 'C1' }, { caseId: 'case-1', ref: 'C2' }]);
+  const response = { choiceDeckSha256, planFingerprint, reviews: choices.map(({ caseRef, ref }) => ({
+    caseRef, witnessRefs: [ref],
+  })) };
+  assert.deepEqual(expandIdentityWitnessChoices(packet, deck, response).reviews,
+    choices.map(({ caseId, witness }) => ({ caseId, sourceWitnesses: [witness] })));
+  for (const [fields, error] of [
+    [{ caseRef: 'C3' }, /Unknown identity case/u],
+    [{ caseId: 'case-0' }, /one case identifier/u],
+    [{ caseRef: 'C2' }, /Incomplete identity review cases/u],
+    [{ witnessRefs: ['W2'] }, /belongs to another case/u],
+  ]) {
+    assert.throws(() => expandIdentityWitnessChoices(packet, deck, {
+      ...response, reviews: [{ ...response.reviews[0], ...fields }, response.reviews[1]],
+    }), error);
+  }
+  const otherPacket = Buffer.from(packet.toString() + '\n');
+  const otherDeck = prepareIdentityWitnessChoices(otherPacket, offers);
+  assert.throws(() => expandIdentityWitnessChoices(otherPacket, otherDeck, response), /bind the exact witness deck/u);
 });
 
 test('binds an explicitly retained canonical assignment to the exact reviewed case', () => {
