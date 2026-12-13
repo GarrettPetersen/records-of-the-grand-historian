@@ -492,3 +492,31 @@ test('cropped different-mother wording cannot supply a full sibling witness', ()
     ), /Witness does not support/);
   }
 });
+
+test('an implicit speaker requires both exact local and documented parallel witnesses', async () => {
+  const { parallelIdentityWitnessPair, reviewedParallelIdentityWitnesses } =
+    await import('./lib/people-parallel-identity-witness.mjs');
+  const localId = 'beiqishu:003:p042';
+  const local = { localId, book: 'beiqishu', chapter: '003', unitId: 's0104', quote: '太上囚楚，乞羹自若。' };
+  const parallel = { localId, book: 'shiji', chapter: '007', unitId: 's0458',
+    quote: '漢王曰：「吾與項羽俱北面受命懷王，曰『約為兄弟』，吾翁即若翁，必欲烹而翁，則幸分我一桮羹。」' };
+  const source = new Map([['beiqishu:003:s0104', local.quote], ['shiji:007:s0458', parallel.quote]]);
+  const claim = (predicate, value) => ({
+    subject: localId, certainty: 'strongly-inferred', predicate, value, evidence: ['beiqishu:003:s0104'],
+  });
+  const target = {
+    localId, preferredNameSuggestion: {en:'King of Han'},
+    claims: [claim('name', {kind:'title', en:'King of Han'}), claim('event-participation', {
+      kind:'retrospective-reference', role:'speaker', receptionType:'retrospective',
+      provenance:{mode:'named-source-report', sourceWork:{zh:'史記'}, sourceRef:'007'},
+    })],
+    mentions: [{person:localId, unit:{id:'s0104'}, kind:'title-reference', spans:{zh:[], en:[{exact:'King of Han'}]}}],
+  };
+  assert.deepEqual(parallelIdentityWitnessPair(target, source), [local, parallel]);
+  assert.deepEqual(reviewedParallelIdentityWitnesses(target, source, [local, parallel]), [local, parallel]);
+  for (const selections of [[local], [parallel], [local, { ...parallel, quote:'漢王曰' }], [local, parallel, parallel]]) {
+    assert.deepEqual(reviewedParallelIdentityWitnesses(target, source, selections), []);
+  }
+  const changedSource = new Map(source).set('shiji:007:s0458', '太上曰。');
+  assert.deepEqual(reviewedParallelIdentityWitnesses(target, changedSource, [local, parallel]), []);
+});
