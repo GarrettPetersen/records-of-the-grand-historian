@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { actionableDateAuditItems, buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, validateDateAuditReport, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
+import { actionableDateAuditItems, buildDateAuditPacket, composeRetrospectiveDateAuditContinuation, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, inspectDateAuditRecoveryScope, prepareRetrospectiveDateAuditContinuation, recordDateAudit, reserveFreshRetrospectiveDateReviewer, validateDateAuditReport, validateNewDateAuditReport } from './lib/people-date-audit.mjs';
+import { reconcileRetrospectiveExtraction } from './lib/people-reception-reconciliation.mjs';
 import { sha256, writeJsonAtomic } from './lib/people-content.mjs';
 import { westernBoundsErrors, boundedDateLabel } from './lib/people-date-values.mjs';
 import { personLifeSummary, formatPersonWesternYear, inferredPersonBirthYear } from './lib/people-presentation.mjs';
@@ -65,6 +66,95 @@ test('missing reports are unaudited; complete source checks can approve', t => {
   const f = fixture(t);
   assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
   assert.equal(recordDateAudit(f.report, f.options).status, 'audited');
+});
+
+test('retrospective continuation preflight retains complete historical evidence without approving current input', t => {
+  const f = fixture(t);
+  const historical = structuredClone(f.extraction);
+  historical.run.agentId = 'fixture-extractor';
+  historical.claims.push(['p001', 'event-participation', { kind: 'posthumous-reference', action: 'honored',
+    dateContext: { westernYear: year(480) } }, 'explicit', ['s0001']]);
+  const { candidate: current } = reconcileRetrospectiveExtraction(historical);
+  const packet = buildDateAuditPacket('fixture', '001', { ...f.options, extraction: historical });
+  const historicReport = { ...f.report, extractionHash: packet.extractionHash,
+    itemChecks: packet.items.map(item => ({ ...f.report.itemChecks[0], id: item.id })) };
+  const bytes = Buffer.from(JSON.stringify(historicReport) + '\n');
+  const input = { book: 'fixture', chapter: '001', source: f.source, historicalExtraction: historical,
+    currentExtraction: current, historicalReportBytes: bytes };
+  assert.throws(() => validateDateAuditReport(historicReport, packet), /invalid temporal geometry or reception ownership/);
+  const receipt = prepareRetrospectiveDateAuditContinuation(input);
+  assert.deepEqual(receipt.changes.map(change => change.id), ['claim-2']);
+  assert.equal(receipt.historicalReportSha256, sha256(bytes));
+  assert.equal(receipt.grantsDateApproval, false);
+  assert.equal(receipt.needsFreshIndependentReview, true);
+  assert.equal(receipt.unchanged.dateItems, 2);
+  assert.equal(receipt.changes[0].after[2].kind, 'retrospective-reference');
+  const altered = structuredClone(current);
+  altered.claims[1][2].dateContext.westernYear = year(481);
+  assert.throws(() => prepareRetrospectiveDateAuditContinuation({ ...input, currentExtraction: altered }), /exact retrospective vocabulary migration/);
+  const incomplete = { ...historicReport, personChecks: [] };
+  assert.throws(() => prepareRetrospectiveDateAuditContinuation({ ...input, historicalReportBytes: JSON.stringify(incomplete) }), /Person checks.*complete chapter/);
+  const reference = { kind: 'chapter', book: 'other', chapter: '001', unit: 's0001', quote: '甲卒',
+    sourceHash: sha256('甲卒。'), reason: 'A cross-source reference in the fixture.' };
+  const referenced = { ...input, historicalReportBytes: JSON.stringify({ ...historicReport, references: [reference] }) };
+  assert.throws(() => prepareRetrospectiveDateAuditContinuation(referenced), /Historical date reference changed or is unavailable/);
+  assert.equal(prepareRetrospectiveDateAuditContinuation({ ...referenced, loadReferenceChapter: () => f.source }).grantsDateApproval, false);
+  assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
+
+  const preflightHash = sha256(JSON.stringify(receipt));
+  const continuation = { schemaVersion: 1, kind: 'retrospective-date-continuation-review', preflightHash,
+    verdict: 'approved', retainUnchangedChecks: true,
+    summary: 'Independently reviewed the revised reception and reaffirmed the retained chapter coverage.',
+    itemChecks: [{ ...historicReport.itemChecks.find(item => item.id === 'claim-2'),
+      event: 'The later recognition is separate from Jia’s lifetime.' }] };
+  const compose = (review, captureChanges) => {
+    const reviewBytes = Buffer.from(JSON.stringify(review) + '\n');
+    return composeRetrospectiveDateAuditContinuation(input, reviewBytes, {
+      schemaVersion: 1, kind: 'captured-independent-retrospective-date-review', preflightHash,
+      reviewSha256: sha256(reviewBytes), reviewerName: 'Independent fixture continuation reviewer',
+      agentId: 'fixture-continuation-reviewer', runId: 'fixture-run-1', recordedAt: '2026-09-12T13:00:00Z', ...captureChanges,
+    });
+  };
+  const staged = compose(continuation);
+  const currentPacket = buildDateAuditPacket('fixture', '001', { ...f.options, extraction: current });
+  assert.doesNotThrow(() => validateDateAuditReport(staged.report, currentPacket));
+  assert.equal(staged.receipt.canonicalWrites, 0);
+  assert.deepEqual(staged.report.itemChecks.find(check => check.id === 'claim-2'), continuation.itemChecks[0]);
+  assert.deepEqual(staged.report.itemChecks.filter(check => check.id !== 'claim-2'), historicReport.itemChecks.filter(check => check.id !== 'claim-2'));
+  assert.deepEqual(staged.report.personChecks, historicReport.personChecks);
+  assert.deepEqual(JSON.parse(bytes), historicReport);
+  assert.throws(() => compose(continuation, { agentId: 'fixture-extractor' }), /extraction author cannot independently approve/);
+  assert.throws(() => compose(continuation, { recordedAt: historicReport.reviewedAt }), /must be newer/);
+  assert.throws(() => compose(continuation, { reviewSha256: sha256('altered') }), /mismatched independent retrospective review capture/);
+  assert.throws(() => compose({ ...continuation, retainUnchangedChecks: false }), /retained chapter coverage required/);
+  assert.throws(() => compose({ ...continuation, itemChecks: [] }), /Retrospective changed checks.*complete chapter/);
+  assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
+
+  const legacy = structuredClone(historical);
+  legacy.run.chunks = [{ chunkId: '001', agentId: null }];
+  const { candidate: migratedLegacy } = reconcileRetrospectiveExtraction(legacy);
+  const legacyReport = { ...historicReport, reviewedAt: '2020-01-01T00:00:00Z', extractionHash: sha256(JSON.stringify(legacy)) };
+  const legacyInput = { ...input, historicalExtraction: legacy, currentExtraction: migratedLegacy,
+    historicalReportBytes: Buffer.from(JSON.stringify(legacyReport)) };
+  const reservation = reserveFreshRetrospectiveDateReviewer(legacyInput);
+  const sealed = Buffer.from(JSON.stringify(reservation) + '\n');
+  const freshReview = Buffer.from(JSON.stringify({ ...continuation, preflightHash: reservation.preflightHash }));
+  const capture = { schemaVersion: 1, kind: 'captured-independent-retrospective-date-review', preflightHash: reservation.preflightHash,
+    reviewSha256: sha256(freshReview), reviewerName: 'New independent fixture reviewer', agentId: 'new-fixture-agent', runId: 'new-fixture-run',
+    recordedAt: new Date(Date.parse(reservation.reservedAt) + 100).toISOString() };
+  const freshCreation = { provider: 'cursor-sdk', method: 'Agent.create', agentId: capture.agentId, reservationSha256: sha256(sealed),
+    observedAt: new Date(Date.parse(reservation.reservedAt) + 50).toISOString() };
+  assert.throws(() => composeRetrospectiveDateAuditContinuation(legacyInput, freshReview, capture), /identity required for every chunk/);
+  const fresh = composeRetrospectiveDateAuditContinuation(legacyInput, freshReview, { ...capture, freshAgentCreation: freshCreation }, sealed);
+  assert.equal(fresh.report.reviewer.agentId, capture.agentId);
+  assert.deepEqual(fresh.receipt.freshAgentCreation, freshCreation);
+  for (const altered of [{ method: 'Agent.resume' }, { observedAt: reservation.reservedAt }, { reservationSha256: sha256('other file') }]) {
+    assert.throws(() => composeRetrospectiveDateAuditContinuation(legacyInput, freshReview,
+      { ...capture, freshAgentCreation: { ...freshCreation, ...altered } }, sealed), /pre-creation reservation/);
+  }
+  assert.throws(() => composeRetrospectiveDateAuditContinuation(legacyInput, freshReview,
+    { ...capture, agentId: 'fixture-extractor', freshAgentCreation: { ...freshCreation, agentId: 'fixture-extractor' } }, sealed), /known extraction author/);
+  assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
 });
 
 for (const field of ['reviewedUnits', 'itemChecks', 'personChecks']) {
@@ -195,6 +285,28 @@ test('nested dates, ages, undated life claims and every active hint enter the au
   assert.deepEqual(result.items.map(i => i.id), ['claim-1', 'claim-2', 'claim-3', 'hints-p001']);
 });
 
+test('fresh retrospective reservation refuses weak inherited witnesses before dispatch', t => {
+  const f = fixture(t);
+  const historical = structuredClone(f.extraction);
+  for (let i = 2; i <= 10; i++) {
+    historical.people.push(['p' + String(i).padStart(3, '0'), ['Fixture ' + i], 'historical', 'Official', {}]);
+  }
+  historical.claims.push(['p001', 'event-participation', { kind: 'posthumous-reference', action: 'honored',
+    dateContext: { westernYear: year(480) } }, 'explicit', ['s0001']]);
+  const { candidate: currentExtraction } = reconcileRetrospectiveExtraction(historical);
+  const packet = buildDateAuditPacket('fixture', '001', { ...f.options, extraction: historical });
+  const report = { ...f.report, extractionHash: packet.extractionHash,
+    itemChecks: packet.items.map(item => ({ ...f.report.itemChecks[0], id: item.id })),
+    personChecks: packet.people.map(person => ({ ...f.report.personChecks[0], id: person.id })) };
+  const input = { book: 'fixture', chapter: '001', source: f.source, historicalExtraction: historical, currentExtraction,
+    historicalReportBytes: Buffer.from(JSON.stringify(report)) };
+  const preflight = prepareRetrospectiveDateAuditContinuation(input);
+  assert.equal(preflight.changes.length, 1);
+  assert.throws(() => reserveFreshRetrospectiveDateReviewer(input),
+    /Retained chronology witnesses require source-specific repair before reservation: 10 people citing s0001/);
+  assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
+});
+
 test('candidate scope aggregates unique incorrect items across every audit finding', () => {
   const report = {
     itemChecks: [
@@ -244,6 +356,9 @@ test('new date recording rejects an unrelated witness shared across the chapter'
   report.itemChecks = packet.items.map(item => ({ ...shared, id: item.id }));
   assert.doesNotThrow(() => validateDateAuditReport(report, packet));
   assert.throws(() => recordDateAudit(report, f.options), /repeats one justification.*10 people absent/);
+  assert.deepEqual(inspectDateAuditRecoveryScope(report, packet), [{ subject: 'people',
+    units: [...new Set(shared.evidence.map(row => row.unit))], affectedPeople: 10,
+    checks: packet.people.map(({ id }) => ({ checkId: id, personId: id })) }]);
   assert.equal(dateAuditStatus('fixture', '001', f.options).status, 'un-audited');
 
   // The same sentence can legitimately support everybody in a list or group.

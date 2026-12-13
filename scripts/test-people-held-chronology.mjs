@@ -535,3 +535,55 @@ test('composes a date repair, family curation, and source withdrawal under one i
   assert.throws(() => prepareHeldChronologyReview({ ...input,
     sourceWithdrawal: { ...input.sourceWithdrawal, beforeExtractionHash: input.previous.extractionHash } }));
 });
+
+function weakHeadingFixture() {
+  const names = [...'甲乙丙丁戊己庚辛壬癸'];
+  const people = names.map((name, index) => ({id: 'p' + String(index + 1).padStart(3, '0'), name}));
+  const units = ['卷首', ...names].map((zh, index) => ({id:'s' + String(index + 1).padStart(4, '0'), zh, en:zh, literal:zh}));
+  const extraction = {schemaVersion:2, run:{agentId:'original-extractor'},
+    people:people.map(({id,name})=>[id,[name,name],'historical','Official']),
+    claims:[], surfaces:people.map(({id,name},index)=>[id,'personal-name','zh',name,[[units[index+1].id,[0]]]])};
+  const packet = {book:'jinshu',chapter:'001',units,auditVersion:1,...dateAuditItems(extraction),
+    sourceHash:sha256(JSON.stringify(units)),extractionHash:sha256(JSON.stringify(extraction)),
+    unitPeople:Object.fromEntries(people.map(({id},index)=>[units[index+1].id,[id]]))};
+  const actual = (id,index) => check(id,units[index+1].id,names[index]);
+  const heading = id => check(id,'s0001','卷首');
+  const historical = {
+    schemaVersion:1,auditVersion:1,book:packet.book,chapter:packet.chapter,status:'audited',
+    sourceHash:packet.sourceHash,extractionHash:packet.extractionHash,
+    reviewer:{name:'Original independent reviewer',agentId:reviewer,runId:'old-review',independentOfExtractor:true},
+    reviewedAt:'2026-11-01T00:00:00Z',summary:'Original chronology retained the accepted extraction and covered all people.',
+    reviewedUnits:units.map(row=>row.id), findings:[],references:[],
+    personChecks:people.map(({id},index)=>index<8?heading(id):actual(id,index)),
+    itemChecks:people.map(({id},index)=>actual('hints-'+id,index)),
+  };
+  const input = {previous:packet,current:packet,previousExtraction:extraction,currentExtraction:extraction,
+    historicalReportBytes:Buffer.from(encode(historical)),authorAgentIds:['original-extractor']};
+  return {input,historical,people,actual};
+}
+
+test('reopens only weak heading witnesses on an unchanged chapter and preserves exact supported checks', () => {
+  const {input,historical,people,actual}=weakHeadingFixture();
+  const preflight=prepareHeldChronologyReview(input);
+  assert.equal(preflight.kind,'witness-recovery-chronology-review-preflight');
+  assert.deepEqual(preflight.people.review,people.slice(0,8).map(row=>row.id));
+  assert.deepEqual(preflight.people.retained,['p009','p010']);
+  assert.equal(preflight.items.retained.length,10);
+  assert.deepEqual(preflight.items.review,[]);
+  assert.equal(preflight.unitsToReview.length,9);
+  assert.equal(preflight.grantsDateApproval,false);
+  const review={kind:'witness-recovery-chronology-independent-review',schemaVersion:1,verdict:'approved',
+    preflightSha256:heldChronologyPreflightHash(preflight),reaffirmUnchangedSupportedChecks:true,
+    reviewedUnitIds:preflight.unitsToReview,retiredItemIds:[],retiredPersonIds:[],itemChecks:[],
+    personChecks:people.slice(0,8).map(({id},index)=>actual(id,index)),
+    summary:'Source-specific Chinese witnesses replace the concentrated heading evidence.'};
+  const capture={kind:'verified-witness-recovery-chronology-review-capture',reviewerName:'Independent reviewer'};
+  const {report}=compose(input,review,capture);
+  assert.equal(report.extractionHash,historical.extractionHash);
+  assert.deepEqual(report.itemChecks,historical.itemChecks);
+  assert.deepEqual(report.personChecks.slice(8),historical.personChecks.slice(8));
+  assert.throws(()=>compose(input,{...review,personChecks:historical.personChecks.slice(0,8)},capture),/absent from their cited witnesses/u);
+  assert.throws(()=>compose(input,{...review,personChecks:review.personChecks.slice(1)},capture),/scope is incomplete/u);
+  const changed={...input.current,unitPeople:{}};
+  assert.throws(()=>prepareHeldChronologyReview({...input,current:changed}),/same exact chronology packet/u);
+});

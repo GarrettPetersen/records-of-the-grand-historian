@@ -433,3 +433,34 @@ short item/person explanations together, and a same-artifact reason-only rejecti
 receives that complete diagnostic before the next retained continuation. Hosts do
 not pad or rewrite reviewer reports. Source, evidence, independence, coverage and
 budget requirements remain unchanged.
+
+### Reuse a historical audit after a retrospective vocabulary migration
+
+Use `scripts/prepare-people-retrospective-date-continuation.mjs` when the only
+extraction change is the exact retrospective vocabulary normalization and the
+historical report covers the entire source. Supply the exact historical and
+current Git revisions, book, and chapter. Run `--screen-retained-witnesses`
+first. If it reports reused weak witnesses, route the listed person or hint
+checks for source-specific review before requesting a narrow continuation.
+The fresh-review reservation enforces this check before an agent can be bound.
+A passing screen or reservation leaves the historical report unchanged. The
+actual captured independent review and normal chronology and publication gates
+still apply.
+
+## Recovering concentrated historical witnesses
+
+Run the recovery preflight with the pinned chapter source, extraction and
+original audit to identify the exact checks that need new evidence.
+
+```sh
+node scripts/prepare-people-witness-recovery.mjs --book BOOK --chapter NNN \
+  --revision EXACT_COMMIT
+```
+
+Use `--proposal DATE_REPAIR_JSON` when the chapter owner has prepared a scoped
+date repair. The preflight leaves the historical report intact. It sends weak
+witnesses and affected dependencies to independent review and retains the
+unchanged checks that still validate. Provide the actual return with
+`--review REVIEW_JSON --capture HOST_CAPTURE_JSON --author AGENT_ID`, repeating
+`--author` for all contributing authors. The composed report must pass the
+current chronology validator before normal publication checks.
