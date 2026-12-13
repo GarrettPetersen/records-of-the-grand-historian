@@ -33,6 +33,14 @@ export const KINDLE_PRODUCTS = {
     coverPath: '/covers/books/sanguozhi.svg',
     coverColor: '#8f4b2f',
   },
+  jinshu: {
+    bookId: 'jinshu',
+    amazonUrl: 'https://link.amazon/B06Xjsojs',
+    title: 'Book of Jin',
+    chinese: '晉書',
+    coverPath: '/covers/books/jinshu.svg',
+    coverColor: '#2f7d59',
+  },
 };
 
 export const KINDLE_SERIES = {

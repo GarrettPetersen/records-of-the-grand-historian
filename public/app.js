@@ -1,7 +1,7 @@
 // Complete book metadata for the Twenty-Four Histories and supplemental works.
 // Books are loaded dynamically from manifest.json and sorted chronologically
 import { getBookDesign } from './book-design.js';
-import { kindleProductForBook } from './kindle-promo-shared.js?v=20260929-kindle-availability';
+import { kindleProductForBook } from './kindle-promo-shared.js?v=20261211-jinshu-kindle';
 
 export const BOOKS = {
   shiji: {

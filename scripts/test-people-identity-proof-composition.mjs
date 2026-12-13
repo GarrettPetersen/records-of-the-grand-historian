@@ -6,7 +6,7 @@ import { buildIdentityDossierIndex, planChapterIdentityReview, IDENTITY_REVIEW_L
 import { localNameKeys } from './lib/people-resolution.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, assembleChapterIdentityReviewParts, identityReviewTransportPolicy } from './lib/people-identity-review-transport.mjs';
 import { createIdentityReviewBundle } from './lib/people-identity-review-record.mjs';
-import { captureIdentityProofComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
+import { captureIdentityProofComponent, capturePublishedUnpartitionedIdentityComponent, reconcileIdentityProofComposition } from './lib/people-identity-proof-composition.mjs';
 import { validateChapterIdentityBundle, assertReviewedIdentityCoverage, applyReviewedIdentityUncertainty, IDENTITY_UNCERTAINTY_NOTE, chapterIdentityEvidenceScopes } from './lib/people-chapter-identity.mjs';
 import { selectedIdentityUncertainty, acceptedIdentityUncertaintyInstruction, assertIdentityUncertaintyPreserved } from './lib/people-identity-uncertainty.mjs';
 
@@ -273,9 +273,9 @@ test('explicit resolution still passes native witness validation and closed comp
  const fresh=holdResolutionCapture(f,held,{witness:'unrelated witness'});
  assert.throws(()=>reconcileIdentityProofComposition(f.view,f.sources,f.plan,[],[held.component,fresh]),/quote|Witness/);
 });
-test('hold resolution must be captured against the current plan even if old uncertain proof would be reusable',()=>{
+test('changed candidate retrieval requires a current hold resolution even if ordinary uncertain proof could carry',()=>{
  const f=fixture(),held=f.makeCapture(f.plan,f.plan.cases[0],'hold-reviewer','hold'),fresh=holdResolutionCapture(f,held);
- const {fingerprint,...body}=f.plan;body.inputs={...body.inputs,editorial:peopleDigest('new editorial bytes')};const next={...body,fingerprint:peopleDigest(body)};
+ const next=nextEditorialPlan(f.plan,{changeFirstRetrieval:true});
  const result=reconcileIdentityProofComposition(f.view,f.sources,next,[f.plan],[held.component,fresh]);
  assert.deepEqual(result.remainingCaseIds,next.cases.map(c=>c.id));assert.equal(result.held.length,1);
  assert(result.invalidated.some(r=>r.componentId===fresh.id&&/current-plan/.test(r.reason)));
@@ -297,9 +297,35 @@ function multiCaseResolutionCapture(f,held) {
  const job={...original.job,runId:'old-multi-case-resolution-run',sourcePacketSha256:identityArtifactHash(packetBytes),reportSha256:identityArtifactHash(reportBytes),transportSha256:identityArtifactHash(transportBytes)};
  return captureIdentityProofComponent(packetBytes,reportBytes,transportBytes,job,identityReviewTransportPolicy()).component;
 }
-function nextEditorialPlan(plan) { const {fingerprint,...body}=plan;body.inputs={...body.inputs,editorial:peopleDigest('actually changed editorial generation')};return{...body,fingerprint:peopleDigest(body)}; }
+function nextEditorialPlan(plan, {changeFirstRetrieval=false}={}) {
+ const {fingerprint,...body}=plan;
+ body.inputs={...body.inputs,editorial:peopleDigest('actually changed editorial generation')};
+ if(changeFirstRetrieval){
+  const [first,...rest]=body.cases;
+  body.cases=[{...first,retrieval:{...first.retrieval,overflow:!first.retrieval.overflow}},...rest];
+ }
+ return {...body,fingerprint:peopleDigest(body)};
+}
+test('the exact same held case and its original same-reviewer resolution survive an editorial-only plan change',()=>{
+ const f=fixture(),held=f.makeCapture(f.plan,f.plan.cases[0],'hold-reviewer','hold'),old=multiCaseResolutionCapture(f,held);
+ const next=nextEditorialPlan(f.plan),components=[held.component,old],original=JSON.stringify(components);
+ const current=reconcileIdentityProofComposition(f.view,f.sources,next,[f.plan],components);
+ assert.equal(current.held.length,0);assert.deepEqual(current.remainingCaseIds,[]);
+ assert.equal(current.eligible.get(next.cases[0].id).componentId,old.id);
+ const bundle={schemaVersion:1,kind:'chapter-identity-review-composition',scope:f.scope,plan:next,sourcePlans:[f.plan],components,selections:current.selections};
+ assert.equal(validateChapterIdentityBundle(f.view,f.sources,f.scope,bundle,next.inputs).retained.length,2);
+ assert.equal(JSON.stringify(components),original);
+});
+test('a different original plan cannot bind an older hold through exact historical replay',()=>{
+ const f=fixture(),holdingPlan=nextEditorialPlan(f.plan),held=f.makeCapture(holdingPlan,holdingPlan.cases[0],'hold-reviewer','hold');
+ const old=holdResolutionCapture(f,held),{fingerprint,...body}=f.plan;
+ body.inputs={...body.inputs,editorial:peopleDigest('third editorial generation')};
+ const next={...body,fingerprint:peopleDigest(body)};
+ const current=reconcileIdentityProofComposition(f.view,f.sources,next,[holdingPlan,f.plan],[held.component,old]);
+ assert.equal(current.held.length,1);assert(current.remainingCaseIds.includes(next.cases[0].id));
+});
 test('a stale hold-binding row preserves sibling proofs and original captures but cannot qualify the chapter',()=>{
- const f=fixture(),held=f.makeCapture(f.plan,f.plan.cases[0],'hold-reviewer','hold'),old=multiCaseResolutionCapture(f,held),next=nextEditorialPlan(f.plan),original=JSON.stringify([held.component,old]);
+ const f=fixture(),held=f.makeCapture(f.plan,f.plan.cases[0],'hold-reviewer','hold'),old=multiCaseResolutionCapture(f,held),next=nextEditorialPlan(f.plan,{changeFirstRetrieval:true}),original=JSON.stringify([held.component,old]);
  const r=reconcileIdentityProofComposition(f.view,f.sources,next,[f.plan],[held.component,old]);
  assert.deepEqual(r.remainingCaseIds,[next.cases[0].id]);assert.equal(r.eligible.size,1);assert.equal(r.held.length,1);assert.equal(r.eligible.get(next.cases[1].id).componentId,old.id);
  assert.equal(r.invalidated.filter(x=>x.componentId===old.id).length,1);assert.equal(JSON.stringify([held.component,old]),original);
@@ -348,4 +374,44 @@ test('a defective witness in an original report leaves other cases available for
   const approved = validate(f, f.bundle([component, corrected]));
   assert.equal(approved.retained.length, 2);
   assert.equal(approved.publicationApproval, false);
+});
+
+test('recovered published packets exclude only cases with missing external mention context',()=>{
+  const f=fixture(), [first,second]=f.captured, [firstCase,secondCase]=f.plan.cases;
+  const packet=JSON.parse(first.packetBytes), report=JSON.parse(first.reportBytes);
+  delete packet.reviewCaseIds;
+  report.reviews.push(...JSON.parse(second.reportBytes).reviews);
+  const anchorId=firstCase.canonicalMembership.anchorLocalId;
+  const anchor=packet.people.find(person=>person.localId===anchorId);
+  const external=f.sources.get(`fixture:${anchor.chapter}`);
+  const additional=structuredClone(anchor.mentions[0]);
+  additional.id+='-2';
+  additional.unit.id='s0002';
+  anchor.mentions.push(additional);
+  external.localPeople.get(anchorId).mentions.push(structuredClone(additional));
+  external.packet.units.push({...external.packet.units[0],id:'s0002',itemIndex:1});
+  const packetBytes=bytes(packet), reportBytes=bytes(report);
+  const transportBytes=Buffer.from(JSON.stringify(compactChapterIdentityReviewPacket(packet))+'\n');
+  const job={...first.job,authorAgentIds:packet.authorAgentIds,
+    sourcePacketSha256:identityArtifactHash(packetBytes),reportSha256:identityArtifactHash(reportBytes),
+    transportSha256:identityArtifactHash(transportBytes)};
+  const published={kind:'chapter-identity-review',scope:f.scope,plan:f.plan,report,
+    receipt:{actualReviewerAgentId:job.agentId,authorAgentIds:job.authorAgentIds,reportFingerprint:peopleDigest(report),
+      chapterChinese:first.component.receipt.chapterChinese}};
+  const policy=identityReviewTransportPolicy();
+  assert.throws(()=>captureIdentityProofComponent(packetBytes,reportBytes,transportBytes,job,policy),/Missing semantic primary Chinese/u);
+  const {component}=capturePublishedUnpartitionedIdentityComponent(packetBytes,reportBytes,transportBytes,job,policy,published);
+  assert.equal(component.reportText,reportBytes.toString());
+  assert.equal(component.receipt.sourceEvidenceVersion,2);
+  assert.deepEqual(component.receipt.sourcePeople.filter(person=>person.fingerprint===null).map(person=>person.localId),[anchorId]);
+  const initial=reconcileIdentityProofComposition(f.view,f.sources,f.plan,[],[component]);
+  assert.deepEqual(initial.remainingCaseIds,[firstCase.id]);
+  assert.deepEqual(initial.selections,[{componentId:component.id,caseIds:[secondCase.id]}]);
+  assert.throws(()=>validate(f,{...f.bundle([component]),selections:[{componentId:component.id,caseIds:[firstCase.id,secondCase.id]}]}),/Incomplete|selection/u);
+  const fresh=f.makeCapture(f.plan,firstCase,'independent-followup');
+  const selection=f.bundle([component,fresh.component]);
+  assert.equal(validate(f,selection).retained.length,2);
+  assert.deepEqual(selection.selections.find(row=>row.componentId===component.id).caseIds,[secondCase.id]);
+  assert.throws(()=>capturePublishedUnpartitionedIdentityComponent(packetBytes,reportBytes,transportBytes,job,policy,
+    {...published,receipt:{...published.receipt,reportFingerprint:peopleDigest('unverified')}}),/Exact originally published/u);
 });
