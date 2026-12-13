@@ -1,70 +1,62 @@
-name: Remote people registry
-
+name: Verify New Five Dynasties 038 protected website continuity
 on:
   workflow_dispatch:
-
+    inputs:
+      master_build_run:
+        required: true
+        type: string
+      target:
+        required: true
+        type: string
 permissions:
-  contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  registry:
+  continuity:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
+      RELEASE_TARGET: ${{ inputs.target }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify exact protected archive and certified chapter continuity
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          [[ "$RELEASE_TARGET" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$MASTER_BUILD_RUN" =~ ^[0-9]+$ ]]
+          dir="$RUNNER_TEMP"
+          python3 .github/scripts/verify-xinwu038-pages-output.py --revision "$RELEASE_TARGET" --workflow-run "$MASTER_BUILD_RUN" --out "$dir/verified-pages" > "$dir/transfer.json"
+          python3 - "$dir" <<'PY'
+          import importlib.util,json,sys
+          from pathlib import Path
+          d=Path(sys.argv[1])
+          spec=importlib.util.spec_from_file_location('archive', '.github/scripts/verify-xinwu038-pages-output.py')
+          lib=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(lib)
+          transfer=json.loads((d/'transfer.json').read_text())
+          live=lib.read_live_status()
+          proof=json.loads((d/'verified-pages/proof.json').read_text())
+          candidate=lib.verify_runtime(d/'verified-pages/website.tar.gz',proof)
+          assert live['publication']['publishedNonemptyChapters']==190
+          assert candidate['publication']['publishedNonemptyChapters']==191
+          assert candidate['publication']['zeroPersonReviews']==live['publication']['zeroPersonReviews']==15
+          def gates(obj): return {(g['book'],g['chapter']):g for g in obj['certificate']['gates']}
+          old,new=gates(live),gates(candidate)
+          assert new.keys()-old.keys()=={('xinwudaishi','038')}
+          assert all(new.get(key)==row for key,row in old.items())
+          result={'revision':transfer['revision'],'workflowRun':transfer['workflowRun'],'projection':transfer['projection'],
+                  'previousProjection':live['certificate']['projection'],'retained':len(old),'publishedNonemptyChapters':191,
+                  'zeroPersonReviews':15,'targetGate':new['xinwudaishi','038'],'archiveSha256':lib.digest_file(d/'verified-pages/website.tar.gz'),
+                  'verified':True}
+          (d/'website-scope-continuity.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: xinwu038-website-scope-continuity
+          path: ${{ runner.temp }}/website-scope-continuity.json
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
