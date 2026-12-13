@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 import { exactSpanAt, sha256 } from './people-content.mjs';
 import {
-  dateAuditItems, dateAuditReferencesCurrent, validateDateAuditReport, validateNewDateAuditReport,
+  dateAuditItems, dateAuditReferencesCurrent, inspectDateAuditRecoveryScope, validateDateAuditReport, validateNewDateAuditReport,
 } from './people-date-audit.mjs';
 import { applyDateRepairProposal } from './people-date-workflow.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
@@ -107,7 +107,7 @@ function assertEnglishEditorialTransition(previous, current, before, after) {
     'An English correction changed a compact occurrence');
 }
 
-function scopedChecks(previous, current, checks, changedUnits, affectedPeople, previousIds = new Map()) {
+function scopedChecks(previous, current, checks, changedUnits, affectedPeople, previousIds = new Map(), weakChecks = new Set()) {
   const old = byId(previous);
   const report = byId(checks);
   const output = { retained: [], review: [], retired: [] };
@@ -117,7 +117,7 @@ function scopedChecks(previous, current, checks, changedUnits, affectedPeople, p
     const previousId = previousIds.get(row.id) ?? row.id;
     const before = old.get(previousId);
     const check = report.get(previousId);
-    const affected = affectedPeople.has(row.personId ?? row.id) ||
+    const affected = weakChecks.has(previousId) || affectedPeople.has(row.personId ?? row.id) ||
       [...(row.evidence ?? []), ...(check?.evidence ?? []).map(ref => ref.unit)].some(id => changedUnits.has(id));
     const unchanged = before && (previousIds.has(row.id) ? same(withoutOrdinal(before), withoutOrdinal(row)) : same(before, row));
     output[check?.verdict === 'supported' && unchanged && !affected ? 'retained' : 'review'].push(row.id);
@@ -377,6 +377,10 @@ export function prepareHeldChronologyReview({
 }) {
   const historical = JSON.parse(historicalReportBytes);
   const alreadyAudited = historical.status === 'audited';
+  const weakWitnesses = alreadyAudited ? inspectDateAuditRecoveryScope(historical, previous) : [];
+  const unchangedInputs = same([previous.sourceHash, previous.extractionHash], [current.sourceHash, current.extractionHash]);
+  const witnessesOnly = weakWitnesses.length > 0 && unchangedInputs &&
+    !dateRepairProposal && !sourceCuration && !sourceWithdrawal && !englishEditorialRepair;
   let reviewMode = 'held-chronology';
   let repairSubjects = [];
   let dateWitnessRequirements = [];
@@ -389,8 +393,11 @@ export function prepareHeldChronologyReview({
     (combinedSourceRepair || (!dateRepairProposal && !sourceCuration))),
   'Person withdrawal requires an approved chronology report and an exact source correction');
   if (alreadyAudited) {
-    validateNewDateAuditReport(historical, previous);
-    if (combinedSourceRepair) {
+    if (witnessesOnly) {
+      assert.deepEqual(currentExtraction, previousExtraction, 'Witness recovery requires the same exact extraction');
+      assert.deepEqual(current, previous, 'Witness recovery requires the same exact chronology packet');
+      reviewMode = 'witness-recovery-chronology';
+    } else if (combinedSourceRepair) {
       const transition = replayCombinedSourceChronology(previous, current, previousExtraction, currentExtraction,
         dateRepairProposal, sourceCuration, sourceWithdrawal);
       previousItemIds = transition.previousIds;
@@ -454,8 +461,7 @@ export function prepareHeldChronologyReview({
   assert.equal(current.chapter, previous.chapter);
   assert.deepEqual(current.units.map(({ id, zh }) => [id, zh]), previous.units.map(({ id, zh }) => [id, zh]),
     'Focused preservation requires the exact Chinese chapter and unit inventory');
-  assert(!same([previous.sourceHash, previous.extractionHash], [current.sourceHash, current.extractionHash]),
-    'Current chronology inputs did not change');
+  assert(!unchangedInputs || witnessesOnly, 'Current chronology inputs did not change');
 
   const previousUnits = byId(previous.units);
   const previousMentions = mentionsByUnit(previous, previousExtraction);
@@ -471,9 +477,20 @@ export function prepareHeldChronologyReview({
     if (!same(previousPeople.get(person.id), person)) affectedPeople.add(person.id);
   }
 
-  const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople, previousItemIds);
-  const people = scopedChecks(previous.people, current.people, historical.personChecks, changedUnits, affectedPeople);
+  const weakPersonChecks = new Set(), weakItemChecks = new Set(), weakWitnessOwners = new Set();
+  for (const finding of weakWitnesses) {
+    const checks = finding.subject === 'people' ? weakPersonChecks : weakItemChecks;
+    for (const {checkId, personId} of finding.checks) {
+      checks.add(checkId);
+      weakWitnessOwners.add(personId);
+    }
+  }
+  const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople, previousItemIds, weakItemChecks);
+  const people = scopedChecks(previous.people, current.people, historical.personChecks, changedUnits, affectedPeople, new Map(), weakPersonChecks);
   if (alreadyAudited) {
+    for (const [unit, ids] of Object.entries(current.unitPeople)) {
+      if (ids.some(id => weakWitnessOwners.has(id))) changedUnits.add(unit);
+    }
     const itemIds = new Set(items.review);
     const originalItemIds = new Set(items.review.map(id => previousItemIds.get(id) ?? id));
     const personIds = new Set(people.review);
