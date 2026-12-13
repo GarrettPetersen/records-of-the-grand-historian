@@ -1,125 +1,280 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "xinwudaishi",
   "chapter": "038",
-  "input": {
-    "chapterFingerprint": "sha256:cc9778ad760779f7daa430f432c29f414ba054b4095cae0a36206d4b60bc9320",
-    "proposalsFingerprint": "sha256:4f2f36766b757100ba42e477968dfc9062990927af4bc50678220abae7aed6e4"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-3a21689b-916c-42b0-9d95-281a49b49311",
-    "runId": "run-80abcf9c-4755-431d-b84e-862f33548a15",
-    "completedAt": "2026-08-12T04:09:15.860Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "xinwudaishi:038:r0001",
-      "unit": {
-        "id": "s0008",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:cc9778ad760779f7daa430f432c29f414ba054b4095cae0a36206d4b60bc9320",
+        "proposalsFingerprint": "sha256:4f2f36766b757100ba42e477968dfc9062990927af4bc50678220abae7aed6e4"
       },
-      "field": "idiomatic",
-      "before": "When the Prince of Jin campaigned against Wang Xingyu, Chengye shuttled among the armies; Li Keyong took a liking to him.",
-      "after": "When the Prince of Jin campaigned against Wang Xingyu, Chengye shuttled among the armies; the Prince of Jin took a liking to him.",
-      "reason": "Chinese has only 晉王 twice; idiomatic invents the personal name Li Keyong for the second reference.",
-      "confidence": "high"
-    },
-    {
-      "id": "xinwudaishi:038:r0002",
-      "unit": {
-        "id": "s0019",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 1
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-3a21689b-916c-42b0-9d95-281a49b49311",
+        "runId": "run-80abcf9c-4755-431d-b84e-862f33548a15",
+        "completedAt": "2026-08-12T04:09:15.860Z"
       },
-      "field": "idiomatic",
-      "before": "Zhuangzong held a banquet in the vault. Wine deep, he made his son Jiji dance for Chengye; when the boy finished, Chengye offered a jeweled belt, silks, and a horse. Zhuangzong pointed at the coin stacks and called to Chengye by Jiji’s pet name: “Hege needs money—give him that whole pile. Why offer belt and horse?”",
-      "after": "Zhuangzong held a banquet in the vault. Wine deep, he made his son Jiji dance for Chengye; when the boy finished, Chengye offered a jeweled belt, silks, and a horse. Zhuangzong pointed at the coin stacks and, calling Jiji by his pet name, said to Chengye: “Hege needs money—give him that whole pile. Why offer belt and horse?”",
-      "reason": "Chinese 呼繼岌小字以語承業 means he addressed Chengye while using Jiji’s pet name, not that he called Chengye by that name.",
-      "confidence": "high"
-    },
-    {
-      "id": "xinwudaishi:038:r0003",
-      "unit": {
-        "id": "s0104",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 3
-      },
-      "field": "idiomatic",
-      "before": "Later, when Emperor Min fled to Weizhou, Hanqiong went west to meet the deposed emperor on the road; the deposed emperor despised him and had him killed.",
-      "after": "Later, when Emperor Min fled to Weizhou, Hanqiong went west to meet the deposed emperor on the road; the deposed emperor hated him and had him killed.",
-      "reason": "Idiomatic “despised” softens 惡; literal “hated” better matches the lethal outcome.",
-      "confidence": "medium"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "xinwudaishi:038:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Focus unit repeats 晉王 for both the campaign and 喜其為人; the idiomatic second clause invents the personal name Li Keyong, which is not in the Chinese. Restoring “the Prince of Jin” matches the source.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0008",
-        "excerpt": "晉王喜其為人"
-      }
-    },
-    {
-      "repairId": "xinwudaishi:038:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "呼繼岌小字以語承業曰 means Zhuangzong used Jiji’s childhood name while speaking to Chengye; the before wording wrongly makes Chengye the one addressed by that pet name. The proposed fix restores the attribution.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0019",
-        "excerpt": "呼繼岌小字以語承業曰"
-      }
-    },
-    {
-      "repairId": "xinwudaishi:038:r0003",
-      "decision": "reject",
-      "after": null,
-      "reason": "廢帝惡而殺之 is already rendered accurately enough as “despised…and had him killed”; swapping despised for hated is stylistic preference, not a semantic correction.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0104",
-        "excerpt": "廢帝惡而殺之"
-      }
-    }
-  ],
-  "claimRetractions": [
-    {
-      "repairId": "xinwudaishi:038:r0001",
-      "claim": {
-        "id": "xinwudaishi:038:c0019",
-        "subject": "xinwudaishi:038:p004",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Li Keyong",
-          "pinyin": "Li Keyong"
+      "proposals": [
+        {
+          "id": "xinwudaishi:038:r0001",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "When the Prince of Jin campaigned against Wang Xingyu, Chengye shuttled among the armies; Li Keyong took a liking to him.",
+          "after": "When the Prince of Jin campaigned against Wang Xingyu, Chengye shuttled among the armies; the Prince of Jin took a liking to him.",
+          "reason": "Chinese has only 晉王 twice; idiomatic invents the personal name Li Keyong for the second reference.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "xinwudaishi:038:s0008"
-        ]
+        {
+          "id": "xinwudaishi:038:r0002",
+          "unit": {
+            "id": "s0019",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Zhuangzong held a banquet in the vault. Wine deep, he made his son Jiji dance for Chengye; when the boy finished, Chengye offered a jeweled belt, silks, and a horse. Zhuangzong pointed at the coin stacks and called to Chengye by Jiji’s pet name: “Hege needs money—give him that whole pile. Why offer belt and horse?”",
+          "after": "Zhuangzong held a banquet in the vault. Wine deep, he made his son Jiji dance for Chengye; when the boy finished, Chengye offered a jeweled belt, silks, and a horse. Zhuangzong pointed at the coin stacks and, calling Jiji by his pet name, said to Chengye: “Hege needs money—give him that whole pile. Why offer belt and horse?”",
+          "reason": "Chinese 呼繼岌小字以語承業 means he addressed Chengye while using Jiji’s pet name, not that he called Chengye by that name.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:038:r0003",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Later, when Emperor Min fled to Weizhou, Hanqiong went west to meet the deposed emperor on the road; the deposed emperor despised him and had him killed.",
+          "after": "Later, when Emperor Min fled to Weizhou, Hanqiong went west to meet the deposed emperor on the road; the deposed emperor hated him and had him killed.",
+          "reason": "Idiomatic “despised” softens 惡; literal “hated” better matches the lethal outcome.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "xinwudaishi:038:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Focus unit repeats 晉王 for both the campaign and 喜其為人; the idiomatic second clause invents the personal name Li Keyong, which is not in the Chinese. Restoring “the Prince of Jin” matches the source.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "晉王喜其為人"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "呼繼岌小字以語承業曰 means Zhuangzong used Jiji’s childhood name while speaking to Chengye; the before wording wrongly makes Chengye the one addressed by that pet name. The proposed fix restores the attribution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0019",
+            "excerpt": "呼繼岌小字以語承業曰"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0003",
+          "decision": "reject",
+          "after": null,
+          "reason": "廢帝惡而殺之 is already rendered accurately enough as “despised…and had him killed”; swapping despised for hated is stylistic preference, not a semantic correction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "廢帝惡而殺之"
+          }
+        }
+      ],
+      "claimRetractions": [
+        {
+          "repairId": "xinwudaishi:038:r0001",
+          "claim": {
+            "id": "xinwudaishi:038:c0019",
+            "subject": "xinwudaishi:038:p004",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Li Keyong",
+              "pinyin": "Li Keyong"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "xinwudaishi:038:s0008"
+            ]
+          },
+          "reason": "Accepting r0001 shows the personal name Li Keyong was invented by the bad idiomatic; s0008 only names 晉王, already claimed in c0018.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "晉王喜其為人"
+          }
+        }
+      ],
+      "claimRevisions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:3e642b26a0a27a3f2f8cb3953bf550149ddba55793cea905f478e60bda4eaf4c",
+        "proposalsFingerprint": "sha256:5e9f5976348a985e634e07c0c15e067176c2bbaeabfb31e4112f717c82e011e0"
       },
-      "reason": "Accepting r0001 shows the personal name Li Keyong was invented by the bad idiomatic; s0008 only names 晉王, already claimed in c0018.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0008",
-        "excerpt": "晉王喜其為人"
-      }
+      "reviewer": {
+        "name": "New Five Dynasties 038 independent source reviewer",
+        "kind": "cursor-agent",
+        "agentId": "bc-3a21689b-916c-42b0-9d95-281a49b49311",
+        "runId": "run-70301a6e-a485-4375-a4e4-c07fa72989d2",
+        "model": null,
+        "completedAt": "2026-12-13T13:08:54.434Z"
+      },
+      "proposals": [
+        {
+          "id": "xinwudaishi:038:r0003",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In Tianyou 18 (921) Zhuangzong had already promised his generals the throne.",
+          "after": "In the eighteenth year of Tianyou (921), Zhuangzong had already agreed to his generals’ request that he assume the imperial throne.",
+          "reason": "諾諸將即皇帝位 means Zhuangzong agreed to his generals that he would assume the throne, not that he promised the throne to them.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:038:r0004",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Chengye lay ill; hearing it, he was carried by sedan from Taiyuan to Wei and remonstrated: “King and son have fought Liang in blood for thirty years, intending to avenge house and state and restore Tang’s altars.",
+          "after": "Chengye lay ill. On hearing this, he was carried in a sedan chair from Taiyuan to Wei. He remonstrated: “My lord, you and your father have fought Liang in bloody battles for thirty years, originally to avenge the wrongs done to house and state and restore the altars of Tang.",
+          "reason": "大王父子 addresses Zhuangzong with his father; 肩輿 is sedan-chair carriage; 雪家國之讎 and 復唐之社稷 are two distinct aims.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:038:r0005",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Chengye was bedridden; hearing this he was carried from Taiyuan to Wei and pleaded: “Father and son bled against Liang for thirty years to avenge Tang and restore the dynasty.",
+          "after": "Chengye was ill in bed. When he heard the news, he had himself carried by sedan chair from Taiyuan to Wei to remonstrate. “My lord, you and your father fought Liang for thirty years to avenge the wrongs done to your house and realm and restore the Tang dynasty.",
+          "reason": "Same Chinese propositions as the literal repair: direct address, sedan transport, and separated vengeance and Tang-restoration aims.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:038:r0006",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "At first, when Zhaozong fled, the Liang king executed more than seven hundred Tang eunuchs including Diwu Kefan; those outside were ordered hunted throughout the realm, yet many were hidden by military governors and not killed.",
+          "after": "When Zhaozong emerged from Fengxiang, the king of Liang executed more than seven hundred Tang eunuchs, including Diwu Kefan. He ordered that those stationed away from court be hunted down and killed throughout the realm, but many were hidden by the military governors and spared.",
+          "reason": "Following s0080–s0081, 昭宗之出 is emergence after the Fengxiang siege, the AD 903 Liang purge naming Diwu Kefan, not the earlier flight to Qi.",
+          "confidence": "high"
+        },
+        {
+          "id": "xinwudaishi:038:r0007",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "When Zhaozong fled, the Liang king slaughtered seven hundred Tang eunuchs including Diwu Kefan; the rest were ordered killed empire-wide, yet governors hid many.",
+          "after": "When Zhaozong emerged from the siege at Fengxiang, the king of Liang had more than seven hundred Tang eunuchs killed, including Diwu Kefan. An order went out to hunt down and kill those stationed away from court, but many survived because local governors hid them.",
+          "reason": "Same event ownership as the literal: Fengxiang emergence and the Liang massacre of Diwu Kefan and the other Tang eunuchs.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "xinwudaishi:038:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "諾諸將即皇帝位 means Zhuangzong agreed to his generals that he would assume the throne, not that he promised the throne to them.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0039",
+            "excerpt": "莊宗已諾諸將即皇帝位"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "大王父子 addresses Zhuangzong with his father; 肩輿 is sedan-chair carriage; 雪家國之讎 and 復唐之社稷 are two distinct aims.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0040",
+            "excerpt": "自太原肩輿至魏，諫曰：「大王父子與梁血戰三十年，本欲雪家國之讎，而復唐之社稷。"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same Chinese propositions as the literal repair: direct address, sedan transport, and separated vengeance and Tang-restoration aims.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0040",
+            "excerpt": "承業方臥病，聞之，自太原肩輿至魏"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Following s0080–s0081, 昭宗之出 is emergence after the Fengxiang siege, the AD 903 Liang purge naming Diwu Kefan, not the earlier flight to Qi.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "初，昭宗之出也，梁王悉誅唐宦者第五可範等七百餘人"
+          }
+        },
+        {
+          "repairId": "xinwudaishi:038:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same event ownership as the literal: Fengxiang emergence and the Liang massacre of Diwu Kefan and the other Tang eunuchs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "昭宗之出也，梁王悉誅唐宦者第五可範等七百餘人"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRevisions": []
+  ]
 }
