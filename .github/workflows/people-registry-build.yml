@@ -1,4 +1,4 @@
-name: Prepare refreshed Jin Shu 129 identity evidence
+name: Prepare exact Bei Qi Shu 035 repaired identity evidence
 on:
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 25
     env:
       NODE_OPTIONS: --max-old-space-size=3072
-      SOURCE_PARENT: 792cdd154b6e5e51f1c93795891086fed75d3a04
+      SOURCE_PARENT: 7b73549650a2c8b8ce4e341fc4aa2fd5c4bd69a8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,11 +29,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
           test ! -e public
-          export PROPOSAL_OUT="$RUNNER_TEMP/jinshu129-father-citation-correction"
+          export PROPOSAL_OUT="$RUNNER_TEMP/beiqishu035-gaoyang-repair"
           export PROPOSAL_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
           mkdir -p "$PROPOSAL_OUT" "$(dirname "$PROPOSAL_REGISTRY")"
           node --input-type=module -e "import('./scripts/prepare-people-chapter-identity.mjs').then(m => { if (typeof m.buildChapterIdentityReviewPacket !== 'function') throw new Error('Missing hosted packet builder') })"
-          node scripts/check-new-people-date-approvals.mjs --chapter jinshu/129
+          node scripts/check-new-people-date-approvals.mjs --chapter beiqishu/035
           node scripts/people-identity-registry-worker.mjs --out "$PROPOSAL_REGISTRY" --revision "$GITHUB_SHA"
           node --input-type=module <<'NATIVE'
           import assert from 'node:assert/strict';
@@ -41,27 +41,24 @@ jobs:
           import {readIdentityDossierStore} from './scripts/lib/people-identity-dossier-store.mjs';
           import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
           const registry=process.env.PROPOSAL_REGISTRY,out=process.env.PROPOSAL_OUT;
-          const p=await buildChapterIdentityReviewPacket({book:'jinshu',chapter:'129',registry,transportMaxBytes:384*1024});
-          const decisions=JSON.parse(fs.readFileSync('data/people/resolutions/jinshu129-linked-family-identity-correction.json')).decisions;
-          assert.equal(decisions.length,3);
-          assert.equal(p.plan.cases.length,109);
-          const affected=decisions.map(d=>{
-            const current=p.plan.cases.find(c=>c.canonicalPersonId===d.canonicalPersonId);
-            assert(current);
-            assert.deepEqual([...current.localPeople].sort(),[...d.localPeople].sort());
-            return {caseId:current.id,canonicalPersonId:current.canonicalPersonId,localPeople:current.localPeople,protectedLocalPeople:current.canonicalMembership.protectedLocalPeople};
-          });
+          const p=await buildChapterIdentityReviewPacket({book:'beiqishu',chapter:'035',registry,transportMaxBytes:384*1024});
+          const changedLocalPeople=['p006','p017','p054','p075'].map(id=>'beiqishu:035:'+id);
+          assert.equal(p.packet.people.filter(person=>person.localId.startsWith('beiqishu:035:')).length,74);
+          const affected=p.plan.cases.filter(c=>c.canonicalMembership.protectedLocalPeople.some(id=>changedLocalPeople.includes(id))).map(c=>({
+            caseId:c.id,canonicalPersonId:c.canonicalPersonId,localPeople:c.localPeople,protectedLocalPeople:c.canonicalMembership.protectedLocalPeople
+          }));
+          for(const id of changedLocalPeople) assert(affected.some(c=>c.protectedLocalPeople.includes(id)));
           const store=await readIdentityDossierStore(registry,new Map());
           try{
             for(const group of affected) for(const id of group.localPeople) assert.equal(store.localPersonMap.get(id),group.canonicalPersonId);
-            const folder=out+'/jinshu-129';
+            const folder=out+'/beiqishu-035';
             writePreparedIdentityReviewArtifacts(folder,p);
             const locals=[...new Set([...p.packet.people.map(person=>person.localId),...p.plan.cases.flatMap(c=>c.canonicalMembership.protectedLocalPeople)])].sort();
             const canonicals=[...new Set([...p.plan.cases.flatMap(c=>[c.canonicalPersonId,...c.candidateDossiers.map(x=>x.id)])])].sort();
             const localPersonMap=Object.fromEntries(locals.map(id=>[id,store.localPersonMap.get(id)??null]));
             const canonicalByKnownId=Object.fromEntries(canonicals.map(id=>[id,store.canonicalByKnownId.get(id)??null]));
             fs.writeFileSync(folder+'/accepted-scope-view.json',JSON.stringify({scope:p.packet.scope,registryRevision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,localPersonMap,canonicalByKnownId},null,2)+'\n',{flag:'wx'});
-            fs.writeFileSync(out+'/refreshed-membership.json',JSON.stringify({scope:'jinshu/129',candidate:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,inputs:p.plan.inputs,caseCount:p.plan.cases.length,affected,publicationApproval:false},null,2)+'\n',{flag:'wx'});
+            fs.writeFileSync(out+'/refreshed-membership.json',JSON.stringify({scope:'beiqishu/035',candidate:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,inputs:p.plan.inputs,caseCount:p.plan.cases.length,affected,publicationApproval:false},null,2)+'\n',{flag:'wx'});
           }finally{store.close();}
           NATIVE
           find "$PROPOSAL_OUT" -type f \( -name 'transport-packet.json' -o -name 'transport-part-*.json' \) -delete
@@ -70,7 +67,7 @@ jobs:
           test "$(du -sb "$PROPOSAL_OUT" | cut -f1)" -lt 16777216
       - uses: actions/upload-artifact@v4
         with:
-          name: jinshu129-father-citation-correction
-          path: ${{ runner.temp }}/jinshu129-father-citation-correction/
+          name: beiqishu035-gaoyang-repair
+          path: ${{ runner.temp }}/beiqishu035-gaoyang-repair/
           if-no-files-found: error
           retention-days: 14
