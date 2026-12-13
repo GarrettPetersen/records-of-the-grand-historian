@@ -2,7 +2,7 @@ import { inferredKinshipWitness } from './people-inferred-relative-witness.mjs';
 import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {collectiveEmpressWitness, inferredSpouseWitness} from './people-inferred-spouse-witness.mjs';
 import {bereavedParentsWitness, inferredIntermediaryWitness} from './people-inferred-intermediary-witness.mjs';
-import {inferredFatherFromGrandfatherWitness, inferredPaternalWitness} from './people-inferred-paternal-witness.mjs';
+import {collectiveNamedSonsFatherWitness, inferredFatherFromGrandfatherWitness, inferredPaternalWitness} from './people-inferred-paternal-witness.mjs';
 import { peopleDigest } from './people-identity-seal.mjs';
 import { chineseVariantComparisonKey } from './people-chinese-variants.mjs';
 import { identityNameKeyState } from './people-resolution.mjs';
@@ -575,6 +575,8 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredWidowNephewWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
           inferredOrphanFatherWitness(person,sourceId,quote,text,sourceUnits,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredOrphanWithPaternalUncleWitness(person,sourceId,quote,text,sourceUnits,sourcePeople)||
+          collectiveNamedSonsFatherWitness(person, sourceId, quote, sourceUnits, sourcePeople,
+            (relative, id, name) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence).includes(normalizeKey('zh:' + name).slice(3)))||
           inferredFatherFromGrandfatherWitness(person, sourceId, quote, sourceUnits, sourcePeople,
             (relative, id, name) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence).includes(normalizeKey('zh:' + name).slice(3)))||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||

@@ -125,3 +125,44 @@ export function inferredPaternalWitness(person, sourceId, quote, text, sourcePeo
   }
   return false;
 }
+
+// A list of named officeholders followed by 皆有父 explicitly individuates
+// each officeholder's unnamed father without assigning a Chinese name to him.
+export function collectiveNamedSonsFatherWitness(father, sourceId, quote, sourceUnits, people, namesAt) {
+  const prefix = sourceId.slice(0, sourceId.lastIndexOf(':') + 1);
+  if (!(people instanceof Map) || !father.localId.startsWith(prefix) ||
+      !father.mentionException?.trim() || father.mentions.length || father.preferredNameSuggestion?.zh ||
+      typeof quote !== 'string' || quote !== sourceUnits.get(sourceId)) return false;
+
+  const passage = /^(?:是時，)?(?<sons>\p{Script=Han}{2,7}(?:、\p{Script=Han}{2,7})+)等同時將相，皆有父在\p{Script=Han}{2,7}[，。]/u.exec(quote);
+  if (!passage) return false;
+  const sons = passage.groups.sons.split('、');
+  if (new Set(sons).size !== sons.length) return false;
+
+  const fatherNames = father.claims.filter(claim => claim.predicate === 'name');
+  if (!fatherNames.length || !fatherNames.every(claim => claim.subject === father.localId &&
+      claim.value.kind === 'descriptive-kinship' && !claim.value.zh && claim.evidence.includes(sourceId))) return false;
+
+  const localPeople = [...people.values()].filter(person => person.localId.startsWith(prefix));
+  const linkedFathers = new Set();
+  let namedSon = null;
+  for (const name of sons) {
+    const named = localPeople.filter(person => namesAt(person, sourceId, name));
+    if (named.length !== 1) return false;
+    const [son] = named;
+    const links = son.claims.filter(claim => claim.subject === son.localId &&
+      claim.predicate === 'family-relationship' && claim.evidence.includes(sourceId) &&
+      !claim.value.negated && claim.value.relation === 'child-of' && claim.value.objectRole === 'father');
+    if (links.length !== 1) return false;
+    const [link] = links;
+    const { personId, kinshipTerm, parentage, subjectRole, line, generationDistance } = link.value;
+    if (link.certainty !== 'explicit' || kinshipTerm?.zh !== '父' || parentage !== 'biological' ||
+        subjectRole !== 'son' || (line ?? 'paternal') !== 'paternal' || (generationDistance ?? 1) !== 1 ||
+        !personId?.startsWith(prefix) || personId === son.localId || !people.has(personId) ||
+        linkedFathers.has(personId)) return false;
+    linkedFathers.add(personId);
+    if (personId === father.localId) namedSon = son;
+  }
+  const sonName = namedSon?.preferredNameSuggestion?.en;
+  return !!sonName && fatherNames.every(claim => claim.value.en === `Father of ${sonName}`);
+}
