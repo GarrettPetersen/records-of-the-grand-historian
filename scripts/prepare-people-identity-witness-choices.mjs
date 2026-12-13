@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { parallelIdentityWitnessPair } from './lib/people-parallel-identity-witness.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +17,7 @@ function sourceInventory(packetBytes) {
   const selected = new Set(packet.reviewCaseIds ?? packet.plan.cases.map(row => row.id));
   const cases = new Map(packet.plan.cases.filter(row => selected.has(row.id)).map(row => [row.id, row]));
   assert.equal(cases.size, selected.size, 'Unknown selected identity case');
-  const people = new Set(packet.people.map(row => row.localId));
+  const people = new Map(packet.people.map(row => [row.localId, row]));
   const units = new Map(packet.units.map(row => [`${row.book}:${row.chapter}:${row.id}`, row.zh]));
   assert.equal(units.size, packet.units.length, 'Duplicate primary unit');
   return { packet, sourcePacketSha256: sha256(packetBytes), cases, people, units };
@@ -26,9 +27,15 @@ function exactWitness(inventory, caseId, row) {
   const item = inventory.cases.get(caseId);
   assert(item, `Unknown or out-of-scope witness case ${caseId}`);
   const { localId, unitId, quote } = row;
-  const [book, chapter] = localId.split(':');
+  const [personBook, personChapter] = localId.split(':');
+  const book = row.book ?? personBook, chapter = row.chapter ?? personChapter;
   const owners = new Set([...item.localPeople, item.canonicalMembership.anchorLocalId]);
   assert(owners.has(localId) && inventory.people.has(localId), `Witness person is outside the target or anchor for ${caseId}`);
+  if (book !== personBook || chapter !== personChapter) {
+    const exact = parallelIdentityWitnessPair(inventory.people.get(localId), inventory.units);
+    assert(exact.some(w => w.book === book && w.chapter === chapter && w.unitId === unitId && w.quote === quote),
+      'An external witness must be the exact documented parallel');
+  }
   assert(typeof quote === 'string' && quote.trim() && inventory.units.get(`${book}:${chapter}:${unitId}`)?.includes(quote),
     `Witness is not an exact substring of ${book}/${chapter}/${unitId}`);
   return { localId, book, chapter, unitId, quote };
@@ -38,13 +45,27 @@ function exactWitness(inventory, caseId, row) {
 // transport bytes. An independent reviewer still selects the actual witnesses.
 export function prepareIdentityWitnessChoices(packetBytes, offers) {
   const inventory = sourceInventory(packetBytes);
-  assert(Array.isArray(offers) && offers.length, 'Provide explicit witness offers');
+  assert(Array.isArray(offers), 'Provide explicit witness offers');
   const choices = offers.map(({ caseId, ...row }) => {
     const witness = exactWitness(inventory, caseId, row);
     const coordinates = { caseId, witness };
     return { id: peopleDigest(coordinates), ...coordinates };
   });
-  assert.equal(new Set(choices.map(row => row.id)).size, choices.length, 'Duplicate exact witness choice');
+  const ids = new Set(choices.map(row => row.id));
+  assert.equal(ids.size, choices.length, 'Duplicate exact witness choice');
+  for (const [caseId, item] of inventory.cases) {
+    for (const localId of new Set([...item.localPeople, item.canonicalMembership.anchorLocalId])) {
+      const person = inventory.people.get(localId);
+      if (!person) continue;
+      for (const witness of parallelIdentityWitnessPair(person, inventory.units)) {
+        const coordinates = { caseId, witness }, id = peopleDigest(coordinates);
+        if (ids.has(id)) continue;
+        ids.add(id);
+        choices.push({ id, ...coordinates });
+      }
+    }
+  }
+  assert(choices.length, 'Provide explicit witness offers');
   const deck = { schemaVersion: 1, scope: inventory.packet.scope, sourcePacketSha256: inventory.sourcePacketSha256,
     planFingerprint: inventory.packet.plan.fingerprint, choices };
   return { ...deck, choiceDeckSha256: peopleDigest(deck) };
