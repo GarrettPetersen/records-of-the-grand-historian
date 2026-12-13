@@ -1,3 +1,4 @@
+import { isDocumentedParallelWitness, reviewedParallelIdentityWitnesses } from './people-parallel-identity-witness.mjs';
 import { peopleDigest } from './people-identity-seal.mjs';
 import { identityArtifactHash } from './people-identity-artifacts.mjs';
 import { memberContract, validateDossierIdentityEvidence, DossierWitnessError, IDENTITY_REVIEW_LIMITS } from './people-identity-dossiers.mjs';
@@ -151,6 +152,13 @@ function captureComponent(packetBytes, reportBytes, transportBytes, job, transpo
   const required = new Set();
   for (const row of report.reviews) {
     need(cases.has(row.caseId) && Array.isArray(row.sourceWitnesses), 'Unknown captured identity case');
+    for (const witness of row.sourceWitnesses) {
+      if (!isDocumentedParallelWitness(witness)) continue;
+      const person = people.get(witness.localId);
+      const units = new Map(transport.units.map(unit => [[unit.book, unit.chapter, unit.id].join(':'), unit.zh]));
+      need(person && reviewedParallelIdentityWitnesses(person, units, row.sourceWitnesses).includes(witness),
+        'Captured independent parallel requires both exact source passages in the selected transport');
+    }
     for (const id of dependencyIds(cases.get(row.caseId), row)) required.add(id);
   }
   const sourcePeople = [...required].sort().map(localId => {
