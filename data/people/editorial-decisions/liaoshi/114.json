@@ -1,75 +1,511 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "114",
-  "input": {
-    "chapterFingerprint": "sha256:6dcf6fdaf6bc9115f58863d04254412c1866a1b733c3599b3d60a4fe1d681830",
-    "proposalsFingerprint": "sha256:97d1e5f9be15857aa6acfed8b7da0088514bb437d03a364e5b845b7d7d1864e5"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-25a8413e-6db9-4cb9-b7b8-e9e684e1b52c",
-    "runId": "run-9508f5a9-016a-4f67-865b-757da480a958",
-    "completedAt": "2026-08-12T03:59:12.841Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:114:r0001",
-      "unit": {
-        "id": "s0033",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:6dcf6fdaf6bc9115f58863d04254412c1866a1b733c3599b3d60a4fe1d681830",
+        "proposalsFingerprint": "sha256:97d1e5f9be15857aa6acfed8b7da0088514bb437d03a364e5b845b7d7d1864e5"
       },
-      "field": "idiomatic",
-      "before": "During Taiping, as a maternal kinsman he was appointed attendant gentleman and served as Xianchang Palace commissioner and deputy front-hall inspector.",
-      "after": "During Taiping, as a maternal kinsman he was appointed attendant gentleman and served as Yanchang Palace commissioner and deputy front-hall inspector.",
-      "reason": "延昌 is Yanchang, not Xianchang; 咸 would be Xian.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-25a8413e-6db9-4cb9-b7b8-e9e684e1b52c",
+        "runId": "run-9508f5a9-016a-4f67-865b-757da480a958",
+        "completedAt": "2026-08-12T03:59:12.841Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:114:r0001",
+          "unit": {
+            "id": "s0033",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "During Taiping, as a maternal kinsman he was appointed attendant gentleman and served as Xianchang Palace commissioner and deputy front-hall inspector.",
+          "after": "During Taiping, as a maternal kinsman he was appointed attendant gentleman and served as Yanchang Palace commissioner and deputy front-hall inspector.",
+          "reason": "延昌 is Yanchang, not Xianchang; 咸 would be Xian.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0002",
+          "unit": {
+            "id": "s0033",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "During Taiping, as a maternal relative he was appointed attendant gentleman, and served as Xianchang Palace commissioner and deputy front-hall inspector.",
+          "after": "During Taiping, as a maternal relative he was appointed attendant gentleman, and served as Yanchang Palace commissioner and deputy front-hall inspector.",
+          "reason": "延昌 is Yanchang, not Xianchang; 咸 would be Xian.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:114:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Source 延昌宮使 uses 延 (yán), not 咸 (xián); Xianchang is a wrong reading, and Yanchang Palace commissioner correctly renders the office while leaving the rest of the idiomatic sentence intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0033",
+            "excerpt": "延昌宮使"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field has the same misreading of 延昌 as Xianchang; Yanchang matches 延昌 and corrects the palace-office name without other changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0033",
+            "excerpt": "延昌宮使"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:114:r0002",
-      "unit": {
-        "id": "s0033",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:32a08b01a3259d7f337d6e1b006193d4367b79cb286c68460119600dba7146f3",
+        "proposalsFingerprint": "sha256:e34576df2602a6a5bea34b752df63db84ab0dc08c268da467a42fbf276d66761"
       },
-      "field": "literal",
-      "before": "During Taiping, as a maternal relative he was appointed attendant gentleman, and served as Xianchang Palace commissioner and deputy front-hall inspector.",
-      "after": "During Taiping, as a maternal relative he was appointed attendant gentleman, and served as Yanchang Palace commissioner and deputy front-hall inspector.",
-      "reason": "延昌 is Yanchang, not Xianchang; 咸 would be Xian.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:114:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Source 延昌宮使 uses 延 (yán), not 咸 (xián); Xianchang is a wrong reading, and Yanchang Palace commissioner correctly renders the office while leaving the rest of the idiomatic sentence intact.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0033",
-        "excerpt": "延昌宮使"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Cursor independent Liao 114 source review",
+        "model": "grok-4.7",
+        "agentId": "bc-b9de9243-4bd9-4650-b935-ef8850495c5a",
+        "runId": "run-90d585a4-ce9b-45d9-83b4-867944fff864",
+        "completedAt": "2026-12-13T16:42:27.007Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:114:r0004",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He stuttered, his eyes looked askew, and his hair curled; when his uncle Xiao Xiaomu saw him he said, \"This boy's looks are unlike anything our clan has ever produced.\"",
+          "after": "He stuttered, his eyes looked askew, and his hair curled. When his father’s elder brother Xiaomu saw him, he said, “Our clan has never seen a boy who looked like this.”",
+          "reason": "The idiomatic field rightly takes 伯父 as the father’s elder brother, Xiaomu, and the speech remains a fair paraphrase of 是兒狀貌，族中未嘗有.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0005",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "During Qingning he successively held the posts of associate privy commissioner of the Northern and Southern Courts, and replaced his clansman Shuzhe as Northwestern Route pacification commissioner.",
+          "after": "During Qingning he served successively as deputy privy commissioner of the Northern and Southern Courts, then replaced his senior kinsman Shuzhe as Northwestern Route pacification commissioner.",
+          "reason": "族兄 is a senior male of the same clan, and 北、南院樞密副使 is the deputy privy post held during 清寧中. The revision keeps both.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0006",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "During Qingning he served in turn as associate privy commissioner of the Northern and Southern Courts, then replaced his clansman Shuzhe as Northwestern Route pacification commissioner.",
+          "after": "During Qingning he served successively as deputy privy commissioner of the Northern and Southern Courts, then replaced his senior kinsman Shuzhe as Northwestern Route pacification commissioner.",
+          "reason": "The idiomatic field keeps 清寧中, renders 副使 as the deputy privy post, and calls 術哲 a senior kinsman, which is what 族兄 says.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0007",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Shuzhe was relieved and went to court; he had earlier borrowed official grain and left still owing his commission stipend.",
+          "after": "After being relieved of his post, Shuzhe left for court. He had previously borrowed government grain and left property behind to cover its value.",
+          "reason": "受代赴闕 is departure for court after relief, and 留直而去 is value left behind to cover 借官粟. Liaoshi 091 states the same man 留畜產，令主者鬻之以償, so property left to cover the debt is the local sense.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0008",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Shuzhe was relieved of his post and went to court; he had earlier borrowed official grain and departed while still owing his commission stipend.",
+          "after": "After being relieved of his post, Shuzhe left for court. He had previously borrowed government grain and left property behind to cover its value.",
+          "reason": "The idiomatic field keeps the borrowed government grain and the value left behind. It no longer treats 直 as an unpaid commission stipend.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0009",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "Hudu also sought to win power; year after year he sent Ge rare curios and livestock, and the two grew as close as brothers.",
+          "after": "Hudu also sought to win power. Year after year he gave Ge rare curios and livestock, and the two became closer than brothers.",
+          "reason": "過於兄弟 is a comparison of degree. 二人相愛過於兄弟 means their affection went beyond that of brothers, so closer than brothers is the clause.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0010",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Hudu's clansman Dilie served as a Northern ke; he recommended the imperial uncle's detail-stable Xiao Huduo to Hudu, and when Hudu saw his eloquence and martial courage he devoted himself to befriending him.",
+          "after": "Hudu’s younger kinsman Dilie, who held the office of Northern ke, recommended Xiao Huduo, the xiangwen of the imperial uncles’ clan. Impressed by Huduo’s eloquence, strength, and courage, Hudu devoted himself to gaining his friendship.",
+          "reason": "族弟 is the younger kinsman, and 國舅詳穩 is the xiangwen office of the imperial uncles’ clan. The clause has no detail-stable sense.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0011",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Hudu's clansman Dilie served as a Northern ke; he recommended the imperial uncle's detail-stable Xiao Huduo to Hudu, and when Hudu saw how eloquent and bold he was he gave himself wholeheartedly to the friendship.",
+          "after": "Hudu’s younger kinsman Dilie, who held the office of Northern ke, recommended Xiao Huduo, the xiangwen of the imperial uncles’ clan. Impressed by Huduo’s eloquence, strength, and courage, Hudu devoted himself to gaining his friendship.",
+          "reason": "The idiomatic field keeps Dilie as the younger kinsman who recommends Xiao Huduo and keeps 國舅詳穩 as the xiangwen title. 辨給壯勇 is eloquence together with robust courage.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0013",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Hearing that Jin troops were about to arrive, Telie instructed the soldiers in the duty between sovereign and subject and fought to the death at Shinian Duo.",
+          "after": "When he heard the Jin army was approaching, Telie urged his soldiers to stand by their sovereign and fought desperately at Shinian Duo.",
+          "reason": "The idiomatic field’s desperate fight matches 死戰 without killing Telie at Shinian Duo. He is still active in s0084 and dies only in s0094.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0014",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "A clansman's slave Huangba reported that his master had privately discussed palace inner matters; Dielide suppressed it.",
+          "after": "A household slave of Huangba, Dielide’s younger kinsman, reported that his master had privately discussed inner-palace affairs. Dielide suppressed the report.",
+          "reason": "族弟黃八 is Dielide’s younger kinsman. 家奴 is the subject of 告, and 其主 is that kinsman, Huangba, not the slave.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0015",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "A clansman's slave named Huangba reported that his master had privately discussed inner-palace affairs; Dielide suppressed the report.",
+          "after": "A slave in the household of Dielide’s younger kinsman Huangba reported that Huangba had privately discussed affairs of the inner palace. Dielide suppressed the accusation.",
+          "reason": "The idiomatic field keeps the unnamed household slave as the accuser and resolves 其主 as Huangba, Dielide’s younger kinsman. 叠裏得寢之 is the suppression.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0016",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "When Huilibao was defeated by Guo Yaoshi the whole army lost heart; his faction Yelü Aguzhe and his nephew Yishi Bajin and others killed him; his false reign lasted only eight months in all.",
+          "after": "When Guo Yaoshi defeated Huilibao, the whole army became disaffected. His partisan Yelü Aguzhe, together with Yishi Bajin, a nephew, and others, killed him. The usurped reign lasted eight months in all.",
+          "reason": "為郭藥師所敗 is Guo’s defeat of Huilibao, 一軍離心 is the army’s disaffection, and 耶律阿古哲與其甥乙室八斤等殺之 is the joint killing. 其甥 does not name the uncle, so a nephew without an uncle is what the clause supports.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0017",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "When Huilibao was defeated by Guo Yaoshi the whole army lost heart; his faction Yelü Aguzhe and his nephew Yishi Bajin and others killed him; his false reign had lasted only eight months in all.",
+          "after": "After Guo Yaoshi defeated Huilibao, the whole army became disaffected. His partisan Yelü Aguzhe, together with Yishi Bajin, a nephew, and others, killed him. Huilibao’s usurped reign lasted eight months in all.",
+          "reason": "The idiomatic field keeps Guo’s defeat, the army’s disaffection, the joint killing, and an eight-month usurped reign. It still does not decide whether 其甥 belongs to Huilibao or to Aguzhe.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:114:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field rightly takes 伯父 as the father’s elder brother, Xiaomu, and the speech remains a fair paraphrase of 是兒狀貌，族中未嘗有.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "伯父孝穆見之曰：「是兒狀貌，族中未嘗有。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "族兄 is a senior male of the same clan, and 北、南院樞密副使 is the deputy privy post held during 清寧中. The revision keeps both.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "清寧中，歷北、南院樞密副使，代族兄術哲為西北路招討使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps 清寧中, renders 副使 as the deputy privy post, and calls 術哲 a senior kinsman, which is what 族兄 says.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "代族兄術哲為西北路招討使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "受代赴闕 is departure for court after relief, and 留直而去 is value left behind to cover 借官粟. Liaoshi 091 states the same man 留畜產，令主者鬻之以償, so property left to cover the debt is the local sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0010",
+            "excerpt": "朮哲受代赴闕，先嘗借官粟，留直而去。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps the borrowed government grain and the value left behind. It no longer treats 直 as an unpaid commission stipend.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0010",
+            "excerpt": "先嘗借官粟，留直而去。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "過於兄弟 is a comparison of degree. 二人相愛過於兄弟 means their affection went beyond that of brothers, so closer than brothers is the clause.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "二人相愛過於兄弟。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "族弟 is the younger kinsman, and 國舅詳穩 is the xiangwen office of the imperial uncles’ clan. The clause has no detail-stable sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "胡睹族弟敵烈為北克，薦國舅詳穩蕭胡篤於胡睹"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps Dilie as the younger kinsman who recommends Xiao Huduo and keeps 國舅詳穩 as the xiangwen title. 辨給壯勇 is eloquence together with robust courage.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "胡睹見其辨給壯勇，傾心交結。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field’s desperate fight matches 死戰 without killing Telie at Shinian Duo. He is still active in s0084 and dies only in s0094.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "死戰於石輦鐸。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "族弟黃八 is Dielide’s younger kinsman. 家奴 is the subject of 告, and 其主 is that kinsman, Huangba, not the slave.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0039",
+            "excerpt": "族弟黃八家奴告其主私議宮掖事，叠裏得寢之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps the unnamed household slave as the accuser and resolves 其主 as Huangba, Dielide’s younger kinsman. 叠裏得寢之 is the suppression.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0039",
+            "excerpt": "族弟黃八家奴告其主私議宮掖事，叠裏得寢之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "為郭藥師所敗 is Guo’s defeat of Huilibao, 一軍離心 is the army’s disaffection, and 耶律阿古哲與其甥乙室八斤等殺之 is the joint killing. 其甥 does not name the uncle, so a nephew without an uncle is what the clause supports.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0076",
+            "excerpt": "會回離保為郭藥師所敗，一軍離心，其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field keeps Guo’s defeat, the army’s disaffection, the joint killing, and an eight-month usurped reign. It still does not decide whether 其甥 belongs to Huilibao or to Aguzhe.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0076",
+            "excerpt": "其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "liaoshi:114:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal field has the same misreading of 延昌 as Xianchang; Yanchang matches 延昌 and corrects the palace-office name without other changes.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0033",
-        "excerpt": "延昌宮使"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:32a08b01a3259d7f337d6e1b006193d4367b79cb286c68460119600dba7146f3",
+        "proposalsFingerprint": "sha256:2b1d7b62f82439b2b6e48cb484335812857639f75cdfeedd5af7e31a6c99ea23"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Cursor independent Liao 114 source review",
+        "model": "grok-4.7",
+        "agentId": "bc-b9de9243-4bd9-4650-b935-ef8850495c5a",
+        "runId": "run-537e5054-7a27-4b84-93ca-9708997d72af",
+        "completedAt": "2026-12-13T16:57:10.118Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:114:r0003",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "He stuttered, his gaze was skewed, and his hair curled; when his uncle Xiao Xiaomu saw him he said, \"This boy's appearance is unlike anything our clan has ever had.\"",
+          "after": "He stuttered, his eyes looked askew, and his hair curled. When his father’s elder brother Xiaomu saw him, he said, “Our clan has never had a child with such an appearance.”",
+          "reason": "伯父 remains the father’s elder brother. 族中未嘗有 says the clan has never had this appearance, which the rejected wording turned into never having seen it.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:114:r0012",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Hearing that Jin troops were about to arrive, Telie instructed the soldiers in the duty between sovereign and subject and fought to the death at Shinian Duo.",
+          "after": "Hearing that Jin troops were about to arrive, Telie instructed his soldiers in the duty between sovereign and subject and fought desperately at Shinian Duo.",
+          "reason": "諭 is an instruction, not a reminder. 君臣之義 is the duty between sovereign and subject, not only the subject’s duty to the sovereign. 死戰 stays a desperate fight: s0084 still has Telie seeking an opening, and s0094 is the later death.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:114:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "伯父 remains the father’s elder brother. 族中未嘗有 says the clan has never had this appearance, which the rejected wording turned into never having seen it.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "口吃，視斜，發卷，伯父孝穆見之曰：「是兒狀貌，族中未嘗有。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:114:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "諭 is an instruction, not a reminder. 君臣之義 is the duty between sovereign and subject, not only the subject’s duty to the sovereign. 死戰 stays a desperate fight: s0084 still has Telie seeking an opening, and s0094 is the later death.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "聞金兵將至，特烈諭士卒以君臣之義，死戰於石輦鐸。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
