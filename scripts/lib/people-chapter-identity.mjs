@@ -1,3 +1,4 @@
+import { isDocumentedParallelWitness, parallelIdentitySource } from './people-parallel-identity-witness.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -159,6 +160,14 @@ export function chapterIdentityEvidenceScopes(bundle) {
     }
     for (const component of bundle.components) {
       need(Array.isArray(component.receipt?.sourcePeople), 'Missing captured composition dependencies');
+      if (component.receipt.sourcePeople.some(row => parallelIdentitySource(row.localId))) {
+        const report = JSON.parse(component.reportText);
+        for (const row of report.reviews) for (const witness of row.sourceWitnesses) {
+          if (!isDocumentedParallelWitness(witness)) continue;
+          const {book, chapter} = witness;
+          scopes.set(book + ':' + chapter, {book, chapter});
+        }
+      }
       for (const person of component.receipt.sourcePeople) {
         const [book,chapter] = person.localId.split(':'); chapterIdentityReviewPath(book,chapter);
         scopes.set(`${book}:${chapter}`,{ book,chapter });
