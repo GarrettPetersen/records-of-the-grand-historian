@@ -1,75 +1,256 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "mingshi",
   "chapter": "033",
-  "input": {
-    "chapterFingerprint": "sha256:83eab329c8af14f90e3b7b8314f56c64babae305fd207405f832509f31b6ee8f",
-    "proposalsFingerprint": "sha256:50c206dc9bac1dae528258a43445e62b011f5994d5a52b39175d8d7923fc7709"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-2620f23d-e4ba-4d7d-8511-574aa131ea18",
-    "runId": "run-179610b6-08d5-4477-82fe-d1d9db2838f6",
-    "completedAt": "2026-08-20T00:56:00.288Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "mingshi:033:r0001",
-      "unit": {
-        "id": "s0133",
-        "kind": "paragraph-sentence",
-        "blockIndex": 96,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:83eab329c8af14f90e3b7b8314f56c64babae305fd207405f832509f31b6ee8f",
+        "proposalsFingerprint": "sha256:50c206dc9bac1dae528258a43445e62b011f5994d5a52b39175d8d7923fc7709"
       },
-      "field": "idiomatic",
-      "before": "Mei Wencheng of Xuancheng supplied illustrated explanations that set forth why mean and standing differences work and how pile summation operates.",
-      "after": "Mei Wending of Xuancheng supplied illustrated explanations that set forth why mean and standing differences work and how pile summation operates.",
-      "reason": "梅文鼎 is standardly Mei Wending (Wéndǐng), not Wencheng; the given name 文鼎 is Wending.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-2620f23d-e4ba-4d7d-8511-574aa131ea18",
+        "runId": "run-179610b6-08d5-4477-82fe-d1d9db2838f6",
+        "completedAt": "2026-08-20T00:56:00.288Z"
+      },
+      "proposals": [
+        {
+          "id": "mingshi:033:r0001",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 96,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Mei Wencheng of Xuancheng supplied illustrated explanations that set forth why mean and standing differences work and how pile summation operates.",
+          "after": "Mei Wending of Xuancheng supplied illustrated explanations that set forth why mean and standing differences work and how pile summation operates.",
+          "reason": "梅文鼎 is standardly Mei Wending (Wéndǐng), not Wencheng; the given name 文鼎 is Wending.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0002",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 96,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Mei Wencheng of Xuancheng made illustrated explanations, elucidating the rationale of mean difference and standing difference and the method of pile summation.",
+          "after": "Mei Wending of Xuancheng made illustrated explanations, elucidating the rationale of mean difference and standing difference and the method of pile summation.",
+          "reason": "Same transliteration correction: 梅文鼎 = Mei Wending.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "mingshi:033:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese 梅文鼎 names the Xuancheng scholar; 文鼎 is Wéndǐng (Wending), not Wencheng. The proposed idiomatic replacement corrects that mistransliteration without changing the rest of the accurate rendering.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0133",
+            "excerpt": "宣城梅文鼎爲之圖解"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same source phrase 梅文鼎 requires Mei Wending in the literal field; 'Wencheng' misreads 鼎. The proposed replacement restores the standard romanization and leaves the rest of the literal intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0133",
+            "excerpt": "宣城梅文鼎爲之圖解"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "mingshi:033:r0002",
-      "unit": {
-        "id": "s0133",
-        "kind": "paragraph-sentence",
-        "blockIndex": 96,
-        "collection": "sentences",
-        "itemIndex": 2
+      "input": {
+        "chapterFingerprint": "sha256:efd93259e90120fa0500a9d7426e3b342d0937478e74372972f61f1761313f6c",
+        "proposalsFingerprint": "sha256:5b0f85d98b21017e6142f1c9812cbd978e428723e3d4aec6ff3170950d912f3e"
       },
-      "field": "literal",
-      "before": "Mei Wencheng of Xuancheng made illustrated explanations, elucidating the rationale of mean difference and standing difference and the method of pile summation.",
-      "after": "Mei Wending of Xuancheng made illustrated explanations, elucidating the rationale of mean difference and standing difference and the method of pile summation.",
-      "reason": "Same transliteration correction: 梅文鼎 = Mei Wending.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-2620f23d-e4ba-4d7d-8511-574aa131ea18",
+        "runId": "run-7fad413e-b7c9-45aa-a622-041c97aef2e6",
+        "completedAt": "2026-12-13T11:22:18.919Z"
+      },
+      "proposals": [
+        {
+          "id": "mingshi:033:r0003",
+          "unit": {
+            "id": "s0129",
+            "kind": "paragraph-sentence",
+            "blockIndex": 95,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Then multiply the remainder-dividend by nine limits, obtaining 81,171 as the nine-limit accumulation, which differs from what was obtained before.",
+          "after": "Then again multiply the remainder-dividend by the ninth step. The result is 81,171, the accumulation at the ninth step, identical to the figure obtained before.",
+          "reason": "Corrected s0129 has 再以…與前所得同; the proposed literal restores ‘again’ and sameness with the prior 81,171, undoing the false ‘differs’ reading tied to the bad Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0004",
+          "unit": {
+            "id": "s0129",
+            "kind": "paragraph-sentence",
+            "blockIndex": 95,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Then multiply the remainder-dividend by nine to obtain 81,171 as the nine-step accumulation—numerically different from the first procedure's intermediate steps.",
+          "after": "Multiply the remainder by nine again to get 81,171, the same accumulation as in the first calculation.",
+          "reason": "Idiomatic must follow the same corrected Chinese: repeat the multiplication and state identity with the first accumulation, not numerical difference of intermediate steps.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0005",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 96,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Commentary: the Season Granting calendar, for the seven regulators' expansion and contraction, all established calculation by pile-summation interpolation; in the seven luminaries' coincidence with heaven's motion it matches the Westerners' epicycle step methods—different paths, same result.",
+          "after": "Commentary. For the expansion and contraction of the seven celestial regulators, the Season Granting Calendar establishes its calculations by interpolation using stacked sums. Its method matches the motions of the heavens and reaches the same result as the Western method of calculation using epicycles, although the two approaches differ.",
+          "reason": "After C7, 其法巧合天行 means the method fits heavenly motion; the old literal’s ‘seven luminaries’ coincidence’ tracks the corrupt 污七 and should be replaced as proposed.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0006",
+          "unit": {
+            "id": "s0134",
+            "kind": "paragraph-sentence",
+            "blockIndex": 96,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He has specialized books circulating in the world; they cannot all be recorded here—only the Diagram Explanation of Interpolation is excerpted to show the legislative intent.",
+          "after": "His specialized books circulate, but they cannot all be recorded here. We respectfully record the Illustrated Explanation of Interpolation to clarify the general purpose behind devising the method.",
+          "reason": "Corrected title is 《招差圖說》; 立法 here is devising the calendrical method, and 謹 marks the compiler’s respectful excerpt—not ‘legislation’ in a statutory sense.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0007",
+          "unit": {
+            "id": "s0134",
+            "kind": "paragraph-sentence",
+            "blockIndex": 96,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "His monographs circulate widely and cannot all be quoted here; only the Diagram Explanation of Interpolation is recorded, to show the intent of the legislation.",
+          "after": "His monographs circulate, but we cannot quote them in full. We include the Illustrated Explanation of Interpolation to show the reasoning behind the method.",
+          "reason": "Idiomatic likewise should drop ‘legislation’ and keep Interpolation as 招差; 大意 is the general rationale of the method described just above.",
+          "confidence": "high"
+        },
+        {
+          "id": "mingshi:033:r0008",
+          "unit": {
+            "id": "s0073",
+            "kind": "paragraph-sentence",
+            "blockIndex": 60,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "20,000 21,150.7296",
+          "after": "21,150.7296",
+          "reason": "Siku table value is the single figure 二萬一千一百五十○〈七二九六〉; the literal’s leading ‘20,000’ was an artifact of the doubled-萬 Chinese and should be removed.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "mingshi:033:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Corrected s0129 has 再以…與前所得同; the proposed literal restores ‘again’ and sameness with the prior 81,171, undoing the false ‘differs’ reading tied to the bad Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0129",
+            "excerpt": "於是再以九限乘餘實，得八萬一千一百七十一，爲九限積，與前所得同。"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic must follow the same corrected Chinese: repeat the multiplication and state identity with the first accumulation, not numerical difference of intermediate steps.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0129",
+            "excerpt": "於是再以九限乘餘實，得八萬一千一百七十一，爲九限積，與前所得同。"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "After C7, 其法巧合天行 means the method fits heavenly motion; the old literal’s ‘seven luminaries’ coincidence’ tracks the corrupt 污七 and should be replaced as proposed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0131",
+            "excerpt": "其法巧合天行，與西人用小輪推步之法，殊途同歸。"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Corrected title is 《招差圖說》; 立法 here is devising the calendrical method, and 謹 marks the compiler’s respectful excerpt—not ‘legislation’ in a statutory sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0134",
+            "excerpt": "有專書行於世，不能備錄，謹錄《招差圖說》，以明立法之大意云。"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Idiomatic likewise should drop ‘legislation’ and keep Interpolation as 招差; 大意 is the general rationale of the method described just above.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0134",
+            "excerpt": "謹錄《招差圖說》，以明立法之大意云。"
+          }
+        },
+        {
+          "repairId": "mingshi:033:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Siku table value is the single figure 二萬一千一百五十○〈七二九六〉; the literal’s leading ‘20,000’ was an artifact of the doubled-萬 Chinese and should be removed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0073",
+            "excerpt": "二萬一千一百五十零七二九六"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "mingshi:033:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese 梅文鼎 names the Xuancheng scholar; 文鼎 is Wéndǐng (Wending), not Wencheng. The proposed idiomatic replacement corrects that mistransliteration without changing the rest of the accurate rendering.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0133",
-        "excerpt": "宣城梅文鼎爲之圖解"
-      }
-    },
-    {
-      "repairId": "mingshi:033:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The same source phrase 梅文鼎 requires Mei Wending in the literal field; 'Wencheng' misreads 鼎. The proposed replacement restores the standard romanization and leaves the rest of the literal intact.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0133",
-        "excerpt": "宣城梅文鼎爲之圖解"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
