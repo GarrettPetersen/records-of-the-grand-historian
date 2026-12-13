@@ -37,7 +37,7 @@ function sexLedger() {
  *   relative in THIS source unit (current native name evidence).
  * @param normalize (zhText) => the same normalization applied to those names.
  */
-export function inferredIntermediaryWitness(person, sourceId, quote, text, sourcePeople, unitNames, normalize) {
+export function inferredIntermediaryWitness(person, sourceId, quote, text, sourcePeople, unitNames, normalize, sourceUnits = null) {
   const names = (person?.claims ?? []).filter(c => c.predicate === 'name');
   if (!(sourcePeople instanceof Map) || typeof unitNames !== 'function' || typeof normalize !== 'function' ||
       typeof person?.localId !== 'string' || typeof sourceId !== 'string' ||
@@ -308,10 +308,24 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
   const nieceMarriage = text.startsWith(quote) && (!text[quote.length] || /[，。；]/u.test(text[quote.length]))
     ? /^(?<uncle>[\p{Script=Han}]+)執政，(?<groom>[\p{Script=Han}]+)[取娶]其(?<niece>外生[\p{Script=Han}]{1,4}氏女)$/u.exec(quote)
     : null;
+  // The narrator names the uncle before meeting a named nephew, who then
+  // addresses him as 舅. Bind both endpoints to native names and the same
+  // explicit two-unit kinship edge before accepting the unnamed mother.
+  const nephewEncounter = quote === text
+    ? /^(?<uncle>[\p{Script=Han}]{1,6}?)(?:遽)?出避之，道逢其甥(?<nephew>[\p{Script=Han}]{2,8})。$/u.exec(quote)
+    : null;
+  const unitNumber = nephewEncounter ? /:s(\d+)$/u.exec(sourceId)?.[1] : null;
+  const replyId = unitNumber && Number.isSafeInteger(Number(unitNumber))
+    ? prefix + 's' + String(Number(unitNumber) + 1).padStart(unitNumber.length, '0')
+    : null;
+  const reply = replyId && !sourceUnits?.has(sourceId + 'a') ? sourceUnits?.get(replyId) : null;
+  const speaker = typeof reply === 'string' ? /^([\p{Script=Han}]{1,8})曰：「舅/u.exec(reply)?.[1] : null;
   const pronounPaths = new Set();
   for (const subject of people.values()) for (const e of edges(subject)) {
     const v = e.value, zh = v.kinshipTerm?.zh;
-    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string' || !quote.includes(zh)) continue;
+    if (e.certainty !== 'explicit' || !e.evidence.includes(sourceId) || typeof zh !== 'string') continue;
+    const jointEvidence = speaker && zh === UNCLE && e.evidence.includes(replyId);
+    if (!jointEvidence && !quote.includes(zh)) continue;
     if (clauses && zh === '女婿' && (v.intermediaryPersonIds === undefined ||
         (Array.isArray(v.intermediaryPersonIds) && v.intermediaryPersonIds.length === 1 && v.intermediaryPersonIds[0] === person.localId))) {
       const subjectClause = normalize(clauses[1]);
@@ -327,6 +341,15 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     if (zh === '從母子姊' && maternalAuntDaughter(subject, e)) return true;
     if (zh === '孫' && namedGrandson(subject, e)) return true;
     if (DESCENT.has(zh) && descent(subject, e, DESCENT.get(zh), normalize(zh))) return true;
+    if (jointEvidence && v.subjectRole === 'maternal-uncle' && v.objectRole === 'nephew' &&
+        names.every(c => !c.value.zh || !quote.includes(c.value.zh)) &&
+        maternalUncle(subject, e, (nephew, uncle) =>
+          named(uncle).includes(normalize(nephewEncounter.groups.uncle)) &&
+          named(nephew).includes(normalize(nephewEncounter.groups.nephew)) &&
+          (unitNames(nephew, replyId) ?? []).includes(normalize(speaker)), true)) {
+      pronounPaths.add(`encounter:${subject.localId}:${v.personId}`);
+      continue;
+    }
     if (zh === UNCLE && maternalUncle(subject, e, (nephew, uncle) => {
       const term = normalize(zh);
       return named(uncle).some(n => nq.includes(term + n) || (n.length > term.length && n.startsWith(term) && nq.includes(n))) &&
