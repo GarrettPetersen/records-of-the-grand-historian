@@ -1,11 +1,11 @@
-name: Prepare exact retained Shiji 114 identity and continuity
+name: Validate exact Shiji 114 companion replay and all published continuity
 on:
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: dec13-shiji114-chronology-certified-${{ github.sha }}
+  group: dec13-shiji114-companion-continuity-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   prepare:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 35
     env:
       NODE_OPTIONS: --max-old-space-size=3072
-      SOURCE_PARENT: 5340a4c75e8a51821d5a4cef3c489be5e5c111ff
+      SOURCE_PARENT: e45d25dc1e28b45d271cda7c60cc41e961997921
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,9 +34,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
           export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
-          export QING_OUT="$RUNNER_TEMP/dec13-shiji114-chronology-certified"
+          export QING_OUT="$RUNNER_TEMP/dec13-shiji114-companion-continuity"
           mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
           test ! -e public
+          assets=.github/scripts/people-dec13-shiji114-continuity
+          (cd "$assets" && sha256sum -c SHA256SUMS)
+          test -z "$(git diff --name-only HEAD^ HEAD -- scripts/ data/)"
+          node "$assets/compose.mjs" "$assets" "$QING_OUT"
           node scripts/test-people-identity-dossiers.mjs
           node scripts/check-new-people-date-approvals.mjs --chapter shiji/114
           node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
@@ -105,7 +109,7 @@ jobs:
           test "$(du -sb "$QING_OUT" | cut -f1)" -lt 50331648
       - uses: actions/upload-artifact@v4
         with:
-          name: people-dec13-shiji114-chronology-certified
-          path: ${{ runner.temp }}/dec13-shiji114-chronology-certified/
+          name: people-dec13-shiji114-companion-continuity
+          path: ${{ runner.temp }}/dec13-shiji114-companion-continuity/
           if-no-files-found: error
           retention-days: 14
