@@ -608,3 +608,28 @@ test('a reviewed first-reign regulation supplies issuer evidence without inventi
   f.person.claims.push({...event,id:'second-issuer',subject:f.mother.localId});
   assert.deepEqual(f.run(),[]);
 });
+
+test('reviewed fathers of the named officeholders each link to the passage without an inline name', () => {
+  const scope = { book: 'xinwudaishi', chapter: '020' };
+  const chapter = loadValidatedPeopleChapter(scope.book, scope.chapter);
+  const corpus = { chapters: [chapter], localPeople: chapter.localPeople };
+  const unit = chapter.packet.units.find(row => row.id === 's0006');
+  for (const id of ['p009', 'p010', 'p011', 'p012']) {
+    const localId = 'xinwudaishi:020:' + id;
+    const person = corpus.localPeople.get(localId);
+    const canonicalPersonId = 'father-fixture-' + id;
+    const proof = { caseId: 'reviewed-' + id, canonicalPersonId, localPeople: [localId],
+      sourceWitnesses: [{ ...scope, localId, unitId: unit.id, quote: unit.zh }] };
+    const references = certificates => reviewedInferredSourceReferences([person], corpus, canonicalPersonId, certificates);
+    assert.deepEqual(references([]), []);
+    const [reference] = references([{ scope, retained: [proof] }]);
+    assert.deepEqual(reference.kinds, ['inferred-kinship']);
+    assert.deepEqual(reference.mentionRefs, []);
+    assert.equal(reference.nestedName, undefined);
+    assert.equal(reference.reviewedCaseId, proof.caseId);
+    assert.equal(reference.sourceQuote, unit.zh);
+    const partial = structuredClone(proof);
+    partial.sourceWitnesses[0].quote = '皆有父在洛陽';
+    assert.deepEqual(references([{ scope, retained: [partial] }]), []);
+  }
+});

@@ -1,8 +1,9 @@
+import { reviewedParallelIdentityWitnesses } from './people-parallel-identity-witness.mjs';
 import { inferredKinshipWitness } from './people-inferred-relative-witness.mjs';
 import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {collectiveEmpressWitness, inferredSpouseWitness} from './people-inferred-spouse-witness.mjs';
 import {bereavedParentsWitness, inferredIntermediaryWitness} from './people-inferred-intermediary-witness.mjs';
-import {inferredFatherFromGrandfatherWitness, inferredPaternalWitness} from './people-inferred-paternal-witness.mjs';
+import {collectiveNamedSonsFatherWitness, inferredFatherFromGrandfatherWitness, inferredPaternalWitness} from './people-inferred-paternal-witness.mjs';
 import { peopleDigest } from './people-identity-seal.mjs';
 import { chineseVariantComparisonKey } from './people-chinese-variants.mjs';
 import { identityNameKeyState } from './people-resolution.mjs';
@@ -237,7 +238,12 @@ export function validateDossierIdentityEvidence(index, plan, report, sourceUnits
         const person = index.localPeople.get(witness.localId);
         requireWitness(person && (caseMembers.has(witness.localId) || witness.localId === item.canonicalMembership.anchorLocalId || item.candidateDossiers.some(dossier =>
           index.localPersonMap.get(witness.localId) === index.canonicalByKnownId.get(dossier.id))), 'Witness person is outside this case');
-        assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
+        const paired = reviewedParallelIdentityWitnesses(person, sourceUnits, row.sourceWitnesses);
+        if (paired.includes(witness)) {
+          requireWitness(row.unresolvedIdentity, 'A parallel speaker witness does not establish cross-chapter identity');
+        } else {
+          assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
+        }
       } catch (error) {
         if (!(error instanceof DossierWitnessError)) throw error;
         witnessErrors.push(`${item.id}: ${error.message}`);
@@ -564,6 +570,12 @@ function luChronicleReignWitness(person, sourceId, quote, text) {
   });
 }
 
+export function collectiveFatherPrimaryWitness(person, sourceId, quote, sourceUnits, sourcePeople, nameKeysForPerson, nameEvidence) {
+  return collectiveNamedSonsFatherWitness(person, sourceId, quote, sourceUnits, sourcePeople,
+    (relative, id, name) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence)
+      .includes(normalizeKey('zh:' + name).slice(3)));
+}
+
 export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence = new Map(),sourcePeople=null,acceptedCanonical=null) {
   requireWitness(hasOnlyKeys(witness, ['localId', 'book', 'chapter', 'unitId', 'quote']), 'Unexpected witness fields');
   requireWitness(person && person.localId === witness.localId, `Missing current primary witness person ${witness.localId}`);
@@ -575,6 +587,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           inferredWidowNephewWitness(person,sourceId,quote,text,sourcePeople,sourceUnits,nameKeysForPerson,nameEvidence)||
           inferredOrphanFatherWitness(person,sourceId,quote,text,sourceUnits,sourcePeople,nameKeysForPerson,nameEvidence)||
           inferredOrphanWithPaternalUncleWitness(person,sourceId,quote,text,sourceUnits,sourcePeople)||
+          collectiveFatherPrimaryWitness(person, sourceId, quote, sourceUnits, sourcePeople, nameKeysForPerson, nameEvidence)||
           inferredFatherFromGrandfatherWitness(person, sourceId, quote, sourceUnits, sourcePeople,
             (relative, id, name) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence).includes(normalizeKey('zh:' + name).slice(3)))||
           inferredPaternalWitness(person,sourceId,quote,text,sourcePeople,(relative,quote)=>sourceNameOccurs(relative,sourceId,quote,nameKeysForPerson,nameEvidence))||
@@ -583,7 +596,7 @@ export function assertDossierPrimaryWitness(witness, person, sourceUnits, nameKe
           luChronicleReignWitness(person,sourceId,quote,text)||
           inferredKinshipWitness(person, sourceId, quote, sourceUnits, sourcePeople,
             (relative, id) => sourceUnitNames(relative, id, nameKeysForPerson, nameEvidence), value => normalizeKey('zh:'+value).slice(3))||
-          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
+          inferredIntermediaryWitness(person,sourceId,quote,text,sourcePeople,(relative,unit=sourceId)=>sourceUnitNames(relative,unit,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3),sourceUnits)||
           bereavedParentsWitness(person,sourceId,quote,sourceUnits,sourcePeople,(relative,id)=>sourceUnitNames(relative,id,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           inferredSpouseWitness(person,sourceId,quote,text,sourcePeople,relative=>sourceUnitNames(relative,sourceId,nameKeysForPerson,nameEvidence),value=>normalizeKey('zh:'+value).slice(3))||
           collectiveEmpressWitness(person, sourceId, quote, text, sourcePeople)||
