@@ -117,6 +117,44 @@ function inferredMotherFixture(shared=false){
 test('explicit maternal-uncle and same-mother source constructions support unnamed mothers',()=>{
  for(const shared of [false,true]){const f=inferredMotherFixture(shared);assert.doesNotThrow(()=>assertDossierPrimaryWitness(f.witness,f.father,f.source,f.keys,new Map(),f.relatives));}
 });
+test('the exact named maternal-relative opening supports the unnamed mother independently of the kinship reading', () => {
+  const fixture = () => {
+    const passage = '布母弟丁公，為項羽將，逐窘高祖彭城西。';
+    const f = inferredFatherFixture(passage, ['布', '丁公']);
+    const mother = f.father;
+    const unit = 'fixture:001:s0001';
+    const relative = f.relatives.get('fixture:001:p002');
+    mother.claims = [
+      { id: 'name', subject: mother.localId, predicate: 'name', certainty: 'strongly-inferred', evidence: [unit],
+        value: { kind: 'descriptive-kinship', zh: '季布母' } },
+      { id: 'parent', subject: mother.localId, predicate: 'family-relationship', certainty: 'strongly-inferred', evidence: [unit],
+        value: { relation: 'parent-of', parentage: 'biological', subjectRole: 'mother', objectRole: 'son',
+          line: 'maternal', kinshipTerm: { zh: '母' }, personId: 'fixture:001:p001' } },
+    ];
+    relative.claims.push(
+      { id: 'kin', subject: relative.localId, predicate: 'family-relationship', certainty: 'explicit', evidence: [unit],
+        value: { relation: 'kin-of', line: 'maternal', kinshipTerm: { zh: '母弟' }, personId: 'fixture:001:p001',
+          intermediaryPersonIds: [mother.localId] } },
+      { id: 'sibling', subject: relative.localId, predicate: 'family-relationship', certainty: 'strongly-inferred', evidence: [unit],
+        value: { relation: 'sibling-of', line: 'maternal', kinshipTerm: { zh: '母弟' }, personId: mother.localId } },
+    );
+    f.witness.quote = passage;
+    return { ...f, mother, relative, unit };
+  };
+  const check = f => assertDossierPrimaryWitness(f.witness, f.mother, f.source, f.keys, new Map(), f.relatives);
+  assert.doesNotThrow(() => check(fixture()));
+  for (const mutate of [
+    f => { f.witness.quote = '布母弟丁公'; },
+    f => { f.witness.quote = f.witness.quote.replace('母弟', '異母弟'); f.source.set(f.unit, f.witness.quote); },
+    f => { f.mother.claims[1].value.parentage = 'adoptive'; },
+    f => { f.relative.claims.find(claim => claim.id === 'kin').value.intermediaryPersonIds = []; },
+    f => { f.relative.claims.pop(); },
+  ]) {
+    const f = fixture();
+    mutate(f);
+    assert.throws(() => check(f), /current primary source/);
+  }
+});
 test('unnamed-mother witness rejects incomplete, paternal or detached source graphs',()=>{
  const cases=[
   [false,f=>{f.relatives.get('fixture:001:p002').claims=f.relatives.get('fixture:001:p002').claims.filter(c=>c.id!=='s');}],

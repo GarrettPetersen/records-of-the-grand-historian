@@ -340,6 +340,35 @@ function inferredMotherWitness(person,sourceId,quote,text,sourcePeople,nameKeysF
       c.certainty==='explicit'&&c.value.relation==='sibling-of'&&c.value.personId===other.localId&&c.value.kinshipTerm?.zh==='母弟'&&
       c.value.subjectRole==='younger-brother'&&c.value.objectRole==='elder-brother'&&c.value.line==='maternal'&&c.value.sharedParentage==='full'))return true;
   }
+  // A biography opening of the form X母弟Y attests X's unnamed mother.
+  // The source has more than one reading for Y's relationship to X. Bind
+  // the mother alone; the existing edge connects the two named endpoints.
+  const maternalOpening = /^(?<child>[\p{Script=Han}]{1,6})母弟(?<relative>[\p{Script=Han}]{2,6})(?=[，。；])/u.exec(text);
+  const scopePrefix = person.localId.split(':').slice(0, 2).join(':') + ':';
+  if (maternalOpening && quote === text && sourceId.startsWith(scopePrefix)) {
+    const { child: childName, relative: relativeName } = maternalOpening.groups;
+    const normalized = name => normalizeKey('zh:' + name).slice(3);
+    const matches = (relative, name) => sourceUnitNames(relative, sourceId, nameKeysForPerson, nameEvidence).includes(normalized(name));
+    const scopedPeople = [...sourcePeople.values()].filter(relative => relative.localId.startsWith(scopePrefix));
+    const children = scopedPeople.filter(relative => matches(relative, childName));
+    const namedRelatives = scopedPeople.filter(relative => matches(relative, relativeName));
+    if (children.length === 1 && namedRelatives.length === 1) {
+      const [child] = children;
+      const [relative] = namedRelatives;
+      const sameMaternalTerm = (claim, certainty) => claim.certainty === certainty &&
+        claim.value.kinshipTerm?.zh === '母弟' && claim.value.line === 'maternal' && claim.value.negated === undefined;
+      const edges = relations(relative);
+      if (new Set([child.localId, relative.localId, person.localId]).size === 3 &&
+          names.every(claim => claim.subject === person.localId && claim.evidence.includes(sourceId)) &&
+          parents.length === 1 && parents[0].value.personId === child.localId &&
+          parents[0].value.parentage === 'biological' && parents[0].value.negated === undefined &&
+          edges.some(claim => sameMaternalTerm(claim, 'explicit') && claim.value.relation === 'kin-of' &&
+            claim.value.personId === child.localId && claim.value.intermediaryPersonIds?.length === 1 &&
+            claim.value.intermediaryPersonIds[0] === person.localId) &&
+          edges.some(claim => sameMaternalTerm(claim, 'strongly-inferred') &&
+            claim.value.relation === 'sibling-of' && claim.value.personId === person.localId)) return true;
+    }
+  }
   // X舅Y names a maternal uncle and nephew; their supported sister/mother
   // intermediary stays unnamed. Both graph edges and the quoted nephew name
   // are required in this exact source unit.

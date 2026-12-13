@@ -57,6 +57,53 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
     c.evidence.every(u => typeof u === 'string' && u.startsWith(prefix)));
   const nq = normalize(quote), nt = normalize(text);
   const named = p => [...(unitNames(p) ?? [])].filter(n => typeof n === 'string' && n);
+  // Three source passages distinguish anonymous relatives without assigning
+  // a literal name. Bind the exact syntax to current named endpoints and a
+  // unique supporting path in this chapter; the checks grant no identity.
+  if (quote === text && sourceId.startsWith('liaoshi:114:')) {
+    const scopePeople = [...sourcePeople.values()].filter(p => get(p?.localId) === p);
+    const links = (subject, relation, target, certainty) => edges(subject).filter(c =>
+      c.certainty === certainty && c.evidence.length === 1 && c.evidence[0] === sourceId &&
+      c.value.relation === relation && c.value.personId === target.localId && c.value.negated === undefined);
+    const distinct = (a, b) => new Set([a.localId, b.localId, person.localId]).size === 3;
+    const namedHere = name => scopePeople.filter(p => p.localId !== person.localId && named(p).includes(normalize(name)));
+    const grandson = {
+      'liaoshi:114:s0053': /^(撒剌竹)，孟父房(滌冽)之孫。$/u,
+      'liaoshi:114:s0093': /^會耶律兀直言(朮烈)才德純備，兼(興宗)之孫，眾皆曰可，遂僭立焉，特烈偽職如故。$/u,
+    }[sourceId]?.exec(text);
+    if (grandson) {
+      const children = namedHere(grandson[1]), ancestors = namedHere(grandson[2]);
+      const [child] = children, [ancestor] = ancestors;
+      if (children.length === 1 && ancestors.length === 1 && distinct(child, ancestor)) {
+        const edge = links(child, 'descendant-of', ancestor, 'explicit');
+        const path = (a, b) => links(a, 'parent-of', b, 'strongly-inferred').filter(({ value }) =>
+          value.parentage === 'biological' && value.line === undefined &&
+          (value.generationDistance === undefined || value.generationDistance === 1));
+        const intermediaries = scopePeople.filter(p => ![child.localId, ancestor.localId].includes(p.localId) &&
+          path(ancestor, p).length === 1 && path(p, child).length === 1);
+        if (edge.length === 1 && edge[0].value.kinshipTerm?.zh === '孫' &&
+            edge[0].value.generationDistance === 2 && edge[0].value.line === undefined &&
+            edge[0].value.intermediaryPersonIds === undefined && intermediaries.length === 1 &&
+            intermediaries[0].localId === person.localId) return true;
+      }
+    }
+    if (sourceId === 'liaoshi:114:s0003' &&
+        /^口吃，視斜，發卷，伯父孝穆見之曰：「是兒狀貌，族中未嘗有。」$/u.test(text)) {
+      const headingId = 'liaoshi:114:s0002';
+      if (sourceUnits?.get(headingId) === '蕭胡睹，字乙辛。') {
+        const children = scopePeople.filter(p => (unitNames(p, headingId) ?? []).includes(normalize('蕭胡睹')));
+        const uncles = namedHere('孝穆');
+        const [child] = children, [uncle] = uncles;
+        if (children.length === 1 && uncles.length === 1 && distinct(child, uncle) &&
+            links(person, 'parent-of', child, 'strongly-inferred').some(({ value }) =>
+              value.parentage === 'biological' && value.kinshipTerm?.zh === '父' &&
+              value.subjectRole === 'father' && value.objectRole === 'son') &&
+            links(uncle, 'sibling-of', person, 'strongly-inferred').some(({ value }) =>
+              value.kinshipTerm?.zh === '兄弟' && value.line === 'paternal') &&
+            (person.claims ?? []).filter(c => c.predicate === 'sex').every(c => c.value?.sex === 'male')) return true;
+      }
+    }
+  }
   // The non-anchored endpoint is named in this unit, or is the elided
   // narrative subject: the subject of the explicit edge, with an explicit
   // Chinese name elsewhere in the chapter.
