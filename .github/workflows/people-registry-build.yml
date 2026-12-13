@@ -1,70 +1,76 @@
-name: Remote people registry
-
+name: Verify Hanshu 098 protected website continuity
 on:
   workflow_dispatch:
-
+    inputs:
+      master_build_run:
+        required: true
+        type: string
+      target:
+        required: true
+        type: string
 permissions:
-  contents: read
   actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  registry:
+  continuity:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      GH_TOKEN: ${{ github.token }}
+      MASTER_BUILD_RUN: ${{ inputs.master_build_run }}
+      RELEASE_TARGET: ${{ inputs.target }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          fetch-depth: 1
-      - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
-        with:
-          node-version-file: .node-version
-      - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify exact protected archive and certified chapter continuity
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          [[ "$RELEASE_TARGET" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$MASTER_BUILD_RUN" =~ ^[0-9]+$ ]]
+          dir="$RUNNER_TEMP"
+          python3 .github/scripts/verify-han098-pages-output.py --revision "$RELEASE_TARGET" --workflow-run "$MASTER_BUILD_RUN" --out "$dir/verified-pages" > "$dir/transfer.json"
+          python3 - "$dir" <<'PY'
+          import importlib.util,json,sys
+          from pathlib import Path
+          d=Path(sys.argv[1])
+          spec=importlib.util.spec_from_file_location('archive', '.github/scripts/verify-han098-pages-output.py')
+          lib=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(lib)
+          transfer=json.loads((d/'transfer.json').read_text())
+          live=lib.read_live_status()
+          proof=json.loads((d/'verified-pages/proof.json').read_text())
+          candidate=lib.verify_runtime(d/'verified-pages/website.tar.gz',proof)
+          assert live['publication']['publishedNonemptyChapters']==191
+          assert candidate['publication']['publishedNonemptyChapters']==192
+          assert candidate['publication']['zeroPersonReviews']==live['publication']['zeroPersonReviews']==15
+          def gates(obj): return {(g['book'],g['chapter']):g for g in obj['certificate']['gates']}
+          old,new=gates(live),gates(candidate)
+          assert new.keys()-old.keys()=={('hanshu','098')}
+          refreshed=json.loads('[{"scope":"beiqishu/046","previousIdentity":"sha256:20c44080d23c11b0f51a214933db7116cc8bc9d65b9ba3c0d0b4036e26b9fd71","currentIdentity":"sha256:c2b6d80fc43ab3f2c2b30dd5ced0e533358807d1cab46a2d359df3740cbae37b"},{"scope":"beiqishu/048","previousIdentity":"sha256:0760dace24b745f9e63449d89445182cb50380bb871ba19b13c084ffb0d422e4","currentIdentity":"sha256:3224721250c64db89f20bfb638945270b2d3c0a8185f5ad280b089439f7855b3"},{"scope":"beiqishu/050","previousIdentity":"sha256:967539a106b165a84301fbdb09956da7789994611c95a6714f0efeecba253070","currentIdentity":"sha256:366a1cffb5ec1b007dc42405979eb70a68b1c95186822b35ca261a1cc95bb8c9"},{"scope":"hanshu/058","previousIdentity":"sha256:b8043d09e7619782721b209b1bbc7b87a38ea81a3894fdafd3fb14cf8c10a552","currentIdentity":"sha256:19aa73d489bf5a62ab9f165f966f2b9fe3bda3644a7484659b17b6994288b9c9"},{"scope":"hanshu/104","previousIdentity":"sha256:ea2d4dfbe3f67c11c6af29780e3738292e27fba77fa366aaca05697515765fb1","currentIdentity":"sha256:29a25d35440427307e5d3fbf089524515e70bda54ac475f4927ab5256aee1c60"},{"scope":"houhanshu/031","previousIdentity":"sha256:26f9cfd49e73e3ef94e633bcd23d6a6e4e13fcb318d826f9cf70de5631a36847","currentIdentity":"sha256:95e0f574b434aea76dc922f9ae11348903a8c9d4ea453245454b5fd24cf43b4d"},{"scope":"jiuwudaishi/143","previousIdentity":"sha256:98ec28fcb658c1ecb34a2047e8caea7dfc2f0536863c984c7f127cd7dc7b12aa","currentIdentity":"sha256:8e89dd6992747862021c71f1095bc7060afdd5a58c381d7a794edad07fcb5c9f"},{"scope":"liangshu/030","previousIdentity":"sha256:b203eab48c6048f90a3bc75fc27eb998d2f9b20e3391e97652cb031e980cecfb","currentIdentity":"sha256:fc1d7dfc9d41d09af89098a6bd86dce1ab82555670574a490d57ae4e98ce44f2"},{"scope":"liangshu/035","previousIdentity":"sha256:7e0382f51649df99b2ae050368b803cb0d369f6507de862b8337da296ada3fe9","currentIdentity":"sha256:94b16fa83c65c941e228dcae81c2a217e2b9e3d4f04f389e055169e2f1c07b04"},{"scope":"qingshigao/026","previousIdentity":"sha256:73cd463d78f6e9d34baba180ae1dd58faf176a113cd35eb3a04998bb391c366c","currentIdentity":"sha256:80cf6ef6253642f8ae775a2411d63d4108266b30c7ae2697b0048f14c7cd4f0e"},{"scope":"shiji/084","previousIdentity":"sha256:3029461fa5c090abd8e18810db48573d3b12f2a7294ae6b590fb03ca6367b78a","currentIdentity":"sha256:99b6cf502ae969883a1f2aa9c034d59e4ff1b9be3bc26cc3cc4944cadbd377b0"},{"scope":"xintangshu/012","previousIdentity":"sha256:0a7d839d2d48073b6d9eae6eb39c1732a8f2d8c6ca4dc7ceb18eb31cb4fc72b4","currentIdentity":"sha256:92d1eb6712d8503acf357817fd86f8ca188bb63267194930bb3ec293c239e7fa"}]')
+          target_gate=json.loads('{"book":"hanshu","chapter":"098","personCount":53,"inputFingerprint":"sha256:f9405cc6b4b12ffef8b8722a1645ebd892b02ad5efc8a1fac7a8de304bca4e25","inputUnitCount":248,"extraction":"sha256:10c02548705e85b5c43c41a650950b707460332c9d66644563bc7a130aba3a35","source":"sha256:e1d2d6de2f86b7dc773bdc819c24d2cefcfa0d177ae03e3de0fb8309677cef9b","editorial":"sha256:727ed28485eba37afa4368e7ddc72d91a4db240ebf0d3bd36421970277be76c4","dateAudit":"sha256:a7c4ba9c87007a76aeebaa657757bab0d3ed7eb9b536dc3e6dd9b99b3ca441dc","identityReview":"sha256:08f3d12f59dfebefef2bed9c0f15321428599d1fb5ac38a859ba1bd29593d495"}')
+          assert len(old)==206 and len(new)==207
+          assert old.keys() <= new.keys()
+          assert new['hanshu','098']==target_gate
+          expected={tuple(item['scope'].split('/')):item for item in refreshed}
+          assert len(expected)==12 and expected.keys()<=old.keys()
+          assert {key for key,row in old.items() if new[key]!=row}==expected.keys()
+          for key,row in old.items():
+              changed=expected.get(key)
+              if changed:
+                  assert row['identityReview']==changed['previousIdentity']
+                  assert new[key]=={**row,'identityReview':changed['currentIdentity']}
+              else:
+                  assert new[key]==row
+          result={'revision':transfer['revision'],'workflowRun':transfer['workflowRun'],'projection':transfer['projection'],
+                  'previousProjection':live['certificate']['projection'],'retained':len(old),'publishedNonemptyChapters':192,
+                  'zeroPersonReviews':15,'targetGate':new['hanshu','098'],'archiveSha256':lib.digest_file(d/'verified-pages/website.tar.gz'),
+                  'exactRefreshedCompanions':refreshed,'verified':True}
+          (d/'website-scope-continuity.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: han098-website-scope-continuity
+          path: ${{ runner.temp }}/website-scope-continuity.json
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
