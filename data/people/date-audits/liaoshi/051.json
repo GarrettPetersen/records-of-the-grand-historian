@@ -4,14 +4,15 @@
   "book": "liaoshi",
   "chapter": "051",
   "sourceHash": "sha256:0332a9b9806a52c4127b7f5a24c8530367a47ae3491e59d9a830c2f4c0b2e5cf",
-  "extractionHash": "sha256:313374f404ae07b8a3fc07f16015c5be2b8d8fed0e103c48725e6d923b488f9a",
-  "status": "research-blocked",
+  "extractionHash": "sha256:6184db3732887d1bbee44278e83a50043c4488b238d8aae7f3a8508cf993a69f",
   "reviewer": {
-    "name": "Codex (independent manual source review)",
+    "name": "Independent Cursor Chinese-source chronology reviewer",
+    "agentId": "bc-aaa74f53-46d1-4839-bc50-9bbd96ef91db",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T20:20:00.000Z",
-  "summary": "Complete independent review of all 354 Chinese units, both temporal/hint checks, and Wang Xun. This chapter is a ritual-protocol treatise. The only personal material is an undated formula for receiving Goryeo envoys: it names 王詢 but supplies no calendar date, reign year, birth, death, age, or dated act. The claimed AD 1009–1031 interval and identical active-date hint therefore remain research-blocked rather than being approved as source evidence.",
+  "reviewedAt": "2026-12-14T03:06:33.111Z",
+  "status": "audited",
+  "summary": "All 354 displayed units were read. The Goryeo audience is an undated ceremonial script: s0283 has the gate office ask 「王詢安否」 and the envoy answer that 詢 was well on departure, and s0286 then announces 高麗國王詢進奉. Those lines name King Xun; they give no year, season, or reign. The chapter’s only year-dates, s0025 應歷元年冬, s0026 統和中, s0057 天慶二年冬, and s0075 保大元年夏, belong to the winter hunt, court dress, and the imperial health-inquiry rite, and do not date him. Empty active-date hints are therefore the source-supported result. No reign endpoint was imported.",
   "reviewedUnits": [
     "s0001",
     "s0003",
@@ -371,33 +372,37 @@
   "itemChecks": [
     {
       "id": "claim-6",
-      "verdict": "research-blocked",
-      "event": "Wang Xun is named as king of Goryeo in the audience protocol.",
-      "reason": "The complete source is an undated ceremonial protocol. Its two occurrences name Wang Xun only as the Goryeo king addressed through envoys and as the principal for tribute; neither provides a reign year, a date for this audience, or evidence that he was active throughout AD 1009–1031. The supplied interval is an imported reign span, not a chronology expressed by this source.",
+      "verdict": "supported",
+      "event": "Undated Goryeo audience script: the gate office inquires whether King Xun is well, then the introducer announces that King Xun of Goryeo presents tribute.",
+      "reason": "s0280 titles 高麗使入見儀, a protocol rather than a dated embassy. s0283 explicitly scripts 閣門傳宣「王詢安否」 and the reply 「臣等來時詢安」. After the descent and display of goods, s0286 explicitly scripts 通高麗國王詢進奉. No date is attached to either line, so the explicit attestation is undated and does not date Wang Xun.",
       "evidence": [
         {
+          "unit": "s0280",
+          "quote": "高麗使入見儀：臣僚常服，起居，應上殿臣僚殿上序立。"
+        },
+        {
           "unit": "s0283",
-          "quote": "閣門傳宣「王詢安否」"
+          "quote": "閣門傳宣「王詢安否」，使副皆跪，大使奏「臣等來時詢安」。"
         },
         {
           "unit": "s0286",
-          "quote": "通高麗國王詢進奉"
+          "quote": "控鶴官起居畢，引進使鞠躬，通高麗國王詢進奉。"
         }
       ]
     },
     {
       "id": "hints-p002",
-      "verdict": "research-blocked",
-      "event": "Wang Xun’s AD 1009–1031 active-date hint.",
-      "reason": "The complete source is an undated ceremonial protocol. Its two occurrences name Wang Xun only as the Goryeo king addressed through envoys and as the principal for tribute; neither provides a reign year, a date for this audience, or evidence that he was active throughout AD 1009–1031. The supplied interval is an imported reign span, not a chronology expressed by this source.",
+      "verdict": "supported",
+      "event": "No active date for Wang Xun is stated in this chapter.",
+      "reason": "The only units naming him, s0283 and s0286, embed 王詢 and 高麗國王詢 in the undated ritual script and give no accession, death, tribute year, or other endpoint. The displayed year-dates name other rites and do not name him or this audience, so an empty active-date-hints list is source-supported.",
       "evidence": [
         {
           "unit": "s0283",
-          "quote": "閣門傳宣「王詢安否」"
+          "quote": "閣門傳宣「王詢安否」，使副皆跪，大使奏「臣等來時詢安」。"
         },
         {
           "unit": "s0286",
-          "quote": "通高麗國王詢進奉"
+          "quote": "控鶴官起居畢，引進使鞠躬，通高麗國王詢進奉。"
         }
       ]
     }
@@ -405,30 +410,20 @@
   "personChecks": [
     {
       "id": "p002",
-      "verdict": "research-blocked",
-      "reason": "The complete source is an undated ceremonial protocol. Its two occurrences name Wang Xun only as the Goryeo king addressed through envoys and as the principal for tribute; neither provides a reign year, a date for this audience, or evidence that he was active throughout AD 1009–1031. The supplied interval is an imported reign span, not a chronology expressed by this source. No other unit in the complete chapter supplies personal chronology that could resolve the hold.",
+      "verdict": "supported",
+      "reason": "s0283 contains the verbatim name 王詢 in the health inquiry, and s0286 calls the same person 高麗國王詢, identifying a Goryeo king. The envoy’s health report and the tribute announcement present him as a ruler in a state ceremony. The text supplies no date hint, and his separately known reign is not used.",
       "evidence": [
         {
           "unit": "s0283",
-          "quote": "閣門傳宣「王詢安否」"
+          "quote": "閣門傳宣「王詢安否」，使副皆跪，大使奏「臣等來時詢安」。"
         },
         {
           "unit": "s0286",
-          "quote": "通高麗國王詢進奉"
+          "quote": "控鶴官起居畢，引進使鞠躬，通高麗國王詢進奉。"
         }
       ]
     }
   ],
-  "findings": [
-    {
-      "items": [
-        "claim-6",
-        "hints-p002",
-        "p002"
-      ],
-      "problem": "The Wang Xun claim and active-date hint convert an undated ceremonial reference into a full AD 1009–1031 interval. The chapter contains no year, regnal context, or dated personal event that supports that range.",
-      "action": "Obtain and pin an independent source specifically establishing Wang Xun’s reign and decide whether this undated protocol reference should retain no life-date claim; otherwise remove the imported interval and active-date hint before fresh independent audit."
-    }
-  ],
+  "findings": [],
   "references": []
 }
