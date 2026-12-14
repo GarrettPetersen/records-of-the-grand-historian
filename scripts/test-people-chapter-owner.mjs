@@ -311,6 +311,10 @@ test('HTTP MCP accepts only job-scoped credential and exposes chapter tools',asy
  const body=await check.text(), event=body.split('\n').filter(line=>line.startsWith('data:')).at(-1);
  const result=JSON.parse(event?event.slice(5):body).result;
  assert.deepEqual(JSON.parse(result.content[0].text).details.gaps,[{kind:'missing',id:'s0001'}]);
+ const events=fs.readFileSync(path.join(dir,'access.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ assert.equal(events.at(-1).operation,'completeness');
+ assert.equal(events.at(-1).role,'owner');
+ assert.equal(events.at(-1).revision,JSON.parse(result.content[0].text).revision);
 });
 
 test('bounded exact-before replacement is atomic, revision guarded and role scoped',t=>{
