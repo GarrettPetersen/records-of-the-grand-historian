@@ -63,3 +63,16 @@ test('rejects incorrect provenance, invented coverage, missing decisions and mod
     ...resultBody, binding, editorialDecisions: [{ ...decision, witness: { unit: unitId, quote: '李謙之《曆經》' } }],
   })), /Chinese witness/);
 });
+
+test('replays a revised proposal from the same reviewer’s exact supplemental replacement', () => {
+  const revise = { ...decision, verdict: 'revise', after: null };
+  const captured = input({ ...resultBody, binding, editorialDecisions: [revise] });
+  captured.proposals[0].field = supplemental.field;
+  captured.proposals[0].after = supplemental.before;
+  const normalized = validateEditorialSliceReturn(captured);
+  assert.deepEqual(normalized.decisions, [{ ...revise, after: supplemental.after }]);
+  assert.deepEqual(normalized.revisionSources, [{ proposalId, unitId, field: supplemental.field }]);
+  assert.throws(() => validateEditorialSliceReturn({
+    ...captured, proposals: [{ ...captured.proposals[0], after: 'Unrelated wording.' }],
+  }), /Missing exact replacement/);
+});

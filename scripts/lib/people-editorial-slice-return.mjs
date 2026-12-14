@@ -42,18 +42,18 @@ export function validateEditorialSliceReturn({ qualification, terminal, pageByte
   assert(Array.isArray(returned.reviewedBilingualUnits), 'Missing bilingual unit coverage');
   requireSameMembers(returned.reviewedBilingualUnits, new Set(units.keys()), 'Invalid bilingual unit coverage');
   assert(Array.isArray(proposals) && proposals.length, 'Missing declared English proposals');
-  const proposalUnits = new Map();
+  const proposalById = new Map();
   for (const proposal of proposals) {
-    assert(typeof proposal.id === 'string' && proposal.id && !proposalUnits.has(proposal.id) &&
+    assert(typeof proposal.id === 'string' && proposal.id && !proposalById.has(proposal.id) &&
       !units.has(proposal.id) && units.has(proposal.unit?.id), 'Invalid or duplicate editorial proposal');
-    proposalUnits.set(proposal.id, proposal.unit.id);
+    proposalById.set(proposal.id, proposal);
   }
   assert(Array.isArray(returned.editorialDecisions), 'Missing editorial decisions');
   const decisions = [];
   const unitJudgments = [];
   for (const row of returned.editorialDecisions) {
-    const proposalUnit = proposalUnits.get(row.id);
-    const expectedUnit = proposalUnit ?? row.id;
+    const proposal = proposalById.get(row.id);
+    const expectedUnit = proposal?.unit.id ?? row.id;
     const evidence = units.get(expectedUnit);
     assert(evidence && row.witness?.unit === expectedUnit, `Undisplayed editorial decision ${row.id}`);
     assert(['approve', 'revise', 'reject'].includes(row.verdict) &&
@@ -65,10 +65,9 @@ export function validateEditorialSliceReturn({ qualification, terminal, pageByte
       assert(typeof row.witness.quote === 'string' && row.witness.quote.trim() &&
         evidence.zh.includes(row.witness.quote), `Missing exact Chinese witness for ${row.id}`);
     }
-    if (proposalUnit && row.verdict === 'revise') assert(row.after?.trim(), `Missing replacement for ${row.id}`);
-    (proposalUnit ? decisions : unitJudgments).push(row);
+    (proposal ? decisions : unitJudgments).push(row);
   }
-  requireSameMembers(decisions.map(row => row.id), new Set(proposalUnits.keys()), 'Missing or duplicate proposal decisions');
+  requireSameMembers(decisions.map(row => row.id), new Set(proposalById.keys()), 'Missing or duplicate proposal decisions');
   assert.equal(new Set(unitJudgments.map(row => row.id)).size, unitJudgments.length, 'Duplicate unit judgments');
   assert(Array.isArray(returned.supplementalEnglish), 'Missing supplemental proposals');
   const fields = new Set();
@@ -84,9 +83,27 @@ export function validateEditorialSliceReturn({ qualification, terminal, pageByte
   assert(Array.isArray(returned.findings) && returned.findings.every(row =>
     units.has(row.unitId) && typeof row.problem === 'string' && row.problem.trim().length >= 10),
   'Invalid or out-of-scope findings');
+  const revisionSources = [];
+  const resolvedDecisions = decisions.map(row => {
+    if (row.verdict !== 'revise') return row;
+    const proposal = proposalById.get(row.id);
+    const replacement = returned.supplementalEnglish.find(edit =>
+      edit.unitId === proposal.unit.id && edit.field === proposal.field);
+    if (row.after?.trim()) {
+      if (replacement?.before === proposal.after) {
+        assert.equal(replacement.after, row.after, `Conflicting exact replacements for ${row.id}`);
+      }
+      return row;
+    }
+    assert(row.after == null && replacement && replacement.before === proposal.after,
+      `Missing exact replacement for ${row.id}`);
+    revisionSources.push({ proposalId: row.id, unitId: replacement.unitId, field: replacement.field });
+    return { ...row, after: replacement.after };
+  });
   return {
     reviewerAgentId, runId: terminal.runId, rawSha256: terminal.rawSha256, ownedUnits: [...units.keys()],
-    decisions, unitJudgments, supplementalEnglish: returned.supplementalEnglish, findings: returned.findings,
+    decisions: resolvedDecisions, revisionSources, unitJudgments,
+    supplementalEnglish: returned.supplementalEnglish, findings: returned.findings,
     chapterApproval: false,
   };
 }

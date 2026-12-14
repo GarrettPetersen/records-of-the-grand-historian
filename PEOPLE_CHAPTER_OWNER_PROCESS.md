@@ -138,9 +138,12 @@ For a focused editorial slice, use `validateEditorialSliceReturn` from
 verified terminal provider receipt, exact displayed page and raw response bytes,
 and the exact editorial proposal rows. The validator accepts the echoed binding
 at the top level or in `binding`. It keeps per-unit judgments separate from
-proposal decisions and supplemental repairs. Persist the raw result and scoped
-receipt. Use the existing editorial validator for acceptance and apply new
-repair proposals through the owner and independent review.
+proposal decisions and supplemental repairs. When the reviewer puts the revised
+wording only in a supplemental row, require the same unit, field and exact
+proposal after-value and record that row as the revision source. Apply the
+replacement once. Persist the raw result and scoped receipt. Use the existing
+editorial validator for acceptance and apply new repair proposals through the
+owner and independent review.
 
 For a held chronology report, `prepareHeldChronologyReview` in
 `scripts/lib/people-held-chronology.mjs` computes the changed item and person
