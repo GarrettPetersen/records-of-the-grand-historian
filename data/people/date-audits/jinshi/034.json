@@ -1,24 +1,44 @@
 {
   "schemaVersion": 1,
-  "auditVersion": 1,
-  "book": "jinshi",
-  "chapter": "034",
-  "sourceHash": "sha256:76d82cce53a1513a316dab02d435e83b4fd1eb0a01afb2731e9d7c8f3c85419f",
-  "extractionHash": "sha256:24b3d1568df1a6c64f6ddb3f2f528d30b23040d4a6391ac4cf03674668ff0f97",
-  "status": "research-blocked",
-  "reviewer": {
-    "name": "Independent Jinshi 034 fresh canonical chronology auditor",
-    "independentOfExtractor": true,
-    "workers": [
-      {
-        "name": "Independent Jinshi 034 fresh canonical chronology auditor",
-        "agentId": "fresh_audit_jinshi034",
-        "independentOfExtractor": true
-      }
-    ]
-  },
-  "reviewedAt": "2026-09-23T12:00:00.000Z",
-  "summary": "Fresh independent review after host curation of Jinshi 034. I read all 229 Chinese units, all four temporal or active-hint records, and Yang Daoquan against the current canonical extraction. The only personal temporal context remains s0177, whose 明昌間 dates the petition only somewhere in the Mingchang reign. The canonical record correctly retains the source-linked petition as indeterminate and makes no AD 1190–1195 whole-reign activity inference. The unresolved source context is intentionally retained as a research hold, so this complete fresh audit is research-blocked rather than date approval. No source, extraction, candidate, curation, or publication was changed.",
+  "itemChecks": [
+    {
+      "event": "At the request of the Daoist Yang Daoquan, titles were granted to mountains and rivers during the Mingchang era.",
+      "evidence": [
+        {
+          "quote": "明昌間",
+          "unit": "s0177"
+        }
+      ],
+      "id": "claim-5",
+      "reason": "明昌間 dates the request and the enfeoffments to the Mingchang era. The source does not give a year.",
+      "verdict": "supported"
+    },
+    {
+      "event": "Yang Daoquan petitioned during the Mingchang era, and the exact year is unstated.",
+      "evidence": [
+        {
+          "quote": "明昌間",
+          "unit": "s0177"
+        }
+      ],
+      "id": "hints-p001",
+      "reason": "The active hint matches 明昌間: the petition is during the Mingchang era and the year is unstated.",
+      "verdict": "supported"
+    }
+  ],
+  "personChecks": [
+    {
+      "evidence": [
+        {
+          "quote": "楊道全",
+          "unit": "s0177"
+        }
+      ],
+      "id": "p001",
+      "reason": "s0177 attests Yang Daoquan, the Yishan Daoist. The Mingchang phrase is an era, not a personal year.",
+      "verdict": "supported"
+    }
+  ],
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -250,90 +270,21 @@
     "s0228",
     "s0229"
   ],
-  "itemChecks": [
-    {
-      "id": "claim-5",
-      "verdict": "research-blocked",
-      "event": "Yang Daoquan is attested in an indeterminate Mingchang-period petition.",
-      "reason": "明昌間 supplies only an indeterminate reign-period setting for the petition. The canonical attestation correctly preserves that source wording and explicitly declines a Western year, endpoint, or whole-reign activity interval.",
-      "evidence": [
-        {
-          "unit": "s0177",
-          "quote": "明昌間，從沂山道士楊道全請"
-        }
-      ]
-    },
-    {
-      "id": "claim-6",
-      "verdict": "research-blocked",
-      "event": "Yang Daoquan petitions for mountain and river enfeoffments in an indeterminate Mingchang context.",
-      "reason": "The dated wording modifies the petition context but has no regnal year, month, or independently evidenced endpoint. Keeping dateContext unresolved is correct and does not assert continuous activity during the reign.",
-      "evidence": [
-        {
-          "unit": "s0177",
-          "quote": "明昌間，從沂山道士楊道全請"
-        }
-      ]
-    },
-    {
-      "id": "claim-7",
-      "verdict": "research-blocked",
-      "event": "Yang Daoquan is attributed as author of the request in an indeterminate Mingchang context.",
-      "reason": "從沂山道士楊道全請 identifies Yang Daoquan as the requester, while 明昌間 provides no discrete date. The canonical unresolved date context faithfully retains that limit instead of recreating the removed AD 1190–1195 interval.",
-      "evidence": [
-        {
-          "unit": "s0177",
-          "quote": "明昌間，從沂山道士楊道全請"
-        }
-      ]
-    },
-    {
-      "id": "hints-p001",
-      "verdict": "research-blocked",
-      "event": "Yang Daoquan's active-date hint records the need for further date research.",
-      "reason": "The active-date hint accurately explains that 明昌間 cannot establish a full Mingchang activity range. It is a substantive unresolved-research hold, not a hidden date assertion or a claim of continuous activity.",
-      "evidence": [
-        {
-          "unit": "s0177",
-          "quote": "明昌間，從沂山道士楊道全請"
-        }
-      ]
-    }
-  ],
-  "personChecks": [
-    {
-      "id": "p001",
-      "verdict": "research-blocked",
-      "reason": "Yang Daoquan is explicitly named as the Yishan Daoist who made the request, but this chapter supplies only 明昌間 for its setting. No birth, death, age, or bounded personal activity interval can be supported from that phrase; the canonical research hold is therefore necessary.",
-      "evidence": [
-        {
-          "unit": "s0177",
-          "quote": "沂山道士楊道全請"
-        }
-      ]
-    }
-  ],
-  "findings": [
-    {
-      "items": [
-        "claim-5",
-        "claim-6",
-        "claim-7",
-        "hints-p001",
-        "p001"
-      ],
-      "problem": "The sole personal chronology remains inherently indeterminate: 明昌間 names a reign-period context without a discrete date or endpoint.",
-      "action": "Retain the canonical unresolved source-date contexts and active-date research hold; do not infer an AD 1190–1195 interval or any other personal life endpoint without further evidence."
-    }
-  ],
-  "references": [
-    {
-      "book": "jinshi",
-      "chapter": "034",
-      "unit": "s0177",
-      "quote": "明昌間，從沂山道士楊道全請",
-      "sourceHash": "sha256:9d7989338d4c530173ab84a6c03f057526597aca5b9db8cb4ec11fe60f36cec9",
-      "reason": "This primary Chinese sentence is the chapter's only personal temporal evidence and explicitly gives the limited Mingchang-period wording reviewed here."
-    }
-  ]
+  "auditVersion": 1,
+  "book": "jinshi",
+  "chapter": "034",
+  "sourceHash": "sha256:d2c795a175bce9c71c84d35e295a66bfe3ef73ecde44f59037aa72dc9f0dcaf6",
+  "extractionHash": "sha256:0bf00b2e958e79de303349f8d3a1431a8ab23de29e0fb0e5502523e17dd3bdba",
+  "status": "audited",
+  "reviewer": {
+    "independentOfExtractor": true,
+    "kind": "cursor-agent",
+    "name": "Independent reviewer",
+    "agentId": "bc-3da6c42d-339e-478a-8d9d-5ba2fba5788b",
+    "runId": "run-13c3a296-c2ea-4493-a385-c3aa8dbd0b8b"
+  },
+  "reviewedAt": "2026-12-14T18:40:00.000Z",
+  "summary": "The only personal chronology is Yang Daoquan's petition during the Mingchang era. The source gives no year. Mingchang 5 and Dading 4 are institutional ritual dates, not his life dates.",
+  "findings": [],
+  "references": []
 }
