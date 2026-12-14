@@ -26,6 +26,15 @@ the complete chapter is ready: source/translation corrections, every person and
 mention, names, relationships, supported chronology, canonical memberships and explicit
 uncertainty. No separate extraction, editorial, date-repair or identity-author agents.
 
+Give each Cursor owner the whole chapter in one work order. The worker fetches
+successive pages itself and stays in the run through native validation and
+`chapter_finish`. Use the same approach for the independent reviewer of the
+frozen candidate. Record validated progress as the worker goes. When a provider
+limit, missing tool or substantive evidence issue stops it, continue the same
+worker from the exact checkpoint. Codex reads the compact cohort receipt,
+spot-checks accepted work and investigates failed gates. An ordinary page
+boundary needs no Codex prompt, approval or new run.
+
 The owner records findings and corrections through bounded tool calls. When several
 exact before values are needed from one draft, send their JSON paths in one
 `chapter_read` call with `pointers`. The result gives each value from the same

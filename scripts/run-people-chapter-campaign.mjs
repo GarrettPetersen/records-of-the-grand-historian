@@ -39,9 +39,16 @@ try{do{
  for(const id of o.job){try{
   const dir=ownerDirectory(REPO_ROOT,id),file=path.join(dir,'job.json');let j=JSON.parse(fs.readFileSync(file));
   state.lastObservation={at:new Date().toISOString(),job:id,status:j.status,revision:j.revision,coverage:j.coveredUnits.length};save();
+  if(j.status==='prepared'&&!j.dispatch?.owner&&!j.ownerRunId){
+   if(activeCount>=maxActive){log({job:id,waiting:'Shared remote assignment cap',activeCount,maxActive});continue;}
+   const args=['scripts/run-people-chapter-owner.mjs','--start','--job',id,'--lane',j.lane,'--model',o.model,'--run'];
+   if(j.lane==='grokbot')args.push('--worker',j.worker);
+   activeCount++; // An uncertain send still reserves its slot for this pass.
+   log({job:id,action:'start-whole-chapter-owner',lane:j.lane,result:invoke(args)});continue;
+  }
   if(j.status==='ready-for-review'&&(!j.dispatch?.reviewer||j.dispatch.reviewer.state==='returned')){
    if(activeCount>=maxActive){log({job:id,waiting:'Shared remote assignment cap',activeCount,maxActive});continue;}
-   const lane=j.dispatch?.reviewer?.lane??(j.lane==='cursor-sdk'?'grokbot':'cursor-sdk');
+   const lane=j.dispatch?.reviewer?.lane??'cursor-sdk';
    const args=['scripts/run-people-chapter-owner.mjs','--review','--job',id,'--lane',lane,'--model',o.model,'--run'];
    if(j.reviewAgentId){const feedback=path.join(dir,'review-generation-feedback.txt');fs.writeFileSync(feedback,'The owner has applied the independent findings to the same chapter. Read the new sealed reviewPacketArtifacts and inspect the exact patches/dependency closure. Retain unchanged proofs. Return complete current native reports and remaining findings, with actual provenance; do not repeat onboarding or blanket-review unchanged work.');args.push('--continue','--feedback',feedback);}
    if(lane==='grokbot'){
@@ -49,7 +56,8 @@ try{do{
     const worker=retained?rows.find(r=>r.worker===retained&&!r.isRunning&&!liveGrok.has(r.id)):rows.find(r=>r.worker!==j.worker&&!(j.originalAuthorWorkerIds??[]).includes(r.worker)&&!j.authors.some(a=>[r.worker,r.id,"grokbot:"+r.id].includes(a))&&!r.isRunning&&!liveGrok.has(r.id)&&!o.job.some(other=>{const k=JSON.parse(fs.readFileSync(path.join(ownerDirectory(REPO_ROOT,other),'job.json')));return Object.values(k.dispatch??{}).some(d=>d.worker===r.worker);}));
     if(!worker){log({job:id,waiting:'Independent retained GrokBot worker'});continue;}args.push('--worker',worker.worker);
    }
-   log({job:id,action:'independent-review',lane,result:invoke(args)});activeCount++;continue;
+   activeCount++;
+   log({job:id,action:'independent-review',lane,result:invoke(args)});continue;
   }
   if(j.status==='review-returned'){
    if(state.gateResults[id]?.passed)continue;
@@ -89,8 +97,8 @@ try{do{
   fs.appendFileSync(feedback,'\n'+(role==='reviewer'?'Correct native report/format deficiencies in this same review context; inspect native contracts and return exact current reports. Native gate feedback: '+j.nativeGateFeedback:'Independent reviewer corrections: '+JSON.stringify(j.repairFeedback??[]))+'\n');
   if(role==='owner'&&j.preReviewFeedback)fs.appendFileSync(feedback,'\nDeterministic pre-review coherence feedback: '+j.preReviewFeedback+'\n');
   const args=['scripts/run-people-chapter-owner.mjs',role==='reviewer'?'--review':'--start','--continue','--feedback',feedback,'--job',id,'--lane',lane,'--model',o.model,'--run'];if(lane==='grokbot')args.push('--worker',j.dispatch[role].worker??j.worker);
-  log({job:id,action:'continue-retained-owner',result:invoke(args)});
   if(!continuation.reserved)activeCount++;
+  log({job:id,action:'continue-retained-owner',result:invoke(args)});
   state.continuations[continuationKey]={count:prior.count+1,unchanged:prior.fingerprint===fingerprint?prior.unchanged+1:0,fingerprint};save();
  }catch(error){
   state.issues??={};state.issues[id]={at:new Date().toISOString(),message:error.message};
