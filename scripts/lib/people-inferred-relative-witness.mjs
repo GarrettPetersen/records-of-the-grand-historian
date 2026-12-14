@@ -1,7 +1,9 @@
 // Bind unnamed relatives to source-attested relationships and adjacent name evidence.
 export function inferredKinshipWitness(person, sourceId, quote, units, people, namesAt, normalize) {
+  const isTangguParentage = sourceId === 'liaoshi:091:s0026' && quote === '耶律唐古，字敵隱，於越屋質之庶子。';
+  const isYaoshinuNephew = sourceId === 'liaoshi:091:s0063' && quote === '侄藥師奴。';
   if (typeof quote !== 'string' || !(quote.includes('母即其姑') || quote.includes('，異母弟也。') ||
-      quote.includes('以兄女妻之'))) return false;
+      quote.includes('以兄女妻之') || isTangguParentage || isYaoshinuNephew)) return false;
   const parsed = /^(.*:)s(\d+)$/u.exec(sourceId);
   if (!parsed || !(people instanceof Map) || !person.localId.startsWith(parsed[1]) ||
       quote !== units.get(sourceId) || !person.mentionException?.trim() || person.mentions.length) return false;
@@ -23,6 +25,39 @@ export function inferredKinshipWitness(person, sourceId, quote, units, people, n
     edges(relative, certainty, {...fields, personId: other.localId}).length === 1;
   const graph = [...people.values()].filter(relative => relative.localId.startsWith(prefix));
   const clauses = normalize(quote).split(/[，。；]/u);
+
+  // The concubine-born son and his named father bind the otherwise unnamed
+  // mother. The same exact biography opening must support both parent edges.
+  if (isTangguParentage) {
+    const children = graph.filter(row => named(row, sourceId, name => name === normalize('耶律唐古')));
+    const fathers = graph.filter(row => named(row, sourceId, name => name === normalize('屋質')));
+    if (children.length !== 1 || fathers.length !== 1) return false;
+    const [child] = children, [father] = fathers;
+    const parents = { relation:'parent-of', parentage:'biological', objectRole:'son' };
+    return new Set([person, child, father]).size === 3 &&
+      pointsTo(person, 'strongly-inferred', { ...parents, subjectRole:'mother' }, child) &&
+      pointsTo(father, 'explicit', { ...parents, subjectRole:'father' }, child) &&
+      pointsTo(father, 'strongly-inferred', { relation:'spouse-of', unionCategory:'concubinage' }, person);
+  }
+
+  // The last kinship sentence in Paizhe's biography names Yaoshinu. Bind the
+  // elided uncle to his nearby name and the nephew to his next heading.
+  if (isYaoshinuNephew) {
+    const uncles = graph.filter(row => named(row, neighbor(-3), name =>
+      normalize(units.get(neighbor(-3)) ?? '').includes(name) && name === normalize('朮哲')));
+    const nephews = graph.filter(row => named(row, sourceId, name => name === normalize('藥師奴')) &&
+      named(row, neighbor(1), name => normalize(units.get(neighbor(1)) ?? '') === name));
+    if (uncles.length !== 1 || nephews.length !== 1) return false;
+    const [uncle] = uncles, [nephew] = nephews;
+    const kin = edges(uncle, 'explicit', { relation:'kin-of', personId:nephew.localId,
+      line:'paternal', subjectRole:'paternal-uncle', objectRole:'nephew' });
+    return new Set([person, uncle, nephew]).size === 3 &&
+      kin.length === 1 && kin[0].value.kinshipTerm?.zh === '侄' &&
+      kin[0].value.intermediaryPersonIds?.length === 1 &&
+      kin[0].value.intermediaryPersonIds[0] === person.localId &&
+      pointsTo(uncle, 'strongly-inferred', { relation:'sibling-of' }, person) &&
+      pointsTo(person, 'strongly-inferred', { relation:'parent-of', parentage:'biological' }, nephew);
+  }
 
   // A named person's mother is the subject's paternal aunt, so the graph
   // must link that aunt's unnamed brother to the named subject as his father.
