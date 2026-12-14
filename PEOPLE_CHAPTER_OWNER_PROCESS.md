@@ -50,6 +50,16 @@ One separate independent reviewer closes review of the entire finished candidate
 canonical dossier evidence in one conversation. Retain valid unchanged independent
 proofs through native composition; independently inspect missing/changed components
 and their dependencies. Never turn saved partial work into approval automatically.
+
+Use `chapter_completeness` on resume and before `chapter_finish`. It returns
+counts and examples at the current revision. Pass `section` and follow
+`details.nextOffset` for exact gap IDs. Owners can find missing bilingual unit
+attestations, blank English fields, and stale or failed extraction validation.
+Full reviewers can compare saved identity and chronology checks against their
+sealed inventories. Fix only the reported gaps and any specific findings. The
+tool checks recording coverage. Source review still needs to find untagged
+people and other omissions that do not appear in an inventory.
+
 Before a whole-chapter review starts, the launcher prepares the chapter's sealed
 identity inventory against the current validated draft and verifies the job's pinned
 dossier lookup generation. The reviewer records bilingual source coverage as
