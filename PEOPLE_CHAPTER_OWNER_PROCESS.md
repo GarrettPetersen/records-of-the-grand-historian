@@ -50,6 +50,13 @@ One separate independent reviewer closes review of the entire finished candidate
 canonical dossier evidence in one conversation. Retain valid unchanged independent
 proofs through native composition; independently inspect missing/changed components
 and their dependencies. Never turn saved partial work into approval automatically.
+Before a whole-chapter review starts, the launcher prepares the chapter's sealed
+identity inventory against the current validated draft and verifies the job's pinned
+dossier lookup generation. The reviewer records bilingual source coverage as
+`unitChecks` through `chapter_identity_append`. The `chapter_coverage` tool records
+owner attestations. Saved findings and partial review reports remain available to
+the same reviewer when the chapter needs a correction. The final accepted canonical
+plan still requires current reviewer evidence and native certification.
 That review must include canonical-person
 certification evidence as well as source, chronology and coverage, rather than stop
 at combined curation and commission another identity review. Use the native formats;

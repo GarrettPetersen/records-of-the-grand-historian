@@ -84,13 +84,22 @@ if(o.prepare){
  const roleGuidance=role==='reviewer'?'\nRead the reviewPacketArtifacts listed by chapter_manifest first: native date packet and exact hashes/counts. Use the native-* production contract artifacts. Retain all old editorial history and approve new editorial entries only after independent source review. For concrete corrections call chapter_finding with disposition:"repair-required"; for genuinely unresolved evidence use "research-hold". Return all findings in one batch before chapter_finish.':job.canonicalExtractionAbsent?'\nThis chapter has no accepted extraction. Your empty seed is PRIVATE and UNAPPROVED: complete every substantive step in this one conversation. Read fresh-extraction-packet for the full source, unit/candidate inventory and native schema contracts. Do all source/English repair, people/mentions/relationships/chronology and canonical-person lookup/proposals together. All coverage booleans start false; set them true only after actual complete review. Use batch chapter_append up to32 records and individual exact-before patches. Record canonical dossier IDs/versions and specific uncertainties as compact source-backed owner findings where needed. No fake accepted baseline, separate extraction author, repo clone or new model handoff. The host supplies one independent combined reviewer including final canonical certification, then performs mechanical first-install/publication. Native first-install is required; chapter_finish is a candidate submission, never publication.':'';
  const autonomousChapterOrder='\nWork through the assigned chapter in this run. Fetch subsequent pages yourself through the chapter tools after recording each page. Continue until the native submission is ready or a specific provider, evidence, or tooling blocker requires host action. Preserve validated work and report the next unresolved unit or check if interrupted.\n';
  const order=o.continue?'Continue this same sealed chapter and existing draft; do not re-onboard or repeat unchanged work. Host feedback:\n'+fs.readFileSync(o.feedback,'utf8'):intro+roleGuidance;
- const prompt=recordingRecovery?order:order+autonomousChapterOrder;
+ const wholeReview=role==='reviewer'&&!recordingRecovery;
+ const reviewerRecording=wholeReview?'\nOpen the current native identity inventory listed by chapter_manifest. Use its pinned dossier lookup and recording contract. Record bilingual reviewer coverage as unitChecks through chapter_identity_append. The chapter_coverage tool is owner-only. Preserve already validated judgments and record only missing or changed checks. Finish through chapter_finish with current native reports or precise blocking findings.\n':'';
+ const prompt=recordingRecovery?order:order+autonomousChapterOrder+reviewerRecording;
  if(prompt.length>16000)throw Error('Prompt/feedback must be compact');
+ const prepareWholeReview=()=>{
+  if(!wholeReview)return;
+  const prepared=spawnSync(process.execPath,['scripts/prepare-people-chapter-review-inventory.mjs','--job',job.id],{cwd:REPO_ROOT,encoding:'utf8'});
+  if(prepared.status!==0)throw Error('Whole-review preflight failed: '+(prepared.stderr||prepared.error?.message||prepared.stdout));
+  Object.assign(job,JSON.parse(fs.readFileSync(file)));
+ };
  job.dispatch??={};
  if(recordingRecovery){job.recordingRecovery=recordingRecovery;const history=[...(job.recordingRecoveryHistory??[])];if(history.at(-1)?.stage===recordingRecovery.stage)history[history.length-1]=structuredClone(recordingRecovery);else history.push(structuredClone(recordingRecovery));job.recordingRecoveryHistory=history;}
  if(lane==='cursor-sdk'){
   if(o.continue){const previous=await Agent.getRun(job[role+'RunId'],{runtime:'cloud',agentId:job[agentKey],apiKey:process.env.CURSOR_API_KEY});if(previous.status==='running')throw Error('Retained agent is still running');}
   if(!o.model)throw Error('--model must select an available capable reasoning model');
+  prepareWholeReview();
   const connection={type:'http',url,headers:{Authorization:'Bearer '+token}};
   const agent=job[agentKey]?await Agent.resume(job[agentKey],{apiKey:process.env.CURSOR_API_KEY}):await Agent.create({apiKey:process.env.CURSOR_API_KEY,name:`Chapter ${role} ${job.book}/${job.chapter}`,model:{id:o.model,params:[{id:'effort',value:'high'},{id:'fast',value:'false'}]},cloud:{repos:[],autoCreatePR:false,metadata:{purpose:'people-chapter-'+role,book:job.book,chapter:job.chapter,job:job.id}},mcpServers:[{chapter:connection}]});
   if(role==='reviewer'&&agent.agentId===job.ownerAgentId)throw Error('Reviewer is the owner');
@@ -108,6 +117,7 @@ if(o.prepare){
   if((await liveRunningAgentIds('http://127.0.0.1:9229')).has(selected.id))throw Error('Live GrokBot worker is still running');
   await probe('http://127.0.0.1:9229');
   if(role==='reviewer'&&'grokbot:'+selected.id===job.ownerAgentId)throw Error('Reviewer must use a separate GrokBot conversation');
+  prepareWholeReview();
   const key=randomBytes(32).toString('hex');if(!o.continue)writeJsonAtomic(path.join(dir,role+'-bootstrap.json'),{key,expiresAt:new Date(Date.now()+3600000).toISOString()});
   job[agentKey]='grokbot:'+selected.id;if(role==='owner')job.authors=[...new Set([...job.authors,job[agentKey]])];else job.status='reviewing';
   job.dispatch[role]={state:'dispatching',at:new Date().toISOString(),lane,worker};writeJsonAtomic(file,job);
