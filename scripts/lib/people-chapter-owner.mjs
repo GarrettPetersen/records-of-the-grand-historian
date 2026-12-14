@@ -163,6 +163,11 @@ export function chapterOperation(root,id,role,operation,args={}){
   ...(operation==='read'&&args.metadataOnly===true?{metadataOnly:true}:{})};
  if(operation==='read'&&Number.isSafeInteger(args.offset??0)&&(args.offset??0)>=0)accessEvent.offset=args.offset??0;
  const recordAccess=()=>fs.appendFileSync(access,JSON.stringify(accessEvent)+'\n',{mode:0o600});
+ if(operation==='completeness'){
+  need(args.revision===job.revision,'Draft changed during the completeness check; rerun on the current revision');
+  recordAccess();
+  return;
+ }
  if(operation!=='read')recordAccess();
  if(operation==='manifest')return{...job,repairs:undefined,repairOperations:job.repairs.length,repairDetails:'chapter_read artifact repair-log (paged)',artifacts:job.artifacts.slice(args.artifactOffset??0,(args.artifactOffset??0)+40),nextArtifactOffset:(args.artifactOffset??0)+40<job.artifacts.length?(args.artifactOffset??0)+40:null,priorDateClaim:undefined,authors:job.authors,artifactCount:job.artifacts.length,
   instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. Use chapter_read pointers for multiple exact values from the same draft revision. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};

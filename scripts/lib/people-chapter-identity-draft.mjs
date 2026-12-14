@@ -8,17 +8,8 @@ export const chapterIdentityCheckFields = [
   'familyRelationshipChecks', 'mentionChecks', 'candidateChecks',
 ];
 
-export function prepareChapterIdentityAppend(root, id, role, args) {
-  if (role !== 'reviewer') throw new Error('Only the independent reviewer can save identity judgments');
-  if (!chapterIdentityCheckFields.includes(args.field)) throw new Error('Unknown native identity check field');
-  const dir = ownerDirectory(root, id);
-  const read = name => JSON.parse(fs.readFileSync(path.join(dir, name + '.json')));
-  const job = read('job');
-  if (job.status !== 'reviewing' || job.revision !== args.revision) {
-    throw new Error('Identity writes require the current independent review revision');
-  }
-
-  const pin = job.artifacts.find(item => item.id === args.inventory);
+export function readChapterIdentityInventory(root, dir, job, id, source, extraction) {
+  const pin = job.artifacts.find(item => item.id === id);
   if (!pin || pin.use !== 'chapter-only-source-grouped-current-native-skeletons-not-approval') {
     throw new Error('Select the current host-sealed identity inventory from the chapter manifest');
   }
@@ -30,22 +21,40 @@ export function prepareChapterIdentityAppend(root, id, role, args) {
   if (bytes.length !== pin.bytes || digest(bytes) !== pin.sha256) throw new Error('Sealed identity inventory changed');
 
   const inventory = JSON.parse(bytes);
-  const units = contentUnits(read('source')).map(({ id, zh, en, literal, blockIndex }) => ({ id, zh, en, literal, blockIndex }));
+  const units = contentUnits(source).map(({ id, zh, en, literal, blockIndex }) => ({ id, zh, en, literal, blockIndex }));
   if (inventory.kind !== 'scope-limited-source-grouped-native-identity-inventory' ||
       inventory.scope !== job.book + '/' + job.chapter ||
       inventory.sourceHash !== digest(JSON.stringify(units)) ||
-      inventory.extractionHash !== digest(JSON.stringify(read('extraction')))) {
+      inventory.extractionHash !== digest(JSON.stringify(extraction))) {
     throw new Error('Identity inventory does not match the current chapter source and extraction');
   }
 
+  return {inventory, units};
+}
+
+export function chapterIdentityContracts(inventory, field) {
   const contracts = new Map();
   for (const group of inventory.pages.flat()) {
-    for (const row of group[args.field]) {
+    for (const row of group[field]) {
       if (contracts.has(row.id)) throw new Error('Duplicate identity contract for ' + row.id);
       contracts.set(row.id, row);
     }
   }
-  if (contracts.size !== inventory.counts[args.field]) throw new Error('Incomplete identity inventory for ' + args.field);
+  if (contracts.size !== inventory.counts[field]) throw new Error('Incomplete identity inventory for ' + field);
+  return contracts;
+}
+
+export function prepareChapterIdentityAppend(root, id, role, args) {
+  if (role !== 'reviewer') throw new Error('Only the independent reviewer can save identity judgments');
+  if (!chapterIdentityCheckFields.includes(args.field)) throw new Error('Unknown native identity check field');
+  const dir = ownerDirectory(root, id);
+  const read = name => JSON.parse(fs.readFileSync(path.join(dir, name + '.json')));
+  const job = read('job');
+  if (job.status !== 'reviewing' || job.revision !== args.revision) {
+    throw new Error('Identity writes require the current independent review revision');
+  }
+  const {inventory, units} = readChapterIdentityInventory(root, dir, job, args.inventory, read('source'), read('extraction'));
+  const contracts = chapterIdentityContracts(inventory, args.field);
 
   const existing = read('identity-review')[args.field];
   if (!Array.isArray(existing)) throw new Error('Initialize the top-level identity array /' + args.field + ' before appending');

@@ -8,6 +8,8 @@ import {peopleLookup} from './people-lookup-client.mjs';
 import {contentUnits} from './people-content.mjs';
 import {chapterIdentityCheckFields,prepareChapterIdentityAppend} from './people-chapter-identity-draft.mjs';
 
+import {chapterCompleteness} from './people-chapter-completeness.mjs';
+
 const identityJudgment = z.strictObject({
  id:z.string(),
  verdict:z.enum(['supported','incorrect','research-blocked']),
@@ -40,7 +42,18 @@ export function chapterMcpHandler(root,id,role,token){
   mcp.registerTool('chapter_repair',{description:'Record one complete source-backed English replacement and explicit confidence. The host compiles final per-field deltas into native repair/proposal records before review. Check both English fields and repetitions. No canonical writes.',inputSchema:z.object({revision:z.number().int(),unitId:z.string(),field:z.enum(['idiomatic','literal']),before:z.string(),after:z.string(),reason:z.string(),confidence:z.enum(['high','medium','low'])})},args=>run('repair',args));
   mcp.registerTool('chapter_coverage',{description:'Record units actually reviewed in Chinese and both English fields. Existing source review can be reused only after checking its pins.',inputSchema:z.object({revision:z.number().int(),unitIds:z.array(z.string()),bothEnglishFields:z.literal(true)})},args=>run('coverage',args));
   mcp.registerTool('chapter_finding',{description:'Save a precise finding. Independent reviewer: use repair-required for concrete corrections, research-hold for genuinely unresolved evidence, note otherwise. Preserve prior progress.',inputSchema:z.object({revision:z.number().int(),text:z.string(),disposition:z.enum(['note','repair-required','research-hold']).optional()})},args=>run('finding',args));
-  mcp.registerTool('chapter_finish',{description:'Request host validation and independent review. Does NOT approve or publish a chapter.',inputSchema:z.object({revision:z.number().int()})},args=>run('finish',args));
+  mcp.registerTool('chapter_finish',{description:'Before submitting, run chapter_completeness on the current draft, address gaps in your work order, and use source-based judgment even when it reports zero gaps. This call requests host validation and independent review. It grants no approval and publishes nothing.',inputSchema:z.object({revision:z.number().int()})},args=>run('finish',args));
+  mcp.registerTool('chapter_completeness',{
+   description:'Read-only completeness check before submission or on resume. Shows outstanding recorded source/English coverage and validation freshness for owners, and gaps against sealed identity and chronology inventories for reviewers. Omit arguments for counts and examples. Supply section and offset to page exact gaps. No semantic approval.',
+   inputSchema:z.object({section:z.string().max(80).optional(),offset:z.number().int().nonnegative().optional()}),
+  },args=>{
+   try{
+    const result=chapterCompleteness(root,id,role,args);
+    chapterOperation(root,id,role,'completeness',{revision:result.revision});
+    return{content:[{type:'text',text:JSON.stringify(result)}]};
+   }
+   catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}
+  });
   mcp.registerTool('chapter_validate',{description:'Run the production extraction validator on the current source/candidate draft. Returns compact errors and a complete paged report. Does not approve dates, identity or publication.',inputSchema:z.object({})},args=>run('validate',args));
   const lookup=async route=>{try{const result=await peopleLookup(route,{...process.env,PEOPLE_LOOKUP_URL:'https://24histories-people-lookup.garrett-m-petersen.workers.dev'});const job=JSON.parse(fs.readFileSync(path.join(ownerDirectory(root,id),'job.json')));if(result.registry!==job.lookupGeneration)throw Error('Lookup generation changed; host reconciliation required');return{content:[{type:'text',text:JSON.stringify(result)}]};}catch(e){return{isError:true,content:[{type:'text',text:e.message}]};}};
   mcp.registerTool('people_search',{description:'Search pinned canonical-person aliases; truncated or empty results do not establish uniqueness.',inputSchema:z.object({name:z.string().max(160)})},args=>lookup('/v1/search?'+new URLSearchParams({q:args.name})));

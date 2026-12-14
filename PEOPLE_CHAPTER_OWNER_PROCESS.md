@@ -26,6 +26,15 @@ the complete chapter is ready: source/translation corrections, every person and
 mention, names, relationships, supported chronology, canonical memberships and explicit
 uncertainty. No separate extraction, editorial, date-repair or identity-author agents.
 
+Give each Cursor owner the whole chapter in one work order. The worker fetches
+successive pages itself and stays in the run through native validation and
+`chapter_finish`. Use the same approach for the independent reviewer of the
+frozen candidate. Record validated progress as the worker goes. When a provider
+limit, missing tool or substantive evidence issue stops it, continue the same
+worker from the exact checkpoint. Codex reads the compact cohort receipt,
+spot-checks accepted work and investigates failed gates. An ordinary page
+boundary needs no Codex prompt, approval or new run.
+
 The owner records findings and corrections through bounded tool calls. When several
 exact before values are needed from one draft, send their JSON paths in one
 `chapter_read` call with `pointers`. The result gives each value from the same
@@ -41,6 +50,33 @@ One separate independent reviewer closes review of the entire finished candidate
 canonical dossier evidence in one conversation. Retain valid unchanged independent
 proofs through native composition; independently inspect missing/changed components
 and their dependencies. Never turn saved partial work into approval automatically.
+
+Run `chapter_completeness` on the current draft before each `chapter_finish`,
+including after resuming a saved assignment. It returns counts and examples at
+the current revision. Pass `section` and follow `details.nextOffset` for exact gap
+IDs. Address gaps within the assigned work order, record any concrete blockers,
+and rerun the check after changes. If the tool is unavailable, tell the host and
+follow the native submission checks.
+
+Owners can find missing bilingual unit attestations, blank English fields, and
+stale or failed extraction validation. Full reviewers can compare saved identity
+and chronology checks against their sealed inventories. Zero reported gaps
+means the tracked inventory has no detected recording gaps. Workers still use
+source-based judgment to find untagged people and mentions, translation
+omissions, unsupported dates, and mistaken identities. Native validation and
+independent review remain required.
+
+For initial rollout checks, match a successful `completeness` access event to the
+same worker and input revision as its submitted `finish` operation. A subsequent
+edit requires another check. The access event is evidence of tool use.
+
+Before a whole-chapter review starts, the launcher prepares the chapter's sealed
+identity inventory against the current validated draft and verifies the job's pinned
+dossier lookup generation. The reviewer records bilingual source coverage as
+`unitChecks` through `chapter_identity_append`. The `chapter_coverage` tool records
+owner attestations. Saved findings and partial review reports remain available to
+the same reviewer when the chapter needs a correction. The final accepted canonical
+plan still requires current reviewer evidence and native certification.
 That review must include canonical-person
 certification evidence as well as source, chronology and coverage, rather than stop
 at combined curation and commission another identity review. Use the native formats;

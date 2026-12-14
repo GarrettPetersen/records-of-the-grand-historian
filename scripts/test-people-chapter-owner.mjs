@@ -6,8 +6,10 @@ import path from 'node:path';
 import {once} from 'node:events';
 import {createServer} from 'node:http';
 import {chapterMcpHandler} from './lib/people-chapter-mcp.mjs';
+import {chapterCompleteness} from './lib/people-chapter-completeness.mjs';
+import {chapterIdentityCheckFields} from './lib/people-chapter-identity-draft.mjs';
 import {spawnSync} from 'node:child_process';
-import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime} from './lib/people-chapter-owner.mjs';
+import {prepareChapterOwner,chapterOperation,authenticateChapterRole,ownerDirectory,pinChapterNativeRuntime,digest} from './lib/people-chapter-owner.mjs';
 import {startGrokbotMcpServer} from './grokbot-mcp-server.mjs';
 import {editorialReviews} from './lib/people-editorial-decisions.mjs';
 import {documentHash} from './lib/people-combined-curation-review.mjs';
@@ -189,6 +191,75 @@ test('a current blocking review finding can return without completed native repo
  assert.equal(result.approvalGranted,false);
 });
 
+test('owner completeness reports exact uncovered units and invalidates stale native validation',t=>{
+ const {root,job,dir}=fixture(t);
+ const check=args=>chapterCompleteness(root,job.id,'owner',args);
+ const expectedGap={kind:'missing',id:'s0001'};
+ assert.deepEqual(check({section:'sourceUnits'}).details.gaps,[expectedGap]);
+ assert.equal(check().nativeExtraction.status,'missing');
+ assert.equal(check().sections.englishFields.missing,0);
+ const validation={passed:true,sourceSha256:digest(fs.readFileSync(path.join(dir,'source.json'))),
+  extractionSha256:digest(fs.readFileSync(path.join(dir,'extraction.json')))};
+ fs.writeFileSync(path.join(dir,'native-validation.json'),JSON.stringify(validation));
+ chapterOperation(root,job.id,'owner','coverage',{revision:0,unitIds:['s0001'],bothEnglishFields:true});
+ assert.equal(check().sections.sourceUnits.gapCount,0);
+ assert.equal(check().nativeExtraction.status,'passed');
+ chapterOperation(root,job.id,'owner','repair',{revision:1,unitId:'s0001',field:'literal',before:'A',after:'',reason:'Fixture for missing English'});
+ assert.equal(check().nativeExtraction.status,'stale');
+ assert.deepEqual(check({section:'englishFields'}).details.gaps,[{kind:'missing',id:'s0001/literal'}]);
+ assert.equal(check().revision,2);
+ assert.equal(check().approvalGranted,false);
+});
+
+test('review completeness detects exact gaps and rejects stale sealed inputs without changing drafts',t=>{
+ const {root,job,dir}=fixture(t);
+ const put=(name,value)=>fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(value));
+ const read=name=>fs.readFileSync(path.join(dir,name+'.json'));
+ const sourceHash=digest(JSON.stringify([{id:'s0001',zh:'甲',en:'A',literal:'A',blockIndex:0}]));
+ const extractionHash=digest(JSON.stringify(JSON.parse(read('extraction'))));
+ const pins={sourceHash,extractionHash};
+ const group=Object.fromEntries(chapterIdentityCheckFields.map(field=>[field,[]]));
+ group.unitChecks.push({id:'s0001',sourceHash:'current'});
+ group.candidateChecks=Array.from({length:25},(_,index)=>({id:'candidate-'+index}));
+ const counts=Object.fromEntries(chapterIdentityCheckFields.map(field=>[field,group[field].length]));
+ const seal=(id,kind,use,value)=>{
+  put(id,value);
+  const bytes=read(id);
+  job.artifacts.push({id,file:path.relative(root,path.join(dir,id+'.json')),sha256:digest(bytes),bytes:bytes.length,use});
+  return {id,kind};
+ };
+ job.reviewPacketArtifacts=[
+  seal('identity-packet','native-identity-inventory-and-reviewer-recording-contract',
+   'chapter-only-source-grouped-current-native-skeletons-not-approval',
+   {kind:'scope-limited-source-grouped-native-identity-inventory',scope:'test/001',...pins,counts,pages:[[group]]}),
+  seal('date-packet','native-date-packet','current-independent-review-input-not-approval',
+   {book:'test',chapter:'001',...pins,units:[{id:'s0001'}],items:[{id:'claim-1'}],people:[{id:'p1'}]}),
+ ];
+ Object.assign(job,{status:'reviewing',reviewAgentId:'reviewer'});
+ put('job',job);
+ put('identity-review',{reviewer:{agentId:'reviewer'},unitChecks:[{id:'s0001',sourceHash:'stale'},{id:'s0001',sourceHash:'current'},{id:'other'}]});
+ put('date-report',{...pins,itemChecks:[{id:'obsolete-date'}]});
+ const snapshot=fs.readdirSync(dir).map(file=>[file,fs.readFileSync(path.join(dir,file))]);
+ const check=args=>chapterCompleteness(root,job.id,'reviewer',args);
+ const base=check();
+ assert.equal(base.sections['identity.unitChecks'].missing,0);
+ assert.deepEqual(base.sections['identity.unitChecks'].examples,[{kind:'duplicate',id:'s0001'},{kind:'unexpected',id:'other'}]);
+ assert.deepEqual(check({section:'identity.unitChecks'}).details.gaps.at(-1),{kind:'stale-record',id:'s0001'});
+ assert.equal(base.sections['identity.candidateChecks'].missing,25);
+ assert.equal(base.sections['identity.candidateChecks'].initialized,false);
+ assert.equal(check({section:'identity.candidateChecks'}).details.nextOffset,24);
+ assert.deepEqual(check({section:'identity.candidateChecks',offset:24}).details.gaps,[{kind:'missing',id:'candidate-24'}]);
+ assert.deepEqual(base.sections['date.itemChecks'].examples,[{kind:'missing',id:'claim-1'},{kind:'unexpected',id:'obsolete-date'}]);
+ assert.equal(base.sections['date.reviewedUnits'].missing,1);
+ assert.equal(base.sections['date.personChecks'].missing,1);
+ assert.deepEqual(base.missingReportAttribution,['date-report','input-seal']);
+ assert.equal(base.dateReportInputs,'current');
+ assert.equal(base.approvalGranted,false);
+ assert.deepEqual(fs.readdirSync(dir).map(file=>[file,fs.readFileSync(path.join(dir,file))]),snapshot);
+ put('extraction',{...JSON.parse(read('extraction')),changed:true});
+ assert.throws(()=>check(),/does not match the current chapter/);
+});
+
 test('native contract pins cover actual publisher and approval dependencies',t=>{
  const {root,job,dir}=fixture(t),native=nativeFixture(root);
  fs.mkdirSync(path.join(native,'data/people/schema'),{recursive:true});
@@ -235,6 +306,15 @@ test('HTTP MCP accepts only job-scoped credential and exposes chapter tools',asy
  headers.authorization='Bearer '+fs.readFileSync(path.join(dir,'owner-token'),'utf8');
  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'chapter_manifest',arguments:{}}})});
  assert.equal(response.status,200);const text=await response.text();const data=text.split('\n').filter(s=>s.startsWith('data:')).at(-1);const value=JSON.parse(data?data.slice(5):text);assert.equal(JSON.parse(value.result.content[0].text).id,job.id);
+ const check=await fetch(url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'chapter_completeness',arguments:{section:'sourceUnits'}}})});
+ assert.equal(check.status,200);
+ const body=await check.text(), event=body.split('\n').filter(line=>line.startsWith('data:')).at(-1);
+ const result=JSON.parse(event?event.slice(5):body).result;
+ assert.deepEqual(JSON.parse(result.content[0].text).details.gaps,[{kind:'missing',id:'s0001'}]);
+ const events=fs.readFileSync(path.join(dir,'access.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+ assert.equal(events.at(-1).operation,'completeness');
+ assert.equal(events.at(-1).role,'owner');
+ assert.equal(events.at(-1).revision,JSON.parse(result.content[0].text).revision);
 });
 
 test('bounded exact-before replacement is atomic, revision guarded and role scoped',t=>{

@@ -6,12 +6,12 @@ superseded by staged remote admission, not by unlimited local concurrency.
 Follow `PEOPLE_THROUGHPUT_TARGET.md`: the objective is 50 published chapters/day;
 the shared policy defines an initial 4 assignments and measured steps to 8 and 12.
 
-Start with a shared target of four remote assignments across both lanes, for
-example two Cursor cloud agents and two GrokBot conversations. This is a target,
-not a requirement to fill slots with blocked work. Resume retained runnable chapters
-first. Prefer GrokBot when equally suitable; use capable reasoning Cursor owners
-and reviewers for additional throughput and difficult work. Do not silently switch
-the provider of a retained conversation or buy new paid API capacity.
+Start with four useful remote assignments across both lanes. Fill runnable
+slots with whole-chapter Cursor Cloud owners and independent reviewers, and
+continue assigned GrokBot work within the same shared cap. Resume runnable
+retained chapters first. The campaign runner starts explicitly queued prepared
+owners and defaults new independent reviewers to Cursor Cloud. Retained owners
+and reviewers keep their recorded lane. Use included capacity.
 
 Adopt the reviewed scheduler change at an idle boundary. The campaign runner now
 reads the shared throughput policy and supports `--max-active`; do not run unreviewed
@@ -21,6 +21,10 @@ across both lanes; neither a returned chat nor a stale roster flag proves idlene
 Preserve atomic claims, stable actors and independent review provenance.
 
 Each chapter retains one persistent owner and one independent combined reviewer.
+Each role receives a whole-chapter assignment and fetches the next page itself.
+The coordinator reads one compact cohort checkpoint, samples accepted results,
+and handles concrete exceptions. Record provider usage for all attempts and
+count Codex interventions through verified live release.
 Parallelize different chapters and independently owned research/code tasks, never
 two writers to the same candidate. Freeze a candidate before its reviewer starts.
 Retain unchanged reviewed evidence and apply one consolidated repair batch. Do not
