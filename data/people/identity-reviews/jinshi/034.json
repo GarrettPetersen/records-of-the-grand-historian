@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "chapter-identity-review-composition",
+  "scope": {
+    "book": "jinshi",
+    "chapter": "034"
+  },
+  "plan": {
+    "schemaVersion": 1,
+    "kind": "chapter-identity-dossier-review",
+    "scope": {
+      "book": "jinshi",
+      "chapter": "034"
+    },
+    "inputs": {
+      "source": "sha256:b2c448e77064792a3253799fec80f4a32820cf87d3464738add49497bab6a4c7",
+      "extraction": "sha256:ede3dfc3b37f7da424f0343f5170ec9765769abb56f7fd3e7f1a731548c75caa",
+      "editorial": "sha256:29b372ce19e9620f0ace307e1c475dd26d0a05b1ad67cc01c1d528759f566d13",
+      "dateAudit": "sha256:2d239170bb76887fb52851250ccfab23e86ac5b726c840ab8a169e5f88d149b3"
+    },
+    "limits": {
+      "maxDossiersPerCase": 8,
+      "maxKeysPerCase": 16,
+      "maxPostingReadsPerKey": 8
+    },
+    "metrics": {
+      "cases": 1,
+      "targetLocalPeople": 1,
+      "postingIdsVisited": 1,
+      "candidateDossiers": 0,
+      "generatedPairs": 0,
+      "maxDossiersInCase": 0,
+      "overflowCases": 0
+    },
+    "cases": [
+      {
+        "id": "sha256:b6f48c153684b11aa5780dd44679b877b50c412caf8a36078c9748a9698d0669",
+        "canonicalPersonId": "per_1BA0536WHD3TXXGHWMBC",
+        "dossierVersion": "sha256:1cd003e7a8a6853261379c1ef48aa338b97719b21540674494c8944d48e5b302",
+        "canonicalMembership": {
+          "protectedLocalPeople": [
+            "jinshi:034:p001"
+          ],
+          "anchorLocalId": "jinshi:034:p001",
+          "anchorVersion": "sha256:8aa245241b527f674ece211f7e57d503a805f18b5928a8c2d55a8ae67089b269",
+          "fingerprint": "sha256:196b8ba6df06dea6071377d162c1b0e59bfcea12268315e21cc9e5160977af4f"
+        },
+        "localPeople": [
+          "jinshi:034:p001"
+        ],
+        "memberVersions": {
+          "jinshi:034:p001": "sha256:8aa245241b527f674ece211f7e57d503a805f18b5928a8c2d55a8ae67089b269"
+        },
+        "candidateDossiers": [],
+        "retrieval": {
+          "queries": [
+            {
+              "key": "zh:杨道㒰",
+              "mode": "exact-name",
+              "fullNamePostingCount": 1,
+              "fullNamePostingFingerprint": "sha256:b24b6535a7c473c731cf3229e184b4d49b301e64db59e30ac1324c7e455ef3ac",
+              "postingFingerprint": "sha256:b24b6535a7c473c731cf3229e184b4d49b301e64db59e30ac1324c7e455ef3ac",
+              "totalDossiers": 1,
+              "postingIdsVisited": 1,
+              "omitted": false
+            },
+            {
+              "key": "en:yang daoquan",
+              "mode": "source-Chinese-partition",
+              "fullNamePostingCount": 1,
+              "fullNamePostingFingerprint": "sha256:1c478b18dea2ab8c83cafefb7a0fa83a89e76cfadfcc48e8e13c823de6bafd63",
+              "postingFingerprint": "sha256:02b088f975da16c73021236508d1fe4944fb1d22f0822a42cd0ac4d30590d233",
+              "totalDossiers": 0,
+              "postingIdsVisited": 0,
+              "omitted": false
+            }
+          ],
+          "overflow": false,
+          "missingBlockingName": false
+        },
+        "proposal": {
+          "canonicalPersonId": "per_1BA0536WHD3TXXGHWMBC",
+          "unresolvedIdentity": false,
+          "reason": "Retain the accepted canonical assignment. Cross-record equivalence requires primary evidence; bounded retrieval is not proof of a different identity."
+        }
+      }
+    ],
+    "grantsNewMerges": false,
+    "publicFactsQualified": false,
+    "fingerprint": "sha256:1404a64edc6868bd84b44571228485cbe8f9e726e5f75b9c9b40c29dce945394"
+  },
+  "sourcePlans": [],
+  "components": [
+    {
+      "id": "sha256:e9cd7ab95f72ad4f9153be4a55f541d67d993f44bf6e93380ab8def6a703e4dd",
+      "schemaVersion": 1,
+      "kind": "captured-identity-proof-component",
+      "sourcePlanFingerprint": "sha256:1404a64edc6868bd84b44571228485cbe8f9e726e5f75b9c9b40c29dce945394",
+      "reportText": "{\n  \"planFingerprint\": \"sha256:1404a64edc6868bd84b44571228485cbe8f9e726e5f75b9c9b40c29dce945394\",\n  \"reviews\": [\n    {\n      \"verdict\": \"approve\",\n      \"membershipReviewed\": true,\n      \"ambiguityReviewed\": true,\n      \"unresolvedIdentity\": false,\n      \"reason\": \"s0177 is the only primary witness: during 明昌間 the Yishan Daoist 楊道全 petitioned for the mountain and river enfeoffments. That sentence attributes one historical person, jinshi:034:p001, and the protected membership is exactly that person at the same anchor version and fingerprint as the canonical membership. No second local person is present, so nothing is merged or separated. The sealed anchor per_1BA0536WHD3TXXGHWMBC is retained for this one local person. Retrieval does not show a rival: the exact-name query was 杨道㒰 rather than the source graphs 楊道全 and returned one dossier, with no overflow and no omission, while the English source-Chinese partition for yang daoquan visited no dossier. Those limits do not identify a different person, and they do not exclude every other possible bearer of the name outside this chapter. The Mingchang-era petition stays undated to a year, as already approved. No supplied witness beyond s0177 equates any further canonical biography to this petitioner.\",\n      \"caseId\": \"sha256:b6f48c153684b11aa5780dd44679b877b50c412caf8a36078c9748a9698d0669\",\n      \"canonicalPersonId\": \"per_1BA0536WHD3TXXGHWMBC\",\n      \"membershipFingerprint\": \"sha256:196b8ba6df06dea6071377d162c1b0e59bfcea12268315e21cc9e5160977af4f\",\n      \"sourceWitnesses\": [\n        {\n          \"localId\": \"jinshi:034:p001\",\n          \"book\": \"jinshi\",\n          \"chapter\": \"034\",\n          \"unitId\": \"s0177\",\n          \"quote\": \"明昌間，從沂山道士楊道全請，封沂山為東安王，吳山為成德王，霍山為應靈王，會稽山為永興王，醫巫閭山為廣甯王，淮為長源王，江為會源王，河為顯聖靈源王，濟為清源王。\"\n        }\n      ]\n    }\n  ],\n  \"schemaVersion\": 1,\n  \"reviewer\": {\n    \"agentId\": \"bc-3da6c42d-339e-478a-8d9d-5ba2fba5788b\",\n    \"name\": \"Independent Cursor chapter reviewer\"\n  }\n}\n",
+      "receipt": {
+        "actualReviewerAgentId": "bc-3da6c42d-339e-478a-8d9d-5ba2fba5788b",
+        "runId": "run-9c2172bc-1aab-4fa7-8711-8a6ce8645632",
+        "authorAgentIds": [
+          "bc-9dbd0e38-5bae-43b1-b7b7-a81159484a4e"
+        ],
+        "sourcePacketSha256": "ececa6694f04018ea003e20441f8ec8e92129e34856f8d439f447e6c02ad1465",
+        "transportSha256": "92e2999a28f769c50e502e59d253e996b09d99c9bed724e266d75fc470a7698e",
+        "reportSha256": "da1ddb6d8dbe59ae70fc635567d39cf871688dc782864823879611e5b2cbf5f2",
+        "reviewedCaseIds": [
+          "sha256:b6f48c153684b11aa5780dd44679b877b50c412caf8a36078c9748a9698d0669"
+        ],
+        "sourceEvidenceVersion": 1,
+        "chapterChinese": "sha256:fc146c927f3d1d2e91f62fdfb6b8c477fbab841b769aa863592503a58992f4a8",
+        "sourcePeople": [
+          {
+            "localId": "jinshi:034:p001",
+            "fingerprint": "sha256:6f5fd345e072a5d319139bd43ea167c2c1d8aa8e506d1aeb4f9ac50bd80a4139"
+          }
+        ]
+      }
+    }
+  ],
+  "selections": [
+    {
+      "componentId": "sha256:e9cd7ab95f72ad4f9153be4a55f541d67d993f44bf6e93380ab8def6a703e4dd",
+      "caseIds": [
+        "sha256:b6f48c153684b11aa5780dd44679b877b50c412caf8a36078c9748a9698d0669"
+      ]
+    }
+  ]
+}
