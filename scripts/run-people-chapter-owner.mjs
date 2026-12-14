@@ -90,9 +90,11 @@ if(o.prepare){
  if(prompt.length>16000)throw Error('Prompt/feedback must be compact');
  const prepareWholeReview=()=>{
   if(!wholeReview)return;
+  const findingStart=job.reviewFindingStart;
   const prepared=spawnSync(process.execPath,['scripts/prepare-people-chapter-review-inventory.mjs','--job',job.id],{cwd:REPO_ROOT,encoding:'utf8'});
   if(prepared.status!==0)throw Error('Whole-review preflight failed: '+(prepared.stderr||prepared.error?.message||prepared.stdout));
   Object.assign(job,JSON.parse(fs.readFileSync(file)));
+  if(findingStart!==undefined)job.reviewFindingStart=findingStart;
  };
  job.dispatch??={};
  if(recordingRecovery){job.recordingRecovery=recordingRecovery;const history=[...(job.recordingRecoveryHistory??[])];if(history.at(-1)?.stage===recordingRecovery.stage)history[history.length-1]=structuredClone(recordingRecovery);else history.push(structuredClone(recordingRecovery));job.recordingRecoveryHistory=history;}
