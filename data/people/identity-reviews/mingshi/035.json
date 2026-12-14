@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "kind": "chapter-identity-review-composition",
+  "scope": {
+    "book": "mingshi",
+    "chapter": "035"
+  },
+  "plan": {
+    "schemaVersion": 1,
+    "kind": "chapter-identity-dossier-review",
+    "scope": {
+      "book": "mingshi",
+      "chapter": "035"
+    },
+    "inputs": {
+      "source": "sha256:1d04cbde78bc551906a137c3aecc0f51ef4bf716b436405c5054a6a8afef1684",
+      "extraction": "sha256:9e192344778f07a0b5b33f572166a19815877325196417292b7426531f06d2f3",
+      "editorial": "sha256:5381d61eb602642726d697aab8bbcfbcc8751f3b980db8a005bb2388ae6a7586",
+      "dateAudit": "sha256:903875bc8a08e75aee0ddb3ef92f65b8258c7f807e2e027ca75ced92f2e5cb40"
+    },
+    "limits": {
+      "maxDossiersPerCase": 8,
+      "maxKeysPerCase": 16,
+      "maxPostingReadsPerKey": 8
+    },
+    "metrics": {
+      "cases": 1,
+      "targetLocalPeople": 1,
+      "postingIdsVisited": 1,
+      "candidateDossiers": 0,
+      "generatedPairs": 0,
+      "maxDossiersInCase": 0,
+      "overflowCases": 0
+    },
+    "cases": [
+      {
+        "id": "sha256:3a52c5d79ff3b676e75d906505cfbff6609aa28286752673a50fa787162599d4",
+        "canonicalPersonId": "per_P8110SXSC9RQV1J26C12",
+        "dossierVersion": "sha256:4a6327bf5418ec59538912329fff09b79c022a7a5153ba297d30c36dfacca9aa",
+        "canonicalMembership": {
+          "protectedLocalPeople": [
+            "mingshi:035:p001"
+          ],
+          "anchorLocalId": "mingshi:035:p001",
+          "anchorVersion": "sha256:084a9408a0f0d1ef7a9376f1861dd5cededdb671999b9873321f26df4b4203d1",
+          "fingerprint": "sha256:fa36adb9baeba96bc959eb495ff768cf30c2b43c09ab3bc827d6c308342d6ce6"
+        },
+        "localPeople": [
+          "mingshi:035:p001"
+        ],
+        "memberVersions": {
+          "mingshi:035:p001": "sha256:084a9408a0f0d1ef7a9376f1861dd5cededdb671999b9873321f26df4b4203d1"
+        },
+        "candidateDossiers": [],
+        "retrieval": {
+          "queries": [
+            {
+              "key": "zh:元統",
+              "mode": "exact-name",
+              "fullNamePostingCount": 1,
+              "fullNamePostingFingerprint": "sha256:de810e1a79eae96a07b4fc9daabf76be4f3e03ae07db42ce10d7216773cbd4f6",
+              "postingFingerprint": "sha256:de810e1a79eae96a07b4fc9daabf76be4f3e03ae07db42ce10d7216773cbd4f6",
+              "totalDossiers": 1,
+              "postingIdsVisited": 1,
+              "omitted": false
+            },
+            {
+              "key": "en:yuan tong",
+              "mode": "source-Chinese-partition",
+              "fullNamePostingCount": 2,
+              "fullNamePostingFingerprint": "sha256:5c86ac20862150bbf60b806948a929622f05803eee17afad926223466e2e757f",
+              "postingFingerprint": "sha256:f387861b4b5ac16cfd3b8bbdc4e2a87f1033480b3d2be2b1b77b5e79ae4e1b6d",
+              "totalDossiers": 0,
+              "postingIdsVisited": 0,
+              "omitted": false
+            }
+          ],
+          "overflow": false,
+          "missingBlockingName": false
+        },
+        "proposal": {
+          "canonicalPersonId": "per_P8110SXSC9RQV1J26C12",
+          "unresolvedIdentity": false,
+          "reason": "Retain the accepted canonical assignment. Cross-record equivalence requires primary evidence; bounded retrieval is not proof of a different identity."
+        }
+      }
+    ],
+    "grantsNewMerges": false,
+    "publicFactsQualified": false,
+    "fingerprint": "sha256:bee2d88540096da5efe4f39c6e8ec9542110289997aea77266bdfd0a6008c4bf"
+  },
+  "sourcePlans": [],
+  "components": [
+    {
+      "id": "sha256:39c759c17e919b7064ef6610f690bca4d86a2490049501612290e8fc2ff9fdee",
+      "schemaVersion": 1,
+      "kind": "captured-identity-proof-component",
+      "sourcePlanFingerprint": "sha256:bee2d88540096da5efe4f39c6e8ec9542110289997aea77266bdfd0a6008c4bf",
+      "reportText": "{\n  \"planFingerprint\": \"sha256:bee2d88540096da5efe4f39c6e8ec9542110289997aea77266bdfd0a6008c4bf\",\n  \"reviews\": [\n    {\n      \"verdict\": \"approve\",\n      \"membershipReviewed\": true,\n      \"ambiguityReviewed\": true,\n      \"unresolvedIdentity\": false,\n      \"reason\": \"Retain per_P8110SXSC9RQV1J26C12 with mingshi:035:p001 as the only protected member and the canonical anchor. In chapter 035, s0027 names 元統 solely to reject the attribution that he fixed the Comprehensive Track Xin-si three correspondences: 目爲元統所定，非也. That negated local attribution, including the previously approved calendrical participation claim, stays unchanged, and chapter 035 still gives him no active date. Mingshi 031 s0048 is a separate context witness: in the 17th year, intercalary 10th month, Clepsydra Doctor 元統 objects that the calendar named Datong still follows Shoushi constants, and s0058 says he memorialized a rebuttal. Those passages are not membership evidence, do not prove cross-chapter equivalence, and do not transfer that date or the Clepsydra Doctor title into chapter 035. Exact retrieval for zh:元統 returns one dossier, with nothing omitted and no overflow. The English query has two full-name postings but zero dossiers and zero postings visited; that residue is not a competing identity and is not grounds to merge or split. Equivalence to any other Yuan Tong, including the chapter 031 speaker, remains unproven and is preserved as unresolved context outside this single-member assignment.\",\n      \"caseId\": \"sha256:3a52c5d79ff3b676e75d906505cfbff6609aa28286752673a50fa787162599d4\",\n      \"canonicalPersonId\": \"per_P8110SXSC9RQV1J26C12\",\n      \"membershipFingerprint\": \"sha256:fa36adb9baeba96bc959eb495ff768cf30c2b43c09ab3bc827d6c308342d6ce6\",\n      \"sourceWitnesses\": [\n        {\n          \"localId\": \"mingshi:035:p001\",\n          \"book\": \"mingshi\",\n          \"chapter\": \"035\",\n          \"unitId\": \"s0027\",\n          \"quote\": \"或以《通軌》辛巳三應，與《元志》互異，目爲元統所定，非也。\"\n        }\n      ]\n    }\n  ],\n  \"schemaVersion\": 1,\n  \"reviewer\": {\n    \"agentId\": \"bc-7234581a-6c35-4761-9c83-889b024cd67c\",\n    \"name\": \"Independent Cursor chapter reviewer\"\n  }\n}\n",
+      "receipt": {
+        "actualReviewerAgentId": "bc-7234581a-6c35-4761-9c83-889b024cd67c",
+        "runId": "run-8e59b792-55d4-4db2-b2d5-df876d5e3c16",
+        "authorAgentIds": [
+          "bc-90ec304d-e4d5-4f12-b64b-fcf436d2a95a",
+          "bc-e1dd5683-d7be-4068-81dd-d54e19736af0"
+        ],
+        "sourcePacketSha256": "2c6ad6e624ae320f4e85cc032825451a855d072570fe20e6af8ae5f53afb25e6",
+        "transportSha256": "4092cc7dfd4979c230200b8f6fdba7d2817cedb1b10fe06c03a37020a1a0ee02",
+        "reportSha256": "cc1863bf8e974cbad38929fb9da415491ff83fc6385f50b4c1429bfbfa332fec",
+        "reviewedCaseIds": [
+          "sha256:3a52c5d79ff3b676e75d906505cfbff6609aa28286752673a50fa787162599d4"
+        ],
+        "sourceEvidenceVersion": 1,
+        "chapterChinese": "sha256:a273189b06deeea3dc0975a3db08ee24b34e2819bd44c002f09f40f3d8d00920",
+        "sourcePeople": [
+          {
+            "localId": "mingshi:035:p001",
+            "fingerprint": "sha256:b2dac08100516f2c19ffaba16f483af09575fa32d54925b716727c27124c0569"
+          }
+        ]
+      }
+    }
+  ],
+  "selections": [
+    {
+      "componentId": "sha256:39c759c17e919b7064ef6610f690bca4d86a2490049501612290e8fc2ff9fdee",
+      "caseIds": [
+        "sha256:3a52c5d79ff3b676e75d906505cfbff6609aa28286752673a50fa787162599d4"
+      ]
+    }
+  ]
+}
