@@ -52,3 +52,31 @@ test('a later revised replacement is checked against the reviewer wording', () =
   const final = extraction({ ...corrected, after: accepted.decisions[0].after, reason: accepted.decisions[0].reason, status: 'applied' });
   assert.doesNotThrow(() => validateAppliedEditorialDecisions(mergeEditorialDecisionReview(rejected, accepted), final));
 });
+
+test('an exact approved terminal repair can supersede a rejected history step', () => {
+  const terminal = {
+    ...corrected, before: repair.after, after: 'Yun disliked Wei and kept him out.',
+  };
+  const accepted = review(terminal, 'accept');
+  const historical = review(repair, 'reject');
+  historical.decisions[0].supersededBy = terminal.id;
+  const document = mergeEditorialDecisionReview(accepted, historical);
+  const final = extraction({ ...repair, status: 'applied' });
+  final.translationRepairs.push({ ...terminal, reason: accepted.decisions[0].reason, status: 'applied' });
+
+  assert.doesNotThrow(() => validateAppliedEditorialDecisions(document, final));
+
+  const wrongTarget = structuredClone(document);
+  wrongTarget.reviews[1].decisions[0].supersededBy = 'fixture:001:r0003';
+  assert.throws(() => validateAppliedEditorialDecisions(wrongTarget, final), /no exact independently approved superseding chain/);
+
+  const unsupported = structuredClone(final);
+  unsupported.translationRepairs.push({
+    ...terminal, id: 'fixture:001:r0003', before: terminal.after, after: 'Unreviewed final wording.',
+  });
+  assert.throws(() => validateAppliedEditorialDecisions(document, unsupported), /no exact independently approved superseding chain/);
+
+  const selfReview = structuredClone(document);
+  selfReview.reviews[0].reviewer.agentId = final.run.agentId;
+  assert.throws(() => validateAppliedEditorialDecisions(selfReview, final), /cannot review its own editorial proposals/);
+});

@@ -212,7 +212,7 @@ export function normalizeEditorialDecisionArtifact(document, extraction = null) 
     unit: selectKeys(proposal.unit, ['id', 'kind', 'blockIndex', 'collection', 'itemIndex']),
   }));
   normalized.decisions = (normalized.decisions ?? []).map((decision) => ({
-    ...selectKeys(decision, ['repairId', 'decision', 'after', 'reason', 'sourceWitness']),
+    ...selectKeys(decision, ['repairId', 'decision', 'after', 'reason', 'sourceWitness', 'supersededBy']),
     sourceWitness: normalizeSourceWitness(decision.sourceWitness, context),
   }));
   normalized.claimRetractions = (normalized.claimRetractions ?? []).map((retraction) => {
@@ -456,6 +456,29 @@ export function validateAppliedEditorialDecisions(document, extraction) {
     repairs.push(repair);
     repairsByTarget.set(target, repairs);
   }
+  // History must account for every applied change, as well as every historical
+  // approval remaining applied. The presence of one valid review cannot bless
+  // later repairs that were never independently authorized. IDs may be
+  // resequenced during reconciliation, so compare the exact reviewed contract.
+  const repairContract = (unit, field, before, after, reason) => JSON.stringify(canonicalize({
+    unit, field, before, after, reason,
+  }));
+  const authorizedRepairs = new Map();
+  const reviewedHistoricalSteps = new Set();
+  for (const review of reviews) {
+    if (pendingFingerprint && review.input.proposalsFingerprint === pendingFingerprint) continue;
+    if (review.reviewer?.agentId && extraction.run?.agentId &&
+        review.reviewer.agentId === extraction.run.agentId) continue;
+    const proposals = new Map((review.proposals ?? []).map(proposal => [proposal.id, proposal]));
+    for (const decision of review.decisions ?? []) {
+      if (!['accept', 'revise'].includes(decision.decision)) continue;
+      const proposal = proposals.get(decision.repairId);
+      if (!proposal) continue;
+      const contract = repairContract(proposal.unit, proposal.field, proposal.before,
+        decision.decision === 'revise' ? decision.after : proposal.after, decision.reason);
+      authorizedRepairs.set(contract, proposal.id);
+    }
+  }
   for (const [index, review] of reviews.entries()) {
     if (pendingFingerprint && review.input.proposalsFingerprint === pendingFingerprint) continue;
     const prefix = document.schemaVersion === 4 ? `review ${index + 1}: ` : '';
@@ -472,6 +495,32 @@ export function validateAppliedEditorialDecisions(document, extraction) {
       if (!proposal) continue;
       const target = `${proposal.unit.id}:${proposal.field}`;
       if (decision.decision === 'reject') {
+        if (decision.supersededBy) {
+          // Keep a rejected intermediate journal step as history only when
+          // every subsequent step to the reviewed effective wording is exact
+          // and independently approved.
+          const steps = repairsByTarget.get(target) ?? [];
+          const indexOfRejected = steps.findIndex((repair) => repair.id === proposal.id &&
+            repair.status === 'applied' && repair.before === proposal.before && repair.after === proposal.after);
+          const successors = steps.slice(indexOfRejected + 1);
+          const last = successors.at(-1);
+          let text = proposal.after;
+          let valid = indexOfRejected >= 0 && last?.id === decision.supersededBy && last.after !== text;
+          for (const successor of successors) {
+            const authorization = authorizedRepairs.get(repairContract(successor.unit, successor.field,
+              successor.before, successor.after, successor.reason));
+            valid &&= successor.status === 'applied' && successor.before === text &&
+              authorization === successor.id;
+            text = successor.after;
+          }
+          if (!valid) {
+            errors.push(`${prefix}${proposal.id} has no exact independently approved superseding chain to ${decision.supersededBy}`);
+          } else {
+            const repair = steps[indexOfRejected];
+            reviewedHistoricalSteps.add(repair.id);
+          }
+          continue;
+        }
         // A later review may correct a different defect in the same original
         // sentence; require its exact approved wording and reasoning.
         if ((repairsByTarget.get(target) ?? []).some((repair) =>
@@ -529,29 +578,10 @@ export function validateAppliedEditorialDecisions(document, extraction) {
     }
   }
 
-  // History must account for every applied change, as well as every historical
-  // approval remaining applied. The presence of one valid review cannot bless
-  // later repairs that were never independently authorized. IDs may be
-  // resequenced during reconciliation, so compare the exact reviewed contract.
-  const repairContract = (unit, field, before, after, reason) => JSON.stringify(canonicalize({
-    unit, field, before, after, reason,
-  }));
-  const authorizedRepairs = new Set();
-  for (const review of reviews) {
-    if (review.reviewer?.agentId && extraction.run?.agentId &&
-        review.reviewer.agentId === extraction.run.agentId) continue;
-    const proposals = new Map((review.proposals ?? []).map(proposal => [proposal.id, proposal]));
-    for (const decision of review.decisions ?? []) {
-      if (!['accept', 'revise'].includes(decision.decision)) continue;
-      const proposal = proposals.get(decision.repairId);
-      if (!proposal) continue;
-      authorizedRepairs.add(repairContract(proposal.unit, proposal.field, proposal.before,
-        decision.decision === 'revise' ? decision.after : proposal.after, decision.reason));
-    }
-  }
   for (const repair of extraction.translationRepairs) {
     if (repair.status !== 'applied') continue;
-    if (!authorizedRepairs.has(repairContract(repair.unit, repair.field, repair.before, repair.after, repair.reason))) {
+    const contract = repairContract(repair.unit, repair.field, repair.before, repair.after, repair.reason);
+    if (!authorizedRepairs.has(contract) && !reviewedHistoricalSteps.has(repair.id)) {
       errors.push(`applied ${repair.id} has no matching independent accept/revise authorization`);
     }
   }

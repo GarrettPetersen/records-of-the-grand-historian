@@ -99,9 +99,14 @@
         "decision": { "enum": ["accept", "reject", "revise"] },
         "after": { "type": ["string", "null"] },
         "reason": { "type": "string", "minLength": 10, "maxLength": 500 },
-        "sourceWitness": { "$ref": "#/$defs/sourceWitness" }
+        "sourceWitness": { "$ref": "#/$defs/sourceWitness" },
+        "supersededBy": { "type": "string", "pattern": "^[a-z0-9_-]+:\\d{3}:r\\d{4,}$" }
       },
       "allOf": [
+        {
+          "if": { "required": ["supersededBy"] },
+          "then": { "properties": { "decision": { "const": "reject" } } }
+        },
         {
           "if": { "properties": { "decision": { "const": "revise" } }, "required": ["decision"] },
           "then": { "properties": { "after": { "type": "string", "minLength": 1 } } },
