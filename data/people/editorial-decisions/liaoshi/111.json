@@ -1,75 +1,2050 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "111",
-  "input": {
-    "chapterFingerprint": "sha256:d6486f9c3f5d9a4e687d78ba788769128efcb693ffc3e69570adbc17835ac79b",
-    "proposalsFingerprint": "sha256:3c145b9b2a4898f25a860f4e2c064c8b8d6b83dac2a0dd3b29c1f14d9815e636"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-551c5232-9242-4306-8967-59278b0360ef",
-    "runId": "run-ae2c350c-787d-44d8-b6d9-d4577b904321",
-    "completedAt": "2026-08-12T02:06:56.624Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:111:r0001",
-      "unit": {
-        "id": "s0012",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 10
+      "input": {
+        "chapterFingerprint": "sha256:d6486f9c3f5d9a4e687d78ba788769128efcb693ffc3e69570adbc17835ac79b",
+        "proposalsFingerprint": "sha256:3c145b9b2a4898f25a860f4e2c064c8b8d6b83dac2a0dd3b29c1f14d9815e636"
       },
-      "field": "idiomatic",
-      "before": "When Yixin schemed against the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritious Subject of Sincere Support.",
-      "after": "When Yixin schemed against the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritorious Subject of Sincere Support.",
-      "reason": "Corrects the misspelling Meritious to Meritorious in the honorific title.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-551c5232-9242-4306-8967-59278b0360ef",
+        "runId": "run-ae2c350c-787d-44d8-b6d9-d4577b904321",
+        "completedAt": "2026-08-12T02:06:56.624Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:111:r0001",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "When Yixin schemed against the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritious Subject of Sincere Support.",
+          "after": "When Yixin schemed against the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritorious Subject of Sincere Support.",
+          "reason": "Corrects the misspelling Meritious to Meritorious in the honorific title.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0002",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "When Yixin plotted against the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritious Subject of Sincere Support.",
+          "after": "When Yixin plotted against the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritorious Subject of Sincere Support.",
+          "reason": "Corrects the same Meritious misspelling in the literal rendering.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:111:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "賜推誠協贊功臣 grants an honorific whose 功臣 is English Meritorious Subject; Meritious is a misspelling, and Meritorious Subject of Sincere Support correctly renders the title without changing other sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "賜推誠協贊功臣"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field has the same misspelling Meritious for 功臣; correcting to Meritorious matches the Chinese honorific and leaves the rest of the literal rendering intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "賜推誠協贊功臣"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:111:r0002",
-      "unit": {
-        "id": "s0012",
-        "kind": "paragraph-sentence",
-        "blockIndex": 1,
-        "collection": "sentences",
-        "itemIndex": 10
+      "input": {
+        "chapterFingerprint": "sha256:99020749e6e9ebd09e8a2422988b034ee3ce3c66df766e8e29057ce415a4e6df",
+        "proposalsFingerprint": "sha256:2bf2a40486677a2f57cb1967798359d78332c411f8f35ae9f7f7b8891b1c0602"
       },
-      "field": "literal",
-      "before": "When Yixin plotted against the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritious Subject of Sincere Support.",
-      "after": "When Yixin plotted against the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritorious Subject of Sincere Support.",
-      "reason": "Corrects the same Meritious misspelling in the literal rendering.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained Liao Shi 111 independent reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-a2aaf335-c896-4cbf-af7e-2c849eca1648",
+        "runId": "run-e1cf8c57-cca7-4374-837b-16eadd1f2845",
+        "completedAt": "2026-12-17T19:26:56.583Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:111:r0002",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "When Yixin schemed against the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritorious Subject of Sincere Support.",
+          "after": "When Yixin plotted to frame the crown prince, Yulili did much to make it succeed; he was then put in charge of Northern Court privy affairs and granted the title Meritorious Subject of Sincere Support.",
+          "reason": "謀構皇太子 is a plot to frame the crown prince.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0004",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "When Yixin plotted against the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritorious Subject of Sincere Support.",
+          "after": "When Yixin plotted to frame the crown prince, Yulili greatly helped bring it about; he then administered Northern Court privy affairs and was granted the title Meritorious Subject of Sincere Support.",
+          "reason": "謀構皇太子 is a plot to frame the crown prince.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0005",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "During Chongxi, he advanced through maternal kinship.",
+          "after": "During the Chongxi era, he advanced through his ties as an imperial in-law.",
+          "reason": "重熙間 is the Chongxi era, and 以外戚進 is advancement through imperial in-law status. Maternal kinship is narrower than 外戚. The proposed literal matches the clause and adds no year.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0006",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "He left office on account of his mother's mourning and died.",
+          "after": "He left office to mourn his mother, then died.",
+          "reason": "以母憂去官 is leaving office because of mourning for his mother, and 卒 is the same subject's death. The proposed literal adds no year.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0007",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "He resigned on mourning for his mother and died.",
+          "after": "He resigned to mourn his mother and died.",
+          "reason": "s0016 says 以母憂去官，卒 and has no 後. The repaired idiomatic sentence drops later. The earlier accepted literal field is left in place.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0008",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He was obsequious and facetious, and excelled at needlework and other domestic crafts.",
+          "after": "He was obsequious and facetious, and excelled at women's crafts.",
+          "reason": "善女工 is skill at women's crafts. The added other domestic crafts is gone.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0009",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "At the start of Qingning he entered service as an attendant langjun, married the Princess of Zheng State, was made Imperial Son-in-Law Commandant, and was promoted step by step to Southern Court linya.",
+          "after": "At the start of Qingning he was appointed attendant langjun, married the Princess of Zheng State, was made Imperial Son-in-Law Commandant, and was promoted step by step to Southern Court linya.",
+          "reason": "補祗候郎君 is appointment as attendant langjun, not entry into service.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0010",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In the tenth winter, he was summoned as Northern Court linya.",
+          "after": "In the winter of the tenth year, he was summoned as Northern Court linya.",
+          "reason": "十年冬 is the winter of the tenth year.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0011",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "During Xianyong someone reported that Yulili and his kinsman Shuzhe had plotted to kill Yelü Yixin; the inquiry found nothing, and he was sent out as military commissioner of the Ningyuan Army.",
+          "after": "In the middle of Xianyong someone reported that Yulili and his kinsman Shuzhe had plotted to kill Yelü Yixin; the inquiry found nothing, and he was sent out as military commissioner of the Ningyuan Army.",
+          "reason": "咸雍中 is the middle of Xianyong. The report, empty inquiry, and Ningyuan posting stay.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0012",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "During Xianyong, there was a report that Yulili and his clansman Shuzhe plotted to kill Yelü Yixin; investigation found no substance, and he was sent out as military commissioner of Ningyuan Army.",
+          "after": "In the middle of Xianyong, there was a report that Yulili and his clansman Shuzhe plotted to kill Yelü Yixin; investigation found no substance, and he was sent out as military commissioner of Ningyuan Army.",
+          "reason": "咸雍中 is the middle of Xianyong. The rest of the clause is unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0013",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "He gave his niece in marriage to Yixin's son Suiye, and, trusting in his power, behaved with brazen arrogance, even uttering words that showed no regard for the sovereign; the court and the realm looked on in dismay.",
+          "after": "He gave his niece in marriage to Yixin's son Suiye and, trusting in his power, behaved with brazen arrogance, even uttering words that denied the sovereign; court and countryside looked on askance.",
+          "reason": "無君之語 denies the sovereign, and 朝野側目 is court and countryside looking askance.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0014",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelü Helu, whose style name was Hudujin, was descended from the Six-Divisions sheriguzhi.",
+          "after": "Yelü Helu, whose style name was Hudujin, was a descendant of Guzhi, sheli of the Six Divisions.",
+          "reason": "舍利 is the title sheli, 六院 is the Six Divisions, and 古直 is Guzhi.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0015",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Yelü Helu, style name Hudujin, was a descendant of the Six-Divisions sheriguzhi.",
+          "after": "Yelü Helu, style name Hudujin, was a descendant of Guzhi, sheli of the Six Divisions.",
+          "reason": "舍利 is the title and 古直 is the name.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0016",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He was pliant and sycophantic, and eager to curry favor by any means.",
+          "after": "He was pliant and sycophantic, and fond of falling in with others without principle.",
+          "reason": "喜茍合 is a liking for unprincipled compliance.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0017",
+          "unit": {
+            "id": "s0023",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Yixin recommended him as Northern Court great king, and he died in that office.",
+          "after": "Yixin recommended him as Northern Court great king, and he died.",
+          "reason": "卒 records death and does not place it in office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0018",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Xiao Delite belonged to the palace division of Yaolian Khan Wokohan.",
+          "after": "Xiao Delite belonged to the palace division of Wa, khan of the Yaolian.",
+          "reason": "窪 is Wa and 可汗 is khan of the Yaolian.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0019",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Xiao Delite was a member of the palace division of Yaolian Khan Wokohan.",
+          "after": "Xiao Delite was a member of the palace division of Wa, khan of the Yaolian.",
+          "reason": "窪 is the khan's name and 可汗 is his title.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0020",
+          "unit": {
+            "id": "s0026",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He was adept at flattery and at reading others' expressions.",
+          "after": "He was adept at flattery and at matching others' expressions.",
+          "reason": "順色 is matching another's expression.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0021",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "During Dakang he was transferred to Southwest pacification commissioner, served as military commissioner of the Shunyi Army, and then became State Uncle xiangwen.",
+          "after": "In the middle of Dakang he was transferred to Southwest pacification commissioner, served as military commissioner of the Shunyi Army, and then became State Uncle xiangwen.",
+          "reason": "大康中 is the middle of Dakang. The three offices stay.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0022",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In Dakang he was moved to Southwest pacification commissioner, served as Shunyi Army military commissioner, then transferred to State Uncle xiangwen.",
+          "after": "In the middle of Dakang he was moved to Southwest pacification commissioner, served as Shunyi Army military commissioner, then transferred to State Uncle xiangwen.",
+          "reason": "大康中 is the middle of Dakang.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0023",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In the fifth year of Shoulong he was charged with resentment and complaint; because of his age he was spared execution, his entire household was registered to Xingsheng Palace, and he was demoted to the Northwest Military Control Office, where he died.",
+          "after": "In the fifth year of Shoulong he was charged with resentment and complaint; because of his age he was spared execution, his entire household was registered to Xingsheng Palace, and he was demoted to the Northwest Military Control Office. He died.",
+          "reason": "卒 does not place the death at the Northwest Military Control Office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0024",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "During Xianyong he was appointed seal-and-tally langjun.",
+          "after": "In the middle of Xianyong he was appointed seal-and-tally langjun.",
+          "reason": "咸雍中 is the middle of Xianyong.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0025",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "During Xianyong he was appointed seal-and-tally langjun.",
+          "after": "In the middle of Xianyong he was appointed seal-and-tally langjun.",
+          "reason": "咸雍中 is the middle of Xianyong.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0026",
+          "unit": {
+            "id": "s0035",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In the third year of Dakang, Privy Commissioner Yixin secretly harbored treasonous intent and had Defender of the Guard grand guardian Yelü Zhala falsely accuse Yelü Sala and others of plotting to depose the emperor and install another.",
+          "after": "In the third year of Dakang, Privy Commissioner Yixin secretly harbored treasonous intent and had Grand Guardian of the Guards Yelü Zhala falsely accuse Yelü Sala and others of plotting to depose the emperor and install another.",
+          "reason": "護衛太保 is Grand Guardian of the Guards, joined to the existing person Yelü Zhala.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0027",
+          "unit": {
+            "id": "s0035",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "In the third year of Dakang, Privy Commissioner Yixin secretly harbored treasonous designs and had Defender of the Guard grand guardian Yelü Zhala falsely accuse Yelü Sala and others of plotting deposition and installation.",
+          "after": "In the third year of Dakang, Privy Commissioner Yixin secretly harbored treasonous designs and had Grand Guardian of the Guards Yelü Zhala falsely accuse Yelü Sala and others of plotting deposition and installation.",
+          "reason": "護衛太保 is Grand Guardian of the Guards.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0028",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Before long Eduwo divined Yixin's intent and, wanting to make the accusation stick, entered the palace with Yelü Tabuye and others to make a false confession: \"Yelü Sala and the others plotted to kill Yixin and put the crown prince on the throne; I too was in on the plot.",
+          "after": "Before long Eduwo sought to conform to Yixin's wishes and, wanting to make the accusation stick, entered the palace with Yelü Tabuye and others to make a false confession: \"Yelü Sala and the others plotted to kill Yixin and put the crown prince on the throne; I too was in on the plot.",
+          "reason": "希乙辛意 is seeking to conform to Yixin's wishes.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0029",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Before long Eduwo guessed Yixin's wish and, wishing to make the charge real, entered the palace with Yelü Tabuye and others to confess falsely: \"Yelü Sala and others plotted to kill Yixin and install the crown prince; I too took part in the plot.",
+          "after": "Before long Eduwo sought to conform to Yixin's wishes and, wishing to make the charge real, entered the palace with Yelü Tabuye and others to confess falsely: \"Yelü Sala and others plotted to kill Yixin and install the crown prince; I too took part in the plot.",
+          "reason": "希乙辛意 is seeking to conform to Yixin's wishes.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0030",
+          "unit": {
+            "id": "s0041",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Later he disagreed with Yixin and nursed a grievance; he was again executed for carriages and regalia that imitated the sovereign's.",
+          "after": "Later he disagreed with Yixin and nursed a grievance; furthermore, for carriages and regalia that imitated the sovereign's, he was executed.",
+          "reason": "復以…被誅 is a further ground for the one execution.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0031",
+          "unit": {
+            "id": "s0041",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Later he fell out with Yixin over policy and bore a grudge; again, for carriages and regalia that usurped the sovereign's, he was executed.",
+          "after": "Later he fell out with Yixin over policy and bore a grudge; furthermore, for carriages and regalia that usurped the sovereign's, he was executed.",
+          "reason": "復以…被誅 is a further ground for the one execution.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0032",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Xiao Dalugu belonged to the palace division of Yaolian Khan Chaogukohan.",
+          "after": "Xiao Dalugu belonged to the palace division of Chaogu, khan of the Yaolian.",
+          "reason": "嘲古 is Chaogu and 可汗 is khan of the Yaolian.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0033",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Xiao Dalugu was a member of the palace division of Yaolian Khan Chaogukohan.",
+          "after": "Xiao Dalugu was a member of the palace division of Chaogu, khan of the Yaolian.",
+          "reason": "嘲古 is the khan's name and 可汗 is his title.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0034",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "By nature he was treacherous and ruthless.",
+          "after": "By nature he was treacherous and dangerous.",
+          "reason": "險 is dangerous.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0035",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "During Qingning, when Yixin was privy commissioner, he seized power and ruled arbitrarily while secretly plotting treason.",
+          "after": "During Qingning, when Yixin was privy commissioner, he seized power and wielded it while secretly plotting treason.",
+          "reason": "用事 is wielding power. The sentence does not say arbitrarily.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0036",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "During Qingning, when Yixin served as privy commissioner, he usurped power and acted arbitrarily while secretly harboring treasonous designs.",
+          "after": "During Qingning, when Yixin served as privy commissioner, he usurped power and wielded it while secretly harboring treasonous designs.",
+          "reason": "用事 is wielding power. The sentence does not say arbitrarily.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0037",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Dalugu attached himself to Yixin, won favor and promotion, and was gradually raised to xiangwen of the Qigu zhuala banner.",
+          "after": "Dalugu attached himself to Yixin, won favor and promotion, and was gradually raised to xiangwen of the banner-and-drum zhuala.",
+          "reason": "旗鼓 is banner and drum, not the name Qigu.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0038",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "When Yixin wished to kill the crown prince, he judged Dalugu cruel and resolute enough for the task; he sent him with Inner Attendant Direct Chief Saba to the Upper Capital, where together with the acting commander Xiao Tade they led strongmen by night to the prison chamber, deceived the prince with word of an amnesty, called him out and killed him, boxed his head and returned, and falsely reported that he had died of sudden illness.",
+          "after": "When Yixin wished to kill the crown prince, he judged Dalugu cruel and resolute enough for the task; he sent him with Inner Attendant Direct Chief Saba to the Upper Capital, where together with Regent Xiao Tade they led strongmen by night to the prison chamber, deceived the prince with word of an amnesty, called him out and killed him, boxed his head and returned, and falsely reported that he had died of illness.",
+          "reason": "留守 is Regent Xiao Tade, and 疾薨 is death from illness.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0039",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Wanting to harm the crown prince, Yixin deemed Dalugu cruel and resolute enough for the task; he dispatched him with Inner Attendant Direct Chief Saba to the Upper Capital, where together with the acting commander Xiao Tade they led strongmen by night to the prison chamber, deceived the prince with word of an amnesty, summoned him out, killed him, boxed his head and returned, falsely reporting that he had died of sudden illness.",
+          "after": "Wanting to harm the crown prince, Yixin deemed Dalugu cruel and resolute enough for the task; he dispatched him with Inner Attendant Direct Chief Saba to the Upper Capital, where together with Regent Xiao Tade they led strongmen by night to the prison chamber, deceived the prince with word of an amnesty, summoned him out, killed him, boxed his head and returned, falsely reporting that he had died of illness.",
+          "reason": "留守 is Regent, and 疾薨 is death from illness.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0040",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "During Qiantong, when an edict ordered Privy Commissioner Yelü Asi to conduct a sweeping purge of Yixin's faction, Dalugu bought his way free.",
+          "after": "During Qiantong, when an edict ordered Privy Commissioner Yelü Asi to conduct a sweeping search for Yixin's partisans, Dalugu bought his way free.",
+          "reason": "大索乙辛黨人 is a search for Yixin's partisans.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0041",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Because he excelled at cuju he won the emperor's favor; whenever he rode at full speed, the ball never left his stick.",
+          "after": "Because he excelled at polo he won the emperor's favor; whenever he rode at full speed, the ball never left his stick.",
+          "reason": "擊鞠 is polo. The gallop and the stick confirm it.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0042",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Because he excelled at cuju he won the sovereign's favor; whenever he galloped, the ball never left his mallet.",
+          "after": "Because he excelled at polo he won the sovereign's favor; whenever he galloped, the ball never left his mallet.",
+          "reason": "擊鞠 is polo. The gallop and the mallet confirm it.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0043",
+          "unit": {
+            "id": "s0047",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "He was on good terms with Yelü Yixin, and for that reason everyone at court feared him.",
+          "after": "He was on good terms with Yelü Yixin, and for that reason those inside and outside the court feared him.",
+          "reason": "內外 is inside and outside the court.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0044",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "When the crown prince was slandered and the inquiry found nothing, Tabuye sided with Yixin to make the charge stick; with Eduwo and others he secretly memorialized: \"The crown prince's plot of rebellion was real; if I do not come forward first, I fear that when it is discovered I will be punished with the rest.\"",
+          "after": "When the crown prince was slandered and the inquiry found nothing, Tabuye sided with Yixin to make the charge stick; with Eduwo and others he secretly memorialized: \"The crown prince's plot of rebellion was in fact real; if I do not come forward first, I fear that when it is discovered I will be punished with the rest.\"",
+          "reason": "本實 says the plot was in fact real.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0045",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "When the crown prince was slandered and investigation found no trace, Tabuye attached himself to Yixin to make the slander real; with Eduwo and others he secretly memorialized: \"The crown prince's plot of rebellion was real; if I do not confess first, I fear discovery will implicate me.\"",
+          "after": "When the crown prince was slandered and investigation found no trace, Tabuye attached himself to Yixin to make the slander real; with Eduwo and others he secretly memorialized: \"The crown prince's plot of rebellion was in fact real; if I do not confess first, I fear discovery will implicate me.\"",
+          "reason": "本實 says the plot was in fact real.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0046",
+          "unit": {
+            "id": "s0051",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the first year of Shoulong he became mobile-palace chief deployer.",
+          "after": "In the first year of Shoulong he became chief deployment commissioner of the mobile palace.",
+          "reason": "行宮都部署 is chief deployment commissioner of the mobile palace.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0047",
+          "unit": {
+            "id": "s0051",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the first year of Shoulong, he was made mobile-palace chief deployer.",
+          "after": "In the first year of Shoulong, he was made chief deployment commissioner of the mobile palace.",
+          "reason": "行宮都部署 is chief deployment commissioner of the mobile palace.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0048",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "When Tianzu succeeded to the throne, Tabuye, as a partisan of Yixin, was posted out as military commissioner of the Tejian tribe.",
+          "after": "When Tianzuo succeeded to the throne, Tabuye, as a partisan of Yixin, was posted out as military commissioner of the Temian tribe.",
+          "reason": "天祚 is Tianzuo, and 特免 is Temian.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0049",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "When Tianzu succeeded, because Tabuye was of Yixin's faction, he was sent out as Tejian tribe military commissioner.",
+          "after": "When Tianzuo succeeded, because Tabuye was of Yixin's faction, he was sent out as Temian tribe military commissioner.",
+          "reason": "天祚 is Tianzuo, and 特免 is Temian.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0050",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "When Privy Commissioner Yelü Asi launched a sweeping purge of Yixin's old faction, Tabuye bought his way free.",
+          "after": "When Privy Commissioner Yelü Asi made a sweeping search for Yixin's old partisans, Tabuye bought his way free.",
+          "reason": "大索乙辛舊黨 is a search for Yixin's old partisans.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0051",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "When Privy Commissioner Yelü Asi broadly hunted old Yixin partisans, Tabuye escaped through bribery.",
+          "after": "When Privy Commissioner Yelü Asi broadly searched for Yixin's old partisans, Tabuye escaped through bribery.",
+          "reason": "大索 is a broad search.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0052",
+          "unit": {
+            "id": "s0054",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "He was transferred to military commissioner of the Dilie tribe, then restored as commissioner of Dunmu Palace.",
+          "after": "He was transferred to military commissioner of the Dilie tribe and further became commissioner of Dunmu Palace.",
+          "reason": "復為 is a further appointment, not restoration to a prior post.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0053",
+          "unit": {
+            "id": "s0054",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "He was transferred as Dilie tribe military commissioner, then restored as Dunmu Palace commissioner.",
+          "after": "He was transferred as Dilie tribe military commissioner and further became Dunmu Palace commissioner.",
+          "reason": "復為 is a further appointment, not restoration.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0054",
+          "unit": {
+            "id": "s0057",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Xiao Tuguci, whose style name was Hening, was a man of the Zhute tribe.",
+          "after": "Xiao Tuguci, whose style name was Hening, was a man of the Chute tribe.",
+          "reason": "楮特 is the Chute tribe.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0055",
+          "unit": {
+            "id": "s0057",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Xiao Tuguci, style name Hening, was of the Zhute tribe.",
+          "after": "Xiao Tuguci, style name Hening, was of the Chute tribe.",
+          "reason": "楮特 is the Chute tribe.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0056",
+          "unit": {
+            "id": "s0058",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He served during Chongxi, won renown for his ability, and was promoted step by step to Left Vice Censor.",
+          "after": "He served in the middle of Chongxi, won renown for his ability, and was promoted step by step to Left Vice Censor-in-chief.",
+          "reason": "重熙中 is the middle of Chongxi, and 左中丞 is Left Vice Censor-in-chief.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0057",
+          "unit": {
+            "id": "s0058",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "He served in Chongxi, was famed for ability, and rose through posts to Left Vice Censor.",
+          "after": "He served in the middle of Chongxi, was famed for ability, and rose through posts to Left Vice Censor-in-chief.",
+          "reason": "重熙中 is the middle of Chongxi, and 左中丞 is Left Vice Censor-in-chief.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0058",
+          "unit": {
+            "id": "s0059",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "At the start of Qingning he served as Northern Court linya, then became associate Northern Court privy commissioner.",
+          "after": "At the start of Qingning he served as Northern Court linya, then became deputy Northern Court privy commissioner.",
+          "reason": "北院樞密副使 is the deputy, not an associate.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0059",
+          "unit": {
+            "id": "s0059",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "At the beginning of Qingning, he served as Northern Court linya, then changed to associate Northern Court privy commissioner.",
+          "after": "At the beginning of Qingning, he served as Northern Court linya, then changed to deputy Northern Court privy commissioner.",
+          "reason": "北院樞密副使 is the deputy, not an associate.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0060",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "He was quick and perceptive, skilled at reading the emperor's mood, and his replies always suited the sovereign's wishes.",
+          "after": "He was quick and perceptive, skilled at watching expressions, and his replies suited the sovereign's wishes.",
+          "reason": "伺顏色 is watching expressions. 上 in 合上意 is the sovereign, and the sentence has no always.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0061",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Sharp-witted, skilled at reading expressions; his replies matched the sovereign's mind.",
+          "after": "Sharp-witted, skilled at watching expressions; his replies matched the sovereign's mind.",
+          "reason": "伺顏色 is watching expressions, and 上意 is the sovereign's mind.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0062",
+          "unit": {
+            "id": "s0067",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "In character he was surpassingly treacherous and fawning, greedy for gain, wilfully obstinate, and given to changing laws and institutions.",
+          "after": "In character he was surpassingly treacherous and fawning, fond of extortion, wilfully obstinate, and he changed laws and institutions.",
+          "reason": "好聚斂 is a fondness for extortion, and 變更法度 is that he changed the laws and institutions.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0063",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "After only a few months as privy commissioner, most of those he recommended proved to be partisans of Chongyuan; for this he was stripped of rank and made a commoner.",
+          "after": "After several months as privy commissioner, most of those he recommended were partisans of Chongyuan; for this he was stripped of rank and made a commoner.",
+          "reason": "數月 is several months, and 多為 says they were partisans.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0064",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "Later his property was confiscated to Xingsheng Palace, and he died.",
+          "after": "Later he was confiscated into Xingsheng Palace, and he died.",
+          "reason": "沒入興聖宮 confiscates him into the palace. The sentence does not name his property.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0065",
+          "unit": {
+            "id": "s0073",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "When he kept Yelü Renxian at court and campaigned against Chongyuan, it looked as though he truly had the state's interests at heart;",
+          "after": "When he kept Renxian and campaigned against Chongyuan, it looked as though he truly had the state's interests at heart;",
+          "reason": "留仁先 keeps Renxian. The sentence has neither Yelü nor at court.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0066",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "who could have known that he was hiding a treacherous heart and biding his time to strike.",
+          "after": "not knowing that he was hiding a treacherous heart and biding his time to strike.",
+          "reason": "不知 is not knowing.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0067",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Once he held power alone and had Zhang Xiaojie, Yelü Yange, and Xiao Shisan as his inner circle, he therefore committed evil without restraint or fear.",
+          "after": "Once he held power alone and had Xiaojie, Yange, and Shisan as his inner circle, he therefore committed evil without restraint or fear.",
+          "reason": "The sentence names 孝傑、燕哥、十三 and gives no surnames.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0068",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Once he monopolized power and gained Xiaojie, Yange, and Shisan as his inner core, he therefore unleashed evil without restraint.",
+          "after": "Once he monopolized power and gained Xiaojie, Yange, and Shisan as his inner core, he therefore unleashed evil without restraint or fear.",
+          "reason": "無忌憚 is without restraint or fear.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0069",
+          "unit": {
+            "id": "s0080",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "For a time the loyal and outspoken were nearly all destroyed or put to death.",
+          "after": "For a time the loyal and outspoken were nearly all dismissed and put to death.",
+          "reason": "廢戮 is dismissal and execution.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0070",
+          "unit": {
+            "id": "s0080",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "For a time the loyal and outspoken were nearly all destroyed and executed.",
+          "after": "For a time the loyal and outspoken were nearly all dismissed and executed.",
+          "reason": "廢 is dismissal, not destruction.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0071",
+          "unit": {
+            "id": "s0081",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Even when at Black Mountain the emperor personally saw the grandeur of Yixin's retinue, only one character was struck from his princely title; not until he was found secretly hoarding armor and weapons was he put to death.",
+          "after": "Even when at Black Mountain the emperor personally saw the grandeur of Yixin's retinue, only one character was struck from his princely title; not until he secretly hoarded armor and weapons was he put to death.",
+          "reason": "私藏甲兵 is private hoarding. The sentence does not say he was found.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0072",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Yixin's crimes truly could not be answered by death alone; yet it was also Daozong's dimness and want of resolution that had nurtured them.",
+          "after": "Yixin's crimes truly could not be answered to the realm by death alone; yet it was also Daozong's dimness and want of resolution that had nurtured them.",
+          "reason": "謝天下 is answering to the realm.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0073",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Yixin's crimes truly could not be expiated by death alone; yet also Daozong's dimness and lack of resolution nurtured them.",
+          "after": "Yixin's crimes truly could not be expiated to the realm by death alone; yet also Daozong's dimness and lack of resolution nurtured them.",
+          "reason": "謝天下 is expiation to the realm.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0074",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "Men such as Xiao Yulili forgot their sovereign and sided with evil to gorge themselves on wealth and rank; though fortunate enough to die in their own homes, how could they escape the shame of a name that stinks forever!",
+          "after": "Men such as Xiao Yulili forgot their sovereign and sided with evil to gorge themselves on wealth and rank; though fortunate enough to die in their own homes, how could they escape the shame of a stinking name!",
+          "reason": "遺臭 is a stinking name. The sentence does not say forever.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0075",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "Yixin was then ruling arbitrarily: anyone who would not side with him was posted away. He brought Yulili in as Chancellor of the Northern Prefecture and concurrently put him in charge of Khitan mobile-palace deployments.",
+          "after": "Yixin was then ruling arbitrarily: anyone who would not side with him was posted away. He brought Yulili in as Chancellor of the Northern Prefecture and concurrently put him in charge of the affairs of the Khitan mobile-palace chief deployment commissioner.",
+          "reason": "兼知契丹行宮都部署事 is charge of that office's affairs. 都部署 is the chief deployment commissioner, the same office as s0051.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0076",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "At the time Yixin acted with unchecked power; whoever did not attach to him was sent away. He then brought in Yulili as Chancellor of the Northern Prefecture and concurrently administrator of Khitan mobile-palace deployments.",
+          "after": "At the time Yixin acted with unchecked power; whoever did not attach to him was sent away. He then brought in Yulili as Chancellor of the Northern Prefecture and concurrently as administrator of the affairs of the Khitan mobile-palace chief deployment commissioner.",
+          "reason": "都部署 is chief deployment commissioner, not deployment commissioner.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:111:r0077",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Dalugu attached himself to Yixin, won promotion, and was gradually advanced to xiangwen of the Qigu zhuala banner.",
+          "after": "Dalugu attached himself to Yixin, was commended and promoted, and was gradually advanced to xiangwen of the banner-and-drum zhuala.",
+          "reason": "見獎拔 is commendation and promotion, and 旗鼓 is banner and drum.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:111:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "謀構皇太子 is a plot to frame the crown prince.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "謀構皇太子"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "謀構皇太子 is a plot to frame the crown prince.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0012",
+            "excerpt": "謀構皇太子"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "重熙間 is the Chongxi era, and 以外戚進 is advancement through imperial in-law status. Maternal kinship is narrower than 外戚. The proposed literal matches the clause and adds no year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0004",
+            "excerpt": "重熙間，以外戚進。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "以母憂去官 is leaving office because of mourning for his mother, and 卒 is the same subject's death. The proposed literal adds no year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0016",
+            "excerpt": "以母憂去官，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0016 says 以母憂去官，卒 and has no 後. The repaired idiomatic sentence drops later. The earlier accepted literal field is left in place.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0016",
+            "excerpt": "以母憂去官，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "善女工 is skill at women's crafts. The added other domestic crafts is gone.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "善女工"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "補祗候郎君 is appointment as attendant langjun, not entry into service.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0005",
+            "excerpt": "補祗候郎君"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "十年冬 is the winter of the tenth year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0007",
+            "excerpt": "十年冬"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "咸雍中 is the middle of Xianyong. The report, empty inquiry, and Ningyuan posting stay.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "咸雍中，會有告餘里也與族人術哲謀害耶律乙辛，按無狀，出為寧遠軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "咸雍中 is the middle of Xianyong. The rest of the clause is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "咸雍中"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "無君之語 denies the sovereign, and 朝野側目 is court and countryside looking askance.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "至有無君之語，朝野側目"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "舍利 is the title sheli, 六院 is the Six Divisions, and 古直 is Guzhi.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0017",
+            "excerpt": "六院舍利古直之後"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "舍利 is the title and 古直 is the name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0017",
+            "excerpt": "六院舍利古直之後"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "喜茍合 is a liking for unprincipled compliance.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0018",
+            "excerpt": "喜茍合"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "卒 records death and does not place it in office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0023",
+            "excerpt": "卒"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "窪 is Wa and 可汗 is khan of the Yaolian.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "遙輦窪可汗"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "窪 is the khan's name and 可汗 is his title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "遙輦窪可汗"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "順色 is matching another's expression.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0026",
+            "excerpt": "順色"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "大康中 is the middle of Dakang. The three offices stay.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "大康中"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "大康中 is the middle of Dakang.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "大康中"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "卒 does not place the death at the Northwest Military Control Office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0031",
+            "excerpt": "貶西北統軍司，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "咸雍中 is the middle of Xianyong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0034",
+            "excerpt": "咸雍中，補牌印郎君。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "咸雍中 is the middle of Xianyong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0034",
+            "excerpt": "咸雍中"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "護衛太保 is Grand Guardian of the Guards, joined to the existing person Yelü Zhala.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0035",
+            "excerpt": "護衛太保耶律查剌"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "護衛太保 is Grand Guardian of the Guards.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0035",
+            "excerpt": "護衛太保耶律查剌"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "希乙辛意 is seeking to conform to Yixin's wishes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0037",
+            "excerpt": "希乙辛意"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "希乙辛意 is seeking to conform to Yixin's wishes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0037",
+            "excerpt": "希乙辛意"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "復以…被誅 is a further ground for the one execution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0041",
+            "excerpt": "復以車服僭擬人主，被誅。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "復以…被誅 is a further ground for the one execution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0041",
+            "excerpt": "復以車服僭擬人主，被誅。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "嘲古 is Chaogu and 可汗 is khan of the Yaolian.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0085",
+            "excerpt": "遙輦嘲古可汗"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "嘲古 is the khan's name and 可汗 is his title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0085",
+            "excerpt": "遙輦嘲古可汗"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "險 is dangerous.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0086",
+            "excerpt": "性奸險"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "用事 is wielding power. The sentence does not say arbitrarily.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0087",
+            "excerpt": "竊權用事"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "用事 is wielding power. The sentence does not say arbitrarily.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0087",
+            "excerpt": "竊權用事"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "旗鼓 is banner and drum, not the name Qigu.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0088",
+            "excerpt": "旗鼓拽剌詳穩"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "留守 is Regent Xiao Tade, and 疾薨 is death from illness.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0089",
+            "excerpt": "同留守蕭撻得"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "留守 is Regent, and 疾薨 is death from illness.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0089",
+            "excerpt": "同留守蕭撻得"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "大索乙辛黨人 is a search for Yixin's partisans.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0092",
+            "excerpt": "大索乙辛黨人"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "擊鞠 is polo. The gallop and the stick confirm it.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "以善擊鞠幸於上，凡馳騁，鞠不離杖。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "擊鞠 is polo. The gallop and the mallet confirm it.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "擊鞠"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "內外 is inside and outside the court.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0047",
+            "excerpt": "故內外畏之"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "本實 says the plot was in fact real.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0048",
+            "excerpt": "太子謀亂事本實"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "本實 says the plot was in fact real.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0048",
+            "excerpt": "本實"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "行宮都部署 is chief deployment commissioner of the mobile palace.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0051",
+            "excerpt": "為行宮都部署"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "行宮都部署 is chief deployment commissioner of the mobile palace.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0051",
+            "excerpt": "行宮都部署"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "天祚 is Tianzuo, and 特免 is Temian.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0052",
+            "excerpt": "天祚嗣位"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "天祚 is Tianzuo, and 特免 is Temian.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0052",
+            "excerpt": "天祚嗣位，以塔不也黨乙辛，出為特免部節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "大索乙辛舊黨 is a search for Yixin's old partisans.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "大索乙辛舊黨"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "大索 is a broad search.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "大索"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "復為 is a further appointment, not restoration to a prior post.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0054",
+            "excerpt": "復為敦睦宮使"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "復為 is a further appointment, not restoration.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0054",
+            "excerpt": "復為敦睦宮使"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "楮特 is the Chute tribe.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0057",
+            "excerpt": "楮特部人"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "楮特 is the Chute tribe.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0057",
+            "excerpt": "楮特部"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0056",
+          "decision": "accept",
+          "after": null,
+          "reason": "重熙中 is the middle of Chongxi, and 左中丞 is Left Vice Censor-in-chief.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0058",
+            "excerpt": "仕重熙中，以能稱，累遷左中丞。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0057",
+          "decision": "accept",
+          "after": null,
+          "reason": "重熙中 is the middle of Chongxi, and 左中丞 is Left Vice Censor-in-chief.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0058",
+            "excerpt": "重熙中"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0058",
+          "decision": "accept",
+          "after": null,
+          "reason": "北院樞密副使 is the deputy, not an associate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0059",
+            "excerpt": "改北院樞密副使"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0059",
+          "decision": "accept",
+          "after": null,
+          "reason": "北院樞密副使 is the deputy, not an associate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0059",
+            "excerpt": "北院樞密副使"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0060",
+          "decision": "accept",
+          "after": null,
+          "reason": "伺顏色 is watching expressions. 上 in 合上意 is the sovereign, and the sentence has no always.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "善伺顏色，應對合上意。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0061",
+          "decision": "accept",
+          "after": null,
+          "reason": "伺顏色 is watching expressions, and 上意 is the sovereign's mind.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0060",
+            "excerpt": "善伺顏色，應對合上意。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0062",
+          "decision": "accept",
+          "after": null,
+          "reason": "好聚斂 is a fondness for extortion, and 變更法度 is that he changed the laws and institutions.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0067",
+            "excerpt": "好聚斂，專愎，變更法度。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0063",
+          "decision": "accept",
+          "after": null,
+          "reason": "數月 is several months, and 多為 says they were partisans.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0068",
+            "excerpt": "為樞密數月，所薦引多為重元黨與"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0064",
+          "decision": "accept",
+          "after": null,
+          "reason": "沒入興聖宮 confiscates him into the palace. The sentence does not name his property.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0069",
+            "excerpt": "後沒入興聖宮，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0065",
+          "decision": "accept",
+          "after": null,
+          "reason": "留仁先 keeps Renxian. The sentence has neither Yelü nor at court.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0073",
+            "excerpt": "留仁先"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0066",
+          "decision": "accept",
+          "after": null,
+          "reason": "不知 is not knowing.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0074",
+            "excerpt": "不知包藏禍心"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0067",
+          "decision": "accept",
+          "after": null,
+          "reason": "The sentence names 孝傑、燕哥、十三 and gives no surnames.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0075",
+            "excerpt": "孝傑、燕哥、十三"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0068",
+          "decision": "accept",
+          "after": null,
+          "reason": "無忌憚 is without restraint or fear.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0075",
+            "excerpt": "無忌憚"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0069",
+          "decision": "accept",
+          "after": null,
+          "reason": "廢戮 is dismissal and execution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0080",
+            "excerpt": "廢戮幾盡"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0070",
+          "decision": "accept",
+          "after": null,
+          "reason": "廢 is dismissal, not destruction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0080",
+            "excerpt": "廢戮"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0071",
+          "decision": "accept",
+          "after": null,
+          "reason": "私藏甲兵 is private hoarding. The sentence does not say he was found.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0081",
+            "excerpt": "至私藏甲兵然後誅之"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0072",
+          "decision": "accept",
+          "after": null,
+          "reason": "謝天下 is answering to the realm.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "非一死可謝天下"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0073",
+          "decision": "accept",
+          "after": null,
+          "reason": "謝天下 is expiation to the realm.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "謝天下"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0074",
+          "decision": "accept",
+          "after": null,
+          "reason": "遺臭 is a stinking name. The sentence does not say forever.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0084",
+            "excerpt": "遺臭之辱"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0075",
+          "decision": "accept",
+          "after": null,
+          "reason": "兼知契丹行宮都部署事 is charge of that office's affairs. 都部署 is the chief deployment commissioner, the same office as s0051.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0011",
+            "excerpt": "兼知契丹行宮都部署事"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0076",
+          "decision": "accept",
+          "after": null,
+          "reason": "都部署 is chief deployment commissioner, not deployment commissioner.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0011",
+            "excerpt": "契丹行宮都部署"
+          }
+        },
+        {
+          "repairId": "liaoshi:111:r0077",
+          "decision": "accept",
+          "after": null,
+          "reason": "見獎拔 is commendation and promotion, and 旗鼓 is banner and drum.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0088",
+            "excerpt": "遂見獎拔，稍遷至旗鼓拽剌詳穩"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:111:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "賜推誠協贊功臣 grants an honorific whose 功臣 is English Meritorious Subject; Meritious is a misspelling, and Meritorious Subject of Sincere Support correctly renders the title without changing other sense.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0012",
-        "excerpt": "賜推誠協贊功臣"
-      }
-    },
-    {
-      "repairId": "liaoshi:111:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal field has the same misspelling Meritious for 功臣; correcting to Meritorious matches the Chinese honorific and leaves the rest of the literal rendering intact.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0012",
-        "excerpt": "賜推誠協贊功臣"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
