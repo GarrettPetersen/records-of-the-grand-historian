@@ -75,7 +75,17 @@ jobs:
               }
             }
             const failed=continuity.filter(row=>!row.passed);
-            assert.equal(failed.length,0,JSON.stringify(failed));
+            const continuityScopePlans=[];
+            for(const failure of failed){
+              const [book,chapter]=failure.scope.split('/');
+              const next=await buildChapterIdentityReviewPacket({book,chapter,registry,transportMaxBytes:512*1024});
+              const previous=readChapterIdentityBundle(book,chapter);
+              const priorCases=new Map(previous.plan.cases.map(row=>[JSON.stringify(row.localPeople),row]));
+              const affected=next.plan.cases.filter(row=>JSON.stringify(row)!==JSON.stringify(priorCases.get(JSON.stringify(row.localPeople))));
+              continuityScopePlans.push({scope:failure.scope,affected:affected.map(row=>({id:row.id,localPeople:row.localPeople,canonicalPersonId:row.canonicalPersonId})),priorPlan:previous.plan.fingerprint,currentPlan:next.plan.fingerprint});
+              writePreparedIdentityReviewArtifacts(out+'/continuity-'+book+'-'+chapter,next);
+            }
+            fs.writeFileSync(out+'/continuity-diagnostics.json',JSON.stringify({failed,continuityScopePlans},null,2)+'\n',{flag:'wx'});
             const scopes=[];
             for(const {book,chapter,people,priorRevision,expected} of assignments){
             assert.deepEqual(chapterIdentityInputs(book,chapter),expected);
@@ -101,9 +111,11 @@ jobs:
           du -sb "$LIAO_OUT"
           (cd "$LIAO_OUT" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
           test "$(du -sb "$LIAO_OUT" | cut -f1)" -lt 50331648
+          node -e 'const r=require(process.argv[1]);if(r.failed.length){console.error("Retained continuity failures:",JSON.stringify(r.failed));process.exit(1)}' "$LIAO_OUT/continuity-diagnostics.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: people-dec17-liao111-hosted-identity
+          name: people-dec17-liao111-hosted-identity-diagnostics
           path: ${{ runner.temp }}/dec17-liao111-hosted-identity/
           if-no-files-found: error
           retention-days: 14
