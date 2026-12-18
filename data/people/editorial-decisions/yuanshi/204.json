@@ -1,75 +1,776 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "yuanshi",
   "chapter": "204",
-  "input": {
-    "chapterFingerprint": "sha256:282254a53d4ee2fa502d5cbce43670f54e325924f2764b8957ecb52c8f2036d0",
-    "proposalsFingerprint": "sha256:3453ad1702e9b3b7b234505be2a25f107b7747fcfab9a4c7137af54f1c2b059a"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-c8235f4c-81c5-48a9-9241-ecdd9a7f195f",
-    "runId": "run-96474bbe-e0f1-4b3c-80a8-0c264dc58d5d",
-    "completedAt": "2026-08-12T04:13:19.550Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "yuanshi:204:r0001",
-      "unit": {
-        "id": "s0020",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 11
+      "input": {
+        "chapterFingerprint": "sha256:282254a53d4ee2fa502d5cbce43670f54e325924f2764b8957ecb52c8f2036d0",
+        "proposalsFingerprint": "sha256:3453ad1702e9b3b7b234505be2a25f107b7747fcfab9a4c7137af54f1c2b059a"
       },
-      "field": "idiomatic",
-      "before": "Soon afterward he was promoted to Grand Minister of Agriculture and made head of the Imperial Wardrobe Office, given the nominal title of chancellor while acting as Grand Minister of Revenue and supervising the Imperial Medical Office, with the rank of Grand Master of Splendid Happiness bearing the golden seal and purple ribbon.",
-      "after": "Soon afterward he was further appointed Grand Minister of Education and commissioner of the Imperial Wardrobe Office, given the nominal title of chancellor, acting as Grand Minister of Agriculture and supervising the Imperial Medical Office, with the rank of Grand Master of Splendid Happiness bearing the golden seal and purple ribbon.",
-      "reason": "Grand Minister of Education is distinct from the later acting Grand Minister of Agriculture; the idiomatic rendering collapses both into agriculture and mislabels the latter as Revenue.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-c8235f4c-81c5-48a9-9241-ecdd9a7f195f",
+        "runId": "run-96474bbe-e0f1-4b3c-80a8-0c264dc58d5d",
+        "completedAt": "2026-08-12T04:13:19.550Z"
+      },
+      "proposals": [
+        {
+          "id": "yuanshi:204:r0001",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Soon afterward he was promoted to Grand Minister of Agriculture and made head of the Imperial Wardrobe Office, given the nominal title of chancellor while acting as Grand Minister of Revenue and supervising the Imperial Medical Office, with the rank of Grand Master of Splendid Happiness bearing the golden seal and purple ribbon.",
+          "after": "Soon afterward he was further appointed Grand Minister of Education and commissioner of the Imperial Wardrobe Office, given the nominal title of chancellor, acting as Grand Minister of Agriculture and supervising the Imperial Medical Office, with the rank of Grand Master of Splendid Happiness bearing the golden seal and purple ribbon.",
+          "reason": "Grand Minister of Education is distinct from the later acting Grand Minister of Agriculture; the idiomatic rendering collapses both into agriculture and mislabels the latter as Revenue.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0002",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Shortly he was further appointed Grand Minister of Agriculture, Commissioner of the Imperial Wardrobe Office, given the title of Chancellor at a distance, acting as Grand Minister of Revenue, and overseeing the Imperial Medical Office, with rank as Grand Master of Splendid Happiness with Golden Seal and Purple Ribbon.",
+          "after": "Shortly he was further appointed Grand Minister of Education, Commissioner of the Imperial Wardrobe Office, given the title of Chancellor at a distance, acting as Grand Minister of Agriculture, and overseeing the Imperial Medical Office, with rank as Grand Master of Splendid Happiness with Golden Seal and Purple Ribbon.",
+          "reason": "Literal English likewise renders 大司徒 as Agriculture and 大司農 as Revenue; 大司徒 and 大司農 are distinct offices.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "yuanshi:204:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0020 lists 加大司徒 then 行大司農 as separate offices; the before text wrongly makes both agriculture and mislabels 大司農 as Revenue. The proposed idiomatic correctly distinguishes Grand Minister of Education from acting Grand Minister of Agriculture.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0020",
+            "excerpt": "加大司徒、尚服院使，遙授丞相，行大司農"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field has the same swap: 大司徒 rendered as Agriculture and 大司農 as Revenue. The proposed text correctly maps 大司徒 to Education and 行大司農 to acting Grand Minister of Agriculture.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0020",
+            "excerpt": "加大司徒……行大司農"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "yuanshi:204:r0002",
-      "unit": {
-        "id": "s0020",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 11
+      "input": {
+        "chapterFingerprint": "sha256:789a94601fcd161c5a335b347ba4fee442a4d8f4113be7da6a9e60461ad6b68b",
+        "proposalsFingerprint": "sha256:0f184de3f3dfd7d047adf8c15f2fe23a80f8bc7d45a4ce9e407d4543a3ccb38a"
       },
-      "field": "literal",
-      "before": "Shortly he was further appointed Grand Minister of Agriculture, Commissioner of the Imperial Wardrobe Office, given the title of Chancellor at a distance, acting as Grand Minister of Revenue, and overseeing the Imperial Medical Office, with rank as Grand Master of Splendid Happiness with Golden Seal and Purple Ribbon.",
-      "after": "Shortly he was further appointed Grand Minister of Education, Commissioner of the Imperial Wardrobe Office, given the title of Chancellor at a distance, acting as Grand Minister of Agriculture, and overseeing the Imperial Medical Office, with rank as Grand Master of Splendid Happiness with Golden Seal and Purple Ribbon.",
-      "reason": "Literal English likewise renders 大司徒 as Agriculture and 大司農 as Revenue; 大司徒 and 大司農 are distinct offices.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained Yuan Shi 204 independent reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ac4933c2-6d60-4100-a4b4-349934b43c4e",
+        "runId": "run-a5c49a57-8375-44dc-aa49-e95d7573e2b5",
+        "completedAt": "2026-12-17T19:06:51.414Z"
+      },
+      "proposals": [
+        {
+          "id": "yuanshi:204:r0003",
+          "unit": {
+            "id": "s0001",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In earlier dynasties, eunuchs had repeatedly brought ruin on the state. When the Yuan dynasty first rose, its founders surely knew that history — yet across more than ten reigns, if one traces the causes of chaos and collapse, at first those troubles did not spring from palace eunuchs. How was this so?",
+          "after": "In earlier ages, the disasters caused by eunuchs were often severe. When the Yuan first arose, it was not that its rulers were able to take warning from antiquity; yet across more than ten reigns, if one examines the causes of disorder and collapse, at the outset those troubles did not come from eunuchs. Why was this?",
+          "reason": "The applied field denies that the Yuan at its rise could take warning from antiquity, and it keeps the severe eunuch disasters, more than ten reigns, and the question 何哉.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0004",
+          "unit": {
+            "id": "s0001",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In previous ages the calamities of eunuchs were often severe. When the Yuan first arose, could they not take warning from antiquity? Yet passing through more than ten reigns, examining the causes of disorder and ruin, at the outset it did not arise from castrated men — why?",
+          "after": "In previous ages the calamities of eunuchs were often severe. When the Yuan first arose, it was not that they were able to take warning from antiquity. Yet passing through more than ten reigns, examining the causes of disorder and ruin, at the outset it did not arise from castrated men. Why?",
+          "reason": "非能 is a denial, and the only question is 何哉. The applied literal matches that and the prior proposal.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0005",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "For these reasons they are given special treatment in this chapter.",
+          "after": "For this reason they are specially recorded in this chapter.",
+          "reason": "用特著之於篇 is specially recorded in this chapter. No special treatment is added.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0006",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "When Wuzong took the throne, he was appointed pingzhang political commissioner of the Jiang-Zhe Branch Secretariat. Bangning declined, saying, \"I am only a castrated man spared from death; I have no hope of a new life. The previous emperor mercifully pardoned and employed me, letting me fill a post among the palace attendants — rank, salary, and honors already far beyond my deserts.",
+          "after": "When Wuzong took the throne, he was appointed pingzhang political commissioner of the Jiang-Zhe Branch Secretariat. Bangning declined, saying, \"I am a castrated man with only the remnant of a life, and I have no hope of living again. The previous reign fortunately pardoned and employed me, letting me fill a vacancy among the palace attendants — high rank, rich salary, and favor already beyond all measure.",
+          "reason": "餘命 is the life that remains, 無望更生 is no hope of living again, and 先朝 is the previous reign. The appointment and the excessive rank, salary, and favor remain.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0007",
+          "unit": {
+            "id": "s0095",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "Your Majesty now wishes to make me a chief minister — how could I dare accept?",
+          "after": "Your Majesty further wishes to place me among the chief ministers — how could I dare accept?",
+          "reason": "復 is kept as further, and 置臣宰輔 remains placement among the chief ministers.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0008",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "At the time a imperial clansman was at the side and hastily said: \"Shizu, though divine and sagely, was nevertheless stingy with wealth.\"",
+          "after": "At the time an imperial clansman was at the side and hastily said: \"Shizu, though divine and sagely, was nevertheless stingy with wealth.\"",
+          "reason": "The article is corrected, and 宗王 with 雖神聖，然嗇於財 is unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0009",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "From the previous reign onward, the annual levies were already insufficient for use; moreover there were repeatedly assemblies of the imperial clan, with expenses beyond reckoning. If morning and evening there were not enough, there would necessarily be harsh exactions and accumulated resentment — how could this be a fine affair?\"",
+          "after": "From the previous reign onward, the annual levies were already insufficient for use; moreover there were repeated assemblies of the imperial clan, with expenses beyond reckoning. If morning and evening there were not enough, there would necessarily be harsh exactions and accumulated resentment — how could this be a fine affair?\"",
+          "reason": "數會宗籓 is repeated assemblies of the imperial clan. The levies, incalculable expense, harsh exactions, and resentment remain.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0010",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "When the National Academy was to hold its libation ceremony for Confucius, the emperor ordered Bangning to perform the sacrifice to King Wenxuan.",
+          "after": "When the National Academy was about to hold the libation sacrifice, the emperor ordered Bangning to offer sacrifice to King Wenxuan.",
+          "reason": "The academy’s libation and the sacrifice to King Wenxuan remain. Confucius is not added.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0011",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "He later died of illness.",
+          "after": "He died of illness.",
+          "reason": "以疾卒 is death from illness. Later is not added.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0012",
+          "unit": {
+            "id": "s0042",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "After she entered the palace and won favor, she became second empress, lived in the Palace of Sagely Origin, and bore the crown prince Ayurshiridara.",
+          "after": "After she was selected as a palace woman and won favor, she became second empress, lived in the Palace of Sagely Origin, and bore the crown prince Ayurshiridara.",
+          "reason": "選為宮人 is selection as a palace woman, followed by favor, the second empress, Xingsheng Palace, and the birth of the crown prince.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0013",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the eighteenth year of Zhizheng, famine and plague struck the capital. Fighting had ravaged counties across Henan, north of the Yellow River, and Shandong, and refugees of every age and sex crowded into Dadu until the dead lay stacked upon one another.",
+          "after": "In the eighteenth year of Zhizheng, great famine and plague struck the capital. At that time the commanderies and counties north and south of the Yellow River, and those of Shandong, were all afflicted by war, and the people, old and young, male and female, fled, took up residence, and gathered in the capital; for this reason the dead lay stacked upon one another.",
+          "reason": "The applied field matches the prior replacement. Great famine and plague, flight, residence, and gathering in the capital, and death for that reason are all present. Dadu and until are not added.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0014",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the eighteenth year of Zhizheng, the capital suffered great famine and pestilence. At that time the commanderies and counties north and south of the Yellow River in Henan and Shandong were all afflicted by warfare. Old and young, male and female among the people, fleeing to dwell, gathered in the capital; for this reason the dead lay pillow upon pillow.",
+          "after": "In the eighteenth year of Zhizheng, the capital suffered great famine and pestilence. At that time the commanderies and counties north and south of the Yellow River, and Shandong, were all afflicted by warfare. Old and young, male and female among the people, fled, took up residence, and gathered in the capital; for this reason the dead lay pillow upon pillow.",
+          "reason": "河南北 and 山東 are separate regions. Great famine, residence, and the cause of the deaths are kept.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0015",
+          "unit": {
+            "id": "s0050",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "By the fourth month of the twentieth year, two hundred thousand bodies had been interred, at a cost of more than twenty-seven thousand ingots of paper money and more than five hundred and sixty shi of rice.",
+          "after": "By the fourth month of the twentieth year, two hundred thousand bodies had been interred, at a cost of more than twenty-seven thousand and ninety ingots of paper money and more than five hundred and sixty shi of rice.",
+          "reason": "二萬七千九十餘錠 is more than 27,090 ingots, with the rice figure kept.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0016",
+          "unit": {
+            "id": "s0051",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "He also held a three-day water-and-land Buddhist ceremony at the Great Compassion Temple, distributed medicine to the sick, and gave coffins to those who could not afford burial.",
+          "after": "He also held a great water-and-land assembly for three days and nights at the Great Compassion Temple, gave medicine to all residents who were ill, and gave coffins to those who could not conduct funerals.",
+          "reason": "The applied field matches the prior replacement. The great water-and-land assembly lasts three days and nights, medicine goes to all ill residents, and coffins go to those who cannot conduct funerals.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0017",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "By then the emperor had reigned many years, while the crown prince was coming of age and already decided most military and civil affairs.",
+          "after": "By then the emperor had been long on the throne, while the crown prince’s years were daily increasing, and all military and state affairs were decided by him.",
+          "reason": "春秋日盛 is his years increasing, and 皆其所臨決 is all of the military and state affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0018",
+          "unit": {
+            "id": "s0054",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "The empress then plotted to abdicate in favor of the crown prince and sent Buhua to sound out Chancellor Taiping, who gave no answer.",
+          "after": "The empress then plotted to cede the throne to the crown prince and sent Buhua to convey her intent to Chancellor Taiping, who gave no answer.",
+          "reason": "喻意 is conveying her intent, and 太平不答 is that he gave no answer.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0019",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "The emperor grew ever more weary of governing. Buhua seized the chance to rule through him, working hand in glove with Bodashirin. Reports of danger from every quarter and accounts of generals’ achievements were suppressed, and the government fell apart inside and out.",
+          "after": "At that time the emperor grew ever more weary of governing. Buhua seized the opening to wield power, working hand in glove with Bodashirin. Alarms from every quarter and the records of generals’ merits were all suppressed and not reported, and order fell apart inside and out.",
+          "reason": "The applied field matches the prior replacement. 時 is restored, and the seizure of power, joint concealment, suppression of alarms and merit records, and the collapse inside and out remain.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0020",
+          "unit": {
+            "id": "s0061",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Supervising Secretary Censor Chen Zuren repeatedly submitted letters to the crown prince with stern remonstrance. The censorial officials great and small all resigned their posts. The crown prince then spoke on their behalf to the Emperor and ordered the two men to resign and withdraw.",
+          "after": "Supervising Secretary Censor Chen Zuren repeatedly submitted letters to the crown prince with stern remonstrance. The censorial officials great and small all resigned their posts. The crown prince then spoke of it to the Emperor, and the two men were ordered to resign and withdraw.",
+          "reason": "為言於帝 is speaking of the matter to the emperor. The two men are ordered to withdraw, and the speech is not on the censors’ behalf.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0021",
+          "unit": {
+            "id": "s0062",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Chen Zuren would not be silenced. He wrote again to the emperor: \"These two are the root of disorder. If they are not cut down now, disaster will follow.",
+          "after": "Chen Zuren would not be silenced. He wrote again to the emperor: \"These two are the steps of disorder and the root of calamity. If they are not cut away now, there will surely be harm later.",
+          "reason": "亂階 and 禍本 are both kept, and 後必不利 is later harm.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0022",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "If the realm sees that Your Majesty rewards the loyal and punishes the wicked, beginning with these two, which soldier will not fight his hardest? Rebels will lose heart, the empire can be saved, and the house can be restored to its former glory.",
+          "after": "All within the seas will know that Your Majesty makes rewards certain and punishments sure, beginning with these two. Which officer or soldier will not exert himself? Rebels too will all lose heart, the realm can be preserved, and there will be a way to restore the ancestors’ former order.",
+          "reason": "信賞必罰 is certain reward and sure punishment, and 祖宗之舊 is the ancestors’ former order. The soldiers, the rebels’ loss of heart, and preservation of the realm remain.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0023",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "I would rather starve at home than serve in the same court with them and be swept into their ruin.\"",
+          "after": "I would rather starve to death at home. I swear not to serve in the same court with them, lest being drawn along bring calamity.\"",
+          "reason": "The applied field matches the prior replacement. Starving to death is the preference, the oath is not to share the court, and being drawn along is the calamity that follows.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0024",
+          "unit": {
+            "id": "s0070",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "At the same time, attending censor Li Guofeng wrote to the crown prince: \"Buhua is insolent beyond measure, sells offices and takes bribes, and every schemer in the capital passes through his door. He increasingly resembles Zhao Gao, Zhang Rang, and Tian Lingzi. Everyone knows this — only Your Majesty and Your Highness seem not to.",
+          "after": "At the same time, attending censor Li Guofeng also wrote to the crown prince: \"Buhua is arrogant without a superior, gathers power and takes bribes, and all who scramble for advancement come from his gate. He increasingly has the manner of Zhao Gao, Zhang Rang, and Tian Lingzi. This must not be allowed to grow. Everyone knows it — only the sovereign and Your Highness do not yet know.",
+          "reason": "招權納賂, the men from his gate, 漸不可長, and the sovereign and Your Highness not yet knowing are all present. The capital is not added.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0025",
+          "unit": {
+            "id": "s0071",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "Throughout history, eunuchs who win the ruler’s ear while still young have never failed to bring disaster on the state.",
+          "after": "From of old, whenever eunuchs have drawn close to the ruler and been intimate with the sovereign, if they were allowed to gain their aims even a little, they have never failed to bring disaster on the state.",
+          "reason": "近君親上 is kept, and 使少得志 is gaining their aims even a little.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0026",
+          "unit": {
+            "id": "s0071",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "From antiquity, eunuchs who drew near the ruler and were intimate with their superiors, if allowed to gain their wishes while young, have never failed to become calamities to the state.",
+          "after": "From antiquity, eunuchs who drew near the ruler and were intimate with their superiors, if allowed to gain their wishes even a little, have never failed to become calamities to the state.",
+          "reason": "The literal no longer reads 少 as while young. The rest of the sentence matches.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0027",
+          "unit": {
+            "id": "s0078",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Bodashirin and Po Buhua were then counting on Köke Temür as their outside ally. Angry that Boluo Timur was sheltering Laodasha, they accused Boluo Timur and Laodasha of plotting rebellion.",
+          "after": "Bodashirin and Po Buhua were then relying on Köke Temür as their outside support. They resented that Boluo Timur was sheltering Laodasha and would not send him back, and so they falsely accused Boluo Timur and Laodasha of plotting treason.",
+          "reason": "不遣 and 誣 are both kept, with Köke Temür as outside support.",
+          "confidence": "high"
+        },
+        {
+          "id": "yuanshi:204:r0028",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Soon afterward Boluo Timur sent Tujian Timur with an army toward the capital, claiming he would purge evil from the ruler’s side.",
+          "after": "Soon afterward Boluo Timur sent Tujian Timur with troops toward the palace, proclaiming that he would clear the wicked from the ruler’s side.",
+          "reason": "向闕 is toward the palace, and 清君側之惡 is clearing the wicked from the ruler’s side.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "yuanshi:204:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "The applied field denies that the Yuan at its rise could take warning from antiquity, and it keeps the severe eunuch disasters, more than ten reigns, and the question 何哉.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0001",
+            "excerpt": "非能有鑑乎古者，然歷十有餘世，考其亂亡之所由，而初不自閹人出，何哉？"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "非能 is a denial, and the only question is 何哉. The applied literal matches that and the prior proposal.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0001",
+            "excerpt": "元之初興，非能有鑑乎古者"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "用特著之於篇 is specially recorded in this chapter. No special treatment is added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "用特著之於篇。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "餘命 is the life that remains, 無望更生 is no hope of living again, and 先朝 is the previous reign. The appointment and the excessive rank, salary, and favor remain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0094",
+            "excerpt": "臣以閹腐餘命，無望更生，先朝幸赦而用之，使得承乏中涓，高爵厚祿，榮寵過甚。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "復 is kept as further, and 置臣宰輔 remains placement among the chief ministers.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0095",
+            "excerpt": "陛下復欲置臣宰輔，臣何敢當？"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The article is corrected, and 宗王 with 雖神聖，然嗇於財 is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0013",
+            "excerpt": "時有宗王在側，遽曰：「世祖雖神聖，然嗇於財。」"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "數會宗籓 is repeated assemblies of the imperial clan. The levies, incalculable expense, harsh exactions, and resentment remain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0018",
+            "excerpt": "又數會宗籓，資費無算，旦暮不給，必將橫斂掊怨"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The academy’s libation and the sacrifice to King Wenxuan remain. Confucius is not added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0030",
+            "excerpt": "國學將釋奠，敕遣邦寧致祭於文宣王。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "以疾卒 is death from illness. Later is not added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0039",
+            "excerpt": "以疾卒。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "選為宮人 is selection as a palace woman, followed by favor, the second empress, Xingsheng Palace, and the birth of the crown prince.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0042",
+            "excerpt": "及選為宮人，有寵，遂為第二皇后，居興聖宮，生皇太子愛猷識理達臘。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The applied field matches the prior replacement. Great famine and plague, flight, residence, and gathering in the capital, and death for that reason are all present. Dadu and until are not added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "時河南北、山東郡縣皆被兵，民之老幼男女，避居聚京師，以故死者相枕藉。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "河南北 and 山東 are separate regions. Great famine, residence, and the cause of the deaths are kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0045",
+            "excerpt": "時河南北、山東郡縣皆被兵，民之老幼男女，避居聚京師，以故死者相枕藉。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "二萬七千九十餘錠 is more than 27,090 ingots, with the rice figure kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0050",
+            "excerpt": "用鈔二萬七千九十餘錠、米五百六十餘石。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "The applied field matches the prior replacement. The great water-and-land assembly lasts three days and nights, medicine goes to all ill residents, and coffins go to those who cannot conduct funerals.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0051",
+            "excerpt": "又於大悲寺修水陸大會三晝夜，凡居民病者予之藥，不能喪者給之棺。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "春秋日盛 is his years increasing, and 皆其所臨決 is all of the military and state affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "皇太子春秋日盛，軍國之事，皆其所臨決。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "喻意 is conveying her intent, and 太平不答 is that he gave no answer.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0054",
+            "excerpt": "而使不花喻意於丞相太平，太平不答。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "The applied field matches the prior replacement. 時 is restored, and the seizure of power, joint concealment, suppression of alarms and merit records, and the collapse inside and out remain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0056",
+            "excerpt": "時帝益厭政，不花乘間用事，與搠思監相為表裡，四方警報、將臣功狀，皆抑而不聞，內外解體。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "為言於帝 is speaking of the matter to the emperor. The two men are ordered to withdraw, and the speech is not on the censors’ behalf.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0061",
+            "excerpt": "皇太子乃為言於帝，令二人皆辭退。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "亂階 and 禍本 are both kept, and 後必不利 is later harm.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0062",
+            "excerpt": "二人亂階禍本，今不芟除，後必不利。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "信賞必罰 is certain reward and sure punishment, and 祖宗之舊 is the ancestors’ former order. The soldiers, the rebels’ loss of heart, and preservation of the realm remain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0066",
+            "excerpt": "海內皆知陛下信賞必罰，自此二人始，將士孰不效力，寇賊亦皆喪膽，天下可全，而有以還祖宗之舊。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "The applied field matches the prior replacement. Starving to death is the preference, the oath is not to share the court, and being drawn along is the calamity that follows.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0068",
+            "excerpt": "臣寧餓死於家，誓不與同朝，牽聯及禍。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "招權納賂, the men from his gate, 漸不可長, and the sovereign and Your Highness not yet knowing are all present. The capital is not added.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0070",
+            "excerpt": "不花驕恣無上，招權納賂，奔競之徒，皆出其門，駸駸有趙高、張讓、田令孜之風，漸不可長"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "近君親上 is kept, and 使少得志 is gaining their aims even a little.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0071",
+            "excerpt": "自古宦者，近君親上，使少得志，未有不為國家禍者。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal no longer reads 少 as while young. The rest of the sentence matches.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0071",
+            "excerpt": "使少得志，未有不為國家禍者。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "不遣 and 誣 are both kept, with Köke Temür as outside support.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0078",
+            "excerpt": "怨孛羅帖木兒匿老的沙不遣，遂誣孛羅帖木兒與老的沙謀不軌。"
+          }
+        },
+        {
+          "repairId": "yuanshi:204:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "向闕 is toward the palace, and 清君側之惡 is clearing the wicked from the ruler’s side.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0083",
+            "excerpt": "遣禿堅帖木兒以兵向闕，聲言清君側之惡。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "yuanshi:204:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0020 lists 加大司徒 then 行大司農 as separate offices; the before text wrongly makes both agriculture and mislabels 大司農 as Revenue. The proposed idiomatic correctly distinguishes Grand Minister of Education from acting Grand Minister of Agriculture.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0020",
-        "excerpt": "加大司徒、尚服院使，遙授丞相，行大司農"
-      }
-    },
-    {
-      "repairId": "yuanshi:204:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal field has the same swap: 大司徒 rendered as Agriculture and 大司農 as Revenue. The proposed text correctly maps 大司徒 to Education and 行大司農 to acting Grand Minister of Agriculture.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0020",
-        "excerpt": "加大司徒……行大司農"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
