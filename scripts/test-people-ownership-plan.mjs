@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { baselineApi, prepareOwnershipPlan, hash, changedRecords, guardOwnershipDelta, invalidateWholeDecisions } from './lib/people-ownership-plan.mjs';
+import { baselineApi, prepareOwnershipPlan, hash, changedRecords, guardOwnershipDelta, invalidateWholeDecisions, ownershipDeltas } from './lib/people-ownership-plan.mjs';
 const root = process.cwd(), commit = '30e2e9700c2494e6e7abcefeb53b19c24f7197c1', book = 'jiutangshu', chapter = '029';
 const api = await baselineApi(root, commit), parse = b => JSON.parse(b.toString());
 const encode = x => Buffer.from(JSON.stringify(x)), clone = x => JSON.parse(JSON.stringify(x));
@@ -47,4 +47,72 @@ check('unsupported new ID', () => { const bad = clone(after), p = clone(bad.peop
 check('changed extraction source fingerprint', () => { const bad = clone(after); bad.input.chapterFingerprint = 'sha256:bad'; assert.throws(() => guardOwnershipDelta(before, bad, new Set(['p060']), expanded, expanded), /Changed source/); });
 check('changed extractor provenance', () => { const bad = clone(after); bad.run.model = 'other'; assert.throws(() => guardOwnershipDelta(before, bad, new Set(['p060']), expanded, expanded), /Changed source/); });
 check('production rejects invalid candidate', () => { const bad = parse(encode(after)); bad.surfaces[0][0] = 'p999999'; assert.throws(() => api.v.validateCompactPeopleExtraction(bad, packet, { strictAliasDispositions: true })); });
+const retirementSource = await baselineApi(root, 'd58a7a6610ce337577ee73b234c407c84efeeb18');
+const a = parse(retirementSource.read('data/people/extractions/liaoshi/101.json'));
+const person = 'p028';
+const b = clone(a);
+b.people = b.people.filter(row => row[0] !== person);
+for (const row of b.people) row[4].r = row[4].r.filter(id => id !== person);
+b.claims = b.claims.filter(row => row[0] !== person && row[2]?.personId !== person);
+const affected = new Set([person]);
+const nativePacket = retirementSource.p.buildPeopleExtractionPacket('liaoshi', '101', {
+  chapterData: parse(retirementSource.read('data/liaoshi/101.json')),
+});
+const normalize = value => retirementSource.v.validateCompactPeopleExtraction(value, nativePacket, {
+  strictAliasDispositions: true,
+}).normalized;
+const original = normalize(a), candidate = normalize(b);
+check('reviewed father retirement preserves every exact mention and leaves no dangling claims', () => {
+  guardOwnershipDelta(a, b, affected, original, candidate, { retiredPeople: [person] });
+  assert.deepEqual(original.mentions, candidate.mentions);
+});
+check('retirement fails for an undeclared or still-present local ID', () => {
+  assert.throws(() => guardOwnershipDelta(a, b, affected, original, candidate), /person ID lost/);
+  assert.throws(() => guardOwnershipDelta(a, a, affected, original, original, { retiredPeople: [person] }), /affected removed person/);
+});
+check('retirement cannot remove a source-surfaced person or leave a relation referring to the retired ID', () => {
+  const surfaced = clone(a);
+  surfaced.surfaces.push([person, 'kinship-reference', 'en', 'his father', []]);
+  assert.throws(() => guardOwnershipDelta(surfaced, b, affected, original, candidate, { retiredPeople: [person] }), /unsurfaced inferred/);
+  const dangling = clone(b);
+  dangling.people.find(row => row[0] === 'p004')[4].r.push(person);
+  assert.throws(() => guardOwnershipDelta(a, dangling, affected, original, candidate, { retiredPeople: [person] }), /still refers/);
+});
+const retireSource = retirementSource.read('data/liaoshi/101.json');
+const retireBefore = retirementSource.read('data/people/extractions/liaoshi/101.json');
+const retireCandidate = encode(b);
+const retirementInputs = { commit: 'd58a7a6610ce337577ee73b234c407c84efeeb18', book: 'liaoshi', chapter: '101',
+  sourceSha256: hash(retireSource), extractionSha256: hash(retireBefore), candidateSha256: hash(retireCandidate) };
+const retireDeltas = ownershipDeltas(a, b, [person], retirementSource.d);
+assert(retireDeltas.length < 30);
+const retireRecords = changedRecords(original, candidate);
+assert.equal(retireRecords.after.length, 0);
+const retireLineage = retireRecords.before.map(row => ({
+  kind: row.kind, before: [row.locator], after: [],
+  reason: 'Retire a parent inferred from a generation stated for the named ancestor.',
+}));
+const retirementProposal = encode({ schemaVersion: 1, input: retirementInputs, authorId: 'offline-retirement-author',
+  affectedPeople: [...affected], retiredPeople: [person], deltas: retireDeltas, changedRecords: retireRecords, lineage: retireLineage });
+const retirementReview = encode({ schemaVersion: 1, input: { ...retirementInputs, proposalSha256: hash(retirementProposal) },
+  reviewerId: 'offline-retirement-reviewer', reviewedAt: '2026-12-07T00:00:00Z', status: 'approved', findings: [],
+  retiredPeople: [person], deltas: retireDeltas, changedRecords: retireRecords, lineage: retireLineage, evidenceChecks: [],
+  deltaChecks: retireDeltas.map(delta => ({ delta, units: ['s0084'], quotes: ['曾祖敵魯'],
+    reason: 'The named great-grandfather is preserved and the inferred father has no source occurrence.' })) });
+const retireArgs = { root, commit: retirementInputs.commit, book: 'liaoshi', chapter: '101',
+  candidateBytes: retireCandidate, proposalBytes: retirementProposal, reviewBytes: retirementReview,
+  pins: { sourceSha256: hash(retireSource), extractionSha256: hash(retireBefore), candidateSha256: hash(retireCandidate),
+    proposalSha256: hash(retirementProposal), reviewSha256: hash(retirementReview) } };
+const staged = await prepareOwnershipPlan(retireArgs);
+check('retirement stages exact extraction and captures all three whole historical decisions', () => {
+  assert.equal(staged.status, 'extraction-ready-only');
+  assert.deepEqual(staged.receipt.review.retiredPeople, [person]);
+  assert.equal(staged.receipt.removedDecisions.length, 3);
+  for (const document of staged.receipt.removedDecisions) {
+    assert.equal(document.decisions.length, 1);
+    assert.deepEqual(document.decisions[0].localPeople, ['liaoshi:101:p028', 'liaoshi:114:p008']);
+  }
+  assert(!staged.changes.some(change => change.path.startsWith('data/people/date-audits/')));
+});
+await rejects('proposal retirement requires the independent review to list the exact ID',
+  modify(retireArgs, 'reviewBytes', x => { x.retiredPeople = []; }), /exact person retirements/);
 console.log(`${count} focused offline checks passed; no canonical files written.`);
