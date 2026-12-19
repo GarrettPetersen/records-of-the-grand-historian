@@ -85,6 +85,21 @@ source witnesses or provenance. If a native recorder requires later publication
 ordering, retain this review and let the same reviewer supply only the missing
 bindings. Do not buy another full read because a recorder is inconvenient.
 
+When a combined or retained review uses a custom prompt, include the applicable
+output rules from [the native date-review prompt](prompt-people-date-review.txt).
+Ask for one source-specific reason per date item and person, at least 20
+characters after trimming, and a source-specific event-owner description of at
+least 10 characters for every date item, including active hints. Require exact
+Chinese quotations and reserve findings for actionable unsupported checks. An
+approved chronology return has an empty findings list. Include these rules in the
+first packet and in any follow-up that requests those fields.
+
+Validate the captured chronology against the native contract before treating the
+return as approved. When only fields are deficient, keep the captured response
+and any independently validated editorial decisions. Ask the same reviewer for
+the affected IDs and fields with their exact source evidence. Keep the other
+checks intact and validate the full composed report before publication.
+
 Use the reviewer’s first pass to surface source, extraction, chronology, and
 identity findings together. A private identity packet may help find issues early.
 When a definite repair can change the people or their evidence, defer the final
