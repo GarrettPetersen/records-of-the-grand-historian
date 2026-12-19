@@ -192,3 +192,69 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+
+      - name: Render and seal a PR-origin archive
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/people-pr-archive-origin-pilot-20261207' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/verify-people-chapter-release.mjs --book xintangshu --chapter 012 \
+            --out "$RUNNER_TEMP/pr-rehearsal-kdp" --website-root public
+          python3 .github/scripts/package-pages-output.py \
+            --revision "$GITHUB_SHA" --out "$RUNNER_TEMP/pr-rehearsal-pages"
+          python3 .github/scripts/audit-pr-pages-artifact.py seal "$RUNNER_TEMP/pr-rehearsal-provenance"
+
+      - name: Upload the isolated PR website archive
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/people-pr-archive-origin-pilot-20261207' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-pages-rehearsal-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-rehearsal-pages/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload the isolated PR provenance
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/people-pr-archive-origin-pilot-20261207' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-pages-rehearsal-proof-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-rehearsal-provenance/
+          if-no-files-found: error
+          retention-days: 14
+
+  pr-archive-rehearsal:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/people-pr-archive-origin-pilot-20261207' && github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: master-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            scripts/lib
+            functions/lib
+            data/xintangshu
+            data/people/extractions/xintangshu
+            data/people/editorial-decisions/xintangshu
+            data/people/date-audits/xintangshu
+            data/people/identity-reviews/xintangshu
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify isolated PR archive and current website evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/audit-pr-pages-artifact.py consume "$RUNNER_TEMP/pr-origin-rehearsal.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-origin-rehearsal-result
+          path: ${{ runner.temp }}/pr-origin-rehearsal.json
+          if-no-files-found: error
+          retention-days: 14
