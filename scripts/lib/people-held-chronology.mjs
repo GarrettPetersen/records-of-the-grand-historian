@@ -372,19 +372,82 @@ function replayCombinedSourceChronology(previous, current, before, after, propos
   };
 }
 
+// Preserve prior dates when withdrawing a synthesized name from a person
+// already attested by an exact local title. Dates and occurrences stay fixed.
+function replayTitleNameCorrection(previous, current, before, after, correction) {
+  assert.deepEqual(correction.scope, { book: previous.book, chapter: previous.chapter });
+  assert.equal(correction.beforeExtractionHash, previous.extractionHash);
+  assert.equal(correction.afterExtractionHash, current.extractionHash);
+  assert.equal(before.schemaVersion, 2);
+  assert.deepEqual(current.units, previous.units, 'Title-name correction requires exact unchanged source units');
+  assert.equal(current.sourceHash, previous.sourceHash);
+  assert.equal(previous.sourceHash, sha256(JSON.stringify(previous.units)), 'Source units differ from their seal');
+  assert.deepEqual(current.unitPeople, previous.unitPeople, 'Title-name correction preserves occurrence membership');
+  assert(Array.isArray(correction.edits) && correction.edits.length, 'Exact title-name changes are required');
+  const units = byId(previous.units);
+  const candidate = structuredClone(before);
+  const subjects = new Set(), evidenceUnits = new Set();
+  for (const { personId, before: original, after: replacement } of correction.edits) {
+    assert(!subjects.has(personId), 'Duplicate title-name change');
+    const index = candidate.people.findIndex(row => row[0] === personId);
+    assert(index >= 0 && same(candidate.people[index], original), 'Title-name change has a stale person row');
+    const [ , [ , title ], , , , originalNames] = original;
+    const replacementNames = replacement[5];
+    assert(typeof title === 'string' && title.trim() &&
+      Array.isArray(replacementNames) && replacementNames.length === originalNames.length - 1,
+    'A title must survive the removal of exactly one name claim');
+    const removed = originalNames.filter(name => !replacementNames.some(retained => same(name, retained)));
+    assert.equal(removed.length, 1, 'The original name claim to withdraw must be unique');
+    const [{ kind, zh }, , removedEvidence] = removed[0];
+    assert(kind === 'descriptive-kinship' && typeof zh === 'string' && zh.trim() &&
+      zh !== title && removedEvidence.length,
+    'Only a synthesized descriptive kinship label may be withdrawn');
+    const expected = structuredClone(original);
+    expected[1][0] = replacement[1][0];
+    expected[5] = originalNames.filter(name => !same(name, removed[0]));
+    assert(typeof expected[1][0] === 'string' && expected[1][0].trim(), 'A local English description is required');
+    assert.deepEqual(replacement, expected, 'Title-name correction cannot change unrelated metadata or claims');
+    for (const id of removedEvidence) {
+      const unit = units.get(id);
+      assert(unit?.zh.includes(title) && !unit.zh.includes(zh), 'Exact source does not support the proposed label withdrawal');
+      assert(replacementNames.some(([name, certainty, evidence]) =>
+        name.kind === 'title' && name.zh === title && certainty === 'explicit' && evidence.includes(id)),
+      'The retained explicit title must cite each affected unit');
+      assert(before.surfaces.some(([person, mention, language, text, groups]) =>
+        person === personId && mention === 'title-reference' && language === 'zh' && text === title &&
+        groups.some(([unitId, positions]) => unitId === id && positions.length)),
+      'The written title must be a retained occurrence for this person');
+      evidenceUnits.add(id);
+    }
+    candidate.people[index] = structuredClone(replacement);
+    subjects.add(personId);
+  }
+  assert.deepEqual(after, candidate, 'Candidate differs from the exact title-name correction');
+  assert.deepEqual(current.items, previous.items, 'Title-name correction cannot change a date item');
+  for (const [packet, extraction] of [[previous, before], [current, after]]) {
+    assert.deepEqual({ items: packet.items, people: packet.people }, dateAuditItems(extraction),
+      'Chronology packet differs from its extraction');
+    occurrenceInventory(packet, extraction);
+  }
+  return { subjects, evidenceUnits };
+}
+
 export function prepareHeldChronologyReview({
-  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, englishEditorialRepair = false,
+  previous, current, previousExtraction, currentExtraction, historicalReportBytes, dataDir, dateRepairProposal, sourceCuration, sourceWithdrawal, sourceTitleCorrection, englishEditorialRepair = false,
 }) {
   const historical = JSON.parse(historicalReportBytes);
   const alreadyAudited = historical.status === 'audited';
   const weakWitnesses = alreadyAudited ? inspectDateAuditRecoveryScope(historical, previous) : [];
   const unchangedInputs = same([previous.sourceHash, previous.extractionHash], [current.sourceHash, current.extractionHash]);
   const witnessesOnly = weakWitnesses.length > 0 && unchangedInputs &&
-    !dateRepairProposal && !sourceCuration && !sourceWithdrawal && !englishEditorialRepair;
+    !dateRepairProposal && !sourceCuration && !sourceWithdrawal && !sourceTitleCorrection && !englishEditorialRepair;
   let reviewMode = 'held-chronology';
   let repairSubjects = [];
   let dateWitnessRequirements = [];
   let previousItemIds = new Map();
+  let titleEvidenceUnits = [];
+  assert(!sourceTitleCorrection || (alreadyAudited && !dateRepairProposal && !sourceCuration &&
+    !sourceWithdrawal && !englishEditorialRepair), 'Title-name correction requires an approved, isolated chronology transition');
   assert(!sourceCuration || alreadyAudited, 'Source curation requires an approved chronology report');
   assert(!englishEditorialRepair || (alreadyAudited && !dateRepairProposal && !sourceCuration),
     'English-only chronology recovery requires an approved report and isolated English repairs');
@@ -442,6 +505,12 @@ export function prepareHeldChronologyReview({
       repairSubjects = [...result.subjects];
       previousItemIds = result.previousIds;
       reviewMode = 'source-withdrawal-chronology';
+    } else if (sourceTitleCorrection) {
+      const { subjects, evidenceUnits } = replayTitleNameCorrection(previous, current, previousExtraction,
+        currentExtraction, sourceTitleCorrection);
+      repairSubjects = [...subjects];
+      titleEvidenceUnits = [...evidenceUnits];
+      reviewMode = 'source-title-chronology';
     } else if (englishEditorialRepair) {
       reviewMode = 'english-editorial-chronology';
       assertEnglishEditorialTransition(previous, current, previousExtraction, currentExtraction);
@@ -488,6 +557,7 @@ export function prepareHeldChronologyReview({
   const items = scopedChecks(previous.items, current.items, historical.itemChecks, changedUnits, affectedPeople, previousItemIds, weakItemChecks);
   const people = scopedChecks(previous.people, current.people, historical.personChecks, changedUnits, affectedPeople, new Map(), weakPersonChecks);
   if (alreadyAudited) {
+    for (const unit of titleEvidenceUnits) changedUnits.add(unit);
     for (const [unit, ids] of Object.entries(current.unitPeople)) {
       if (ids.some(id => weakWitnessOwners.has(id))) changedUnits.add(unit);
     }
@@ -522,6 +592,7 @@ export function prepareHeldChronologyReview({
         return previousId && previousId !== id ? [{ id, previousId }] : [];
       }),
     } : {}),
+    ...(sourceTitleCorrection ? { sourceTitleCorrectionSha256: sha256(encode(sourceTitleCorrection)) } : {}),
     ...(dateWitnessRequirements.length ? { dateWitnessRequirements } : {}),
     grantsDateApproval: false,
   };
