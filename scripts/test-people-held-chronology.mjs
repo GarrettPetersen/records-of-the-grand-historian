@@ -587,3 +587,58 @@ test('reopens only weak heading witnesses on an unchanged chapter and preserves 
   const changed={...input.current,unitPeople:{}};
   assert.throws(()=>prepareHeldChronologyReview({...input,current:changed}),/same exact chronology packet/u);
 });
+
+test('source title correction retains dates and scopes independent review to the actual title', () => {
+  const input = occurrenceFixture();
+  const previous = input.previousExtraction;
+  const displayTitle = '甲';
+  const evidence = ['s0001'];
+  const oldLabel = ['p001', ['Son of Duke', displayTitle], 'historical', 'Royal relative', { a: [] },
+    [[{ kind: 'title', zh: displayTitle }, 'explicit', evidence],
+     [{ kind: 'descriptive-kinship', zh: '公甲' }, 'strongly-inferred', evidence]],
+  ];
+  previous.people[0] = oldLabel;
+  previous.surfaces[0][1] = 'title-reference';
+  const extractionHash = sha256(JSON.stringify(previous));
+  input.previous = { ...input.previous, ...dateAuditItems(previous), extractionHash };
+  const historical = JSON.parse(input.historicalReportBytes);
+  historical.extractionHash = extractionHash;
+  input.historicalReportBytes = Buffer.from(encode(historical));
+  const revised = structuredClone(oldLabel);
+  revised[1][0] = 'Person mentioned by title';
+  revised[5].pop();
+  function correction(after) {
+    const currentExtraction = structuredClone(previous);
+    currentExtraction.people[0] = after;
+    const current = { ...input.previous, ...dateAuditItems(currentExtraction),
+      extractionHash: sha256(JSON.stringify(currentExtraction)) };
+    return { ...input, current, currentExtraction, sourceTitleCorrection: {
+      scope: { book: 'jinshu', chapter: '001' }, beforeExtractionHash: extractionHash,
+      afterExtractionHash: current.extractionHash,
+      edits: [{ personId: 'p001', before: oldLabel, after }],
+    } };
+  }
+  const candidate = correction(revised);
+  const preflight = prepareHeldChronologyReview(candidate);
+  assert.equal(preflight.kind, 'source-title-chronology-review-preflight');
+  assert.deepEqual(preflight.unitsToReview, evidence);
+  assert.deepEqual(preflight.items.review, ['hints-p001']);
+  assert.deepEqual(preflight.people.retained, ['p002', 'p003']);
+  const review = { ...freshReview(candidate), kind: 'source-title-chronology-independent-review',
+    personChecks: [check('p001', 's0001', displayTitle)],
+    itemChecks: [check('hints-p001', 's0001', displayTitle)] };
+  const { report } = compose(candidate, review,
+    { kind: 'verified-source-title-chronology-review-capture', reviewerName: 'Independent reviewer' });
+  assert.deepEqual(report.itemChecks.slice(1), historical.itemChecks.slice(1));
+  assert.equal(report.extractionHash, candidate.current.extractionHash);
+  const roleChange = structuredClone(revised);
+  roleChange[3] = 'Invented office';
+  assert.throws(() => prepareHeldChronologyReview(correction(roleChange)), /unrelated metadata/u);
+  const droppedOccurrence = structuredClone(candidate);
+  droppedOccurrence.historicalReportBytes = candidate.historicalReportBytes;
+  droppedOccurrence.currentExtraction.surfaces.shift();
+  droppedOccurrence.current.extractionHash = sha256(JSON.stringify(droppedOccurrence.currentExtraction));
+  droppedOccurrence.sourceTitleCorrection.afterExtractionHash = droppedOccurrence.current.extractionHash;
+  assert.throws(() => prepareHeldChronologyReview(droppedOccurrence), /exact title-name correction/u);
+  assert.throws(() => prepareHeldChronologyReview({ ...candidate, englishEditorialRepair: true }), /isolated chronology/u);
+});
