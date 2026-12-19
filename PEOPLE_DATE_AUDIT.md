@@ -273,6 +273,16 @@ sources support. Run `npm run people:preflight:self-test` for the offline regres
 - Preserve ruler, polity, reign, regnal year and finer calendar wording. Verify
   the correct era, including reused names and interrupted reigns. Arithmetic
   alone cannot identify the reign. Pin references and explain the conversion.
+- Before asking for a review of a disputed conversion, include any exact
+  concordance table row in the sealed evidence. For example,
+  `node scripts/prepare-people-chronology-table-witnesses.mjs --revision FULL_SHA --book shiji --chapter 022 --cell s834 --cell s835`
+  captures the BC 68 and year-two cells from one row. Capture the separately
+  headed era-start row when the year cell uses a bare ordinal. Keep the cells
+  as separate quotations and give the reviewer the target claim or hint, its
+  local event and the calendar convention. Distinguish competing annals and
+  table accounts as separate witnesses. The helper binds source bytes only.
+  The reviewer supplies the interpretation required for native references,
+  and the normal chronology gate records the decision.
 - Distinguish conventional historical year labels from Gregorian event dates.
   Lunar years cross Western-year boundaries. Do not invent Gregorian months or
   days. BC/AD has no year zero.
