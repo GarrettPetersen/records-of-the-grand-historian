@@ -1,70 +1,63 @@
-name: Remote people registry
-
+name: Recover exact original Chen Shu 023 partitioned packet
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
-
 concurrency:
-  group: people-registry-${{ github.sha }}
+  group: chen023-original-packet-reconstruction
   cancel-in-progress: false
-
 jobs:
-  registry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      HISTORICAL_SOURCE_REVISION: 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reproduce historical source packet and verify exact published hashes
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_SOURCE_REVISION"
+          test ! -e public
+          export EVIDENCE_OUT="$RUNNER_TEMP/chen023-original-capture"
+          export REGISTRY_PATH="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$HISTORICAL_SOURCE_REVISION"
+          mkdir -p "$EVIDENCE_OUT" "$(dirname "$REGISTRY_PATH")"
+          node scripts/people-identity-registry-worker.mjs --out "$REGISTRY_PATH" --revision "$HISTORICAL_SOURCE_REVISION"
+          node --input-type=module <<'NATIVE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {buildChapterIdentityReviewPacket} from './scripts/prepare-people-chapter-identity.mjs';
+          const b = await buildChapterIdentityReviewPacket({book:'chenshu',chapter:'023',registry:process.env.REGISTRY_PATH,sourceRevision:process.env.HISTORICAL_SOURCE_REVISION,transportMaxBytes:393216});
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          const source=Buffer.from(JSON.stringify(b.packet,null,2)+'\n');
+          assert.equal(source.length,1362947);
+          assert.equal(hash(source),'54ac9e251b7ef5bf5df6c59fed107c0671848b90698e4a91bcdf5449d1478d2a');
+          assert.equal(b.plan.fingerprint,'sha256:e13834063fce432846b75d7d5bc65b77511844b06a23519efb87983d2bde0942');
+          assert.deepEqual(b.reviewParts.map(p=>hash(JSON.stringify(p)+'\n')),["765be8c0a78cfb495ac80fce36021fe280649992e714f659bd5bc0e15894d86c","94a9e914e2ff0e481bb4c307d9817ce4971f69a34aa2bd2a6d9da4de53ff5efa"]);
+          fs.writeFileSync(process.env.EVIDENCE_OUT+'/source-review-packet.json',source);
+          fs.writeFileSync(process.env.EVIDENCE_OUT+'/reproduction-proof.json',JSON.stringify({historicalRevision:process.env.HISTORICAL_SOURCE_REVISION,sha256:hash(source),parts:b.reviewParts.map(p=>hash(JSON.stringify(p)+'\n')),verifiedHistoricalPacket:true,published:false},null,2)+'\n');
+          NATIVE
+          cd "$EVIDENCE_OUT"
+          sha256sum source-review-packet.json reproduction-proof.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: people-chen023-original-verified-packet
+          path: ${{ runner.temp }}/chen023-original-capture/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
