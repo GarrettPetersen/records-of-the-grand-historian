@@ -419,6 +419,29 @@ export function inferredIntermediaryWitness(person, sourceId, quote, text, sourc
       pronounPaths.add(`titled-uncle:${subject.localId}:${v.personId}`);
       continue;
     }
+    // 帝以X母舅故 binds the emperor and his named maternal uncle
+    // in the same clause. The absent mother remains a source-local intermediary.
+    if (zh === '母舅' && quote === text && v.subjectRole === 'maternal-uncle' &&
+        v.objectRole === 'nephew' && names.every(c => c.evidence.includes(sourceId)) &&
+        maternalUncle(subject, e, (nephew, uncle) => {
+          const clauses = [...text.matchAll(/(?:^|[，；。])(?<clause>帝以(?<uncle>[\p{Script=Han}]{2,8})母舅故)(?=[，；。]|$)/gu)];
+          if (clauses.length !== 1) return false;
+          const [clause] = clauses;
+          const rulerOffset = [...text.slice(0, clause.index + clause[0].indexOf(clause.groups.clause))].length;
+          const unitId = sourceId.slice(prefix.length);
+          const supportedEdges = edges(uncle).filter(c => c.certainty === 'explicit' &&
+            c.value.relation === 'kin-of' && c.value.line === 'maternal' &&
+            c.value.kinshipTerm?.zh === '母舅' && c.value.personId === nephew.localId &&
+            c.evidence.includes(sourceId) && c.value.negated === undefined);
+          return supportedEdges.length === 1 && supportedEdges[0] === e &&
+            named(uncle).includes(normalize(clause.groups.uncle)) &&
+            [...people.values()].filter(p => named(p).includes(normalize(clause.groups.uncle))).length === 1 &&
+            (nephew.mentions ?? []).some(m => m.unit.id === unitId && m.kind === 'title-reference' &&
+              m.spans.zh.some(span => span.exact === '帝' && span.startCodePoint === rulerOffset));
+        }, true)) {
+      pronounPaths.add(`emperor-maternal-uncle:${subject.localId}:${v.personId}`);
+      continue;
+    }
     if (zh === UNCLE && maternalUncle(subject, e, (nephew, uncle) => {
       const term = normalize(zh);
       return named(uncle).some(n => nq.includes(term + n) || (n.length > term.length && n.startsWith(term) && nq.includes(n))) &&
