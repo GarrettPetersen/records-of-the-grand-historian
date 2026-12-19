@@ -8,6 +8,17 @@ const CONFIDENCE = ['high', 'medium', 'low'];
 const need = (ok, message) => { if (!ok) throw new Error(message); };
 const key = (unitId, field) => `${unitId}/${field}`;
 
+// A short Chinese quotation can fully explain an English correction. Label
+// the verbatim quotation to fit the native repair schema without inventing
+// a new rationale or changing its exact text in the owner journal.
+function formatOwnerReason(reason) {
+  if (typeof reason === 'string' && [...reason].length < 10 && /\p{Script=Han}/u.test(reason)) {
+    return 'Source wording: ' + reason;
+  }
+  return reason;
+}
+
+
 // Per unit/field, the exact text states the source journal passes through.
 export function journalStates(journal) {
   need(Array.isArray(journal), 'Owner coherence: source repair journal is missing');
@@ -50,6 +61,7 @@ const contractTuple = c => [c.unitId, c.field, c.before, c.after];
 export function assembleOwnerRepairChain({ journal, manualRows, repairConfidence = {}, contracts = [] }) {
   const states = journalStates(journal), position = new Map();
   need(Array.isArray(manualRows), 'Owner coherence: candidate repair rows are missing');
+  const retained = [];
   for (const [i, row] of manualRows.entries()) {
     const label = `Owner coherence: repair row ${i} after the canonical prefix`;
     need(Array.isArray(row) && row.length === 7 && row.slice(0, 5).every(v => typeof v === 'string') && row[6] === 'applied', `${label} is malformed`);
@@ -60,9 +72,13 @@ export function assembleOwnerRepairChain({ journal, manualRows, repairConfidence
     const q = s.values.findIndex((value, j) => j > p && value === after);
     need(before !== after && q > p, `${label} is not a recorded source journal change`);
     const reviewed = contracts.filter(c => same(contractTuple(c), row.slice(0, 4))).flatMap(c => c.reasons);
-    need(reason.trim() && (s.steps.slice(p, q).some(step => step.reason === reason) || reviewed.includes(reason)),
+    const sourceStep = s.steps.slice(p, q).find(step => step.reason === reason || formatOwnerReason(step.reason) === reason);
+    const independentlyAccepted = contracts.some(c => c.index === i && same(contractTuple(c), row.slice(0, 4)) && c.reasons.includes(reason));
+    need(reason.trim() && (sourceStep || reviewed.includes(reason)),
       `${label} reason is bound to neither its source journal records nor an actual review`);
     need(CONFIDENCE.includes(confidence), `${label} has missing or invalid confidence`);
+    const storedReason = sourceStep && !independentlyAccepted ? formatOwnerReason(sourceStep.reason) : reason;
+    retained.push([unitId, field, before, after, storedReason, confidence, 'applied']);
     position.set(k, q);
   }
   const appended = [], missing = [];
@@ -71,9 +87,9 @@ export function assembleOwnerRepairChain({ journal, manualRows, repairConfidence
     if (s.values[p] === s.values[last]) continue;
     const step = s.steps.at(-1), confidence = step.confidence ?? repairConfidence[String(step.index)];
     if (!CONFIDENCE.includes(confidence)) missing.push(step.index);
-    appended.push([s.unitId, s.field, s.values[p], s.values[last], step.reason, confidence, 'applied']);
+    appended.push([s.unitId, s.field, s.values[p], s.values[last], formatOwnerReason(step.reason), confidence, 'applied']);
   }
-  return { rows: [...manualRows.map(row => [...row]), ...appended], appended, missing };
+  return { rows: [...retained, ...appended], appended, missing };
 }
 
 export function assertAcceptedRepairsPreserved(rows, contracts) {
