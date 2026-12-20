@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T18:08:05.799Z",
+  "updatedAt": "2026-12-20T18:08:23.976Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -153654,8 +153654,8 @@
         "packetSha256": "sha256:b99dce5915d6dbc07005c4c43f73674888843dfbdf9b4eb9763c5cc7edfb16c0",
         "agentId": "bc-7a784ff4-393f-4807-b255-0e83746fff6c",
         "jobId": "nov24-retained-staging-houhanshu-116",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-de912980-d7e9-4654-9067-792b4081d884",
@@ -153663,7 +153663,36 @@
         "ownerId": null,
         "promptSha256": "sha256:ffdfd8633bfe56c6013e7e273ff8fe57c56980d53e2ac3f30031757b8e4ce67a",
         "master": "70e55cd393db594596f617a988c463fa9fb36e34",
-        "runId": "run-eae3578a-03c8-42c1-9dc4-19967c352fd5"
+        "runId": "run-eae3578a-03c8-42c1-9dc4-19967c352fd5",
+        "name": "houhanshu-116",
+        "providerStatus": "cancelled",
+        "createdAt": 1797789847690,
+        "durationMs": 248196,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-eae3578a-03c8-42c1-9dc4-19967c352fd5",
+          "usage": {
+            "inputTokens": 743726,
+            "outputTokens": 38184,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 1074304,
+            "totalTokens": 1856214
+          },
+          "cost": {
+            "rawCostCents": 342.5522,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "houhanshu/116 focused chronology review: cancelled cloud run run-eae3578a-03c8-42c1-9dc4-19967c352fd5 at $3.43 raw usage cost (limit $3.00)",
+          "metric": "raw-cost",
+          "observed": 342.5522,
+          "limit": 300,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "beiqishu/010": {
