@@ -36,7 +36,7 @@ jobs:
       - name: Check bounded people preflight regressions
         run: npm run people:preflight:self-test
 
-      - name: Check changed people chronology approvals and legacy identity dependencies
+      - name: Check changed people chronology, identity, and publication references
         if: github.event_name != 'workflow_dispatch'
         env:
           APPROVAL_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -50,6 +50,7 @@ jobs:
           node scripts/check-people-identity-dependencies.mjs --base "$APPROVAL_BASE"
           node scripts/check-new-people-date-approvals.mjs --base "$APPROVAL_BASE"
           node scripts/inspect-people-date-witnesses.mjs --base "$APPROVAL_BASE"
+          node scripts/preflight-people-source-references.mjs --base "$APPROVAL_BASE"
 
       - name: Test people date-hint normalization
         run: npm run people:hints:self-test
