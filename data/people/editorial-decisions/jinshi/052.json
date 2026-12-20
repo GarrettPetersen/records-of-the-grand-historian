@@ -1,75 +1,1707 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "jinshi",
   "chapter": "052",
-  "input": {
-    "chapterFingerprint": "sha256:b69a392f9ccf17d88b06fccf594c3a7d2b4cab47e1dc53b449b7056e361f20dc",
-    "proposalsFingerprint": "sha256:d5916dbc70bf55d986bef7fe703cb8df904d1ed511569155a438bcac554f2c11"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-2efe31a8-f367-4531-9bbe-311e47b111e1",
-    "runId": "run-6c86041a-739c-46d8-b1c7-daf2799110f0",
-    "completedAt": "2026-08-12T19:59:46.237Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "jinshi:052:r0001",
-      "unit": {
-        "id": "s0181",
-        "kind": "paragraph-sentence",
-        "blockIndex": 18,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:b69a392f9ccf17d88b06fccf594c3a7d2b4cab47e1dc53b449b7056e361f20dc",
+        "proposalsFingerprint": "sha256:d5916dbc70bf55d986bef7fe703cb8df904d1ed511569155a438bcac554f2c11"
       },
-      "field": "idiomatic",
-      "before": "The civil track had relied only on Left Secretariat recommendations. In Huangtong 8 (1148) provincial ministers said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
-      "after": "The civil track had relied only on Left Secretariat recommendations. In Emperor Xizong's Huangtong 8 (1148) provincial ministers said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
-      "reason": "Chinese names Emperor Xizong (熙宗) as the Huangtong 8 reign context; the idiomatic English omits him.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-2efe31a8-f367-4531-9bbe-311e47b111e1",
+        "runId": "run-6c86041a-739c-46d8-b1c7-daf2799110f0",
+        "completedAt": "2026-08-12T19:59:46.237Z"
+      },
+      "proposals": [
+        {
+          "id": "jinshi:052:r0001",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The civil track had relied only on Left Secretariat recommendations. In Huangtong 8 (1148) provincial ministers said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "after": "The civil track had relied only on Left Secretariat recommendations. In Emperor Xizong's Huangtong 8 (1148) provincial ministers said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "reason": "Chinese names Emperor Xizong (熙宗) as the Huangtong 8 reign context; the idiomatic English omits him.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0002",
+          "unit": {
+            "id": "s0163",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "In Dading 29 (1189) those who reached Pacifier of the Realm required an imperial order for further promotion.",
+          "after": "In Zhangzong's Dading 29 (1189) those who reached Pacifier of the Realm received an imperial order for promotion thereafter.",
+          "reason": "Chinese opens with Zhangzong (章宗); the idiomatic English drops the named ruler present in the source and literal.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshi:052:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0181 has 至熙宗皇統八年; the idiomatic omits 熙宗, and restoring \"Emperor Xizong's\" before Huangtong 8 is accurate and natural.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0181",
+            "excerpt": "至熙宗皇統八年"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0002",
+          "decision": "revise",
+          "after": "In Zhangzong's Dading 29 (1189) those who reached Pacifier of the Realm required an imperial order for further promotion.",
+          "reason": "s0163 opens 章宗大定二十九年, so the omitted ruler must be restored; but 取旨升除 means promotions require obtaining an imperial order, and the proposal's \"received…thereafter\" wrongly softens that procedural force—keep the original \"required…for further promotion.\"",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0163",
+            "excerpt": "章宗大定二十九年，遷至鎮國者取旨升除後"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "jinshi:052:r0002",
-      "unit": {
-        "id": "s0163",
-        "kind": "paragraph-sentence",
-        "blockIndex": 15,
-        "collection": "sentences",
-        "itemIndex": 8
+      "input": {
+        "chapterFingerprint": "sha256:026c7551a3a919fd898e0e10fac1b5857d83e8f7db2312d946b1bb3acfe8e584",
+        "proposalsFingerprint": "sha256:4a6443d8d3a8b28797437908bb7c17ff1a08f843c5e2b52afb45ab7bdedf4812"
       },
-      "field": "idiomatic",
-      "before": "In Dading 29 (1189) those who reached Pacifier of the Realm required an imperial order for further promotion.",
-      "after": "In Zhangzong's Dading 29 (1189) those who reached Pacifier of the Realm received an imperial order for promotion thereafter.",
-      "reason": "Chinese opens with Zhangzong (章宗); the idiomatic English drops the named ruler present in the source and literal.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "jinshi:052:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0181 has 至熙宗皇統八年; the idiomatic omits 熙宗, and restoring \"Emperor Xizong's\" before Huangtong 8 is accurate and natural.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0181",
-        "excerpt": "至熙宗皇統八年"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Jin Shi 052 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-e8dba7d3-f100-4c74-a4b9-b790e423536e",
+        "runId": "run-8c320ad6-c38e-4f41-ac78-b309a12005f6",
+        "completedAt": "2026-12-20T16:14:11.228Z"
+      },
+      "proposals": [
+        {
+          "id": "jinshi:052:r0003",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "From the proper seventh rank upward, nominations went to the provincial office for imperial appointment.",
+          "after": "From the proper seventh rank upward, nominations went to the Department of State Affairs for imperial appointment.",
+          "reason": "呈省以聽制授 submits the nomination to 省 for imperial conferral. In this treatise 省 is the Department of State Affairs, not a provincial office. The named mention changes from provincial office to Department of State Affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0004",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "From the proper seventh rank upward, [nominations] were submitted to the provincial office to await imperial appointment.",
+          "after": "From the proper seventh rank upward, [nominations] were submitted to the Department of State Affairs to await imperial appointment.",
+          "reason": "呈省以聽制授 submits the nomination to 省 for imperial conferral. In this treatise 省 is the Department of State Affairs, not a provincial office. The named mention changes from provincial office to Department of State Affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0005",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Legal reviewers, legal specialists, and National History Academy scribes were offices created by Prince Hailing.",
+          "after": "Legal reviewers, legal specialists, and National History Academy scribes were offices created by the Hailing commoner.",
+          "reason": "The Chinese names 海陵庶人. 庶人 is commoner, not prince. The named mention changes from Prince Hailing to the Hailing commoner.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0006",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Legal reviewers, legal specialists, and National History Academy scribes were posts that the Prince of Hailing had created.",
+          "after": "Legal reviewers, legal specialists, and National History Academy scribes were posts that the Hailing commoner had created.",
+          "reason": "The Chinese names 海陵庶人. 庶人 is commoner, not prince. The named mention changes from Prince Hailing to the Hailing commoner.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0007",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "Imperial-clan generals, palace bureau attendants, chancellors' memorial scribes, crown-prince and consort guards, princely retainers, eunuchs, chancellors' sons, translators, interpreters, provincial attendants, and personal-guard and crack-cavalry categories were all set under Shizong; Zhangzong added Sacrifices examiners and salaried eunuch posts—each a doorway into office.",
+          "after": "Imperial-clan generals, palace bureau attendants, chancellors' memorial scribes, crown-prince and consort guards, princely retainers, eunuchs, chancellors' sons, translators, interpreters, attendants of the Department of State Affairs, and personal-guard and crack-cavalry categories were all fixed in Shizong's time; Zhangzong established the Sacrifices examiners and salaried eunuch posts—each a doorway into office.",
+          "reason": "定于世宗之時 places the regulations in Shizong’s time and does not make Shizong the agent. 章宗所置 is Zhangzong’s act. The suggested line still renders 省祗候郎君 as provincial attendants; 省 here is the Department of State Affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0008",
+          "unit": {
+            "id": "s0022",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Ranked officials serving as bureau chiefs, section heads, and supervisors; Ministry clerks, verification officers, and archive supervisors; bureau chiefs and deputies; legal reviewers; temporary bureau supervisors; and all clerks, translators, scribes, copyists, interpreters, and bureau attendants with formal credentials—all counted as posts outside the regular rank ladder.",
+          "after": "Ranked officials serving as bureau chiefs, clerks, section heads, and supervisors; Department of State Affairs clerks, verification officers, and archive supervisors; bureau chiefs and deputies; legal reviewers and legal specialists; temporary bureau supervisors; and all clerks, translator-clerks, document handlers, scribes, copyists, translation clerks, translators, interpreters, and bureau attendants with formal credentials—all counted as posts outside the regular rank ladder.",
+          "reason": "The shown English drops 典事, 知法, 掌書, 書吏, 譯書, and 通事, and renders 尚書省 as Ministry. The suggested line restores most of those posts but still leaves 譯人 and 通事 as one interpreter term.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0009",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "idiomatic",
+          "before": "From Dading 14 (1174) civil and military ranks each gained two bottom grades. Seventh rank—nine grades by the old count—still allowed one yin; fifth rank, seventeen grades in all, allowed two. Fifth through third rank had no gaps, but sixth rank could not use yin.",
+          "after": "From Dading 14 (1174) civil and military ranks each gained two bottom grades. Seventh rank, now nine grades as compared with the old count, still allowed one yin; fifth rank, seventeen grades in all, allowed two. Fifth through third rank had no gaps, but sixth rank could not use yin.",
+          "reason": "其七品視舊為九階 means seventh rank, compared with the old count, became nine grades. Both English fields reverse that comparison.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0010",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "literal",
+          "before": "From Dading 14 civil and military officials each gained two grades at the bottom; seventh rank, which by the old count was nine grades, also granted one yin; at fifth rank, seventeen grades in all, two yin were granted; from fifth through third rank there was no gap, but sixth rank did not use yin.",
+          "after": "From Dading 14 civil and military officials each gained two grades at the bottom; seventh rank, which compared with the old count became nine grades, also granted one yin; at fifth rank, seventeen grades in all, two yin were granted; from fifth through third rank there was no gap, but sixth rank did not use yin.",
+          "reason": "其七品視舊為九階 means seventh rank, compared with the old count, became nine grades. Both English fields reverse that comparison.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0011",
+          "unit": {
+            "id": "s0041",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "We ask to follow the old rules: add one yin quota from fifth rank upward; allow sixth rank two yin for sons, brothers, or nephews; leave seventh rank unchanged.\"",
+          "after": "We ask to follow the old rules: add one yin quota from fifth rank upward; allow sixth rank two yin for sons, grandsons, and brothers; leave seventh rank unchanged.\"",
+          "reason": "六品廕子孫兄弟二人 names sons, grandsons, and brothers. Both English fields omit grandsons and add nephews.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0012",
+          "unit": {
+            "id": "s0041",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "literal",
+          "before": "We ask to follow the old regulations: from fifth rank upward add one yin; at sixth rank grant yin to two sons, brothers, or nephews; at seventh rank keep the old rule.\"",
+          "after": "We ask to follow the old regulations: from fifth rank upward add one yin; at sixth rank grant yin to two sons, grandsons, and brothers; at seventh rank keep the old rule.\"",
+          "reason": "六品廕子孫兄弟二人 names sons, grandsons, and brothers. Both English fields omit grandsons and add nephews.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0013",
+          "unit": {
+            "id": "s0046",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 21
+          },
+          "field": "literal",
+          "before": "In the second year of Taihe regulations were fixed: those who retired at age sixty or above, or because of illness or death, though they had reached terminal rank, were to remain on the roster; except those who continued practicing their profession, one yin was permitted; if there was only one son, he need not practice the profession to receive yin.",
+          "after": "In the second year of Taihe regulations were fixed: those who retired at age sixty or above, or because of illness or death, though they had reached terminal rank, were to remain on the roster; those who continued practicing their profession were permitted one yin; if there was only one son, he need not practice the profession to receive yin.",
+          "reason": "除存習本業者聽廕一名 permits one yin for those who continued practicing the profession. The literal clause does not say who may receive that yin.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0014",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Third through seventh terms were all as county magistrate, then report to the provincial office.",
+          "after": "Third through seventh terms were all as county magistrate, then report to the Department of State Affairs.",
+          "reason": "回呈省 means report back to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0015",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "On the third through seventh terms all served as county magistrate, then reported to the provincial office.",
+          "after": "On the third through seventh terms all served as county magistrate, then reported to the Department of State Affairs.",
+          "reason": "回呈省 means report back to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0018",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In the thirteenth year (1173) the second term could provisionally be lower magistrate.",
+          "after": "In the thirteenth year the second term could provisionally be lower magistrate.",
+          "reason": "The Chinese says only 十三年. The added 1173 assumes an era that this unit does not name.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0019",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 20
+          },
+          "field": "idiomatic",
+          "before": "The twenty-sixth-year rules: three demotions or two demotions waived one demotion; civil, military, and external tracks trimmed the final step; one upper-magistrate term counted as five before reporting to the provincial office. Final rules for upper tier: first recorder or defense judge, second middle magistrate, third through fifth upper magistrate.",
+          "after": "The twenty-sixth-year rules: three demotions or two demotions waived one demotion; civil, military, and external tracks trimmed the final step; one upper-magistrate term counted as five before reporting to the Department of State Affairs. Final rules for upper tier: first recorder or defense judge, second middle magistrate, third through fifth upper magistrate.",
+          "reason": "回呈省 reports to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0020",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 20
+          },
+          "field": "literal",
+          "before": "Regulations of the twenty-sixth year: three demotions or two demotions exempted one demotion; for civil track, right track, and external officials the last step was reduced; one term as upper magistrate counted through five terms before reporting to the provincial office; then fixed regulations—upper tier: first recorder or defense judge, second middle magistrate, third through fifth upper magistrate.",
+          "after": "Regulations of the twenty-sixth year: three demotions or two demotions exempted one demotion; for civil track, right track, and external officials the last step was reduced; one term as upper magistrate counted through five terms before reporting to the Department of State Affairs; then fixed regulations—upper tier: first recorder or defense judge, second middle magistrate, third through fifth upper magistrate.",
+          "reason": "回呈省 reports to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0021",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 25
+          },
+          "field": "idiomatic",
+          "before": "In the twenty-seventh year (1187) jinshi reported to the provincial office upon reaching Court Gentleman for Guidance.",
+          "after": "In the twenty-seventh year (1187) jinshi reported to the Department of State Affairs upon reaching Central Grand Master.",
+          "reason": "中大夫 is Central Grand Master, and 呈省 is a report to the Department of State Affairs. Both English fields mistranslate the rank and the office. The named rank changes from Court Gentleman for Guidance to Central Grand Master.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0022",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 25
+          },
+          "field": "literal",
+          "before": "In the twenty-seventh year it was regulated that when jinshi reached the rank of Court Gentleman for Guidance they reported to the provincial office.",
+          "after": "In the twenty-seventh year it was regulated that when jinshi reached the rank of Central Grand Master they reported to the Department of State Affairs.",
+          "reason": "中大夫 is Central Grand Master, and 呈省 is a report to the Department of State Affairs. Both English fields mistranslate the rank and the office. The named rank changes from Court Gentleman for Guidance to Central Grand Master.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0023",
+          "unit": {
+            "id": "s0095",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Under the Taihe rules all jinshi had to complete the full appointment sequence before reporting to the provincial office.",
+          "after": "Under the Taihe rules all jinshi had to complete the full appointment sequence before reporting to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0024",
+          "unit": {
+            "id": "s0095",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Taihe regulations: all jinshi who had passed the examinations and received their proper appointments had to complete the full sequence before reporting to the provincial office.",
+          "after": "Taihe regulations: all jinshi who had passed the examinations and received their proper appointments had to complete the full sequence before reporting to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0025",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Even if the sequence was incomplete, they reported once they reached Court Gentleman for Guidance.",
+          "after": "Even if the sequence was incomplete, they reported once they reached Central Grand Master.",
+          "reason": "中大夫 is Central Grand Master, and the literal 呈省 is a report to the Department of State Affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0026",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Even if the sequence was not complete, when rank reached Court Gentleman for Guidance they still reported to the provincial office.",
+          "after": "Even if the sequence was not complete, when rank reached Central Grand Master they still reported to the Department of State Affairs.",
+          "reason": "中大夫 is Central Grand Master, and the literal 呈省 is a report to the Department of State Affairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0027",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Rhapsody and classical-exegesis jinshi who passed the policy test after graduation also reported to the provincial office after completing the full sequence, advancing one primary-selection grade each term.",
+          "after": "Rhapsody and classical-exegesis jinshi who passed the policy test after graduation also reported to the Department of State Affairs after completing the full sequence, advancing one primary-selection grade each term.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0028",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Also, rhapsody and classical-exegesis jinshi who after passing the examinations were selected in the policy test, after receiving their proper appointments and completing the sequence, reported to the provincial office; each term still advanced them one grade in the primary selection roster.",
+          "after": "Also, rhapsody and classical-exegesis jinshi who after passing the examinations were selected in the policy test, after receiving their proper appointments and completing the sequence, reported to the Department of State Affairs; each term still advanced them one grade in the primary selection roster.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0029",
+          "unit": {
+            "id": "s0101",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In the sixth year the top classical-exegesis and rhapsody graduates were both slated for county magistrate; the second graduate was to receive circuit judge, but with no vacancy open he was slated for army judge instead.",
+          "after": "In the sixth year, together with the top rhapsody graduate, both were slated for county magistrate; the second person was to receive circuit judge, but with no vacancy open was slated for army judge instead.",
+          "reason": "s0101 says 與詞賦第一人 and 第二人. It does not name classical-exegesis, and it gives no era for 六年. 第二人 is one person, so the literal ending should not use they.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0030",
+          "unit": {
+            "id": "s0101",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "In the sixth year, together with the top rhapsody graduate both were drafted as county magistrate; the second person was to be appointed circuit judge, but because there was no vacancy they were drafted as army judge.",
+          "after": "In the sixth year, together with the top rhapsody graduate both were drafted as county magistrate; the second person was to be appointed circuit judge, but because there was no vacancy that person was drafted as army judge.",
+          "reason": "s0101 says 與詞賦第一人 and 第二人. It does not name classical-exegesis, and it gives no era for 六年. 第二人 is one person, so the literal ending should not use they.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0031",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "Under Zhenglong 2 (1157) rules: lower registrar, middle registrar, upper registrar, lower magistrate, middle magistrate, two upper-magistrate terms, then report to the provincial office.",
+          "after": "Under Zhenglong 2 (1157) rules: lower registrar, middle registrar, upper registrar, lower magistrate, middle magistrate, two upper-magistrate terms, then report to the Department of State Affairs.",
+          "reason": "回呈省 reports to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0032",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "Regulations of Zhenglong 2: first lower registrar, second middle registrar, third upper registrar, fourth lower magistrate, fifth middle magistrate, sixth and seventh upper magistrate, then report to the provincial office.",
+          "after": "Regulations of Zhenglong 2: first lower registrar, second middle registrar, third upper registrar, fourth lower magistrate, fifth middle magistrate, sixth and seventh upper magistrate, then report to the Department of State Affairs.",
+          "reason": "回呈省 reports to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0033",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Under Zhenglong 1 (1156) rules: lower registrar, middle registrar, county aide or army judge, then two defense-judge terms.",
+          "after": "Under Zhenglong 1 (1156) rules: first lower registrar, second middle registrar, third county aide, fourth army judge, fifth and sixth defense judge.",
+          "reason": "三縣丞、四軍判 are the third and fourth appointments. Both English fields turn them into alternatives.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0034",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Regulations of Zhenglong 1: first lower registrar, second middle registrar, third county aide or fourth army judge, fifth and sixth defense judge.",
+          "after": "Regulations of Zhenglong 1: first lower registrar, second middle registrar, third county aide, fourth army judge, fifth and sixth defense judge.",
+          "reason": "三縣丞、四軍判 are the third and fourth appointments. Both English fields turn them into alternatives.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0035",
+          "unit": {
+            "id": "s0129",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "The rules were soon revised: first lower army judge, aide, registrar, or aide; then middle; then upper; fourth lower magistrate; fifth middle magistrate; sixth upper magistrate.",
+          "after": "The rules were soon revised: first lower army judge, aide, registrar, or commandant; then middle; then upper; fourth lower magistrate; fifth middle magistrate; sixth upper magistrate.",
+          "reason": "丞 and 尉 are different posts. Both English fields render both as aide and collapse 軍判、丞、簿、尉.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0036",
+          "unit": {
+            "id": "s0129",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Soon after it was changed again: first lower army judge, aide, registrar, or aide; next middle army judge, aide, registrar, or aide; third upper army judge, aide, registrar, or aide; fourth lower magistrate, fifth middle magistrate, sixth upper magistrate.",
+          "after": "Soon after it was changed again: first lower army judge, aide, registrar, or commandant; next middle army judge, aide, registrar, or commandant; third upper army judge, aide, registrar, or commandant; fourth lower magistrate, fifth middle magistrate, sixth upper magistrate.",
+          "reason": "丞 and 尉 are different posts. Both English fields render both as aide and collapse 軍判、丞、簿、尉.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0037",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Under Zhenglong 1 rules graduates first received Jiangshi Lang and served as courier officers. After ten years they alternated appointment and assignment: section chief, courier officer, section chief twice, police judge, market aide, county aides, secondary capital aide, capital county aide, lower-county magistrate.",
+          "after": "Under Zhenglong 1 rules graduates first received Jiangshi Lang and all served as warden officers. Those with ten years or more alternated one appointment and one assignment. Beyond ten years: first term section chief, second warden officer, third section chief, fourth section chief, fifth police judge, sixth market aide, seventh county aides, eighth secondary capital aide, ninth capital county aide, tenth lower-county magistrate.",
+          "reason": "司候 is a warden office, not a courier post. 十年以上 and 十年外 are separate rules, and the numbered posts belong to 十年外. The idiomatic field collapses those rules. The named office changes from courier officer to warden officer.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0038",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Regulations of Zhenglong 1: first granted Jiangshi Lang, all served as courier station officer; ten years or more alternated one appointment with one assignment; beyond ten years first term section chief, second courier officer, third section chief, fourth section chief, fifth police judge, sixth market aide, seventh various county aides, eighth secondary capital aide, ninth capital county aide, tenth lower-county magistrate.",
+          "after": "Regulations of Zhenglong 1: first granted Jiangshi Lang, all served as warden officer; ten years or more alternated one appointment with one assignment; beyond ten years first term section chief, second warden officer, third section chief, fourth section chief, fifth police judge, sixth market aide, seventh various county aides, eighth secondary capital aide, ninth capital county aide, tenth lower-county magistrate.",
+          "reason": "司候 is a warden office, not a courier post. 十年以上 and 十年外 are separate rules, and the numbered posts belong to 十年外. The idiomatic field collapses those rules. The named office changes from courier officer to warden officer.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0039",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Eleventh term: middle-county magistrate; five upper-county magistrate terms; then report to the provincial office.",
+          "after": "Eleventh term: middle-county magistrate; five upper-county magistrate terms; then report to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0040",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Eleventh middle-county magistrate; five terms as upper-county magistrate; report to the provincial office.",
+          "after": "Eleventh middle-county magistrate; five terms as upper-county magistrate; report to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0041",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Under the three-year rule, legal graduates within seven years of passing served inside the passes; after seven years, outside.",
+          "after": "In the third year, legal graduates who had reached seven years served inside the passes; those beyond seven years served outside.",
+          "reason": "三年制 is a third-year regulation, and 及七年者 means those who had reached seven years. The unit does not name the era, so the replacement does not add 1158.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0042",
+          "unit": {
+            "id": "s0133",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Three-year rule: legal graduates who had passed and reached seven years received assignments inside the passes; beyond seven years, assignments outside.",
+          "after": "Regulation of the third year: legal graduates who had passed and reached seven years received assignments inside the passes; beyond seven years, assignments outside.",
+          "reason": "三年制 is a third-year regulation, and 及七年者 means those who had reached seven years. The unit does not name the era, so the replacement does not add 1158.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0043",
+          "unit": {
+            "id": "s0140",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "In the twentieth year (1180) the provincial office proposed twenty-nine years for lower magistrate if there was no corruption and integrity review found no misconduct; child classics followed suit.",
+          "after": "In the twentieth year (1180) the Department of State Affairs proposed twenty-nine years for lower magistrate if there was no corruption and integrity review found no misconduct; child classics followed suit.",
+          "reason": "省擬 is a proposal by the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0044",
+          "unit": {
+            "id": "s0140",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "In the twentieth year the provincial office proposed that those without corruption and with no misconduct on integrity review be reduced to twenty-nine years for lower magistrate; child classics followed the same rule.",
+          "after": "In the twentieth year the Department of State Affairs proposed that those without corruption and with no misconduct on integrity review be reduced to twenty-nine years for lower magistrate; child classics followed the same rule.",
+          "reason": "省擬 is a proposal by the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0045",
+          "unit": {
+            "id": "s0141",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "In the twenty-sixth year (1186) the provincial office proposed waiving one seniority step for consecutive magistrate appointments.",
+          "after": "In the twenty-sixth year (1186) the Department of State Affairs proposed waiving one seniority step for consecutive magistrate appointments.",
+          "reason": "省擬 is a proposal by the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0046",
+          "unit": {
+            "id": "s0141",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "In the twenty-sixth year the provincial office proposed that those whose consecutive appointments qualified as magistrate reduce one seniority step in selection.",
+          "after": "In the twenty-sixth year the Department of State Affairs proposed that those whose consecutive appointments qualified as magistrate reduce one seniority step in selection.",
+          "reason": "省擬 is a proposal by the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0047",
+          "unit": {
+            "id": "s0143",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Another edict reduced reporting to the provincial office from six magistrate terms to five.",
+          "after": "Another edict reduced reporting to the Department of State Affairs from six magistrate terms to five.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0048",
+          "unit": {
+            "id": "s0143",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Another edict: the old rule of six magistrate terms before reporting to the provincial office was reduced to five.",
+          "after": "Another edict: the old rule of six magistrate terms before reporting to the Department of State Affairs was reduced to five.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0049",
+          "unit": {
+            "id": "s0146",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "In the sixth year (1195), after dropping two county-aide terms from the clerk track, graduates within ten years received assignment posts; beyond ten years they alternated appointment and assignment.",
+          "after": "In the sixth year (1195), after dropping two terms of county aide and capital-county aide from the clerk track, graduates within ten years received assignment posts; beyond ten years they alternated appointment and assignment.",
+          "reason": "減諸縣丞、赤縣丞兩任 drops terms of both county aide and capital-county aide. The English omits 赤縣丞.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0050",
+          "unit": {
+            "id": "s0147",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "idiomatic",
+          "before": "Eight terms completed, or lower magistrate at thirty-two years, exempted graduates from assignments but required the full sequence before reporting to the provincial office.",
+          "after": "Eight terms completed, or lower magistrate at thirty-two years, exempted graduates from assignments but required the full sequence before reporting to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0051",
+          "unit": {
+            "id": "s0147",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "literal",
+          "before": "If they passed eight terms, or reached thirty-two years for lower magistrate, they were exempt from assignments but had to complete the full sequence before reporting to the provincial office.",
+          "after": "If they passed eight terms, or reached thirty-two years for lower magistrate, they were exempt from assignments but had to complete the full sequence before reporting to the Department of State Affairs.",
+          "reason": "呈省 is a report to the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0052",
+          "unit": {
+            "id": "s0161",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Under Huangtong 8 (1148) rules, holders of one command as Zhaoxin Commandant at proper seventh rank or above began as section chief or bureau deputy (rank nine), then section chief or bureau commissioner (rank eight), lower magistrate (secondary seventh), middle magistrate (proper seventh), upper magistrate—or garrison commander and company commander throughout.",
+          "after": "Under Huangtong 8 (1148) rules, holders of one command as Zhaoxin Commandant at proper seventh rank or above began as section chief and bureau deputy (rank nine), then section chief and bureau commissioner (rank eight), lower magistrate (secondary seventh), middle magistrate (proper seventh), upper magistrate—or garrison commander and company commander throughout.",
+          "reason": "初除主簿及諸司副使 and 二主簿及諸司使 use 及, so both posts are named. The English changes 及 to or.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0053",
+          "unit": {
+            "id": "s0168",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "In Dading 5 (1165) the Henan and Shaanxi commands ruled: ten-year chiliarchs qualified for secondary seventh rank; thirty-year chiliarchs and forty-year company commanders for secondary eighth; twenty-year chiliarchs and thirty-year company commanders for secondary ninth; twenty-year company commanders received proper rank and assignments; ten-year veterans received silver and silk—all by total months served.",
+          "after": "In Dading 5 (1165) regulations were fixed for the Henan and Shaanxi commands: ten-year chiliarchs qualified for secondary seventh rank; thirty-year chiliarchs and forty-year company commanders for secondary eighth; twenty-year chiliarchs and thirty-year company commanders for secondary ninth; twenty-year company commanders received proper rank and assignments; ten-year veterans received silver and silk—all by total months served.",
+          "reason": "制河南、陝西統軍司 fixes regulations for those commands. The English makes the commands the rulers.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0054",
+          "unit": {
+            "id": "s0173",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Under Dading 9 (1169) rules for Shunde Army courier officers: forty-year chiliarchs received secondary eighth rank; thirty-year chiliarchs and forty-year company commanders secondary ninth; twenty-year chiliarchs and thirty-year company commanders proper rank; shorter service brought silver and silk.",
+          "after": "Under Dading 9 (1169) rules for Shunde Army yuhou officers: forty-year chiliarchs received secondary eighth rank; thirty-year chiliarchs and forty-year company commanders secondary ninth; twenty-year chiliarchs and thirty-year company commanders proper rank; shorter service brought silver and silk.",
+          "reason": "虞候 is a military yuhou office, not a courier post. Both English fields make that error. The named office changes from courier officers to yuhou officers.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0055",
+          "unit": {
+            "id": "s0173",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Regulations of Dading 9: three courier officers of Shunde Army—chiliarchs of forty years or more received secondary eighth rank; chiliarchs of thirty years and company commanders of forty years or more secondary ninth rank; chiliarchs of twenty years or more and company commanders of thirty years or more received proper rank; below that, silver and silk rewards.",
+          "after": "Regulations of Dading 9: three yuhou officers of Shunde Army—chiliarchs of forty years or more received secondary eighth rank; chiliarchs of thirty years and company commanders of forty years or more secondary ninth rank; chiliarchs of twenty years or more and company commanders of thirty years or more received proper rank; below that, silver and silk rewards.",
+          "reason": "虞候 is a military yuhou office, not a courier post. Both English fields make that error. The named office changes from courier officers to yuhou officers.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0056",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The civil track had relied only on Left Secretariat recommendations. In Emperor Xizong's Huangtong 8 (1148) provincial ministers said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "after": "The civil track had relied only on Left Secretariat recommendations. In Emperor Xizong's Huangtong 8 (1148) ministers of the Department of State Affairs said, \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "reason": "省臣 are ministers of 省, the Department of State Affairs, not provincial ministers.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0057",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "For the civil track, formerly only Left Secretariat officials were permitted to recommend; by Emperor Xizong's Huangtong 8 the provincial ministers said: \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "after": "For the civil track, formerly only Left Secretariat officials were permitted to recommend; by Emperor Xizong's Huangtong 8 the ministers of the Department of State Affairs said: \"If we only follow the old precedent for recommendations, in time good and bad will not be distinguished and opportunism will multiply.\"",
+          "reason": "省臣 are ministers of 省, the Department of State Affairs, not provincial ministers.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0058",
+          "unit": {
+            "id": "s0187",
+            "kind": "paragraph-sentence",
+            "blockIndex": 19,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "In Dading 1 Shizong, because clerks were already corrupt and when sent on external assignments did not understand larger principles but only caused disturbance, by the second year clerks were dismissed and the Huangtong system of selecting jinshi was restored.",
+          "after": "In Dading 1 Shizong, because clerks were already corrupt and when sent on external assignments did not understand larger principles but only caused disturbance, by the second year dismissed the clerks and restored the Huangtong system of selecting jinshi.",
+          "reason": "至二年，罷吏人而複皇統選進士之制 continues Shizong as the actor. The literal field turns the dismissal and restoration into passives.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0059",
+          "unit": {
+            "id": "s0213",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In Dading 12 (1172) chancellors' sons entering ministry clerk service by yin were presented to the provincial office. Except for special appointments, all joined the inner attendance corps while serving as National History scribes, Sacrifices examiners, Secretariat collators, and Ministry preparatory assignees, advancing one grade every thirty months and leaving service at one hundred fifty months.",
+          "after": "In Dading 12 (1172) chancellors' sons entering ministry clerk service by yin were presented to the Department of State Affairs. Except for special appointments, all joined the inner attendance corps while serving as National History scribes, Sacrifices examiners, Secretariat collators, and Ministry preparatory assignees, advancing one grade every thirty months and leaving service at one hundred fifty months.",
+          "reason": "呈省引見 presents them to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0060",
+          "unit": {
+            "id": "s0213",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Chancellors' sons as ministry clerks: in Dading 12 it was regulated that all who received yin were presented to the provincial office for audience; except for special-grace appointments, all were enrolled in the inner attendance corps, still serving at the National History Academy as scribes, at the Sacrifices Office as examiners, at the Secretariat as collators, and at the Ministry of State Affairs on preparatory assignments; every thirty months one grade was advanced; at one hundred fifty months they left service.",
+          "after": "Chancellors' sons as ministry clerks: in Dading 12 it was regulated that all who received yin were presented to the Department of State Affairs for audience; except for special-grace appointments, all were enrolled in the inner attendance corps, still serving at the National History Academy as scribes, at the Sacrifices Office as examiners, at the Secretariat as collators, and at the Ministry of State Affairs on preparatory assignments; every thirty months one grade was advanced; at one hundred fifty months they left service.",
+          "reason": "呈省引見 presents them to 省, the Department of State Affairs, not a provincial office.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0061",
+          "unit": {
+            "id": "s0216",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "The Ministry then fixed rules: chancellors' sons and imperial-clan attendants at court could sit annual clerk and translator examinations. Beyond examination enrollment, distant- and upper-garment imperial-clan attendants were enrolled by the Privy Council.",
+          "after": "The Ministry then fixed rules: chancellors' sons and imperial-clan attendants at the Department of State Affairs could sit annual clerk and translator examinations. Beyond examination enrollment, distant- and upper-garment imperial-clan attendants were enrolled by the Privy Council.",
+          "reason": "在省宗室郎君 are imperial-clan attendants at 省, the Department of State Affairs, not merely at court.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0062",
+          "unit": {
+            "id": "s0217",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "In Dading 28 (1188) second-collateral imperial clansmen and chancellors' sons left service at rank six or above; third-collateral clansmen and chief councillors' sons at proper seventh rank.",
+          "after": "In Dading 28 (1188) second-collateral imperial clansmen and chancellors' sons left service at rank six on external posting; third-collateral clansmen and chief councillors' sons at proper seventh rank.",
+          "reason": "出職與六品外 gives rank six on external posting. Both English fields change 外 to or above.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0063",
+          "unit": {
+            "id": "s0217",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "In Dading 28 it was regulated that imperial-clan second collateral kin and chancellors' sons, on leaving service, received rank six and above; imperial-clan third collateral kin and chief councillors' sons received proper seventh rank on leaving service.",
+          "after": "In Dading 28 it was regulated that imperial-clan second collateral kin and chancellors' sons, on leaving service, received rank six on external posting; imperial-clan third collateral kin and chief councillors' sons received proper seventh rank on leaving service.",
+          "reason": "出職與六品外 gives rank six on external posting. Both English fields change 外 to or above.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshi:052:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as submission to the Department of State Affairs, matching 正七品以上，呈省以聽制授。",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0004",
+            "excerpt": "正七品以上，呈省以聽制授。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as submission to the Department of State Affairs, matching 正七品以上，呈省以聽制授。",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0004",
+            "excerpt": "正七品以上，呈省以聽制授。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields name the Hailing commoner, which preserves the s0016 referent 海陵庶人 and does not turn 庶人 into a prince.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0016",
+            "excerpt": "檢法、知法、國史院書寫，則海陵庶人所置者也。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields name the Hailing commoner, which preserves the s0016 referent 海陵庶人 and does not turn 庶人 into a prince.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0016",
+            "excerpt": "檢法、知法、國史院書寫，則海陵庶人所置者也。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field keeps 定于世宗之時 as fixed in Shizong’s time, keeps 章宗所置 as Zhangzong’s establishment, and renders 省祗候郎君 as attendants of the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0017",
+            "excerpt": "若宗室將軍、宮中諸局承應人、宰相書表、太子護衛、妃護衛、王府祗候郎君、內侍、及宰相之子、並譯史、通事、省祗候郎君、親軍驍騎諸格，則定于世宗之時，及章宗所置之太常檢討、內侍寄祿官，皆仕進之門戶也。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field restores 知法 and the listed clerical posts, and renders 尚書省令史 as Department of State Affairs clerks.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0022",
+            "excerpt": "凡品官任都事、典事、主事、知事、及尚書省令史、覆實、架閣司管勾、直省直院局長副、檢法、知法、院務監當差使、及諸令史、譯史、掌書、書史、書吏、譯書、譯人、通事、並諸局分承應有出身者，皆為流外職。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields now read 其七品視舊為九階 as seventh rank becoming nine grades compared with the old count. Dading 14 is AD 1174.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0040",
+            "excerpt": "自大定十四年，文武官從下各增二階，其七品視舊為九階，亦廕一人，至五品凡十七階，方廕二人，其五品至三品並無間越，唯六品不用廕。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields now read 其七品視舊為九階 as seventh rank becoming nine grades compared with the old count. Dading 14 is AD 1174.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0040",
+            "excerpt": "自大定十四年，文武官從下各增二階，其七品視舊為九階，亦廕一人，至五品凡十七階，方廕二人，其五品至三品並無間越，唯六品不用廕。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 六品廕子孫兄弟二人 as two yin for sons, grandsons, and brothers.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0041",
+            "excerpt": "乞依舊格，五品以上增廕一名，六品廕子孫兄弟二人，七品仍舊為格。」"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 六品廕子孫兄弟二人 as two yin for sons, grandsons, and brothers.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0041",
+            "excerpt": "乞依舊格，五品以上增廕一名，六品廕子孫兄弟二人，七品仍舊為格。」"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal field now says that those who continued practicing their profession were permitted one yin, matching 除存習本業者聽廕一名.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0046",
+            "excerpt": "泰和二年，定制，以年老六十以上退、與患疾及身故者，雖至止官，擬令系班，除存習本業者聽廕一名，止一子者則不須習即廕。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as reporting to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0066",
+            "excerpt": "三、四、五、六、七任皆縣令，回呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as reporting to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0066",
+            "excerpt": "三、四、五、六、七任皆縣令，回呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field keeps 十三年 without adding an unsecured western year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0069",
+            "excerpt": "十三年，制第二任權注下令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as reporting to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0087",
+            "excerpt": "二十六年格，三降兩降免一降，文資 右職外官減最後，上令一任通五任回呈省，遂定格，上甲，初錄事、防判，二中令，三、四、五上令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as reporting to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0087",
+            "excerpt": "二十六年格，三降兩降免一降，文資 右職外官減最後，上令一任通五任回呈省，遂定格，上甲，初錄事、防判，二中令，三、四、五上令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 中大夫 as Central Grand Master and 呈省 as the Department of State Affairs. The twenty-seventh year is AD 1187 under the Dading sequence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0092",
+            "excerpt": "二十七年，制進士階至中大夫呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 中大夫 as Central Grand Master and 呈省 as the Department of State Affairs. The twenty-seventh year is AD 1187 under the Dading sequence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0092",
+            "excerpt": "二十七年，制進士階至中大夫呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0095",
+            "excerpt": "泰和格，諸進士及第合授資任須曆遍乃呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0095",
+            "excerpt": "泰和格，諸進士及第合授資任須曆遍乃呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 中大夫 as Central Grand Master, and the literal field reports to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0096",
+            "excerpt": "雖未盡曆，官已至中大夫亦呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 中大夫 as Central Grand Master, and the literal field reports to the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0096",
+            "excerpt": "雖未盡曆，官已至中大夫亦呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0097",
+            "excerpt": "又諸詞賦、經義進士及第後，策試中選，合授資任曆遍呈省，仍每任升本等首銓選。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0097",
+            "excerpt": "又諸詞賦、經義進士及第後，策試中選，合授資任曆遍呈省，仍每任升本等首銓選。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 六年 without inventing an era, follow 與詞賦第一人 and 第二人, and no longer add classical-exegesis.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0101",
+            "excerpt": "六年，與詞賦第一人皆擬縣令，第二人當除察判，以無闕遂擬軍判。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 六年 without inventing an era, follow 與詞賦第一人 and 第二人, and no longer add classical-exegesis.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0101",
+            "excerpt": "六年，與詞賦第一人皆擬縣令，第二人當除察判，以無闕遂擬軍判。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as the Department of State Affairs. Zhenglong 2 is AD 1157.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0125",
+            "excerpt": "正隆二年格，初下簿，二中簿，三上簿，四下令，五中令，六、七上令，回呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 回呈省 as the Department of State Affairs. Zhenglong 2 is AD 1157.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0125",
+            "excerpt": "正隆二年格，初下簿，二中簿，三上簿，四下令，五中令，六、七上令，回呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 三縣丞 and 四軍判 as the third and fourth appointments. Zhenglong 1 is AD 1156.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0127",
+            "excerpt": "正隆元年格，初授下簿，二中簿，三縣丞、四軍判，五、六防判。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 三縣丞 and 四軍判 as the third and fourth appointments. Zhenglong 1 is AD 1156.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0127",
+            "excerpt": "正隆元年格，初授下簿，二中簿，三縣丞、四軍判，五、六防判。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields distinguish 丞 as aide and 尉 as commandant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0129",
+            "excerpt": "尋複更初注下等軍判、丞、簿、尉，次注中等軍判、丞、簿、尉，第三注上等軍判、丞、簿、尉，四下令，五中令，六上令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields distinguish 丞 as aide and 尉 as commandant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0129",
+            "excerpt": "尋複更初注下等軍判、丞、簿、尉，次注中等軍判、丞、簿、尉，第三注上等軍判、丞、簿、尉，四下令，五中令，六上令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 司候 as warden officer and keep 十年以上 separate from the 十年外 sequence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0131",
+            "excerpt": "正隆元年格，初授將仕郎，皆任司候，十年以上並一除一差，十年外則初任主簿，第二任司候，第三主簿，四主簿，五警判，六市丞，七諸縣丞，八次赤丞，九赤縣丞，十下縣令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 司候 as warden officer and keep 十年以上 separate from the 十年外 sequence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0131",
+            "excerpt": "正隆元年格，初授將仕郎，皆任司候，十年以上並一除一差，十年外則初任主簿，第二任司候，第三主簿，四主簿，五警判，六市丞，七諸縣丞，八次赤丞，九赤縣丞，十下縣令。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0132",
+            "excerpt": "十一中縣令，五任上縣令，呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0132",
+            "excerpt": "十一中縣令，五任上縣令，呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 三年制 as a third-year regulation and 及七年者 as those who had reached seven years, with 七年外者 beyond seven years.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0133",
+            "excerpt": "三年制，律科及第及七年者與關內差使，七年外者與關外差。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 三年制 as a third-year regulation and 及七年者 as those who had reached seven years, with 七年外者 beyond seven years.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0133",
+            "excerpt": "三年制，律科及第及七年者與關內差使，七年外者與關外差。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省擬 as a proposal by the Department of State Affairs. The twentieth year under Dading is AD 1180.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0140",
+            "excerpt": "二十年，省擬，無贓罪及廉察無惡者減作二十九年注下令，經童亦同此。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省擬 as a proposal by the Department of State Affairs. The twentieth year under Dading is AD 1180.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0140",
+            "excerpt": "二十年，省擬，無贓罪及廉察無惡者減作二十九年注下令，經童亦同此。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省擬 as a proposal by the Department of State Affairs. The twenty-sixth year is AD 1186.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0141",
+            "excerpt": "二十六年，省擬，以相次當為縣令者減一資歷選注。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省擬 as a proposal by the Department of State Affairs. The twenty-sixth year is AD 1186.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0141",
+            "excerpt": "二十六年，省擬，以相次當為縣令者減一資歷選注。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0143",
+            "excerpt": "又敕，舊格六任縣令呈省，遂減為五任。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0143",
+            "excerpt": "又敕，舊格六任縣令呈省，遂減為五任。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field restores 赤縣丞 as capital-county aide. The sixth year under Mingchang is AD 1195.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0146",
+            "excerpt": "六年，減諸縣丞、赤縣丞兩任後吏格，十年內擬注差使，十年外一除一差。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0147",
+            "excerpt": "若曆八任、或任至三十二年注下令，則免差須遍曆而後呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省 as the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0147",
+            "excerpt": "若曆八任、或任至三十二年注下令，則免差須遍曆而後呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field now joins 主簿及諸司副使 and 主簿及諸司使 with and. Huangtong 8 is AD 1148.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0161",
+            "excerpt": "皇統八年格，凡帶官一命昭信校尉正七品以上者，初除主簿及諸司副使正九品，二主簿及諸司使正八品，三下令從七品，四中令正七品，五上令，或通注鎮軍都指揮使正七品及正將。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field says regulations were fixed for the Henan and Shaanxi commands, matching 制河南、陝西統軍司. Dading 5 is AD 1165.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0168",
+            "excerpt": "大定五年，制河南、陝西統軍司，千戶十年以上擬從七品，三十年千戶、四十年以上之謀克從八品，二十年以上千戶、三十年以上謀克從九品，二十年以上謀克與正班、與差使，十年以上賞銀絹，皆以所曆千戶、謀克、蒲輦單月日通算。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 虞候 as yuhou officers. Dading 9 is AD 1169.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0173",
+            "excerpt": "大定九年格，三虞候順德軍千戶四十年以上者與從八品，三十年千戶、四十年以上謀克從九品，二十年以上千戶、三十年以上謀克與正班，以下賞銀絹。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 虞候 as yuhou officers. Dading 9 is AD 1169.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0173",
+            "excerpt": "大定九年格，三虞候順德軍千戶四十年以上者與從八品，三十年千戶、四十年以上謀克從九品，二十年以上千戶、三十年以上謀克與正班，以下賞銀絹。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0056",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省臣 as ministers of the Department of State Affairs. 熙宗皇統八年 is AD 1148.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0181",
+            "excerpt": "文資者，舊惟聽左司官舉用，至熙宗皇統八年，省臣謂：「若止循舊例舉勾，久則善惡不分而多僥倖。」"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0057",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 省臣 as ministers of the Department of State Affairs. 熙宗皇統八年 is AD 1148.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0181",
+            "excerpt": "文資者，舊惟聽左司官舉用，至熙宗皇統八年，省臣謂：「若止循舊例舉勾，久則善惡不分而多僥倖。」"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0058",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal field keeps Shizong as the actor who dismissed the clerks and restored the Huangtong jinshi selection by the second year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0187",
+            "excerpt": "大定元年，世宗以胥吏既貪墨，委之外路幹事又不知大體，徒多擾動，至二年，罷吏人而複皇統選進士之制。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0059",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省引見 as presentation to the Department of State Affairs. Dading 12 is AD 1172.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0213",
+            "excerpt": "宰執子弟省令史，大定十二年，制凡承廕者，呈省引見，除特恩任用外，並內奉班收，仍於國史院署書寫、太常署檢討、秘書監置校勘、尚書省準備差使，每三十月遷一重，百五十月出職。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0060",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 呈省引見 as presentation to the Department of State Affairs. Dading 12 is AD 1172.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0213",
+            "excerpt": "宰執子弟省令史，大定十二年，制凡承廕者，呈省引見，除特恩任用外，並內奉班收，仍於國史院署書寫、太常署檢討、秘書監置校勘、尚書省準備差使，每三十月遷一重，百五十月出職。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0061",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic field renders 在省宗室郎君 as imperial-clan attendants at the Department of State Affairs.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0216",
+            "excerpt": "遂命吏部定制，宰執之子、並在省宗室郎君，如願就試令譯史，每年一就試，令譯史考試院試補外，緦麻袒免宗室郎君密院收補。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0062",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 出職與六品外 as rank six on external posting. Dading 28 is AD 1188.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0217",
+            "excerpt": "大定二十八年，制以宗室第二從親並宰相之子，出職與六品外，宗室第三從親並執政之子，出職與正七品。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0063",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields render 出職與六品外 as rank six on external posting. Dading 28 is AD 1188.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0217",
+            "excerpt": "大定二十八年，制以宗室第二從親並宰相之子，出職與六品外，宗室第三從親並執政之子，出職與正七品。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "jinshi:052:r0002",
-      "decision": "revise",
-      "after": "In Zhangzong's Dading 29 (1189) those who reached Pacifier of the Realm required an imperial order for further promotion.",
-      "reason": "s0163 opens 章宗大定二十九年, so the omitted ruler must be restored; but 取旨升除 means promotions require obtaining an imperial order, and the proposal's \"received…thereafter\" wrongly softens that procedural force—keep the original \"required…for further promotion.\"",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0163",
-        "excerpt": "章宗大定二十九年，遷至鎮國者取旨升除後"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:026c7551a3a919fd898e0e10fac1b5857d83e8f7db2312d946b1bb3acfe8e584",
+        "proposalsFingerprint": "sha256:9834969b457d2734f532f6ab3ee63c3c608def43e135b22c2b0691540bc29564"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Jin Shi 052 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-e8dba7d3-f100-4c74-a4b9-b790e423536e",
+        "runId": "run-678079cb-cce1-481d-8cad-a6e42477d690",
+        "completedAt": "2026-12-20T16:29:24.585Z"
+      },
+      "proposals": [
+        {
+          "id": "jinshi:052:r0016",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "The eighth rule required reporting to the provincial office after five terms as magistrate.",
+          "after": "The text reads Ba ding ge. After five years as magistrate, one reported to the Department of State Affairs.",
+          "reason": "The accepted fields still print the unclear heading in Chinese characters. The heading is kept unresolved by the transparent romanization Ba ding ge, and the five years and the report to the Department of State Affairs stay as already accepted.",
+          "confidence": "high"
+        },
+        {
+          "id": "jinshi:052:r0017",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "The eighth regulation fixed that after five terms as magistrate one reported to the provincial office.",
+          "after": "The text reads Ba ding ge. After five years as magistrate, one reported to the Department of State Affairs.",
+          "reason": "The accepted fields still print the unclear heading in Chinese characters. The heading is kept unresolved by the transparent romanization Ba ding ge, and the five years and the report to the Department of State Affairs stay as already accepted.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "jinshi:052:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields romanize the unclear received form as Ba ding ge, without choosing a chronological reading. They keep five years for 曆五年 and the Department of State Affairs for 呈省, and the accepted English contains no Han characters.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0068",
+            "excerpt": "八定格，曆五年任令即呈省。"
+          }
+        },
+        {
+          "repairId": "jinshi:052:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields romanize the unclear received form as Ba ding ge, without choosing a chronological reading. They keep five years for 曆五年 and the Department of State Affairs for 呈省, and the accepted English contains no Han characters.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "jinshi/052 s0068",
+            "excerpt": "八定格，曆五年任令即呈省。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
