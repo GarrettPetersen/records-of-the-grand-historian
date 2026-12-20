@@ -1,127 +1,1063 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "chenshu",
   "chapter": "004",
-  "input": {
-    "chapterFingerprint": "sha256:3a042705c8dc2f8b8a157ff2a1f32167a6124b3ce129ea654ddda8c31619ddc5",
-    "proposalsFingerprint": "sha256:1f1a5e3503cc29bbb39e66c8808b7d5875219c9eacc1c3e37957b75d71713e5d"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-4ff65f5b-1bf4-43c8-843c-8299f01e6005",
-    "runId": "run-3e90da97-5afc-43a4-90e5-3b13d2ce5f67",
-    "completedAt": "2026-08-12T20:00:25.753Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "chenshu:004:r0001",
-      "unit": {
-        "id": "s0015",
-        "kind": "paragraph-sentence",
-        "blockIndex": 4,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:3a042705c8dc2f8b8a157ff2a1f32167a6124b3ce129ea654ddda8c31619ddc5",
+        "proposalsFingerprint": "sha256:1f1a5e3503cc29bbb39e66c8808b7d5875219c9eacc1c3e37957b75d71713e5d"
       },
-      "field": "idiomatic",
-      "before": "On gengyin day Xu, Prince of Ancheng—bearer of the staff, minister of works, inspector of Yangzhou, and newly named director of the Masters of Writing—was made grand general of agile cavalry with the staff, promoted to grand mentor and recorder of the Masters of Writing, and given overall command of armies at court and in the field.",
-      "after": "On gengyin day Xu, Prince of Ancheng—cavalry general, minister of works, inspector of Yangzhou, and newly appointed director of the Masters of Writing—was made grand general of agile cavalry, promoted to minister over the masses and recorder of the Masters of Writing, and given overall command of armies at court and in the field.",
-      "reason": "司徒 is Minister over the Masses, not \"grand mentor\" (太傅); \"bearer of the staff\" is not in the Chinese for this appointment.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-4ff65f5b-1bf4-43c8-843c-8299f01e6005",
+        "runId": "run-3e90da97-5afc-43a4-90e5-3b13d2ce5f67",
+        "completedAt": "2026-08-12T20:00:25.753Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0001",
+          "unit": {
+            "id": "s0015",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "On gengyin day Xu, Prince of Ancheng—bearer of the staff, minister of works, inspector of Yangzhou, and newly named director of the Masters of Writing—was made grand general of agile cavalry with the staff, promoted to grand mentor and recorder of the Masters of Writing, and given overall command of armies at court and in the field.",
+          "after": "On gengyin day Xu, Prince of Ancheng—cavalry general, minister of works, inspector of Yangzhou, and newly appointed director of the Masters of Writing—was made grand general of agile cavalry, promoted to minister over the masses and recorder of the Masters of Writing, and given overall command of armies at court and in the field.",
+          "reason": "司徒 is Minister over the Masses, not \"grand mentor\" (太傅); \"bearer of the staff\" is not in the Chinese for this appointment.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0002",
+          "unit": {
+            "id": "s0065",
+            "kind": "paragraph-sentence",
+            "blockIndex": 21,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "On jihai day in the first month of year 2 Xu, Prince of Ancheng—commander of all armies, grand general of agile cavalry with the staff, grand mentor, recorder of the Masters of Writing, and inspector of Yangzhou—was promoted to grand tutor, kept his grand mentor title, received extraordinary honors, and was allowed to wear shoes in the audience hall;",
+          "after": "On jihai day in the first month of year 2 Xu, Prince of Ancheng—palace attendant, commander of all armies, grand general of agile cavalry, minister over the masses, recorder of the Masters of Writing, and inspector of Yangzhou—was promoted to grand tutor, retained the post of minister over the masses, received extraordinary honors, and was allowed to wear shoes in the audience hall;",
+          "reason": "領司徒 means he retained Minister over the Masses, not a \"grand mentor\" title; 侍中 is omitted in the idiomatic rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0003",
+          "unit": {
+            "id": "s0098",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Yuan Xiang remained in post, but only to clear rivals from the emperor's side.",
+          "after": "Though the chief minister still held office, [the emperor] only removed those at the ruler's side.",
+          "reason": "元相 is the office \"chief minister,\" not a personal name Yuan Xiang.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0004",
+          "unit": {
+            "id": "s0098",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Yuan Xiang though held office, removed only those at the ruler's side.",
+          "after": "Though the chief minister held [his post], [he/the emperor] only removed those at the ruler's side.",
+          "reason": "Same error: 元相 is an office title, not the name Yuan Xiang.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0015 lists prior offices as 驃騎將軍、司空、揚州刺史、新除尚書令 and advances him 為驃騎大將軍，進位司徒、錄尚書、都督中外諸軍事; 司徒 is Minister over the Masses, not grand mentor (太傅), and neither 持節 nor other staff-bearing language appears for this appointment, so the proposed wording correctly replaces the invented staff phrases and the title error.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0015",
+            "excerpt": "以驃騎將軍、司空、揚州刺史、新除尚書令安成王頊為驃騎大將軍，進位司徒"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0065 opens with 侍中 and titles him 驃騎大將軍、司徒 before 進位太傅，領司徒; the original omitted 侍中, invented staff-bearing language, and wrongly rendered both 司徒 and 領司徒 as a grand-mentor title, while the proposal restores palace attendant, Minister over the Masses, and retention of that post.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0065",
+            "excerpt": "侍中、都督中外諸軍事、驃騎大將軍、司徒、錄尚書、揚州刺史安成王頊進位太傅，領司徒"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0003",
+          "decision": "revise",
+          "after": "Though the chief minister still held office, the emperor only removed those at the ruler's side.",
+          "reason": "元相 is the office of chief minister, not a personal name Yuan Xiang, so the original is wrong; the surrounding edict (s0096–s0097) makes the emperor the agent of the purge, but bracketed “[the emperor]” is awkward editorial markup—supply the subject plainly.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0098",
+            "excerpt": "元相雖持，但除君側"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0004",
+          "decision": "revise",
+          "after": "Though the chief minister held office, the emperor only removed those at the ruler's side.",
+          "reason": "Same unit: 元相 is an office title, not “Yuan Xiang,” so the literal must be corrected; the proposal’s bracketed hedges “[his post]” and “[he/the emperor]” are awkward—render the office and, from the edict context, the emperor as agent of 除君側 in plain English.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0098",
+            "excerpt": "元相雖持，但除君側"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "chenshu:004:r0002",
-      "unit": {
-        "id": "s0065",
-        "kind": "paragraph-sentence",
-        "blockIndex": 21,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:8b1e9f0faf2e1308f634683fb0a9a69837b90d422765005ecc40534cb2587463",
+        "proposalsFingerprint": "sha256:09b1c3a6fadfe27a63c36fca7c56c74413d8e4c08507cb8ee8f8dc838b3d4aea"
       },
-      "field": "idiomatic",
-      "before": "On jihai day in the first month of year 2 Xu, Prince of Ancheng—commander of all armies, grand general of agile cavalry with the staff, grand mentor, recorder of the Masters of Writing, and inspector of Yangzhou—was promoted to grand tutor, kept his grand mentor title, received extraordinary honors, and was allowed to wear shoes in the audience hall;",
-      "after": "On jihai day in the first month of year 2 Xu, Prince of Ancheng—palace attendant, commander of all armies, grand general of agile cavalry, minister over the masses, recorder of the Masters of Writing, and inspector of Yangzhou—was promoted to grand tutor, retained the post of minister over the masses, received extraordinary honors, and was allowed to wear shoes in the audience hall;",
-      "reason": "領司徒 means he retained Minister over the Masses, not a \"grand mentor\" title; 侍中 is omitted in the idiomatic rendering.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-47135547-d114-4522-9490-43b9db76bce2",
+        "completedAt": "2026-12-19T20:51:39.471Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0005",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "After the Liang court was torn apart, the eastern palace lay in ashes, and the crown prince lived in Yongfu Province.",
+          "after": "After the Liang court was torn apart, the eastern palace lay in ashes, and the crown prince lived in the Yongfu quarters.",
+          "reason": "The idiomatic field now says the crown prince lived in the Yongfu quarters, matching 永福省. The earlier Province rendering is gone.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0006",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Since the Liang house fell into chaos and separation, the eastern palace was burned to ashes, and the crown prince dwelt in Yongfu Province.",
+          "after": "Since the Liang house fell into chaos and separation, the eastern palace was burned to ashes, and the crown prince dwelt in the Yongfu quarters.",
+          "reason": "The literal field now says the crown prince dwelt in the Yongfu quarters, matching 永福省. The earlier Province rendering is gone.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field now says the crown prince lived in the Yongfu quarters, matching 永福省. The earlier Province rendering is gone.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0007",
+            "excerpt": "太子居于永福省。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field now says the crown prince dwelt in the Yongfu quarters, matching 永福省. The earlier Province rendering is gone.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0007",
+            "excerpt": "太子居于永福省。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "chenshu:004:r0003",
-      "unit": {
-        "id": "s0098",
-        "kind": "paragraph-sentence",
-        "blockIndex": 30,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:8b1e9f0faf2e1308f634683fb0a9a69837b90d422765005ecc40534cb2587463",
+        "proposalsFingerprint": "sha256:65f84ae1e42f63c5a5ae56ea62aef3e68ac95d03fb15f4821aca33961f55e98e"
       },
-      "field": "idiomatic",
-      "before": "Yuan Xiang remained in post, but only to clear rivals from the emperor's side.",
-      "after": "Though the chief minister still held office, [the emperor] only removed those at the ruler's side.",
-      "reason": "元相 is the office \"chief minister,\" not a personal name Yuan Xiang.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-056b98a3-821c-4f8b-a040-b43de003b0cb",
+        "completedAt": "2026-12-19T22:54:31.302Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0007",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "On dingyou day Xu Du, central army general and opener of the mansion equal to the three dukes, was promoted to minister of works;",
+          "after": "On dingyou day Xu Du, grand general of the central army and opener of the mansion equal to the three dukes, was promoted to minister of works;",
+          "reason": "The field restores grand general of the central army for 中軍大將軍.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0008",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "On dingyou day Central Army General, opener of the mansion equal to the three dukes, Xu Du was advanced to minister of works;",
+          "after": "On dingyou day Grand General of the Central Army, opener of the mansion equal to the three dukes, Xu Du was advanced to minister of works;",
+          "reason": "The literal field likewise restores Grand General of the Central Army.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0028",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Zhang Anguo, mean, violent, and sly, had shrunk to a petty robber, yet still sent Jiang Yu to draw men from the capital, set up a field headquarters, and pick out hardened criminals.",
+          "after": "Zhang Anguo was a vicious and cunning petty bandit. A messenger, Jiang Yu, was still sent to entice him in the affair of the upper capital. A field headquarters was then set up, and men were picked from the rebel faction.",
+          "reason": "The field now makes Zhang Anguo the target whom Jiang Yu was sent to entice. Chen Shu 007 and Nan Shi 012 support that target. The chapter phrase 鉤出上京 is not forced into a single direction.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0029",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Zhang Anguo, petty, fierce, and cunning, was reduced to a small bandit, yet still sent his man Jiang Yu to lure men out of the upper capital, set up a mobile headquarters, and choose vicious accomplices.",
+          "after": "Zhang Anguo, petty, vicious, and cunning, had sunk to being a small bandit. The messenger Jiang Yu was still sent to entice him in the affair of the upper capital. A traveling headquarters was then established, and members of the rebel faction were selected.",
+          "reason": "The literal field likewise makes Zhang Anguo the target of Jiang Yu's dispatch.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field restores grand general of the central army for 中軍大將軍.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0016",
+            "excerpt": "丁酉，中軍大將軍、開府儀同三司徐度進位司空；"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores Grand General of the Central Army.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0016",
+            "excerpt": "丁酉，中軍大將軍、開府儀同三司徐度進位司空；"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field now makes Zhang Anguo the target whom Jiang Yu was sent to entice. Chen Shu 007 and Nan Shi 012 support that target. The chapter phrase 鉤出上京 is not forced into a single direction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0105",
+            "excerpt": "張安國蕞爾凶狡，窮為小盜，仍遣使人蔣裕鉤出上京，即置行臺，分選凶黨。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise makes Zhang Anguo the target of Jiang Yu's dispatch.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0105",
+            "excerpt": "仍遣使人蔣裕鉤出上京"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "chenshu:004:r0004",
-      "unit": {
-        "id": "s0098",
-        "kind": "paragraph-sentence",
-        "blockIndex": 30,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:8b1e9f0faf2e1308f634683fb0a9a69837b90d422765005ecc40534cb2587463",
+        "proposalsFingerprint": "sha256:d6338df58c46f629f15c18e3424fd3c85154bd52013e45146dd822e25f22674c"
       },
-      "field": "literal",
-      "before": "Yuan Xiang though held office, removed only those at the ruler's side.",
-      "after": "Though the chief minister held [his post], [he/the emperor] only removed those at the ruler's side.",
-      "reason": "Same error: 元相 is an office title, not the name Yuan Xiang.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-bd32ef00-5401-460b-b7a7-2fc850c76193",
+        "completedAt": "2026-12-19T22:59:55.538Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0009",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Hua Jiao, general who pacifies the south and inspector of Xiangzhou, rebelled; on gengshen day Chunyu Liang, central pacifying general, was sent with the staff as general who campaigns south to command the fleet against him.",
+          "after": "Hua Jiao, general who pacifies the south and inspector of Xiangzhou, plotted rebellion; on bingshen day Chunyu Liang, central pacifying grand general, was sent with the staff as grand general who campaigns south to command the fleet against him.",
+          "reason": "The field keeps both Grand General ranks and now reads the printed day 景申 as bingshen. Zizhi Tongjian 170 writes the same day as 丙申.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0010",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "General Who Pacifies the South and Inspector of Xiangzhou Hua Jiao plotted rebellion; on gengshen day Central Pacifying General Chunyu Liang was made Bearer of the Staff, General Who Campaigns South, and given overall command of the fleet to attack him.",
+          "after": "General Who Pacifies the South and Inspector of Xiangzhou Hua Jiao plotted rebellion; on bingshen day Central Pacifying Grand General Chunyu Liang was made Bearer of the Staff, Grand General Who Campaigns South, and given overall command of the fleet to attack him.",
+          "reason": "The literal field likewise keeps both Grand General ranks and reads 景申 as bingshen.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0011",
+          "unit": {
+            "id": "s0049",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "On renyin day of the sixth month Xu Du, central army general and minister of works, was promoted to general of chariots and cavalry, placed in overall command of the capital armies, and sent by land against Xiangzhou.",
+          "after": "On renyin day of the sixth month Xu Du, grand general of the central army and minister of works, was promoted to general of chariots and cavalry, placed in overall command of the capital armies, and sent by land against Xiangzhou.",
+          "reason": "The field restores grand general of the central army for 中軍大將軍.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0012",
+          "unit": {
+            "id": "s0049",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "On renyin day of the sixth month, Central Army General and Minister of Works Xu Du was advanced in title to General of Chariots and Cavalry and given overall command of the capital armies, advancing overland to strike Xiangzhou.",
+          "after": "On renyin day of the sixth month, Grand General of the Central Army and Minister of Works Xu Du was advanced in title to General of Chariots and Cavalry and given overall command of the capital armies, advancing overland to strike Xiangzhou.",
+          "reason": "The literal field likewise restores Grand General of the Central Army.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0016",
+          "unit": {
+            "id": "s0067",
+            "kind": "paragraph-sentence",
+            "blockIndex": 21,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Chunyu Liang, central pacifying general and newly named general who campaigns south, became palace attendant, central army general, and opener of the mansion equal to the three dukes;",
+          "after": "Chunyu Liang, central pacifying grand general and newly named grand general who campaigns south, became palace attendant, grand general of the central army, and opener of the mansion equal to the three dukes;",
+          "reason": "The field restores Grand General for 中撫大將軍, 征南大將軍, and 中軍大將軍.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0017",
+          "unit": {
+            "id": "s0067",
+            "kind": "paragraph-sentence",
+            "blockIndex": 21,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Central Pacifying General and newly appointed General Who Campaigns South Chunyu Liang became Palace Attendant, Central Army General, and opener of the mansion equal to the three dukes;",
+          "after": "Central Pacifying Grand General and newly appointed Grand General Who Campaigns South Chunyu Liang became Palace Attendant, Grand General of the Central Army, and opener of the mansion equal to the three dukes;",
+          "reason": "The literal field likewise restores all three Grand General ranks.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0020",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 28,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "On renzi day Huang Faqu, general who garrisons the north, opener of the mansion equal to the three dukes, and inspector of South Xuzhou, was made general who garrisons the west and inspector of Yingzhou; Chunyu Liang, newly appointed central army general with a mansion equal to the three dukes, was made general who garrisons the north and inspector of South Xuzhou.",
+          "after": "On renzi day Huang Faqu, general who garrisons the north, opener of the mansion equal to the three dukes, and inspector of South Xuzhou, was made general who garrisons the west and inspector of Yingzhou; Chunyu Liang, newly appointed grand general of the central army with a mansion equal to the three dukes, was made general who garrisons the north and inspector of South Xuzhou.",
+          "reason": "The field restores grand general of the central army for Chunyu Liang's 中軍大將軍. The garrison titles without 大 remain General.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0021",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 28,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "On renzi day General Who Garrisons the North, opener of the mansion equal to the three dukes, and Inspector of South Xuzhou Huang Faqu was made General Who Garrisons the West and Inspector of Yingzhou; the newly appointed Central Army General, opener of the mansion equal to the three dukes, Chunyu Liang was made General Who Garrisons the North and Inspector of South Xuzhou.",
+          "after": "On renzi day General Who Garrisons the North, opener of the mansion equal to the three dukes, and Inspector of South Xuzhou Huang Faqu was made General Who Garrisons the West and Inspector of Yingzhou; the newly appointed Grand General of the Central Army, opener of the mansion equal to the three dukes, Chunyu Liang was made General Who Garrisons the North and Inspector of South Xuzhou.",
+          "reason": "The literal field likewise restores Grand General of the Central Army for 中軍大將軍.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field keeps both Grand General ranks and now reads the printed day 景申 as bingshen. Zizhi Tongjian 170 writes the same day as 丙申.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0048",
+            "excerpt": "安南將軍、湘州刺史華皎謀反，景申，以中撫大將軍淳于量為使持節、征南大將軍，總率舟師以討之。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise keeps both Grand General ranks and reads 景申 as bingshen.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0048",
+            "excerpt": "景申，以中撫大將軍淳于量為使持節、征南大將軍，總率舟師以討之。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field restores grand general of the central army for 中軍大將軍.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0049",
+            "excerpt": "六月壬寅，以中軍大將軍、司空徐度進號車騎將軍，總督京邑红軍，步道襲湘州。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores Grand General of the Central Army.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0049",
+            "excerpt": "六月壬寅，以中軍大將軍、司空徐度進號車騎將軍，總督京邑红軍，步道襲湘州。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field restores Grand General for 中撫大將軍, 征南大將軍, and 中軍大將軍.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0067",
+            "excerpt": "中撫大將軍、新除征南大將軍淳于量為侍中、中軍大將軍、開府儀同三司；"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores all three Grand General ranks.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0067",
+            "excerpt": "中撫大將軍、新除征南大將軍淳于量為侍中、中軍大將軍、開府儀同三司；"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field restores grand general of the central army for Chunyu Liang's 中軍大將軍. The garrison titles without 大 remain General.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0086",
+            "excerpt": "壬子，以鎮北將軍、開府儀同三司、南徐州刺史黃法矴為鎮西將軍、郢州刺史，新除中軍大將軍、開府儀同三司淳于量為鎮北將軍、南徐州刺史。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores Grand General of the Central Army for 中軍大將軍.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0086",
+            "excerpt": "新除中軍大將軍、開府儀同三司淳于量為鎮北將軍、南徐州刺史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:8b1e9f0faf2e1308f634683fb0a9a69837b90d422765005ecc40534cb2587463",
+        "proposalsFingerprint": "sha256:37cf194651b4867e633922c2ce40850322416d5abf6b084ebbc1666d526a3b6e"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-5e73d365-837b-45ec-b9d6-1ea02b745080",
+        "completedAt": "2026-12-19T22:04:10.456Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0013",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "An edict declared: \"The traitor Hua Jiao, steeped in evil, has enthroned Xiao Kui and menaced the dynasty.",
+          "after": "On yisi day of the ninth month an edict declared: \"The traitor Hua Jiao, steeped in evil, has set up Xiao Kui and plotted against the altars of state.",
+          "reason": "The field now dates the edict to the ninth month, yisi, and says Hua Jiao set up Xiao Kui.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0014",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "An edict said: \"The rebel Hua Jiao, utterly wicked and utterly cruel, has set up Xiao Kui and plotted against the altars of state.",
+          "after": "On yisi day of the ninth month, an edict said: \"The rebel Hua Jiao, utterly wicked and utterly cruel, has set up Xiao Kui and plotted against the altars of state.",
+          "reason": "The literal field now includes the ninth-month yisi date of the edict.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0015",
+          "unit": {
+            "id": "s0065",
+            "kind": "paragraph-sentence",
+            "blockIndex": 21,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "On jihai day of the first month, spring, in year two, the Prince of Ancheng, Xu, Bearer of the Staff, Area Commander over all armies within and without, Grand General of Agile Cavalry, Grand Mentor, Recorder of the Masters of Writing, and Inspector of Yangzhou, was advanced to Grand Tutor, retained the post of grand mentor, was granted extraordinary honors, and wore shoes in the hall;",
+          "after": "On jihai day of the first month, spring, in year two, the Prince of Ancheng, Xu, Palace Attendant, Commander of All Armies Within and Without, Grand General of Agile Cavalry, Minister over the Masses, Recorder of the Masters of Writing, and Inspector of Yangzhou, was advanced to Grand Tutor and retained the post of Minister over the Masses, was granted extraordinary honors, and wore shoes in the hall;",
+          "reason": "The field now renders 侍中 as Palace Attendant and 司徒 as Minister over the Masses, and keeps the shoes privilege from 闰履上殿.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0018",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 26,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Zhang Zhaoda, palace attendant, general who campaigns south, opener of the mansion equal to the three dukes, and inspector of Jiangzhou, was made central pacifying general.",
+          "after": "Zhang Zhaoda, palace attendant, grand general who campaigns south, opener of the mansion equal to the three dukes, and inspector of Jiangzhou, was made central pacifying grand general.",
+          "reason": "Both ranks in the unit are Grand General: 征南大將軍 and 中撫大將軍.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0019",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 26,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Palace Attendant, General Who Campaigns South, opener of the mansion equal to the three dukes, and Inspector of Jiangzhou Zhang Zhaoda was made Central Pacifying General.",
+          "after": "Palace Attendant, Grand General Who Campaigns South, opener of the mansion equal to the three dukes, and Inspector of Jiangzhou Zhang Zhaoda was made Central Pacifying Grand General.",
+          "reason": "The literal field likewise restores Grand General in both ranks.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0022",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "The Grand Tutor had been entrusted in person to guard the palace; the late emperor's will bound him like a wall—yet the emperor never came to him on the first day of mourning, and on the very next day sent Liu Shizhi, Yin Buxin, and others to push him aside.",
+          "after": "The Grand Tutor had been entrusted in person to guard the palace; the late emperor's will bound him like a wall—yet before the late emperor's provisional entombment, and before the following day had passed, the emperor sent Liu Shizhi, Yin Buning, and others to speak openly of forcing the Grand Tutor out.",
+          "reason": "The field now reads 欑塗未御 as before the provisional entombment, names Yin Buning, and renders 顯言排斥 as speaking openly of forcing the Grand Tutor out.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0023",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "The Grand Tutor personally received the entrustment and guarded the palace gates; the late emperor's testament was close-woven in meaning, deep as a rampart wall—yet the ceremonial road was not yet driven, and not even a day passed before he still sent Liu Shizhi, Yin Buxin, and others to speak openly of driving him out.",
+          "after": "The Grand Tutor personally received the entrustment and guarded the palace gates; the late emperor's testament was close-woven in meaning, deep as a rampart wall—yet before the provisional entombment had taken place, and before the following day had passed, he sent Liu Shizhi, Yin Buning, and others to speak openly of driving the Grand Tutor out.",
+          "reason": "The literal field likewise places the dispatch before the provisional entombment and names Yin Buning.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0026",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "His crimes outdid the deposed Prince of Changyi; his name was fouler than Emperor Taihe's.",
+          "after": "His crimes outdid those of the Prince of Changyi; his name was fouler than that of Taihe.",
+          "reason": "The field keeps the Prince of Changyi and now says Taihe, matching 太和 without adding Emperor.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0027",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "His guilt exceeded that of the Prince of Changyi; his infamy was worse than that of Emperor Taihe.",
+          "after": "His guilt exceeded that of the Prince of Changyi; his infamy was worse than that of Taihe.",
+          "reason": "The literal field likewise leaves Taihe unresolved as a personal title.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0030",
+          "unit": {
+            "id": "s0106",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "Jiao's wife Lu, sentenced to labor at the mortar, was received from the",
+          "after": "Jiao's wife Lu, sentenced to labor at the mortar, was received from the Xi",
+          "reason": "The field restores Xi from 納自奚. The office name continues in the next unit.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0031",
+          "unit": {
+            "id": "s0106",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "Jiao's wife Lu, condemned to pounding as punishment, was taken in from the",
+          "after": "Jiao's wife Lu, condemned to pounding as punishment, was taken in from the Xi",
+          "reason": "The literal field likewise restores Xi at the unit boundary.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0033",
+          "unit": {
+            "id": "s0108",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "literal",
+          "before": "offices and hidden in the Everlasting Lane, that she might win over kin and friends and plot deadly harm.",
+          "after": "Office and hidden in the Everlasting Lane, that she might win over kin and friends and plot deadly harm.",
+          "reason": "The literal field likewise renders [官] as Office.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field now dates the edict to the ninth month, yisi, and says Hua Jiao set up Xiao Kui.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0052",
+            "excerpt": "九月乙巳，詔曰：「逆賊華皎，極惡窮凶，遂樹立蕭巋，謀危社稷。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field now includes the ninth-month yisi date of the edict.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0052",
+            "excerpt": "九月乙巳，詔曰：「逆賊華皎，極惡窮凶，遂樹立蕭巋，謀危社稷。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field now renders 侍中 as Palace Attendant and 司徒 as Minister over the Masses, and keeps the shoes privilege from 闰履上殿.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0065",
+            "excerpt": "二年春正月己亥，侍中、都督中外諸軍事、驃騎大將軍、司徒、錄尚書、揚州刺史安成王頊進位太傅，領司徒，加殊禮，闰履上殿；"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both ranks in the unit are Grand General: 征南大將軍 and 中撫大將軍.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "以侍中、征南大將軍、開府儀同三司、江州刺史章昭達為中撫大將軍。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores Grand General in both ranks.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0082",
+            "excerpt": "章昭達為中撫大將軍。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field now reads 欑塗未御 as before the provisional entombment, names Yin Buning, and renders 顯言排斥 as speaking openly of forcing the Grand Tutor out.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0096",
+            "excerpt": "而欑塗未御，翌日無淹，仍遣劉師知、殷不佞等顯言排斥。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise places the dispatch before the provisional entombment and names Yin Buning.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0096",
+            "excerpt": "仍遣劉師知、殷不佞等顯言排斥。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field keeps the Prince of Changyi and now says Taihe, matching 太和 without adding Emperor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0103",
+            "excerpt": "豈止罪浮於昌邑，非唯聲醜於太和。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise leaves Taihe unresolved as a personal title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0103",
+            "excerpt": "非唯聲醜於太和。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "The field restores Xi from 納自奚. The office name continues in the next unit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0106",
+            "excerpt": "賊皎妻呂，舂徒為戮，納自奚"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise restores Xi at the unit boundary.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0106",
+            "excerpt": "納自奚"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field likewise renders [官] as Office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0108",
+            "excerpt": "[官]，[12]藏諸永巷，使其結引親舊，規圖戕禍。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:8b1e9f0faf2e1308f634683fb0a9a69837b90d422765005ecc40534cb2587463",
+        "proposalsFingerprint": "sha256:5f051d8d2d1587827af7dce33c03deea277998687fa6d35ff6bb1bea3cb75205"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-7d9b01f0-20a8-4b9f-819e-fd19f83f16d9",
+        "completedAt": "2026-12-19T22:45:34.964Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0024",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Han Ziga, a low creature, was light and reckless; the emperor trusted him with his heart, and treason brewed inside the palace.",
+          "after": "Han Zigao, a low creature, was light and reckless; the emperor trusted him with his heart, and treason brewed inside the palace.",
+          "reason": "s0097 and the Chen Shu 020 biography both write 韓子高. The adopted spelling Han Zigao reads that same name. The biography does not identify a different person.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0025",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Han Ziga, a petty fellow, was frivolous and rash; the emperor gave him his inmost trust and relied on him, and secret plots for calamity rose within the palace walls.",
+          "after": "Han Zigao, a petty fellow, was frivolous and rash; the emperor gave him his inmost trust and relied on him, and secret plots for calamity rose within the palace walls.",
+          "reason": "The literal field uses the same adopted spelling Han Zigao for 韓子高, matching the biography witness.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0032",
+          "unit": {
+            "id": "s0108",
+            "kind": "paragraph-sentence",
+            "blockIndex": 30,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "palace offices and hidden in the Everlasting Lane to win over kin and friends and plot murder.",
+          "after": "Office and hidden in the Everlasting Lane to win over kin and friends and plot murder.",
+          "reason": "The withheld citation is s0108 itself. The unit reads [官], which the field renders as Office, and s0106 ends with 奚, so the split notice still yields the Xi Office.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0097 and the Chen Shu 020 biography both write 韓子高. The adopted spelling Han Zigao reads that same name. The biography does not identify a different person.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0097",
+            "excerpt": "韓子高小豎輕佻，推心委仗，陰謀禍亂，決起蕭牆。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field uses the same adopted spelling Han Zigao for 韓子高, matching the biography witness.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0097",
+            "excerpt": "韓子高小豎輕佻，推心委仗，陰謀禍亂，決起蕭牆。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "The withheld citation is s0108 itself. The unit reads [官], which the field renders as Office, and s0106 ends with 奚, so the split notice still yields the Xi Office.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0108",
+            "excerpt": "[官]，[12]藏諸永巷，使其結引親舊，規圖戕禍。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:4ac55247bcc9d9353815f317903e25982846840523155bcd1f7c6f90f0e2522f",
+        "proposalsFingerprint": "sha256:8d4113eb79d319bbd4fb0319c4da98566c1b20f5a0f51368e9e6f05210b9ca9a"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Chen Shu 004 chapter reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-d829c67b-918c-4f38-9501-d2ab7a24817d",
+        "runId": "run-a2fa0727-b409-4ca8-b4c1-184ef6ee50a1",
+        "completedAt": "2026-12-19T23:06:40.630Z"
+      },
+      "proposals": [
+        {
+          "id": "chenshu:004:r0034",
+          "unit": {
+            "id": "s0042",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "On guichou day Bomao, Prince of Shixing, general who campaigns east, opener of the mansion equal to the three dukes, and inspector of East Yangzhou, was made central army general; Huang Faqu was made general who garrisons the north and inspector of South Xuzhou; Boshan, Prince of Poyang, was shifted to general who garrisons the east and inspector of East Yangzhou.",
+          "after": "On guichou day Bomao, Prince of Shixing, general who campaigns east, opener of the mansion equal to the three dukes, and inspector of East Yangzhou, was made grand general of the central guard; Huang Faqu was made general who garrisons the north and inspector of South Xuzhou; Boshan, Prince of Poyang, was shifted to general who garrisons the east and inspector of East Yangzhou.",
+          "reason": "s0042 prints 中纫大將軍. The same-day Tongjian notice prints 中衛大將軍 for this appointment, and Chen Shu 028 s0037 and Nan Shi 065 s0143 corroborate the guard title. The displayed English uses that rank, contains no Chinese characters, and leaves the Chen Shu wording unchanged. Keep the exact proposed after.",
+          "confidence": "high"
+        },
+        {
+          "id": "chenshu:004:r0035",
+          "unit": {
+            "id": "s0042",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "On guichou day the Prince of Shixing, Bomao, General Who Campaigns East, opener of the mansion equal to the three dukes, and Inspector of East Yangzhou, was made Central Army General; Huang Faqu was made General Who Garrisons the North and Inspector of South Xuzhou; the Prince of Poyang, Boshan, General Who Garrisons the North and Inspector of South Xuzhou, was made General Who Garrisons the East and Inspector of East Yangzhou.",
+          "after": "On guichou day the Prince of Shixing, Bomao, General Who Campaigns East, opener of the mansion equal to the three dukes, and Inspector of East Yangzhou, was made Grand General of the Central Guard; Huang Faqu was made General Who Garrisons the North and Inspector of South Xuzhou; the Prince of Poyang, Boshan, General Who Garrisons the North and Inspector of South Xuzhou, was made General Who Garrisons the East and Inspector of East Yangzhou.",
+          "reason": "The literal after replaces the Chinese graph with Grand General of the Central Guard, matching Tongjian 170 s0053 on the same guichou day. The biographies corroborate 中衛. Keep the exact proposed after.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "chenshu:004:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic field is clear English: Bomao is made grand general of the central guard. It contains no Chinese characters. s0042 still prints 中纫大將軍, and the same-day Tongjian notice and the two biographies support the Central Guard reading.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0042",
+            "excerpt": "癸丑，以征東將軍、開府儀同三司、東揚州刺史始興王伯茂為中纫大將軍，[7]開府儀同三司黃法矴為鎮北將軍、南徐州刺史，鎮北將軍、南徐州刺史鄱陽王伯山為鎮東將軍、東揚州刺史。"
+          }
+        },
+        {
+          "repairId": "chenshu:004:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field is clear English: Bomao is made Grand General of the Central Guard. It contains no Chinese characters, and the other named appointments in s0042 are preserved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0042",
+            "excerpt": "始興王伯茂為中纫大將軍"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "chenshu:004:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0015 lists prior offices as 驃騎將軍、司空、揚州刺史、新除尚書令 and advances him 為驃騎大將軍，進位司徒、錄尚書、都督中外諸軍事; 司徒 is Minister over the Masses, not grand mentor (太傅), and neither 持節 nor other staff-bearing language appears for this appointment, so the proposed wording correctly replaces the invented staff phrases and the title error.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0015",
-        "excerpt": "以驃騎將軍、司空、揚州刺史、新除尚書令安成王頊為驃騎大將軍，進位司徒"
-      }
-    },
-    {
-      "repairId": "chenshu:004:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0065 opens with 侍中 and titles him 驃騎大將軍、司徒 before 進位太傅，領司徒; the original omitted 侍中, invented staff-bearing language, and wrongly rendered both 司徒 and 領司徒 as a grand-mentor title, while the proposal restores palace attendant, Minister over the Masses, and retention of that post.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0065",
-        "excerpt": "侍中、都督中外諸軍事、驃騎大將軍、司徒、錄尚書、揚州刺史安成王頊進位太傅，領司徒"
-      }
-    },
-    {
-      "repairId": "chenshu:004:r0003",
-      "decision": "revise",
-      "after": "Though the chief minister still held office, the emperor only removed those at the ruler's side.",
-      "reason": "元相 is the office of chief minister, not a personal name Yuan Xiang, so the original is wrong; the surrounding edict (s0096–s0097) makes the emperor the agent of the purge, but bracketed “[the emperor]” is awkward editorial markup—supply the subject plainly.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0098",
-        "excerpt": "元相雖持，但除君側"
-      }
-    },
-    {
-      "repairId": "chenshu:004:r0004",
-      "decision": "revise",
-      "after": "Though the chief minister held office, the emperor only removed those at the ruler's side.",
-      "reason": "Same unit: 元相 is an office title, not “Yuan Xiang,” so the literal must be corrected; the proposal’s bracketed hedges “[his post]” and “[he/the emperor]” are awkward—render the office and, from the edict context, the emperor as agent of 除君側 in plain English.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0098",
-        "excerpt": "元相雖持，但除君側"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
