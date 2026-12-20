@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T17:44:39.460Z",
+  "updatedAt": "2026-12-20T17:45:00.242Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -150809,8 +150809,8 @@
         "packetSha256": "sha256:0b540424cce0aff8b049110f67728bfaa5f4e28a9c29b9fbfbb79aeb5590e219",
         "agentId": "bc-433154af-e56e-454a-9678-f98f1041d2fb",
         "jobId": "nov24-retained-staging-chenshu-036",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-17e88f5d-a0ad-493a-afba-773ab533a98e",
@@ -150818,7 +150818,36 @@
         "ownerId": null,
         "promptSha256": "sha256:9eb31ffda53d4b02134f9462d42b18416028643bc91c45f914e14911efc5dfd4",
         "master": "e423ce1520e7df381358cc59f49d83114cd67ef0",
-        "runId": "run-834ea5d3-a3b8-4123-b190-7f205a7f46f6"
+        "runId": "run-834ea5d3-a3b8-4123-b190-7f205a7f46f6",
+        "name": "chenshu-036",
+        "providerStatus": "cancelled",
+        "createdAt": 1797788476843,
+        "durationMs": 199138,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-834ea5d3-a3b8-4123-b190-7f205a7f46f6",
+          "usage": {
+            "inputTokens": 175930,
+            "outputTokens": 24271,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2858368,
+            "totalTokens": 3058569
+          },
+          "cost": {
+            "rawCostCents": 192.667,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "chenshu/036 focused chronology review: cancelled cloud run run-834ea5d3-a3b8-4123-b190-7f205a7f46f6 at 3,058,569 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3058569,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "hanshu/008": {
