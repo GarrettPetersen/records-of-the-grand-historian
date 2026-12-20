@@ -3,16 +3,18 @@
   "auditVersion": 1,
   "book": "houhanshu",
   "chapter": "127",
-  "sourceHash": "sha256:82eb871633081aa8ef87a0524b21916c805e5ddecc0d33a5f4dfdf71d2ed1b8f",
-  "extractionHash": "sha256:b430e8c98f8bf124bf8b877a2b9ce57569a4341391c9a182cfafeda933e5af9c",
-  "status": "research-blocked",
+  "sourceHash": "sha256:92c28bff68c523dd2255ddde4697faea9d7bdd998b53dadd61c92ce7b88a45d2",
+  "extractionHash": "sha256:3796b239cc539b96b5f6b1907f1f3d87504d13d9031d75b4a68127454b953b38",
+  "status": "audited",
   "reviewer": {
-    "name": "Independent Houhanshu 127 institutional-chronology auditor",
-    "agentId": "date_audit_substantive_nineteenth",
+    "name": "Independent Hou Hanshu 127 reviewer",
+    "agentId": "bc-e91e0736-ebc1-4f07-ab9d-eee965238759",
+    "runId": "run-fad156ff-85c4-4f06-9c5d-0c07ea07bb6a",
+    "model": "grok-4.7",
     "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T11:48:07.112Z",
-  "summary": "Complete initial source-scope chronology audit of all 187 Chinese units, five temporal claims, three active-date hints, and three people in the Bureaucracy treatise. The Chinese text directly attributes institutional changes to Emperor Wu, Emperor Cheng, and Emperor Guangwu, but supplies reign-wide or early-reign context rather than the duration of each individual action. Every claim and hint is retained as an evidence-grounded research hold: a reign label is not approval of whole-reign personal activity. No source or extraction data is changed.",
+  "reviewedAt": "2026-12-20T15:05:55.803Z",
+  "summary": "Independent full Chinese coverage and focused re-review support each current date and person check. Qualitative source timing remains, with no invented calendar dates.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -29,7 +31,6 @@
     "s0013",
     "s0014",
     "s0015",
-    "s0187",
     "s0016",
     "s0017",
     "s0018",
@@ -200,14 +201,15 @@
     "s0183",
     "s0184",
     "s0185",
-    "s0186"
+    "s0186",
+    "s0187"
   ],
   "itemChecks": [
     {
       "id": "claim-3",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of attestation chronology for p001; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0140 names 武帝 and records an undated act: he used eunuchs and changed the office title to 中书谒者令. The claim now marks an undated source attestation and does not assign a reign-year window.",
+      "event": "During Emperor Wu’s reign, in an undated change of the office staffing and name.",
       "evidence": [
         {
           "unit": "s0140",
@@ -217,9 +219,9 @@
     },
     {
       "id": "claim-4",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of attestation chronology for p001; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0180 says 孝武帝初置水衡都尉. 初置 is the initial establishment of the office, not the explicit early-reign formula 成帝初, and the chapter gives no year. The claim records that undated first establishment without a reign-year window.",
+      "event": "Emperor Wu first established the Chief Commandant of Waters and Balances; the chapter gives no year.",
       "evidence": [
         {
           "unit": "s0180",
@@ -229,9 +231,9 @@
     },
     {
       "id": "claim-9",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of attestation chronology for p002; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0140 names 成帝 and records an undated restoration: he used literati and restored the old office. The claim marks an undated source attestation and does not assign a reign-year window.",
+      "event": "During Emperor Cheng’s reign, in an undated restoration of the earlier staffing.",
       "evidence": [
         {
           "unit": "s0140",
@@ -241,9 +243,9 @@
     },
     {
       "id": "claim-10",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of attestation chronology for p002; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0145 says 成帝初署尚书四人. 成帝初 is an explicit statement that the appointment came at the beginning of Emperor Cheng, unlike 初置, and the chapter still gives no year. The claim keeps that early-reign placement as an undated source attestation.",
+      "event": "At the beginning of Emperor Cheng’s reign, when four Masters of Writing were appointed.",
       "evidence": [
         {
           "unit": "s0145",
@@ -253,49 +255,73 @@
     },
     {
       "id": "claim-15",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of attestation chronology for p003; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0146, s0179, and s0180 name 世祖 and record undated continuation, later bureau splits, reassignments, and the abolition of the water-and-balances commandant. The claim treats these as separately undated acts and assigns no reign-year window.",
+      "event": "During Emperor Guangwu’s reign, in separately undated continuations, reassignments, and abolitions.",
       "evidence": [
         {
           "unit": "s0146",
           "quote": "世祖承遵，后分二千石曹，又分客曹为南主客曹、北主客曹，凡六曹。"
+        },
+        {
+          "unit": "s0179",
+          "quote": "世祖改属司农，考工转属太仆，都水属郡国。"
+        },
+        {
+          "unit": "s0180",
+          "quote": "世祖省之，并其职于少府。"
         }
       ]
     },
     {
       "id": "hints-p001",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of active-date-hints chronology for p001; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0140 and s0180 attest 武帝 and 孝武帝 in undated acts, including 初置 as initial establishment. Neither unit gives a year, so an empty active-date hint list matches the source.",
+      "event": "Emperor Wu’s Secretariat change and first establishment of the water-and-balances commandant are attested without a year.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "本注曰：承秦所置，武帝用宦者，更为中书谒者令，成帝用士人，复故。"
+          "quote": "武帝用宦者，更为中书谒者令"
+        },
+        {
+          "unit": "s0180",
+          "quote": "孝武帝初置水衡都尉"
         }
       ]
     },
     {
       "id": "hints-p002",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of active-date-hints chronology for p002; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0140 attests an undated act of 成帝, and s0145 places a separate appointment at 成帝初. Neither unit gives a year, so an empty active-date hint list matches the source.",
+      "event": "Emperor Cheng’s restoration and his early-reign appointment of four masters of writing are attested without a year.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "本注曰：承秦所置，武帝用宦者，更为中书谒者令，成帝用士人，复故。"
+          "quote": "成帝用士人，复故。"
+        },
+        {
+          "unit": "s0145",
+          "quote": "成帝初署尚书四人"
         }
       ]
     },
     {
       "id": "hints-p003",
-      "verdict": "research-blocked",
-      "event": "Source-critical review of active-date-hints chronology for p003; the imperial-reign label must not by itself approve a whole-reign personal activity interval.",
-      "reason": "The Chinese institutional record directly attributes an office change to the named emperor, but gives only a reign or “early in the reign” context. The extracted Western interval is the emperor’s reign, not a demonstrated duration of this event or a justified personal active range. Retain the source claim as evidence, but require source-critical endpoint and calendar-context review before approving the claim or active hint.",
+      "verdict": "supported",
+      "reason": "s0146, s0179, and s0180 attest 世祖 in undated acts. None of these units gives a year, so an empty active-date hint list matches the source.",
+      "event": "Shizu’s continuations, reassignments, and abolition of the water-and-balances commandant are attested without a year.",
       "evidence": [
         {
           "unit": "s0146",
-          "quote": "世祖承遵，后分二千石曹，又分客曹为南主客曹、北主客曹，凡六曹。"
+          "quote": "世祖承遵"
+        },
+        {
+          "unit": "s0179",
+          "quote": "世祖改属司农"
+        },
+        {
+          "unit": "s0180",
+          "quote": "世祖省之"
         }
       ]
     }
@@ -303,56 +329,54 @@
   "personChecks": [
     {
       "id": "p001",
-      "verdict": "research-blocked",
-      "reason": "This chapter identifies an institutional action by this emperor, but it does not independently establish a personal lifespan or an all-reign activity span. The record remains a source-backed chronology hold pending a narrower event date or properly bounded contextual treatment.",
+      "verdict": "supported",
+      "reason": "s0140 names 武帝 and s0180 names 孝武帝. The current names Emperor Wu, 武帝, and Wudi match that ruler, and the empty hints match the absence of years in those units.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "本注曰：承秦所置，武帝用宦者，更为中书谒者令，成帝用士人，复故。"
+          "quote": "武帝"
+        },
+        {
+          "unit": "s0180",
+          "quote": "孝武帝"
         }
       ]
     },
     {
       "id": "p002",
-      "verdict": "research-blocked",
-      "reason": "This chapter identifies an institutional action by this emperor, but it does not independently establish a personal lifespan or an all-reign activity span. The record remains a source-backed chronology hold pending a narrower event date or properly bounded contextual treatment.",
+      "verdict": "supported",
+      "reason": "s0140 and s0145 both name 成帝. The current names Emperor Cheng, 成帝, and Chengdi match that ruler, and the empty hints match the absence of years in those units.",
       "evidence": [
         {
           "unit": "s0140",
-          "quote": "本注曰：承秦所置，武帝用宦者，更为中书谒者令，成帝用士人，复故。"
+          "quote": "成帝"
+        },
+        {
+          "unit": "s0145",
+          "quote": "成帝"
         }
       ]
     },
     {
       "id": "p003",
-      "verdict": "research-blocked",
-      "reason": "This chapter identifies an institutional action by this emperor, but it does not independently establish a personal lifespan or an all-reign activity span. The record remains a source-backed chronology hold pending a narrower event date or properly bounded contextual treatment.",
+      "verdict": "supported",
+      "reason": "s0146, s0179, and s0180 name 世祖. The current names include 世祖 and Shizu, the revised s0180 English identifies 世祖 as Emperor Guangwu, and the empty hints match the absence of years.",
       "evidence": [
         {
           "unit": "s0146",
-          "quote": "世祖承遵，后分二千石曹，又分客曹为南主客曹、北主客曹，凡六曹。"
+          "quote": "世祖"
+        },
+        {
+          "unit": "s0179",
+          "quote": "世祖"
+        },
+        {
+          "unit": "s0180",
+          "quote": "世祖"
         }
       ]
     }
   ],
-  "findings": [
-    {
-      "items": [
-        "claim-3",
-        "claim-4",
-        "claim-9",
-        "claim-10",
-        "claim-15",
-        "hints-p001",
-        "hints-p002",
-        "hints-p003",
-        "p001",
-        "p002",
-        "p003"
-      ],
-      "problem": "All five temporal claims and all three active-date hints use an emperor’s full reign as the Western interval for a discrete institutional action. The Chinese evidence supplies an event owner and contextual reign, but not a demonstrated all-reign activity duration or precise event endpoint.",
-      "action": "Retain the original Chinese-source claims as research holds. In a separate source-critical repair or approval round, verify the relevant reign/calendar context and replace any life-like active range only with a narrower justified date, one-sided bounds, or explicitly contextual non-life representation; do not discard the institutional evidence."
-    }
-  ],
+  "findings": [],
   "references": []
 }
