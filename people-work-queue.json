@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T14:03:40.365Z",
+  "updatedAt": "2026-12-20T14:07:50.914Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -122630,8 +122630,8 @@
         "packetSha256": "sha256:6a75e252eeac244fd0bbf901e38abc5d5d156e5734b7138e9b2afb985c5a53a4",
         "agentId": "bc-522bc4db-718e-425f-9603-ec66ca3c3715",
         "jobId": "nov24-stale-date-hanshu-002",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-b9ac04d9-12a4-4ce1-a545-9afd8fb72cf5",
@@ -122639,7 +122639,29 @@
         "ownerId": null,
         "promptSha256": "sha256:5c3245951e7299482a6d86e1de347f75069c91ea0df1dbc46c660add4a6db8b6",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-089f3805-7d33-48ff-a602-201206a530c5"
+        "runId": "run-089f3805-7d33-48ff-a602-201206a530c5",
+        "name": "hanshu-002",
+        "providerStatus": "finished",
+        "createdAt": 1797775414113,
+        "durationMs": 17707,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:971302b2305cafa2f3433bc8a7f6780cc787b2719509991c2951c145e3e3a095",
+        "usage": {
+          "runId": "run-089f3805-7d33-48ff-a602-201206a530c5",
+          "usage": {
+            "inputTokens": 210255,
+            "outputTokens": 1252,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3200,
+            "totalTokens": 214707
+          },
+          "cost": {
+            "rawCostCents": 42.9622,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "jiuwudaishi/007": {
@@ -125816,8 +125838,8 @@
         "packetSha256": "sha256:4e34dbbe4079d3f06a67c63edb8ecc6a2ec7ab3ae92b9d47d85f33420d91a0f9",
         "agentId": "bc-f6a52bfb-f273-4f50-90c9-ddac8b456b8b",
         "jobId": "nov24-stale-date-jiuwudaishi-003",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-3a47c130-fc67-4c61-a478-bfd68e9a7985",
@@ -125825,7 +125847,36 @@
         "ownerId": null,
         "promptSha256": "sha256:60844bc2601dde9a7dd93e0397c9ce6c9c48519856a56d64bf6e19fbb6c03d77",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-039dbace-d072-4622-b3cc-3bb2905b9c80"
+        "runId": "run-039dbace-d072-4622-b3cc-3bb2905b9c80",
+        "name": "jiuwudaishi-003",
+        "providerStatus": "cancelled",
+        "createdAt": 1797775413717,
+        "durationMs": 249595,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-039dbace-d072-4622-b3cc-3bb2905b9c80",
+          "usage": {
+            "inputTokens": 592830,
+            "outputTokens": 66749,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 1752832,
+            "totalTokens": 2412411
+          },
+          "cost": {
+            "rawCostCents": 337.0406,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiuwudaishi/003 focused chronology review: cancelled cloud run run-039dbace-d072-4622-b3cc-3bb2905b9c80 at $3.37 raw usage cost (limit $3.00)",
+          "metric": "raw-cost",
+          "observed": 337.0406,
+          "limit": 300,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "jiuwudaishi/092": {
@@ -128029,8 +128080,8 @@
         "packetSha256": "sha256:4b00e83639168a8da3c39b0f767f134253db6afd476adf15f623a3ea5110fac9",
         "agentId": "bc-dffa34d0-07eb-4b8f-a0cb-73b78c664b73",
         "jobId": "nov24-four-part-audited-liangshu-038",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-6324c8c4-4148-4e82-9854-cd6cf0c0d05a",
@@ -128038,7 +128089,29 @@
         "ownerId": null,
         "promptSha256": "sha256:14935348264d6b8c147bda201b7ad9285094bea06ca23221dd1ef11745d34a73",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-cfbf4d2c-0731-4e87-a834-ca8cd8045d8a"
+        "runId": "run-cfbf4d2c-0731-4e87-a834-ca8cd8045d8a",
+        "name": "liangshu-038",
+        "providerStatus": "finished",
+        "createdAt": 1797775414901,
+        "durationMs": 12980,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:0b39c65cc3d6ba06d9e5c599ced457004444f17334d69a96d8ccc2e2fb9d0fa8",
+        "usage": {
+          "runId": "run-cfbf4d2c-0731-4e87-a834-ca8cd8045d8a",
+          "usage": {
+            "inputTokens": 121389,
+            "outputTokens": 1121,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 6016,
+            "totalTokens": 128526
+          },
+          "cost": {
+            "rawCostCents": 25.2512,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "beiqishu/032": {
@@ -142738,8 +142811,8 @@
         "packetSha256": "sha256:08769c98a2a2720eaa342d2fc56a7662ebfc6a40a08c4793b7e4b5f16cd6b7d1",
         "agentId": "bc-bbaefc50-2f40-4364-aece-e97754880133",
         "jobId": "nov24-retained-staging-chenshu-010",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "claude-sonnet-5-5",
         "priorRunId": "run-46e5cde6-2293-44c5-90d4-73272b3fb980",
@@ -142747,7 +142820,29 @@
         "ownerId": null,
         "promptSha256": "sha256:f906a528d40004a9df76389572b26dfbc0cffb32145ef4b0c88ffe2ad6e0e69c",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-dc9d08e1-0997-42ff-a423-29bb6d919bd8"
+        "runId": "run-dc9d08e1-0997-42ff-a423-29bb6d919bd8",
+        "name": "chenshu-010",
+        "providerStatus": "finished",
+        "createdAt": 1797775414079,
+        "durationMs": 60865,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:36a24a25c9956d1cafcbf8614825818e4127b96e14868ad9d60458c87460e922",
+        "usage": {
+          "runId": "run-dc9d08e1-0997-42ff-a423-29bb6d919bd8",
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 0,
+            "totalTokens": 0
+          },
+          "cost": {
+            "rawCostCents": 0,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "jiuwudaishi/101": {
@@ -145605,8 +145700,8 @@
         "packetSha256": "sha256:ddb2bbc04d6149fe977ff54a17fa5e802844f20f4cb3427df4fea9afce334868",
         "agentId": "bc-8975e670-d3e4-4ed7-9aea-8b593521b94b",
         "jobId": "nov24-retained-staging-beiqishu-025",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "claude-sonnet-5-5",
         "priorRunId": "run-21169298-365e-4716-8b1d-a4aefd36c4b2",
@@ -145614,7 +145709,29 @@
         "ownerId": null,
         "promptSha256": "sha256:3ee8e3f5b92e93810c044736fda5242c96784b565ce7be71cd0db1b97603aa78",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-ffa467fa-fe15-455d-8972-c6461e098701"
+        "runId": "run-ffa467fa-fe15-455d-8972-c6461e098701",
+        "name": "beiqishu-025",
+        "providerStatus": "finished",
+        "createdAt": 1797775413932,
+        "durationMs": 52181,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:453f674466e50eba7101a4dcdfa3bef576b7e7edcad4d10b593ca5530f696893",
+        "usage": {
+          "runId": "run-ffa467fa-fe15-455d-8972-c6461e098701",
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 0,
+            "totalTokens": 0
+          },
+          "cost": {
+            "rawCostCents": 0,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "jiuwudaishi/095": {
@@ -155086,8 +155203,8 @@
         "packetSha256": "sha256:6b46a6f43648afed6ce1ab76a5a454b1827e99a93efd0af0e0a3e296cafe5659",
         "agentId": "bc-34d650ca-af9f-4296-b56d-be3158582b97",
         "jobId": "houhanshu-018-83a6a3159017",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-587e756b-bdfd-499b-8e7e-f8d5493cb973",
@@ -155095,7 +155212,29 @@
         "ownerId": null,
         "promptSha256": "sha256:e5860e1d93a6e3328d919b712ae35197c02dcc8a54a87a0d73cc73ae2e2b06be",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-7f909273-116a-410a-8eab-a27ae8c6fb4b"
+        "runId": "run-7f909273-116a-410a-8eab-a27ae8c6fb4b",
+        "name": "houhanshu-018",
+        "providerStatus": "finished",
+        "createdAt": 1797775413941,
+        "durationMs": 53279,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:9da4951d7b44509f4fe8c4e51647e00bab8f760c40fef30432ce7fe20001739f",
+        "usage": {
+          "runId": "run-7f909273-116a-410a-8eab-a27ae8c6fb4b",
+          "usage": {
+            "inputTokens": 45925,
+            "outputTokens": 7622,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3200,
+            "totalTokens": 56747
+          },
+          "cost": {
+            "rawCostCents": 13.9182,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "jinshu/058": {
@@ -159470,8 +159609,8 @@
         "packetSha256": "sha256:b994799a8dd3bb6387ca9cad20960d2e3ba942aba02730b97d311ed26b65344f",
         "agentId": "bc-176bf010-b96e-42a1-ae70-e1cbd1ca510c",
         "jobId": "jinshu-058-2628999b684c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-44e7ae6c-1a02-4fa7-8aab-8e2251510133",
@@ -159479,7 +159618,29 @@
         "ownerId": null,
         "promptSha256": "sha256:c69ca992f08fbc78bb1cac3751fd813c2bfff7227579cca5621099507726ce60",
         "master": "a5f40d653e9ba01d935d7c27d3fc15ebb8124a01",
-        "runId": "run-8e1b7061-baa8-404b-b2d5-f05cf9b9f393"
+        "runId": "run-8e1b7061-baa8-404b-b2d5-f05cf9b9f393",
+        "name": "jinshu-058",
+        "providerStatus": "finished",
+        "createdAt": 1797775414736,
+        "durationMs": 39046,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:e0aefe31acd8fcc9390e1e603763b53cc241788e78f7d21a1da14b6735532645",
+        "usage": {
+          "runId": "run-8e1b7061-baa8-404b-b2d5-f05cf9b9f393",
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 0,
+            "totalTokens": 0
+          },
+          "cost": {
+            "rawCostCents": 0,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "qingshigao/134": {
