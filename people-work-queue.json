@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T19:13:24.009Z",
+  "updatedAt": "2026-12-20T19:13:41.832Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -154469,8 +154469,8 @@
         "packetSha256": "sha256:482c3e1dccb35c104a7a411dc351437fd1c10fc91d54904f57763c5f5aa8140c",
         "agentId": "bc-2acd7ab0-2745-4988-92ca-eb4560079ce1",
         "jobId": "nov24-retained-staging-chenshu-017",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-80cd28b1-2e77-4778-8d5d-4921cb8290b0",
@@ -154478,7 +154478,36 @@
         "ownerId": null,
         "promptSha256": "sha256:1de1dcf199f078e8a6b209cd1023796f42c065eb7e603fef902bb23701a030ef",
         "master": "e184711d8c50beca705e6abb0868661744a1b2e6",
-        "runId": "run-774863a2-525e-4b96-87ca-67a14793c4c2"
+        "runId": "run-774863a2-525e-4b96-87ca-67a14793c4c2",
+        "name": "chenshu-017",
+        "providerStatus": "cancelled",
+        "createdAt": 1797793765833,
+        "durationMs": 248691,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-774863a2-525e-4b96-87ca-67a14793c4c2",
+          "usage": {
+            "inputTokens": 639755,
+            "outputTokens": 37894,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2629120,
+            "totalTokens": 3306769
+          },
+          "cost": {
+            "rawCostCents": 282.1434,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "chenshu/017 focused chronology review: cancelled cloud run run-774863a2-525e-4b96-87ca-67a14793c4c2 at 3,306,769 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3306769,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "xintangshu/141": {
