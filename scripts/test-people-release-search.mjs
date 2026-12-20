@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { verifyPeopleReleaseSearch } from './verify-people-release-search.mjs';
+import { verifyPeopleReleaseLive } from './verify-people-release-live.mjs';
+import { personPageHtmlHash } from './lib/people-release-web-proof.mjs';
+
+test('runs the live verifier CLI through a symlink', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'people-release-live-test-'));
+  try {
+    const entry = path.join(directory, 'verify-live.mjs');
+    symlinkSync(fileURLToPath(new URL('./verify-people-release-live.mjs', import.meta.url)), entry);
+    const invocation = spawnSync(process.execPath, [entry], { encoding: 'utf8' });
+    assert.ifError(invocation.error);
+    assert.equal(invocation.status, 1, 'A CLI invocation without a receipt must fail');
+    assert.match(invocation.stderr, /Usage: --receipt FILE/u);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 const projection = `sha256:${'a'.repeat(64)}`;
 const statusRoute = '/data/people/site-status.json';
@@ -55,3 +76,77 @@ test('fails if the published status changes while fetching shards', async () => 
     return bytes;
   }, options), /release changed during search verification/u);
 });
+
+function liveFixture() {
+  const origin = new URL('https://24histories.com');
+  const route = '/jinshu/053';
+  const profile = '/people/' + slug + '.html';
+  const nested = '/people/' + secondSlug + '.html';
+  const gate = { book: 'jinshu', chapter: '053', personCount: 2 };
+  const data = fixture();
+  const inputs = 'sha256:' + 'b'.repeat(64);
+  data.status.publication = { mode: 'certified-scope' };
+  Object.assign(data.status.certificate, { inputs, kind: 'certified-website-people', gates: [gate] });
+  const personId = 'per_0MAAZYKG4KS7435R2V5Z';
+  const nestedId = 'per_56WGYTJ4CK2KWTW889QE';
+  const formerId = 'per_0123456789ABCDEFGHJK';
+  const pages = new Map([[route, '<link rel="canonical" href="https://24histories.com/jinshu/053">' +
+    '<p id="zh-s0001"><a href="..' + profile + '" data-person-id="' + personId + '">名</a></p>' +
+    '<p id="en-s0001"><a href="..' + profile + '" data-person-id="' + personId + '">Name</a>' +
+    '<sup><a href="..' + nested + '" data-nested-person-id="' + nestedId + '">Other</a></sup></p>'],
+  [profile, '<link rel="canonical" href="' + new URL(profile, origin).href + '"><h1>Name</h1>'],
+  [nested, '<link rel="canonical" href="' + new URL(nested, origin).href + '"><h1>Other</h1>'],
+  ['/sitemap.xml', '<urlset>' + [route, profile, nested].map(p => '<url><loc>' + new URL(p, origin).href + '</loc></url>').join('') + '</urlset>']]);
+  const receipt = {
+    schemaVersion: 1, scope: { book: gate.book, chapter: gate.chapter }, dataQualified: true,
+    qualifiedGateEvidence: [{ ...gate }],
+    personTargets: [{ id: personId, slug, retiredIds: [formerId] }, { id: nestedId, slug: secondSlug, retiredIds: [] }],
+    mentionTargets: [{ personId, unitId: 's0001', languages: ['zh', 'en'] }],
+    nestedNameTargets: [{ personId: nestedId, unitId: 's0001', language: 'en' }],
+    websiteContribution: { projection, inputs, pages: [
+      { id: personId, slug, htmlSha256: personPageHtmlHash(pages.get(profile)) },
+      { id: nestedId, slug: secondSlug, htmlSha256: personPageHtmlHash(pages.get(nested)) },
+    ] },
+  };
+  const redirect = new Map([['/people/01234567.html', new URL(profile, origin).href]]);
+  return { origin, route, profile, receipt, pages, redirect, data, run: () =>
+    verifyPeopleReleaseLive(async p => pages.has(p) ? pages.get(p) : data.read(p),
+      async p => redirect.get(p), origin, [receipt]) };
+}
+
+test('checks published chapter links, exact sealed profiles, search, sitemap and redirects to a preserved URL', async () => {
+  const result = await liveFixture().run();
+  assert.deepEqual(result.chapters, ['/jinshu/053']);
+  assert.equal(result.profiles, 2);
+  assert.equal(result.verifiedMentionTargets, 3);
+  assert.equal(result.retiredRedirects, 1);
+  assert.equal(result.liveContentVerified, true);
+});
+
+for (const [name, corrupt, error] of [
+  ['a different certificate', ({ receipt }) => { receipt.websiteContribution.inputs = null; }, /identity inputs differ/u],
+  ['changed chapter evidence', ({ data }) => { data.status.certificate.gates[0].personCount++; }, /gate evidence differs/u],
+  ['a stale chapter missing a mention', ({ pages, route }) => {
+    pages.set(route, pages.get(route).replace('id="zh-s0001"', 'id="zh-s0002"'));
+  }, /Missing live chapter link/u],
+  ['a fallback profile served with HTTP 200', ({ pages, profile }) => { pages.set(profile, '<h1>People</h1>'); }, /profile differs/u],
+  ['a missing sitemap profile', ({ pages, profile }) => {
+    pages.set('/sitemap.xml', pages.get('/sitemap.xml').replace(profile, '/people/other.html'));
+  }, /one profile entry in sitemap/u],
+  ['a duplicated sitemap profile', ({ pages, profile, origin }) => {
+    pages.set('/sitemap.xml', pages.get('/sitemap.xml').replace('</urlset>', '<url><loc>' +
+      new URL(profile, origin).href + '</loc></url></urlset>'));
+  }, /one profile entry in sitemap/u],
+  ['a certified HTML file naming a different canonical URL', ({ pages, profile, receipt }) => {
+    const html = pages.get(profile).replace(profile, '/people/cache-alias.html');
+    pages.set(profile, html);
+    receipt.websiteContribution.pages[0].htmlSha256 = personPageHtmlHash(html);
+  }, /Incorrect canonical profile URL/u],
+  ['an incorrect retired redirect', ({ redirect }) => { redirect.clear(); }, /Invalid retired person redirect/u],
+]) {
+  test('live verification rejects ' + name, async () => {
+    const f = liveFixture();
+    corrupt(f);
+    await assert.rejects(f.run(), error);
+  });
+}

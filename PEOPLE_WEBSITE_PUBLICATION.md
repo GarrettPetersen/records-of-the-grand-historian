@@ -92,6 +92,20 @@ redirect only to a currently published target. Uncertified version-1 transport i
 diagnostic producers both emit version 2; diagnostic status is always unpublished,
 and production still forbids preview builds.
 
+
+## Live release verification
+
+After a successful exact-master deployment, pass each protected master build
+`qualification-and-contribution.json` with a `websiteContribution` to
+`node scripts/verify-people-release-live.mjs --receipt FILE [--receipt FILE ...]`.
+Use the receipts from the deployed master revision. Verify the deployment's
+revision and archive independently before recording release acceptance.
+The script checks the live certificate and chapter gate against the receipt,
+all listed direct and embedded bilingual links, exact person page bytes
+(including passage backlinks), search entries, sitemap routes, and retired-ID
+redirects. It rereads the live certificate at the end to detect a changed
+deployment during the check. It does not generate files or publish anything.
+
 ## Offline validation
 
 `node --test scripts/test-people-qualified-site.mjs` authors three tiny extracted source
