@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T19:26:29.357Z",
+  "updatedAt": "2026-12-20T19:26:47.458Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -154149,8 +154149,8 @@
         "packetSha256": "sha256:392d413150a366a1a46a347c4560a5fb1a1010484b9ebba49cb35ebcec55a1b4",
         "agentId": "bc-43f7a518-57d1-4412-b711-7ff0e09f099f",
         "jobId": "nov24-retained-staging-jiuwudaishi-095",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-5ca79c5b-7035-441c-b98f-e18c7451f636",
@@ -154158,7 +154158,36 @@
         "ownerId": null,
         "promptSha256": "sha256:9e9e91d9a05ed503c3c453b1d4b8876b43117fe84423b3eb1f7ad635512151fe",
         "master": "e184711d8c50beca705e6abb0868661744a1b2e6",
-        "runId": "run-fd26c03b-050a-4812-abc3-be186824410e"
+        "runId": "run-fd26c03b-050a-4812-abc3-be186824410e",
+        "name": "jiuwudaishi-095",
+        "providerStatus": "cancelled",
+        "createdAt": 1797794596051,
+        "durationMs": 188784,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-fd26c03b-050a-4812-abc3-be186824410e",
+          "usage": {
+            "inputTokens": 218330,
+            "outputTokens": 25781,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3158144,
+            "totalTokens": 3402255
+          },
+          "cost": {
+            "rawCostCents": 217.0418,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiuwudaishi/095 focused chronology review: cancelled cloud run run-fd26c03b-050a-4812-abc3-be186824410e at 3,402,255 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3402255,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "shiji/077": {
