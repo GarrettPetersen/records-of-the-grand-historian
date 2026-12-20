@@ -1,101 +1,3340 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "songshi",
   "chapter": "077",
-  "input": {
-    "chapterFingerprint": "sha256:ccc2e736c4aef769cf349f28e91833bef05ddd98350c90f0026f528817c84398",
-    "proposalsFingerprint": "sha256:100c15d7e008d0c49ccf6be7487beaefa9e09f82e9cfacdad19abda8d2109bce"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-fb9f39c0-354f-4117-bc7b-119713ca3547",
-    "runId": "run-760f0cc7-4cc0-4985-af8c-92358e210105",
-    "completedAt": "2026-08-13T21:23:00.146Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "songshi:077:r0001",
-      "unit": {
-        "id": "s0181",
-        "kind": "paragraph-sentence",
-        "blockIndex": 132,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:ccc2e736c4aef769cf349f28e91833bef05ddd98350c90f0026f528817c84398",
+        "proposalsFingerprint": "sha256:100c15d7e008d0c49ccf6be7487beaefa9e09f82e9cfacdad19abda8d2109bce"
       },
-      "field": "idiomatic",
-      "before": "The section on ecliptic lodge passage was supplemented by Wu Ze and others of the Astronomical Bureau; the versions of Wu Shiju of Kaifeng, Cheng Xi of the National University, and Zhang Wenjin of Changzhou all lack it.",
-      "after": "The ecliptic lodge-passage section was supplemented and corrected by Wu Ze and others of the Astronomical Bureau; the versions of Wu Shiju, Presented Scholar of Kaifeng, Cheng Xi, Presented Scholar of the National University, and Zhang Wenjin, commoner of Changzhou, all lack it.",
-      "reason": "Chinese 補治 means supplement and correct, and 開封進士/國學進士/常州百姓 are credentials/status titles attached to the names, not mere place of-phrases.",
-      "confidence": "medium"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-fb9f39c0-354f-4117-bc7b-119713ca3547",
+        "runId": "run-760f0cc7-4cc0-4985-af8c-92358e210105",
+        "completedAt": "2026-08-13T21:23:00.146Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:077:r0001",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 132,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The section on ecliptic lodge passage was supplemented by Wu Ze and others of the Astronomical Bureau; the versions of Wu Shiju of Kaifeng, Cheng Xi of the National University, and Zhang Wenjin of Changzhou all lack it.",
+          "after": "The ecliptic lodge-passage section was supplemented and corrected by Wu Ze and others of the Astronomical Bureau; the versions of Wu Shiju, Presented Scholar of Kaifeng, Cheng Xi, Presented Scholar of the National University, and Zhang Wenjin, commoner of Changzhou, all lack it.",
+          "reason": "Chinese 補治 means supplement and correct, and 開封進士/國學進士/常州百姓 are credentials/status titles attached to the names, not mere place of-phrases.",
+          "confidence": "medium"
+        },
+        {
+          "id": "songshi:077:r0002",
+          "unit": {
+            "id": "s0281",
+            "kind": "paragraph-sentence",
+            "blockIndex": 179,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "At conjunction, if it is not a true crossing, the sun lies on the ecliptic and the moon on the nine paths at the lodges entered—though the amounts differ.",
+          "after": "At conjunction, if it is not a true crossing, the sun lies on the ecliptic and the moon on the nine paths at the lodges entered.",
+          "reason": "Chinese s0281 ends at 所入宿度; 雖多少不同 belongs to the next sentence (s0282) and was incorrectly fused into this unit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0003",
+          "unit": {
+            "id": "s0281",
+            "kind": "paragraph-sentence",
+            "blockIndex": 179,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Whenever at conjunction, if it is not a true crossing, the sun is on the Yellow Path and the moon on the nine paths, at the lodges entered—though the amounts differ.",
+          "after": "Whenever at conjunction, if it is not a true crossing, the sun is on the Yellow Path and the moon on the nine paths, at the lodges entered.",
+          "reason": "Chinese s0281 ends at 所入宿度; 雖多少不同 belongs to the next sentence (s0282) and was incorrectly fused into this unit.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:077:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "補治 requires both supplement and correct, and 開封進士、國學進士、常州百姓 mark credential/status, not bare place-of phrases; the proposed wording restores those senses without inventing content.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0181",
+            "excerpt": "太史局吳澤等補治有此一段，開封進士吳時舉、國學進士程憙、常州百姓張文進本並無之"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0281 ends at 所入宿度; 雖多少不同 opens s0282, so the fused clause “though the amounts differ” does not belong in this unit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0281",
+            "excerpt": "凡合朔加時，若非正交，即日在黃道、月在九道所入宿度。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese unit stops at 所入宿度; 雖多少不同 is the start of s0282, so removing the fused clause from the literal is required.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0281",
+            "excerpt": "凡合朔加時，若非正交，即日在黃道、月在九道所入宿度。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "songshi:077:r0002",
-      "unit": {
-        "id": "s0281",
-        "kind": "paragraph-sentence",
-        "blockIndex": 179,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:604e22b0211c8b885266da2693b3eef8f2fd5e1544021846f626ff0c49cfac85",
+        "proposalsFingerprint": "sha256:ab206f77cbc2f6893384e6b730dbd0cb1d04a3c855d17c35aa220e76d931498f"
       },
-      "field": "idiomatic",
-      "before": "At conjunction, if it is not a true crossing, the sun lies on the ecliptic and the moon on the nine paths at the lodges entered—though the amounts differ.",
-      "after": "At conjunction, if it is not a true crossing, the sun lies on the ecliptic and the moon on the nine paths at the lodges entered.",
-      "reason": "Chinese s0281 ends at 所入宿度; 雖多少不同 belongs to the next sentence (s0282) and was incorrectly fused into this unit.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Song Shi 077 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-0d2e79c0-93f1-40c5-9755-f4dca3f7d3ca",
+        "runId": "run-e9228bd4-823b-4b67-be3a-8b2351506d0b",
+        "completedAt": "2026-12-20T16:43:50.433Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:077:r0004",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "From upper origin jiazi to the seventh year of Yuanyou (renzhen), the accumulated count is 5,944,808 years.",
+          "after": "From upper origin jiazi to the seventh year of Yuanyou (renshen), the accumulated count is 5,944,808 years.",
+          "reason": "壬申 is renshen. The idiomatic field writes renzhen, which does not match 申. The literal field already has renshen. This gloss is the calendar epoch, not a personal date.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0005",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Ten-day circuit: 721,800 parts",
+          "after": "Sexagenary cycle circuit: 721,800 parts",
+          "reason": "旬周 is the sexagenary cycle circuit used with the later count from jiazi, not a ten-day circuit. Both English fields say ten-day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0006",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Ten-day circuit: 721,800.",
+          "after": "Sexagenary cycle circuit: 721,800.",
+          "reason": "旬周 is the sexagenary cycle circuit used with the later count from jiazi, not a ten-day circuit. Both English fields say ten-day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0007",
+          "unit": {
+            "id": "s0024",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "divide out the ten-day circuit; the remainder, reduced by the era divisor, yields the greater remainder, and what is left is the lesser remainder.",
+          "after": "divide out the sexagenary cycle circuit; the remainder, reduced by the era divisor, yields the greater remainder, and what is left is the lesser remainder.",
+          "reason": "滿旬周去之 removes multiples of the same 旬周 named in s0020. Both fields call it a ten-day circuit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0008",
+          "unit": {
+            "id": "s0024",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "remove all that fill the ten-day circuit; what does not exhaust, reduce by the era divisor for the greater remainder, what does not fill is the lesser remainder.",
+          "after": "remove all that fill the sexagenary cycle circuit; what does not exhaust, reduce by the era divisor for the greater remainder, what does not fill is the lesser remainder.",
+          "reason": "滿旬周去之 removes multiples of the same 旬周 named in s0020. Both fields call it a ten-day circuit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0009",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Count the greater remainder from jiazi; the day after the count gives the winter solstice date, double-hour, and remainder for the year sought.",
+          "after": "Count the greater remainder from jiazi; the day after the count gives the winter solstice sexagenary day and remainder for the year sought.",
+          "reason": "日辰及餘 is the sexagenary day and the remainder after counting from jiazi. Neither field's 'double-hour' is in this unit; the double-hour is computed later.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0011",
+          "unit": {
+            "id": "s0026",
+            "kind": "paragraph-sentence",
+            "blockIndex": 21,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the next solar term: set the winter solstice greater and lesser remainders and add the qi divisor cumulatively; carry seconds into the lesser remainder, the lesser remainder into the greater, and remove full sexagenary cycles from the greater remainder.",
+          "after": "To find the next solar term: set the winter solstice greater and lesser remainders and add the qi divisor, remainder, and seconds cumulatively; when seconds fill the second denominator carry one to the lesser remainder, when the lesser remainder fills the era divisor carry one to the greater remainder, and when the greater remainder fills the sexagenary cycle remove it.",
+          "reason": "The unit adds 氣策及餘秒 and states three fill conditions: 秒盈秒法, 小餘盈統法, and 大余盈紀法. The idiomatic field drops the remainder-seconds and those conditions.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0012",
+          "unit": {
+            "id": "s0027",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Count from jiazi; the day after the count gives each successive solar term's date, double-hour, and remainder.",
+          "after": "Count from jiazi; the day after the count gives each successive solar term's sexagenary day, remainder, and seconds.",
+          "reason": "日辰及餘秒 is the sexagenary day with remainder and seconds. Both fields insert a double-hour, and the idiomatic field also drops the seconds.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0013",
+          "unit": {
+            "id": "s0027",
+            "kind": "paragraph-sentence",
+            "blockIndex": 22,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Count from jiazi, outside the count, and each yields the day, double-hour, and remainder-seconds of the next qi.",
+          "after": "Count from jiazi, outside the count, and each yields the sexagenary day and remainder-seconds of the next qi.",
+          "reason": "日辰及餘秒 is the sexagenary day with remainder and seconds. Both fields insert a double-hour, and the idiomatic field also drops the seconds.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0014",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "divide out the ten-day circuit; the remainder, reduced by the era divisor, yields the greater remainder, and what is left is the lesser remainder.",
+          "after": "divide out the sexagenary cycle circuit; the remainder, reduced by the era divisor, yields the greater remainder, and what is left is the lesser remainder.",
+          "reason": "This unit repeats 滿旬周去之. Both fields again call 旬周 a ten-day circuit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0015",
+          "unit": {
+            "id": "s0030",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "remove all that fill the ten-day circuit; what does not exhaust, reduce by the era divisor for the greater remainder, what does not fill is the lesser remainder.",
+          "after": "remove all that fill the sexagenary cycle circuit; what does not exhaust, reduce by the era divisor for the greater remainder, what does not fill is the lesser remainder.",
+          "reason": "This unit repeats 滿旬周去之. Both fields again call 旬周 a ten-day circuit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0016",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Count the greater remainder from jiazi; the day after the count gives the eleventh month's mean new moon date, double-hour, and remainder for the year sought.",
+          "after": "Count the greater remainder from jiazi; the day after the count gives the eleventh month's mean new moon sexagenary day and remainder for the year sought.",
+          "reason": "日辰及餘 is the sexagenary day and remainder of the eleventh-month mean new moon. Both fields add a double-hour the unit does not state.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0018",
+          "unit": {
+            "id": "s0032",
+            "kind": "paragraph-sentence",
+            "blockIndex": 24,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find quarter, full, and successive mean new moons: set the eleventh-month mean new moon remainders, add the quarter-moon divisor cumulatively, and count as before to obtain each mean date and remainder.",
+          "after": "To find quarter, full, and successive mean new moons: set the eleventh-month mean new moon greater and lesser remainders, add the quarter-moon divisor cumulatively, remove and count as before, and obtain each mean date, remainder, and seconds.",
+          "reason": "The unit sets 大、小餘, says 去命如前, and yields 經日及餘秒. The idiomatic field drops the greater and lesser distinction, the removal step, and the seconds.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0019",
+          "unit": {
+            "id": "s0033",
+            "kind": "paragraph-sentence",
+            "blockIndex": 25,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the extinction day: set the lesser remainder of the qi subject to extinction, multiply by 360 with seconds carried one place, subtract from the tropical year circuit, and divide the remainder by the year remainder for the day count.",
+          "after": "To find the extinction day: set the lesser remainder of the qi subject to extinction, multiply by 360 with seconds carried one place, subtract from the tropical year circuit, divide by the year remainder for the day count, and keep what does not divide evenly as the remainder.",
+          "reason": "The unit ends 不滿為餘. The idiomatic field gives the day count and omits that leftover remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0020",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 25,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Count that many days from the qi's opening date; the day after the count is the extinction day and double-hour.",
+          "after": "Count that many days from the qi's opening sexagenary day; the day after the count is the extinction day's sexagenary day.",
+          "reason": "Both 日辰 in this unit are the sexagenary day. Both fields add a double-hour the unit does not compute.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0021",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 25,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "For that day, count from the day and double-hour of that qi's beginning, outside the count, and that is the day and double-hour of that qi's extinction day.",
+          "after": "For that day, count from the sexagenary day of that qi's beginning, outside the count, and that is the sexagenary day of that qi's extinction day.",
+          "reason": "Both 日辰 in this unit are the sexagenary day. Both fields add a double-hour the unit does not compute.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0022",
+          "unit": {
+            "id": "s0036",
+            "kind": "paragraph-sentence",
+            "blockIndex": 26,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the annihilation day: set the lesser remainder of the affected new moon, multiply by 30, and divide by the new-moon void for the day count.",
+          "after": "To find the annihilation day: set the lesser remainder of the affected new moon, multiply by 30, divide by the new-moon void for the day count, and keep what does not divide evenly as the remainder.",
+          "reason": "The unit ends 不滿為餘. The idiomatic field gives the day count and omits the leftover remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0023",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 26,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Count from that month's mean new moon opening date; the day after the count is the annihilation day and double-hour.",
+          "after": "Count from that month's mean new moon opening sexagenary day; the day after the count is the annihilation day's sexagenary day.",
+          "reason": "日辰 is the sexagenary day of the mean new moon and of the annihilation day. Both fields add a double-hour.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0024",
+          "unit": {
+            "id": "s0037",
+            "kind": "paragraph-sentence",
+            "blockIndex": 26,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "For that day count from the day and double-hour of that month's mean-new-moon beginning, outside the count, and that is the day and double-hour of that month's annihilation day.",
+          "after": "For that day count from the sexagenary day of that month's mean-new-moon beginning, outside the count, and that is the sexagenary day of that month's annihilation day.",
+          "reason": "日辰 is the sexagenary day of the mean new moon and of the annihilation day. Both fields add a double-hour.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0025",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 32,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Double-hour divisor: 2,500",
+          "after": "Double-hour divisor: 2,005",
+          "reason": "二千五 is the abbreviated 2,005, matching the next unit's half value 一千二半. Half of 2,500 would be 1,250, which 一千二半 is not. Both fields read 2,500.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0026",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 32,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Double-hour divisor: 2,500.",
+          "after": "Double-hour divisor: 2,005.",
+          "reason": "二千五 is the abbreviated 2,005, matching the next unit's half value 一千二半. Half of 2,500 would be 1,250, which 一千二半 is not. Both fields read 2,500.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0027",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 33,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Half double-hour divisor: 1,250",
+          "after": "Half double-hour divisor: 1,002.5",
+          "reason": "一千二半 is 1,002 and a half, half of 2,005. Both fields read 1,250.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0028",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 33,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Half double-hour divisor: 1,250.",
+          "after": "Half double-hour divisor: 1,002.5.",
+          "reason": "一千二半 is 1,002 and a half, half of 2,005. Both fields read 1,250.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0029",
+          "unit": {
+            "id": "s0046",
+            "kind": "paragraph-sentence",
+            "blockIndex": 34,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Quarter-hour divisor: 1,303",
+          "after": "Ke divisor: 1,303",
+          "reason": "刻法 is the divisor for 刻. Both fields call it a quarter divisor, which is not the value of 刻.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0030",
+          "unit": {
+            "id": "s0046",
+            "kind": "paragraph-sentence",
+            "blockIndex": 34,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Quarter-divisor: 1,303.",
+          "after": "Ke divisor: 1,303.",
+          "reason": "刻法 is the divisor for 刻. Both fields call it a quarter divisor, which is not the value of 刻.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0031",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 36,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the seventy-two climatic pentads: for each mid-term, count from its greater and lesser remainders for the first pentad;",
+          "after": "To find the seventy-two climatic pentads: for each mid-qi and nodal term, count from its greater and lesser remainders for the first pentad;",
+          "reason": "中節 covers the mid-qi and the nodal term. Seventy-two pentads require all twenty-four terms, so 'mid-term' alone is too narrow.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0032",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 36,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the seventy-two pentads: for each, take the greater and lesser remainders of the mid-term and count from them for the first pentad;",
+          "after": "To seek the seventy-two pentads: for each, take the greater and lesser remainders of the mid-qi or nodal term and count from them for the first pentad;",
+          "reason": "中節 covers the mid-qi and the nodal term. Seventy-two pentads require all twenty-four terms, so 'mid-term' alone is too narrow.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0033",
+          "unit": {
+            "id": "s0059",
+            "kind": "paragraph-sentence",
+            "blockIndex": 39,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find each mid-qi's offset from the mean new moon: set the winter solstice intercalation remainder, add the monthly intercalation cumulatively, reduce by the era divisor for days, and obtain each month's mid-qi offset in days and seconds.",
+          "after": "To find each mid-qi's offset from the mean new moon: set the winter solstice intercalation remainder, add the monthly intercalation cumulatively, reduce by the era divisor for days, and obtain each month's mid-qi offset in days, remainder, and seconds.",
+          "reason": "The result is 日及餘秒: days, remainder, and seconds. The idiomatic field says days and seconds and drops the remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0034",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 39,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "When the intercalation remainder reaches the intercalation limit, the month contains an intercalary day;",
+          "after": "When the intercalation remainder reaches the intercalation limit, the month contains an intercalation;",
+          "reason": "月內有閏 means the month contains an intercalation. 'Intercalary day' turns 閏 into a day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0035",
+          "unit": {
+            "id": "s0064",
+            "kind": "paragraph-sentence",
+            "blockIndex": 41,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Thus obtaining each hexagram and pentad's offset from the mean new moon in days and seconds.",
+          "after": "Thus obtaining each hexagram and pentad's offset from the mean new moon in days, remainder, and seconds.",
+          "reason": "日及餘秒 is days, remainder, and seconds. The idiomatic field drops the remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0036",
+          "unit": {
+            "id": "s0065",
+            "kind": "paragraph-sentence",
+            "blockIndex": 42,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the time-of-day: double the lesser remainder, divide by the double-hour divisor for the double-hour count, multiply the remainder by five, and divide by the quarter divisor for quarters.",
+          "after": "To find the time-of-day: double the lesser remainder, divide by the double-hour divisor for the double-hour count, multiply what does not divide evenly by five, divide by the ke divisor for ke, and keep what does not divide evenly as the remainder.",
+          "reason": "滿刻法為刻 yields ke, and 不滿為餘 keeps the leftover. Both fields call 刻 a quarter, and the idiomatic field also drops the final remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0037",
+          "unit": {
+            "id": "s0065",
+            "kind": "paragraph-sentence",
+            "blockIndex": 42,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the time-of-day for issuing and gathering: double the lesser remainder sought, divide by the double-hour divisor for the double-hour count; what does not fill, multiply by five; when it fills the quarter-divisor that is quarters, what does not fill is the remainder.",
+          "after": "To seek the time-of-day for issuing and gathering: double the lesser remainder sought, divide by the double-hour divisor for the double-hour count; what does not fill, multiply by five; when it fills the ke divisor that is ke, what does not fill is the remainder.",
+          "reason": "滿刻法為刻 yields ke, and 不滿為餘 keeps the leftover. Both fields call 刻 a quarter, and the idiomatic field also drops the final remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0038",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 42,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Count the double-hours from midnight zi; the count gives each sought time's double-hour, quarter, and fractional parts.",
+          "after": "Count the double-hours from midnight zi; outside the count, obtain each sought time's double-hour, ke, and fractional parts.",
+          "reason": "算外 makes the count exclusive, and 辰、刻及分 is double-hour, ke, and parts. The idiomatic field drops 算外, and both fields call 刻 a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0039",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 42,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "With the double-hour count begin at zi as the standard hour, outside the count, and each yields the double-hour, quarter, and parts of the time sought.",
+          "after": "With the double-hour count begin at zi as the standard hour, outside the count, and each yields the double-hour, ke, and parts of the time sought.",
+          "reason": "算外 makes the count exclusive, and 辰、刻及分 is double-hour, ke, and parts. The idiomatic field drops 算外, and both fields call 刻 a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0040",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 50,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Place the opening and closing limit days and parts above, double them below, and subtract and multiply.",
+          "after": "Place the opening and closing limit days and parts above, double the opening and closing limit days and reduced parts below, and subtract and multiply.",
+          "reason": "The lower line doubles 初、末限日及約分. 'Double them' does not state that the reduced parts are doubled.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0041",
+          "unit": {
+            "id": "s0081",
+            "kind": "paragraph-sentence",
+            "blockIndex": 50,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "Subtract surplus from contraction; the remainder is the ascending-descending parts;",
+          "after": "Subtract the surplus and contraction values from each other; the remainder is the ascending-descending parts;",
+          "reason": "盈縮相減 is a mutual subtraction. The literal field specifies surplus from contraction, a direction the Chinese does not give.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0042",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 52,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find mean conjunction and quarter-moon entry into the equation limit: set the civil-year intercalary day and remainder, subtract the contraction-closing limit, for the eleventh month's mean new moon entry;",
+          "after": "To find mean new moon, quarter-moon, and full-moon entry into the equation limit: set the civil-year intercalary day and remainder, subtract the contraction-closing limit day and remainder, and obtain the eleventh month's mean new moon entry into the contraction-closing limit in days and remainder;",
+          "reason": "經朔弦望 includes the full moon. The unit also subtracts 縮末限日及餘 and yields the entry 日及餘. The idiomatic field drops the full moon and shortens both day-and-remainder phrases.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0043",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 52,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "add the quarter-moon divisor cumulatively, remove full equation limits, and obtain each quarter, full, and new moon's entry day and remainder.",
+          "after": "add the quarter-moon divisor cumulatively, remove full equation limits, and obtain each quarter, full, and new moon's entry day, remainder, and seconds.",
+          "reason": "日及餘秒 includes seconds. The idiomatic field stops at the remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0044",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 53,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the true phase numbers for mean conjunctions and quarters: set each entry day's lesser remainder, multiply by that day's correction rate, divide by the era divisor, and apply to the phase accumulation below for the fixed value.",
+          "after": "To find the true phase numbers for mean new moons, quarter-moons, and full moons: set each entry day's lesser remainder, multiply by that day's correction rate, divide by the era divisor, and apply to the phase accumulation below for the fixed value.",
+          "reason": "經朔弦望 is the mean new moon, the quarter-moon, and the full moon. The idiomatic field says conjunctions and quarters and drops the full moon.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0045",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 54,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Thereafter, add surplus or subtract contraction from each term's mean remainder using the equation parts below its limit day to obtain the true term's date and seconds.",
+          "after": "Thereafter, add surplus or subtract contraction from each term's mean remainder using the equation parts below its limit day to obtain the true term's date, parts, and seconds.",
+          "reason": "定日及分秒 is the fixed day with parts and seconds. The idiomatic field drops the parts.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0046",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 59,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Void: 10 and a fraction, 64 seconds",
+          "after": "Void: 10 and a small fraction, 64 seconds",
+          "reason": "少 is the small fraction, distinct from 半 and 太. 'A fraction' does not identify 少.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0047",
+          "unit": {
+            "id": "s0098",
+            "kind": "paragraph-sentence",
+            "blockIndex": 63,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The seven northern lodges: 98 and a fraction degrees, 64 seconds",
+          "after": "The seven northern lodges: 98 degrees and a small fraction, 64 seconds",
+          "reason": "九十八度少 is 98 degrees and the small fraction 少. 'A fraction' leaves that fraction unspecified.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0048",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 89,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the equatorial solar degree at the civil-year winter solstice: multiply the years sought by precession, divide out the circumference parts, subtract the remainder from the circumference parts, and reduce the result by the era divisor for degrees and remainder.",
+          "after": "To find the equatorial solar degree at the time of the civil-year winter solstice: multiply the accumulated years sought by precession, divide out the circumference parts, subtract the remainder from the circumference parts, and reduce the result by the era divisor for degrees and remainder.",
+          "reason": "加時 marks the degree at the time of the solstice, and 所求積年 is the accumulated years sought. The idiomatic field drops both.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0049",
+          "unit": {
+            "id": "s0126",
+            "kind": "paragraph-sentence",
+            "blockIndex": 89,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Count from four degrees outside equatorial Void and remove lodge spans; the remainder gives the winter solstice equatorial solar degree and seconds for the year sought.",
+          "after": "Count from four degrees of the equatorial Void lodge and remove lodge spans onward; the result gives the winter-solstice time-of-day equatorial solar degree, remainder, and seconds for the year sought.",
+          "reason": "命起赤道虛宿四度外去之 starts at Void 4 degrees and removes lodge spans onward. 'Four degrees outside' misplaces the start. The result is 加時赤道日度及餘秒, so the time of day, remainder, and seconds belong in the idiomatic field.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0051",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 90,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the summer solstice equatorial solar degree: set the winter solstice equatorial degree, add the solstice limit and remainder, remove full lodge spans, and obtain the summer solstice equatorial degree and seconds.",
+          "after": "To find the summer solstice equatorial solar degree: set the winter-solstice time-of-day equatorial degree, add the solstice limit and remainder, remove full lodge spans, and obtain the summer-solstice time-of-day equatorial degree, remainder, and seconds.",
+          "reason": "Both the winter and summer degrees are 加時, and the result is 及餘秒. The idiomatic field drops the time of day and the remainder.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0052",
+          "unit": {
+            "id": "s0128",
+            "kind": "paragraph-sentence",
+            "blockIndex": 90,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "To find post-dusk and midnight equatorial degrees thereafter: subtract the solstice lesser remainder from the era divisor, add the remainder to the solstice equatorial remainder for the first day's post-dusk and midnight degree, add one degree daily, and count as before for each value sought.",
+          "after": "To find post-dusk and midnight equatorial degrees thereafter: subtract the solstice lesser remainder from the era divisor, add the remainder to the solstice equatorial remainder for the first day's post-dusk and midnight degree, add one degree daily, and remove and count as before for each value sought.",
+          "reason": "去命如前 means remove full lodge spans and count as before. The idiomatic field keeps only the count.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0053",
+          "unit": {
+            "id": "s0130",
+            "kind": "paragraph-sentence",
+            "blockIndex": 91,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Add equatorial lodge spans cumulatively to obtain each lodge's accumulated equatorial degrees and seconds.",
+          "after": "Add equatorial lodge spans cumulatively to obtain each lodge's accumulated equatorial degrees, parts, and seconds.",
+          "reason": "積度及分秒 includes parts as well as seconds. The idiomatic field drops the parts.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0054",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 92,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find entry into opening and closing limits: set each lodge's accumulated equatorial degrees; remove full image limits of 91°31′9″; degrees at or below 45°65′54.5″ count as the opening limit;",
+          "after": "To find the twenty-eight lodges' entry into opening and closing limits: set each lodge's accumulated equatorial degrees, parts, and seconds; remove full quadrants of 91°31′9″; degrees at or below 45°65′54.5″ count as the opening limit;",
+          "reason": "象限 is the quadrant of 91 degrees 31 parts 9 seconds, not an image limit. The idiomatic field also drops 及分秒 from the accumulated degrees.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0055",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 92,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the twenty-eight lodges' accumulated equatorial degrees' entry into opening and closing limits: for each set the accumulated equatorial degrees and parts-seconds; when they fill the image limit of 91 degrees 31 parts and 9 seconds, remove it; if at 45 degrees 65 parts and 54 and a half seconds or below, it is the opening limit;",
+          "after": "To seek the twenty-eight lodges' accumulated equatorial degrees' entry into opening and closing limits: for each set the accumulated equatorial degrees and parts-seconds; when they fill the quadrant of 91 degrees 31 parts and 9 seconds, remove it; if at 45 degrees 65 parts and 54 and a half seconds or below, it is the opening limit;",
+          "reason": "象限 is the quadrant of 91 degrees 31 parts 9 seconds, not an image limit. The idiomatic field also drops 及分秒 from the accumulated degrees.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0056",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 92,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "degrees above that, subtract from the image limit for the closing limit.",
+          "after": "degrees above that, subtract from the quadrant for the closing limit.",
+          "reason": "用減象限 subtracts from the quadrant. Both fields call 象限 an image limit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0057",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 92,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "what is above, subtract from the image limit, and the remainder is the closing limit.",
+          "after": "what is above, subtract from the quadrant, and the remainder is the closing limit.",
+          "reason": "用減象限 subtracts from the quadrant. Both fields call 象限 an image limit.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0058",
+          "unit": {
+            "id": "s0173",
+            "kind": "paragraph-sentence",
+            "blockIndex": 128,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the ecliptic solar degree at the civil-year winter solstice: set the equatorial solar degree and reduced parts and treble them for limit parts;",
+          "after": "To find the ecliptic solar degree at the time of the civil-year winter solstice: set the equatorial solar degree and reduced parts at that time and treble them for limit parts;",
+          "reason": "Both degrees in this unit are 加時. The idiomatic field drops the time of day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0059",
+          "unit": {
+            "id": "s0175",
+            "kind": "paragraph-sentence",
+            "blockIndex": 128,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "subtract this from the winter solstice equatorial degree and parts to obtain the sought year's winter solstice ecliptic degree and parts.",
+          "after": "subtract this from the winter-solstice time-of-day equatorial degree and parts to obtain the sought year's winter-solstice time-of-day ecliptic degree and parts.",
+          "reason": "The unit subtracts from and yields 加時 degrees. The idiomatic field drops both occurrences of 加時.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0060",
+          "unit": {
+            "id": "s0177",
+            "kind": "paragraph-sentence",
+            "blockIndex": 129,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the ecliptic degree before dawn and at midnight on a solstice's first day: set 10,000 parts, apply that day's ascension-descension parts, multiply by the solstice lesser remainder and divide by the era divisor, subtract from the solstice ecliptic degree, and the remainder is the predawn and midnight ecliptic degree.",
+          "after": "To find the ecliptic degree before dawn and at midnight on a solstice's first day: set 10,000 parts, add for that day's ascension or subtract for its descension, multiply by the solstice lesser remainder and divide by the era divisor, subtract from the solstice time-of-day ecliptic degree, and the remainder is the predawn and midnight ecliptic degree and parts.",
+          "reason": "升加降減之 states add for ascension and subtract for descension. The subtracted degree is 加時, and the result includes 及分. The idiomatic field says only apply, and drops the time of day and the parts.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0061",
+          "unit": {
+            "id": "s0178",
+            "kind": "paragraph-sentence",
+            "blockIndex": 130,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find each day's predawn and midnight ecliptic degree: set the solstice first-day value, add one degree daily with ascension added or descension subtracted per the day's rate, remove full ecliptic lodge spans, and obtain each post-solstice predawn and midnight degree.",
+          "after": "To find each day's predawn and midnight ecliptic degree: set the solstice first-day degree and parts, add one degree daily, divide that day's ascension-descension parts by one hundred, add for ascension or subtract for descension, remove full ecliptic lodge spans, and obtain each post-solstice predawn and midnight degree and parts.",
+          "reason": "百約其日下升降分 divides the day's rate by one hundred, and both the starting value and the result include 及分. The idiomatic field drops that division and the parts.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0062",
+          "unit": {
+            "id": "s0179",
+            "kind": "paragraph-sentence",
+            "blockIndex": 131,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find when the sun passes a lodge: set the passage lodge degree, subtract that day's predawn and midnight ecliptic lodge degree, multiply by the era divisor and divide by the sun's daily motion for the time-of-day lesser remainder;",
+          "after": "To find the day, time, and ke when the sun passes a lodge: set the ecliptic lodge-passage degree, subtract that day's predawn and midnight ecliptic lodge degree and parts, multiply the remainder by the era divisor, and divide by the sun's motion parts for the time-of-day lesser remainder;",
+          "reason": "求太陽過宮日時刻 asks for the day, time, and ke. The subtraction uses 黃道宿度及分, and the divisor is 太陽行分. The idiomatic field drops the ke, the parts, and the motion parts. The literal field calls 刻 a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0063",
+          "unit": {
+            "id": "s0179",
+            "kind": "paragraph-sentence",
+            "blockIndex": 131,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the day, time, and quarter when the sun passes a lodge: set the ecliptic lodge degree of the sun's passage, subtract that day's ecliptic lodge degree and parts before dawn and at midnight; multiply the remainder by the era divisor, divide by the sun's motion parts for one, for the time-of-day lesser remainder;",
+          "after": "To seek the day, time, and ke when the sun passes a lodge: set the ecliptic lodge degree of the sun's passage, subtract that day's ecliptic lodge degree and parts before dawn and at midnight; multiply the remainder by the era divisor, divide by the sun's motion parts for one, for the time-of-day lesser remainder;",
+          "reason": "求太陽過宮日時刻 asks for the day, time, and ke. The subtraction uses 黃道宿度及分, and the divisor is 太陽行分. The idiomatic field drops the ke, the parts, and the motion parts. The literal field calls 刻 a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0064",
+          "unit": {
+            "id": "s0180",
+            "kind": "paragraph-sentence",
+            "blockIndex": 131,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "derive the time by the issuing-and-gathering procedure to obtain the sun's lodge-passage day, time, quarter, and parts.",
+          "after": "derive the time by the issuing-and-gathering procedure to obtain the sun's lodge-passage day, time, ke, and parts.",
+          "reason": "刻 is the ke. Both fields call it a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0065",
+          "unit": {
+            "id": "s0180",
+            "kind": "paragraph-sentence",
+            "blockIndex": 131,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "seek it as in issuing and gathering, and the day, time, quarter, and parts of the sun's lodge passage are obtained.",
+          "after": "seek it as in issuing and gathering, and the day, time, ke, and parts of the sun's lodge passage are obtained.",
+          "reason": "刻 is the ke. Both fields call it a quarter.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0066",
+          "unit": {
+            "id": "s0214",
+            "kind": "paragraph-sentence",
+            "blockIndex": 161,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Count the days from the stem; outside the count yields the sought year's eleventh-month mean-new-moon time-of-occurrence entry into rotation, with its day and remainder-seconds.",
+          "after": "Count the days; outside the count yields the sought year's eleventh-month mean-new-moon time-of-occurrence entry into rotation, with its day and remainder-seconds.",
+          "reason": "命日 counts the days. The unit does not say to count from a stem. 'From the stem' adds a starting point.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0067",
+          "unit": {
+            "id": "s0215",
+            "kind": "paragraph-sentence",
+            "blockIndex": 161,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Add the new-moon difference day and remainder-seconds; cast out full rotation-circuit days and remainder-seconds to obtain the next new moon's time-of-occurrence entry into rotation.",
+          "after": "Add the new-moon difference day and remainder-seconds; cast out full rotation-circuit days and remainder-seconds to obtain the next new moon's time-of-occurrence entry into rotation, with its day and remainder-seconds.",
+          "reason": "The result is 次朔加時入轉日及餘秒. The idiomatic field stops at entry into rotation and drops the day and remainder-seconds.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0068",
+          "unit": {
+            "id": "s0217",
+            "kind": "paragraph-sentence",
+            "blockIndex": 162,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find quarter- and full-moon entry into rotation: from the eleventh month's mean-new-moon entry, add the quarter-moon divisor cumulatively; cast out and name as before for each quarter and full moon.",
+          "after": "To find quarter- and full-moon entry into rotation: from the eleventh month's mean-new-moon entry, add the quarter-moon divisor cumulatively; cast out and name as before to obtain each quarter and full moon's entry day and remainder-seconds.",
+          "reason": "即得弦、望入轉日及餘秒 yields the entry day and remainder-seconds. The idiomatic field ends before that result.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0069",
+          "unit": {
+            "id": "s0218",
+            "kind": "paragraph-sentence",
+            "blockIndex": 162,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "To find the true waxing-waning numbers for mean conjunction and quarters entering rotation: set the rotation remainder, multiply by that day's correction rate beyond the count, divide by the era divisor, and apply to the phase accumulation below.",
+          "after": "To find the true waxing-waning numbers for mean conjunction, quarters, and full moon entering rotation: set the rotation remainder, multiply by that day's correction rate beyond the count, divide by the era divisor, and apply to the phase accumulation below for the fixed number.",
+          "reason": "朔弦望 includes the full moon, and the procedure ends 為定數. The idiomatic field says conjunction and quarters and drops the fixed number.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0070",
+          "unit": {
+            "id": "s0219",
+            "kind": "paragraph-sentence",
+            "blockIndex": 162,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "On the fourth and seventh days, if the remainder is at or below the initial count, multiply by the initial rate and divide by the initial count, then adjust the phase accumulation below.",
+          "after": "Under the four seventh-day entries, if the remainder is at or below the initial count, multiply by the initial rate and divide by the initial count, then adjust the phase accumulation below.",
+          "reason": "四七日下 refers to the seventh-day stations: day 7, day 14, day 21, and day 28. 'The fourth and seventh days' names the wrong days.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0071",
+          "unit": {
+            "id": "s0222",
+            "kind": "paragraph-sentence",
+            "blockIndex": 163,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find true new-moon, quarter, and full-moon days: apply the equation-limit and rotation waxing-waning fixed numbers—subtract waxing and add waning from each mean minor remainder; on fullness or shortfall advance or retreat the major remainder and name from jiazi.",
+          "after": "To find true new-moon, quarter, and full-moon days: apply the equation-limit and rotation waxing-waning fixed numbers—subtract waxing and add waning from each mean minor remainder; on fullness or shortfall advance or retreat the major remainder and name from jiazi, outside the count.",
+          "reason": "命甲子，算外 counts from jiazi and takes the day outside the count. The idiomatic field keeps the naming and drops 算外.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0072",
+          "unit": {
+            "id": "s0230",
+            "kind": "paragraph-sentence",
+            "blockIndex": 163,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "At full moon, if there is a crossing and the eclipse begins before the sunrise fraction, retreat one day even when the true full-moon minor remainder exceeds the sunrise fraction.",
+          "after": "At full moon, if there is a crossing and the eclipse begins before the sunrise fraction, retreat one day even when the true full-moon minor remainder reaches the sunrise fraction.",
+          "reason": "雖滿日出分 means the remainder fills or reaches the sunrise fraction. 'Exceeds' turns 滿 into a strict greater-than.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0073",
+          "unit": {
+            "id": "s0234",
+            "kind": "paragraph-sentence",
+            "blockIndex": 164,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the solar degree at the true new moon, quarter, and full moon times of occurrence: set each reduced remainder aside, multiply by that day's ascension-descension parts and reduce by 10,000; ascension adds and descension subtracts from the duplicate; add to that day's midnight solar degree and name as before to obtain each true time-of-occurrence solar position on the ecliptic in lodge degrees and seconds.",
+          "after": "To find the solar degree at the true new moon, quarter, and full moon times of occurrence: set each reduced remainder aside, multiply by that day's ascension-descension parts and reduce by 10,000; ascension adds and descension subtracts from the duplicate; add to that day's midnight solar degree and name as before to obtain each true time-of-occurrence solar position on the ecliptic in lodge degrees, parts, and seconds.",
+          "reason": "黃道宿度及分秒 is lodge degrees, parts, and seconds. The idiomatic field drops the parts.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0074",
+          "unit": {
+            "id": "s0249",
+            "kind": "paragraph-sentence",
+            "blockIndex": 169,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "For each case observe the accumulated degrees of the moon's entry into the true crossing; cast out full crossing images; entry-crossing accumulation and crossing-image degrees are both treated in the conjunction procedures.",
+          "after": "For each case observe the accumulated degrees of the moon's entry into the true crossing; cast out full crossing quadrants; entry-crossing accumulation and crossing-quadrant degrees are both treated in the conjunction procedures.",
+          "reason": "交象 and 交象度 are the crossing quadrant and its degrees, parallel to 象限. Both fields read 象 as an image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0075",
+          "unit": {
+            "id": "s0249",
+            "kind": "paragraph-sentence",
+            "blockIndex": 169,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "For each, regard the accumulated degrees of the moon's motion entering the true crossing; when they fill the crossing image, remove them—the entry-crossing accumulated degrees and crossing-image degrees are both in the crossing-meeting procedures.",
+          "after": "For each, regard the accumulated degrees of the moon's motion entering the true crossing; when they fill the crossing quadrant, remove them—the entry-crossing accumulated degrees and crossing-quadrant degrees are both in the crossing-meeting procedures.",
+          "reason": "交象 and 交象度 are the crossing quadrant and its degrees, parallel to 象限. Both fields read 象 as an image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0076",
+          "unit": {
+            "id": "s0250",
+            "kind": "paragraph-sentence",
+            "blockIndex": 170,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "At or below the half-crossing image is the opening limit.",
+          "after": "At or below the half-crossing quadrant is the opening limit.",
+          "reason": "半交象 is half of the crossing quadrant. Both fields say half-crossing image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0077",
+          "unit": {
+            "id": "s0250",
+            "kind": "paragraph-sentence",
+            "blockIndex": 170,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "If at or below the half-crossing image, it is the opening limit;",
+          "after": "If at or below the half-crossing quadrant, it is the opening limit;",
+          "reason": "半交象 is half of the crossing quadrant. Both fields say half-crossing image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0078",
+          "unit": {
+            "id": "s0251",
+            "kind": "paragraph-sentence",
+            "blockIndex": 170,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Above that, invert-subtract from the crossing image; the remainder is the closing limit.",
+          "after": "Above that, invert-subtract from the crossing quadrant; the remainder is the closing limit.",
+          "reason": "覆減交象 subtracts from the crossing quadrant. Both fields say crossing image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0079",
+          "unit": {
+            "id": "s0251",
+            "kind": "paragraph-sentence",
+            "blockIndex": 170,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "If above, invert-subtract from the crossing image; the remainder is the closing limit.",
+          "after": "If above, invert-subtract from the crossing quadrant; the remainder is the closing limit.",
+          "reason": "覆減交象 subtracts from the crossing quadrant. Both fields say crossing image.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0080",
+          "unit": {
+            "id": "s0267",
+            "kind": "paragraph-sentence",
+            "blockIndex": 173,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find mean-crossing entry into qi for the nine paths: for each month add that month's intercalary day and remainder to the mean-new-moon generalized entry-crossing day and remainder-seconds; cast out full crossing-terminus days and remainder-seconds, then subtract the crossing terminus.",
+          "after": "To find mean-crossing entry into qi for the nine paths: for each month add that month's intercalary day and remainder to the mean-new-moon generalized entry-crossing day and remainder-seconds; cast out full crossing-terminus days and remainder-seconds, then subtract the crossing-terminus day and remainder-seconds.",
+          "reason": "乃減交終日及餘秒 subtracts the crossing-terminus day and remainder-seconds. The idiomatic field says only the crossing terminus.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0081",
+          "unit": {
+            "id": "s0269",
+            "kind": "paragraph-sentence",
+            "blockIndex": 173,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "If it fills the qi stride, remove it; the remainder is mean-crossing entry into the following month's solar node.",
+          "after": "If it fills the qi stride, remove it; the remainder is mean-crossing entry into the following month's solar node, with its day and remainder-seconds.",
+          "reason": "入後月節氣日及餘秒 includes the day and remainder-seconds. The idiomatic field stops at the solar node.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0082",
+          "unit": {
+            "id": "s0271",
+            "kind": "paragraph-sentence",
+            "blockIndex": 174,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the mean-crossing rotation waxing-waning fixed number: set the entered qi remainder, add that day's midnight rotation remainder, multiply by that day's correction rate beyond the count and divide by the era divisor; adjust the phase accumulation below, then multiply by the crossing rate and divide by the crossing number.",
+          "after": "To find the mean-crossing rotation waxing-waning fixed number: set the entered qi remainder, add that day's midnight rotation remainder, multiply by that day's correction rate beyond the count and divide by the era divisor; adjust the phase accumulation below, then multiply by the crossing rate and divide by the crossing number for the fixed number.",
+          "reason": "The procedure ends 為定數. The idiomatic field stops at the division by the crossing number and drops the fixed number.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0083",
+          "unit": {
+            "id": "s0272",
+            "kind": "paragraph-sentence",
+            "blockIndex": 175,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find true-crossing entry into qi: apply the mean-crossing entry and rotation waxing-waning fixed number—subtract waxing and add waning from the mean-crossing qi remainder; advance or retreat the day on fullness or shortfall.",
+          "after": "To find true-crossing entry into qi: apply the mean-crossing entry and rotation waxing-waning fixed number—subtract waxing and add waning from the mean-crossing qi remainder; advance or retreat the day on fullness or shortfall, yielding the true-crossing entry day and remainder-seconds.",
+          "reason": "即正交入氣日及餘秒 is the stated result. The idiomatic field stops after advancing or retreating the day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0084",
+          "unit": {
+            "id": "s0273",
+            "kind": "paragraph-sentence",
+            "blockIndex": 176,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the ecliptic solar degree at the true-crossing time of occurrence: set the true-crossing qi remainder aside, multiply by that day's ascension-descension parts and reduce by 10,000; ascension adds and descension subtracts; multiply by 100, divide by the era divisor, and add to that day's midnight solar degree.",
+          "after": "To find the ecliptic solar degree at the true-crossing time of occurrence: set the true-crossing qi remainder aside, multiply by that day's ascension-descension parts and reduce by 10,000; ascension adds and descension subtracts; multiply by 100, divide by the era divisor, and add to that day's midnight solar degree, yielding the true-crossing ecliptic solar degree and parts-seconds.",
+          "reason": "即正交加時黃道日度及分秒 is the result, including parts and seconds. The idiomatic field ends at the midnight solar degree.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0085",
+          "unit": {
+            "id": "s0274",
+            "kind": "paragraph-sentence",
+            "blockIndex": 177,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the moon's nine-path lodge at the true-crossing time of occurrence: set the true-crossing added-time ecliptic solar day and parts, treble for limit parts.",
+          "after": "To find the moon's nine-path lodge at the true-crossing time of occurrence: set the true-crossing added-time ecliptic solar degree and parts, treble for limit parts.",
+          "reason": "黃道日及分 is the ecliptic solar degree and parts. Both fields read 日 as a calendar day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0086",
+          "unit": {
+            "id": "s0274",
+            "kind": "paragraph-sentence",
+            "blockIndex": 177,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the moon's departure from the nine-path lodges at the true-crossing added time: set the true-crossing degree added-time Yellow Path day and parts, treble for limit parts.",
+          "after": "To seek the moon's departure from the nine-path lodges at the true-crossing added time: set the true-crossing degree added-time Yellow Path solar degree and parts, treble for limit parts.",
+          "reason": "黃道日及分 is the ecliptic solar degree and parts. Both fields read 日 as a calendar day.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0087",
+          "unit": {
+            "id": "s0277",
+            "kind": "paragraph-sentence",
+            "blockIndex": 177,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Same-name adds and different-name subtracts; both differences adjust the true-crossing degree to yield the moon's nine-path lodge at the true-crossing time of occurrence.",
+          "after": "Same-name adds and different-name subtracts; both differences adjust the true-crossing degree to yield the moon's nine-path lodge degree and parts-seconds at the true-crossing time of occurrence.",
+          "reason": "九道宿度及分秒 is the lodge degree and parts-seconds. The idiomatic field stops at the nine-path lodge.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0088",
+          "unit": {
+            "id": "s0279",
+            "kind": "paragraph-sentence",
+            "blockIndex": 178,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "For each, add the quarter or full-moon arc to the solar degree for that day and remove by ecliptic lodge sequence to obtain each true time-of-occurrence lunar ecliptic position.",
+          "after": "For each, add the quarter or full-moon arc to the solar degree for that day and remove by ecliptic lodge sequence to obtain each true time-of-occurrence lunar ecliptic lodge degree and parts-seconds.",
+          "reason": "月離黃道宿度及分秒 is the lodge degree and parts-seconds. The idiomatic field says only lunar ecliptic position.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0089",
+          "unit": {
+            "id": "s0280",
+            "kind": "paragraph-sentence",
+            "blockIndex": 179,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the moon's nine-path lodge at the true new moon, quarter, and full moon times of occurrence: set each true ecliptic lunar position, add the ecliptic accumulation after the true crossing for the preceding lodge, apply the nine-path procedure as before, and subtract the preceding fixed lodge's nine-path accumulation.",
+          "after": "To find the moon's nine-path lodge at the true new moon, quarter, and full moon times of occurrence: set each true ecliptic lunar position, add the ecliptic accumulation after the true crossing for the preceding lodge, apply the nine-path procedure as before, subtract the preceding fixed lodge's nine-path accumulation, and take the remainder as the nine-path lodge degree and parts-seconds.",
+          "reason": "餘為定朔、弦、望加時月離九道宿度及分秒 states the remainder as the result. The idiomatic field ends at the subtraction.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0090",
+          "unit": {
+            "id": "s0282",
+            "kind": "paragraph-sentence",
+            "blockIndex": 179,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "When their distance from the pole is examined, if it matches like a plumb line and square, hence it is called added-time nine paths.",
+          "after": "Though the amounts differ, when their distance from the pole is examined, if it matches like a plumb line and square, hence it is called added-time nine paths.",
+          "reason": "雖多少不同 opens this unit. The literal field omits that clause. The accepted split of the preceding unit left this clause here, so the literal must carry it.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0091",
+          "unit": {
+            "id": "s0291",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the true dawn-dusk intervals for new moon, quarter, and full moon: subtract the first-quarter dusk moon from that month's new-moon dusk moon for the post-new-moon dusk interval.",
+          "after": "To find the true dawn-dusk intervals for new moon, quarter, and full moon: subtract that month's new-moon dusk moon from the first-quarter dusk moon for the post-new-moon dusk interval.",
+          "reason": "以A減B subtracts A from B. 以其朔昏定月減上弦昏定月 subtracts the new-moon dusk moon from the first-quarter dusk moon. Both fields reverse the subtraction.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0092",
+          "unit": {
+            "id": "s0291",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek the fixed dawn-dusk intervals for mean new moon, quarter, and full moon: for each take that month's new moon dusk fixed moon minus the first-quarter dusk fixed moon; the remainder is the fixed interval after new moon to dusk;",
+          "after": "To seek the fixed dawn-dusk intervals for mean new moon, quarter, and full moon: for each take the first-quarter dusk fixed moon minus that month's new moon dusk fixed moon; the remainder is the fixed interval after new moon to dusk;",
+          "reason": "以A減B subtracts A from B. 以其朔昏定月減上弦昏定月 subtracts the new-moon dusk moon from the first-quarter dusk moon. Both fields reverse the subtraction.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0093",
+          "unit": {
+            "id": "s0292",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Subtract the full-moon dusk moon from the first-quarter dusk moon for the post-first-quarter dusk interval.",
+          "after": "Subtract the first-quarter dusk moon from the full-moon dusk moon for the post-first-quarter dusk interval.",
+          "reason": "以上弦昏定月減望昏定月 subtracts the first-quarter dusk moon from the full-moon dusk moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0094",
+          "unit": {
+            "id": "s0292",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Take the first-quarter dusk fixed moon minus the full moon dusk fixed moon; the remainder is the fixed interval after first quarter to dusk;",
+          "after": "Take the full moon dusk fixed moon minus the first-quarter dusk fixed moon; the remainder is the fixed interval after first quarter to dusk;",
+          "reason": "以上弦昏定月減望昏定月 subtracts the first-quarter dusk moon from the full-moon dusk moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0095",
+          "unit": {
+            "id": "s0293",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Subtract the last-quarter dawn moon from the full-moon dawn moon for the post-full-moon dawn interval.",
+          "after": "Subtract the full-moon dawn moon from the last-quarter dawn moon for the post-full-moon dawn interval.",
+          "reason": "以望晨定月減下弦晨定月 subtracts the full-moon dawn moon from the last-quarter dawn moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0096",
+          "unit": {
+            "id": "s0293",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Take the full moon dawn fixed moon minus the last-quarter dawn fixed moon; the remainder is the fixed interval after full moon to dawn;",
+          "after": "Take the last-quarter dawn fixed moon minus the full moon dawn fixed moon; the remainder is the fixed interval after full moon to dawn;",
+          "reason": "以望晨定月減下弦晨定月 subtracts the full-moon dawn moon from the last-quarter dawn moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0097",
+          "unit": {
+            "id": "s0294",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Subtract the following new moon's dawn moon from the last-quarter dawn moon for the post-last-quarter dawn interval.",
+          "after": "Subtract the last-quarter dawn moon from the following new moon's dawn moon for the post-last-quarter dawn interval.",
+          "reason": "以下弦晨定月減後朔晨定月 subtracts the last-quarter dawn moon from the following new moon's dawn moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0098",
+          "unit": {
+            "id": "s0294",
+            "kind": "paragraph-sentence",
+            "blockIndex": 182,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Take the last-quarter dawn fixed moon minus the following new moon dawn fixed moon; the remainder is the fixed interval after last quarter to dawn.",
+          "after": "Take the following new moon dawn fixed moon minus the last-quarter dawn fixed moon; the remainder is the fixed interval after last quarter to dawn.",
+          "reason": "以下弦晨定月減後朔晨定月 subtracts the last-quarter dawn moon from the following new moon's dawn moon. Both fields reverse the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0099",
+          "unit": {
+            "id": "s0304",
+            "kind": "paragraph-sentence",
+            "blockIndex": 188,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the next true new moon's midnight parallel moon: set the eleventh month's predawn midnight accumulated parallel moon, add 35° 80′ 61″ for a long month or 22° 43′ 73.5″ for a short month, and cast out full circuit-of-heaven degrees and reduced parts to obtain the next true new moon's predawn midnight accumulated parallel moon.",
+          "after": "To find the next true new moon's midnight parallel moon: set the eleventh month's predawn midnight accumulated parallel moon, add 35° 80′ 61″ for a long month or 22° 43′ 73.5″ for a short month, and cast out full circuit-of-heaven degrees and reduced parts and seconds to obtain the next true new moon's predawn midnight accumulated parallel moon.",
+          "reason": "滿周天度及約分、秒去之 removes full degrees, reduced parts, and seconds. The idiomatic field drops the seconds.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0100",
+          "unit": {
+            "id": "s0306",
+            "kind": "paragraph-sentence",
+            "blockIndex": 190,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find true-new-moon predawn midnight entry into rotation: set that month's mean-new-moon predawn midnight rotation entry day and remainder-seconds; if the true new moon's major remainder advances or retreats, adjust the rotation day likewise; otherwise follow the mean; reduce the remainder by the era divisor for parts and seconds to obtain that month's true-new-moon predawn midnight rotation entry.",
+          "after": "To find true-new-moon predawn midnight entry into rotation: set that month's mean-new-moon predawn midnight rotation entry day and remainder-seconds; if the true new moon's major remainder advances or retreats, adjust the rotation day likewise; otherwise follow the mean; reduce the remainder by the era divisor for parts and seconds to obtain that month's true-new-moon predawn midnight rotation entry day and parts-seconds.",
+          "reason": "即得其月定朔晨前夜半入轉日及分秒 includes the day and parts-seconds. The idiomatic field ends at rotation entry.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0101",
+          "unit": {
+            "id": "s0309",
+            "kind": "paragraph-sentence",
+            "blockIndex": 191,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Subtract slow and add fast to each true new moon, quarter, and full moon predawn midnight accumulated parallel moon, add the civil-year winter-solstice time-of-occurrence ecliptic solar degree, and name the lodges to obtain each true conjunction's predawn midnight lunar lodge departure in degrees, parts, and seconds.",
+          "after": "Subtract slow and add fast to each true new moon, quarter, and full moon predawn midnight accumulated parallel moon, add the civil-year winter-solstice time-of-occurrence ecliptic solar degree, and name the lodges to obtain each true new moon, quarter, and full moon's predawn midnight lunar lodge departure in degrees, parts, and seconds.",
+          "reason": "即各得定朔、弦、望晨前夜半月離宿度及分秒 covers the true new moon, quarter-moon, and full moon. 'Each true conjunction' drops the quarter and full moon.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0102",
+          "unit": {
+            "id": "s0342",
+            "kind": "paragraph-sentence",
+            "blockIndex": 213,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find each day's solar declination: set that day's ecliptic polar distance and parts, subtract from one-quadrant degree, and obtain the Sun's distance north or south of the equator in degrees and parts.",
+          "after": "To find each day's solar distance inside or outside the equator: set that day's ecliptic polar distance and parts, subtract from one-quadrant degree, and obtain the Sun's distance inside or outside the equator in degrees and parts.",
+          "reason": "太陽去赤道內外度 is the distance inside or outside the equator. Both fields replace 內外 with north or south, which the Chinese does not say.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0103",
+          "unit": {
+            "id": "s0342",
+            "kind": "paragraph-sentence",
+            "blockIndex": 213,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek each day's Sun's distance north or south of the equator: set that day's ecliptic polar distance and parts; subtract from one-quadrant degree; the remainder is the Sun's distance north or south of the equator and parts.",
+          "after": "To seek each day's Sun's distance inside or outside the equator: set that day's ecliptic polar distance and parts; subtract from one-quadrant degree; the remainder is the Sun's distance inside or outside the equator and parts.",
+          "reason": "太陽去赤道內外度 is the distance inside or outside the equator. Both fields replace 內外 with north or south, which the Chinese does not say.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0104",
+          "unit": {
+            "id": "s0343",
+            "kind": "paragraph-sentence",
+            "blockIndex": 213,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Greater polar distance means the Sun is south of the equator; lesser polar distance means the Sun is north of the equator.",
+          "after": "Greater polar distance means the Sun is outside the equator; lesser polar distance means the Sun is inside the equator.",
+          "reason": "赤道外 and 赤道內 are outside and inside the equator. The idiomatic field says south and north.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0105",
+          "unit": {
+            "id": "s0364",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find each day's dusk, dawn, and five-watch midnight stars: set the mid-heaven distance, add that day's post-dusk midnight equatorial solar degree and name the lodges to obtain the dusk midnight star's lodge, which is named as the first-watch midnight star.",
+          "after": "To find each day's dusk, dawn, and five-watch meridian stars: set the mid-heaven distance, add that day's post-dusk midnight equatorial solar degree and name the lodges to obtain the dusk meridian star's lodge sequence, which is named as the first-watch meridian star.",
+          "reason": "中星 is the meridian star at dusk, dawn, or a night watch. Both fields call it a midnight star. The literal field also drops 宿次.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0106",
+          "unit": {
+            "id": "s0364",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek each day's dusk, dawn, and five-watch midnight stars: set mid-heaven distance, add that day's post-dusk midnight equatorial solar degree and name it—that is that day's dusk midnight star's lodged lodge; naming it yields the first-watch midnight star.",
+          "after": "To seek each day's dusk, dawn, and five-watch meridian stars: set mid-heaven distance, add that day's post-dusk midnight equatorial solar degree and name it—that is that day's dusk meridian star's lodged lodge sequence; naming it yields the first-watch meridian star.",
+          "reason": "中星 is the meridian star at dusk, dawn, or a night watch. Both fields call it a midnight star. The literal field also drops 宿次.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0107",
+          "unit": {
+            "id": "s0365",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Add each watch's difference in degrees and name the lodges to obtain the second night watch's midnight star.",
+          "after": "Add each watch's difference in degrees and name the lodges to obtain the second night watch's meridian star.",
+          "reason": "乙夜中星 is the second-watch meridian star. Both fields call it a midnight star.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0108",
+          "unit": {
+            "id": "s0365",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Add each watch difference degree and name it—that is the second night watch midnight star.",
+          "after": "Add each watch difference degree and name it—that is the second night watch meridian star.",
+          "reason": "乙夜中星 is the second-watch meridian star. Both fields call it a midnight star.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0109",
+          "unit": {
+            "id": "s0366",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Add the watch difference cumulatively, cast out and name as before, and obtain the five watches and dawn midnight stars.",
+          "after": "Add the watch difference cumulatively, cast out and name as before, and obtain the five watches and dawn meridian stars.",
+          "reason": "五更及曉中星 are the watch and dawn meridian stars. Both fields call them midnight stars.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0110",
+          "unit": {
+            "id": "s0366",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Add watch difference degree cumulatively, cast out and name as before—that is the five watches and dawn midnight stars.",
+          "after": "Add watch difference degree cumulatively, cast out and name as before—that is the five watches and dawn meridian stars.",
+          "reason": "五更及曉中星 are the watch and dawn meridian stars. Both fields call them midnight stars.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0111",
+          "unit": {
+            "id": "s0367",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "If following the Office-of-Time star clepsydra, double the distance from zi, subtract thirty-six degrees fifty-two minutes and a half awaiting dawn, derive the watch-point difference by the procedure, and obtain the inner dusk, dawn, five watches, and gathered-point midnight stars.",
+          "after": "If following the Office-of-Time star clepsydra, double the distance from zi, subtract thirty-six degrees fifty-two minutes and a half awaiting dawn, derive the watch-point difference by the procedure, and obtain the inner dusk, dawn, five watches, and gathered-point meridian stars.",
+          "reason": "內中昏曉五更及攢點中星 are the inner meridian stars at dusk, dawn, the five watches, and the gathered points. Both fields call them midnight stars.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0112",
+          "unit": {
+            "id": "s0367",
+            "kind": "paragraph-sentence",
+            "blockIndex": 219,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "If following the Office-of-Time star clepsydra, double the distance from zi, subtract awaiting-dawn thirty-six degrees fifty-two minutes and a half, remainder by the procedure for watch-point difference degrees—that is the inner dusk, dawn, five watches, and gathered-point midnight stars.",
+          "after": "If following the Office-of-Time star clepsydra, double the distance from zi, subtract awaiting-dawn thirty-six degrees fifty-two minutes and a half, remainder by the procedure for watch-point difference degrees—that is the inner dusk, dawn, five watches, and gathered-point meridian stars.",
+          "reason": "內中昏曉五更及攢點中星 are the inner meridian stars at dusk, dawn, the five watches, and the gathered points. Both fields call them midnight stars.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0113",
+          "unit": {
+            "id": "s0368",
+            "kind": "paragraph-sentence",
+            "blockIndex": 220,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find the nine regions' distance-difference day: at each location erect a gnomon table and observe; if the place lies north of Yue Terrace and after the winter solstice its noon shadow matches Yue Terrace's winter-solstice shadow, accumulate the days from the winter solstice to that day as the distance-difference day.",
+          "after": "To find the nine regions' distance-difference day: at each location erect a gnomon table and observe; if the place lies north of Yue Terrace and after the winter solstice its shadow matches Yue Terrace's winter-solstice shadow, accumulate the days from after the winter solstice to that day as the distance-difference day.",
+          "reason": "The unit says 晷影, not a noon shadow, and 累冬至後至其日 counts from after the winter solstice. The idiomatic field adds noon and starts the count at the solstice.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:077:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English matches 演紀上元甲子，距元祐七年壬申，歲積五百九十四萬四千八百八算. 壬申 is renshen, and the accumulated count is 5,944,808. The year dates the calendar epoch.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0003",
+            "excerpt": "演紀上元甲子，距元祐七年壬申，歲積五百九十四萬四千八百八算。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "旬周：七十二萬一千八百 is 721,800. Divided by the era divisor 12,030 this is 60, the sexagenary cycle circuit. Both final fields match. The scanner disposition is right: Sexagenary renders 旬周 and is not a name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0020",
+            "excerpt": "旬周：七十二萬一千八百。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "旬周：七十二萬一千八百 is 721,800. Divided by the era divisor 12,030 this is 60, the sexagenary cycle circuit. Both final fields match. The scanner disposition is right: Sexagenary renders 旬周 and is not a name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0020",
+            "excerpt": "旬周：七十二萬一千八百。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 滿旬周去之，不盡，以統法約之為大餘，不滿為小餘. 旬周 is the sexagenary cycle circuit, and the greater and lesser remainders are kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0024",
+            "excerpt": "滿旬周去之，不盡，以統法約之為大餘，不滿為小餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 滿旬周去之，不盡，以統法約之為大餘，不滿為小餘. 旬周 is the sexagenary cycle circuit, and the greater and lesser remainders are kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0024",
+            "excerpt": "滿旬周去之，不盡，以統法約之為大餘，不滿為小餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic English matches 命甲子，算外 and 日辰及餘. The literal English still calls 天正冬至 the winter solstice of heaven's first month. 天正 is the calendar's standard opening, not a first month.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0025",
+            "excerpt": "其大餘命甲子，算外，即所求年天正冬至日辰及餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 氣策及餘秒 and keeps the three carries: 秒盈秒法, 小餘盈統法, and 大余盈紀法.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0026",
+            "excerpt": "求次氣：置天正冬至大、小餘，以氣策及餘秒累加之，秒盈秒法從小餘一，小餘盈統法從大餘一，大余盈紀法去之。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 命甲子，算外 and 日辰及餘秒 as the sexagenary day, remainder, and seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0027",
+            "excerpt": "命甲子，算外，即各得次氣日辰及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 命甲子，算外 and 日辰及餘秒 as the sexagenary day, remainder, and seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0027",
+            "excerpt": "命甲子，算外，即各得次氣日辰及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow the same 旬周 reduction as s0024: cast out the sexagenary cycle circuit, then take the greater and lesser remainders.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0030",
+            "excerpt": "滿旬周去之，不盡，以統法約之為大餘，不滿為小餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow the same 旬周 reduction as s0024: cast out the sexagenary cycle circuit, then take the greater and lesser remainders.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0030",
+            "excerpt": "滿旬周去之，不盡，以統法約之為大餘，不滿為小餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic English matches 日辰及餘. The literal English says the eleventh month of heaven's first month. 天正十一月 is the eleventh month of heaven's standard.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0031",
+            "excerpt": "其大餘命甲子，算外，即所求年天正十一月經朔日辰及餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English covers 弦望及次朔 and the result 經日及餘秒: quarter, full, and successive mean new moons, with remainder and seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0032",
+            "excerpt": "求弦望及次朔經日：置天正十一月經朔大、小餘，以弦策累加之，去命如前，即各得弦、望及次朔經日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 其秒進一位，從之, subtracts from 歲周, divides by 歲餘, and keeps 不滿為餘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0033",
+            "excerpt": "求沒日：置有沒之氣小餘，以三百六十乘之，其秒進一位，從之，用減歲周，余滿歲餘除之為日，不滿為餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 其氣初日日辰 and, outside the count, give the extinction day's sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0034",
+            "excerpt": "其日，命其氣初日日辰，算外，即為其氣沒日日辰。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 其氣初日日辰 and, outside the count, give the extinction day's sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0034",
+            "excerpt": "其日，命其氣初日日辰，算外，即為其氣沒日日辰。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English multiplies by 30, divides by 朔虛分, and keeps 不滿為餘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0036",
+            "excerpt": "求滅日：置有滅之朔小餘，以三十乘之，滿朔虛分除之為日，不滿為餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 其月經朔初日日辰 and, outside the count, give the annihilation day's sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0037",
+            "excerpt": "其日命其月經朔初日日辰，算外，即為其月滅日日辰。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 其月經朔初日日辰 and, outside the count, give the annihilation day's sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0037",
+            "excerpt": "其日命其月經朔初日日辰，算外，即為其月滅日日辰。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "辰法：二千五 is 2,005. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0044",
+            "excerpt": "辰法：二千五。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "辰法：二千五 is 2,005. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0044",
+            "excerpt": "辰法：二千五。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "半辰法：一千二半 is 1,002.5. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0045",
+            "excerpt": "半辰法：一千二半。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "半辰法：一千二半 is 1,002.5. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0045",
+            "excerpt": "半辰法：一千二半。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "刻法：一千三百三 is the ke divisor 1,303. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0046",
+            "excerpt": "刻法：一千三百三。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "刻法：一千三百三 is the ke divisor 1,303. Both final fields match.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0046",
+            "excerpt": "刻法：一千三百三。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 中節 as mid-qi and nodal term and count the first pentad from the greater and lesser remainders.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0048",
+            "excerpt": "推七十二候：各因中節大、小餘命之，為初候；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 中節 as mid-qi and nodal term and count the first pentad from the greater and lesser remainders.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0048",
+            "excerpt": "推七十二候：各因中節大、小餘命之，為初候；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 月閏 and the result 日及餘秒: days, remainder, and seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0059",
+            "excerpt": "求中氣去經朔：置天正冬至閏餘，以月閏累加之，滿統法約之為日，不盡為餘，即各得每月中氣去經朔日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English reads 月內有閏 as intercalation within the month when the intercalation remainder fills the intercalation limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0060",
+            "excerpt": "其閏余滿閏限者，為月內有閏也；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English restores 餘 in 卦、候去經朔日及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0064",
+            "excerpt": "即各得卦、候去經朔日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields divide by 辰法 and 刻法 for double-hours and ke, and keep 不滿為餘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0065",
+            "excerpt": "求發斂加時：倍所求小餘，以辰法除之為辰數，不滿，五因之，滿刻法為刻，不滿為餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields divide by 辰法 and 刻法 for double-hours and ke, and keep 不滿為餘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0065",
+            "excerpt": "求發斂加時：倍所求小餘，以辰法除之為辰數，不滿，五因之，滿刻法為刻，不滿為餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 子正, keep 算外, and give 辰、刻及分.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0066",
+            "excerpt": "其辰數命子正，算外，即各得所求加時辰、刻及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields count from 子正, keep 算外, and give 辰、刻及分.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0066",
+            "excerpt": "其辰數命子正，算外，即各得所求加時辰、刻及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English places 初、末限日及分 above, doubles 初、末限日及約分 below, and keeps 相減相乘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0076",
+            "excerpt": "列初、末限日及分於上，倍初、末限日及約分於下，相減相乘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal English reads 以盈縮相減 as subtracting the surplus and contraction values from each other, without fixing an order the Chinese does not give.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0081",
+            "excerpt": "以盈縮相減，餘為升降分；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English includes 弦望, subtracts 縮末限日及餘, and gives the entry 日及餘.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0085",
+            "excerpt": "求經朔弦望入盈縮限：置天正閏日及餘，減縮末限日及餘，為天正十一月經朔入縮末限日及餘；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 弦策, removes full 盈縮限日, and gives 弦望及次朔 entry in days, remainder, and seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0086",
+            "excerpt": "以弦策累加之，滿盈縮限日去之，即各得弦望及次朔入盈縮限日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English covers 經朔弦望 and ends 為定數.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0087",
+            "excerpt": "求經朔弦望朏朒定數：各置所入盈縮限日小餘，以其日下損益率乘之，如統法而一，所得，損益其下朏朒積為定數。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds surplus and subtracts contraction from 常氣約餘 and gives 定日及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0089",
+            "excerpt": "自後，以其氣限日下盈縮分盈加縮減常氣約餘，即為所求之氣定日及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "虛：十少秒六十四 is 10 degrees and a small fraction, with 64 seconds. The final idiomatic English matches.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0094",
+            "excerpt": "虛：十少秒六十四"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "北方七宿九十八度少、秒六十四 is 98 degrees and a small fraction, 64 seconds. The final idiomatic English matches.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0098",
+            "excerpt": "北方七宿九十八度少、秒六十四。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 加時 and 所求積年, subtracts the remainder from 周天分, and reduces by 統法 for degrees and remainder.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0125",
+            "excerpt": "推天正冬至加時赤道日度：以歲差乘所求積年，滿周天分去之，不盡，用減周天分，餘以統法除之為度，不滿為餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic English matches the count from Void 4 degrees and the result 日度及餘秒. The literal English still calls 天正冬至 the winter solstice of heaven's first month.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0126",
+            "excerpt": "命起赤道虛宿四度外去之，至不滿宿，即為所求年天正冬至加時赤道日度及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 二至限及余, removes full equatorial lodge spans, and gives 夏至加時赤道日度及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0127",
+            "excerpt": "求夏至赤道日度：置天正冬至加時赤道日度，以二至限及余加之，滿赤道宿次去之，即得夏至加時赤道日度及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English subtracts 二至小餘 from 統法, adds the remainder to the solstice equatorial remainder, adds one degree daily, and keeps 去命如前.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0128",
+            "excerpt": "因求後昏後夜半赤道日度者，以二至小餘減統法，餘以加二至赤道日度之餘，即二至初日昏後夜半赤道日度，以每日累加一度，去命如前，各得所求。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English accumulates equatorial lodge spans and gives 赤道積度及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0130",
+            "excerpt": "以赤道宿次累加之，即得二十八宿赤道積度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields remove full quadrants of 91 degrees 31 parts 9 seconds and treat 45 degrees 65 parts 54.5 seconds or below as the opening limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0131",
+            "excerpt": "求二十八宿赤道積度入初末限：各置赤道積度及分秒，滿象限九十一度三十一分、秒九即去之，若在四十五度六十五分、秒五十四半已下為初限；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields remove full quadrants of 91 degrees 31 parts 9 seconds and treat 45 degrees 65 parts 54.5 seconds or below as the opening limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0131",
+            "excerpt": "求二十八宿赤道積度入初末限：各置赤道積度及分秒，滿象限九十一度三十一分、秒九即去之，若在四十五度六十五分、秒五十四半已下為初限；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0056",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract degrees above the opening limit from the quadrant; the remainder is the closing limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0132",
+            "excerpt": "已上，用減象限，餘為末限。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0057",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract degrees above the opening limit from the quadrant; the remainder is the closing limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0132",
+            "excerpt": "已上，用減象限，餘為末限。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0058",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English sets 天正冬至加時赤道日度及約分 and trebles them for 限分.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0173",
+            "excerpt": "求天正冬至加時黃道日度：置天正冬至加時赤道日度及約分，三之，為限分；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0059",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English subtracts from 天正冬至加時赤道日度及分 and gives the ecliptic degree and parts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0175",
+            "excerpt": "用減天正冬至加時赤道日度及分，即為所求年天正冬至加時黃道日度及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0060",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adjusts 一萬分 by ascension and descension, multiplies by the solstice lesser remainder, divides by the era divisor, subtracts from the time-of-day ecliptic degree, and keeps 及分.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0177",
+            "excerpt": "求二至初日晨前夜半黃道日度：置一萬分，以其日升降分升加降減之，以乘二至小餘，如統法而一，所得，以減二至加時黃道日度，餘為二至初日晨前夜半黃道日度及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0061",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds one degree daily, reduces the ascension-descension parts by 100, and removes full ecliptic lodge spans.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0178",
+            "excerpt": "求每日晨前夜半黃道日度：置二至初日晨前夜半黃道日度及分，每日加一度，百約其日下升降分，升加降減之，滿黃道宿次去之，即各得二至後每日晨前夜半黃道日度及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0062",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the day's predawn midnight ecliptic lodge degree from the passage degree, multiply by the era divisor, and divide by the sun's motion parts. 刻 is ke.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0179",
+            "excerpt": "求太陽過宮日時刻：置黃道過宮宿度，以其日晨前夜半黃道宿度及分減之，餘以統法乘之，如其太陽行分而一，為加時小餘；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0063",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the day's predawn midnight ecliptic lodge degree from the passage degree, multiply by the era divisor, and divide by the sun's motion parts. 刻 is ke.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0179",
+            "excerpt": "求太陽過宮日時刻：置黃道過宮宿度，以其日晨前夜半黃道宿度及分減之，餘以統法乘之，如其太陽行分而一，為加時小餘；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0064",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields apply the issuing-and-gathering procedure and give the lodge-passage day, time, ke, and parts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0180",
+            "excerpt": "如發斂求之，即得太陽過宮日、時、刻及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0065",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields apply the issuing-and-gathering procedure and give the lodge-passage day, time, ke, and parts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0180",
+            "excerpt": "如發斂求之，即得太陽過宮日、時、刻及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0066",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 命日，算外 and the result 入轉日及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0214",
+            "excerpt": "命日，算外，即得所求年天正十一月經朔加時入轉日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0067",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 朔差日及餘秒, casts out 轉周日及餘秒, and gives the next new moon's entry day and remainder-seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0215",
+            "excerpt": "若以朔差日及餘秒加之，滿轉周日及餘秒去之，即次朔加時入轉日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0068",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 弦策 from the eleventh-month entry and gives 弦、望入轉日及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0217",
+            "excerpt": "求弦望入轉：因天正十一月經朔加時入轉日及餘秒，以弦策累加之，去命如前，即得弦、望入轉日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0069",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English covers 朔弦望, multiplies by 其日算外損益率, and ends 為定數.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0218",
+            "excerpt": "求朔弦望入轉朏朒定數：置入轉餘，乘其日算外損益率，如統法而一，所得，以損益其下朏朒積為定數。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0070",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English reads 四七日 as the four seventh-day entries and applies 初率 and 初數 when the remainder is at or below the initial count.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0219",
+            "excerpt": "其在四七日下余如初數已下，初率乘之，初數而一，以損益其下朏朒積為定數。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0071",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English applies 朏減朒加 to the mean minor remainder, advances or retreats the major remainder, and names from jiazi outside the count.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0222",
+            "excerpt": "求朔弦望定日、各以入限、入轉朏朒定數，朏減朒加經朔、弦、望小余，滿若不足，進退大餘，命甲子，算外。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0072",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English retreats one day when a full-moon eclipse begins before the sunrise fraction, even if the true full-moon minor remainder reaches that fraction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0230",
+            "excerpt": "望若有交，虧初在日出分已前者，其定望小余雖滿日出分，亦退一日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0073",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English sets the reduced remainder aside, applies ascension and descension, adds the midnight solar degree, and gives 黃道宿度及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0234",
+            "excerpt": "求定朔弦望加時日度：置定朔、弦、望約分，副之，以乘其日升降分，一萬約之，所得，升加降減其副，以加其日夜半日度，命如前，各得定朔、弦、望加時日躔黃道宿度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0074",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 交象 as the crossing quadrant and place 入交積度及交象度 in the conjunction procedures.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0249",
+            "excerpt": "各視月行所入正交積度，滿交象去之，入交積度及交象度，並在交會術中。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0075",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 交象 as the crossing quadrant and place 入交積度及交象度 in the conjunction procedures.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0249",
+            "excerpt": "各視月行所入正交積度，滿交象去之，入交積度及交象度，並在交會術中。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0076",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 半交象已下 as at or below the half-crossing quadrant, the opening limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0250",
+            "excerpt": "若在半交象已下為初限；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0077",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 半交象已下 as at or below the half-crossing quadrant, the opening limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0250",
+            "excerpt": "若在半交象已下為初限；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0078",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields invert-subtract from the crossing quadrant above that limit; the remainder is the closing limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0251",
+            "excerpt": "已上，覆減交象，餘為末限。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0079",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields invert-subtract from the crossing quadrant above that limit; the remainder is the closing limit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0251",
+            "excerpt": "已上，覆減交象，餘為末限。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0080",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 閏日及餘, casts out 交終日及餘秒, and then subtracts the crossing-terminus day and remainder-seconds.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0267",
+            "excerpt": "求月行九道平交入氣：各以其月閏日及餘，加經朔加時入交泛日及餘秒，盈交終日及餘秒去之，乃減交終日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0081",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English removes a full 氣策 and gives 平交入後月節氣日及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0269",
+            "excerpt": "若滿氣策即去之，余為平交入後月節氣日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0082",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English follows the rotation correction and ends 為定數 after multiplying by 交率 and dividing by 交數.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0271",
+            "excerpt": "求平交入轉朏朒定數：置所入氣餘，加其日夜半入轉餘，乘其日算外損益率，如統法而一，所得，以損益其下朏朒積，乃以交率乘之，交數而一，為定數。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0083",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English applies 朏減朒加 to the mean-crossing qi remainder and gives 正交入氣日及餘秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0272",
+            "excerpt": "求正交入氣：以平交入氣、入轉朏朒定數，朏減朒加平交入氣余，滿若不足，進退其日，即正交入氣日及餘秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0084",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English applies ascension and descension, multiplies by 100, divides by the era divisor, and gives 黃道日度及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0273",
+            "excerpt": "求正交加時黃道日度：置正交入氣餘，副之，以乘其日升降分，一萬約之，升加降減其副，乃以一百乘之，如統法而一，以加其日夜半日度，即正交加時黃道日度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0085",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 黃道日及分 as the ecliptic solar degree and parts and treble them for limit parts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0274",
+            "excerpt": "求正交加時月離九道宿度：置正交度加時黃道日及分，三之，為限分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0086",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 黃道日及分 as the ecliptic solar degree and parts and treble them for limit parts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0274",
+            "excerpt": "求正交加時月離九道宿度：置正交度加時黃道日及分，三之，為限分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0087",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 同名以加，異名以減 and the result 九道宿度及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0277",
+            "excerpt": "同名以加，異名以減，二差皆增損正交度，即正交加時月離九道宿度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0088",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds the quarter or full-moon arc, removes by ecliptic lodge sequence, and gives 月離黃道宿度及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0279",
+            "excerpt": "各以弦、望度加其所當日度，滿黃道宿次去之，即各得定朔、弦、望加時月離黃道宿度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0089",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds the preceding lodge's ecliptic accumulation, applies the nine-path procedure, subtracts the nine-path accumulation, and takes the remainder as the result.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0280",
+            "excerpt": "求定朔弦望加時月離九道宿度：置定朔、弦、望加時月離黃道宿度及分秒，加前宿正交後黃道積度，如前求九道術入之，以前定宿正交後九道積度減之，餘為定朔、弦、望加時月離九道宿度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0090",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal English restores 雖多少不同 and keeps the plumb-line comparison and the name 加時九道.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0282",
+            "excerpt": "雖多少不同，考其去極，若應繩准，故曰加時九道。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0091",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract 其朔昏定月 from 上弦昏定月. The subtraction direction matches 以A減B.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0291",
+            "excerpt": "求朔弦望晨昏定程：各以其朔昏定月減上弦昏定月，餘為朔後昏定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0092",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract 其朔昏定月 from 上弦昏定月. The subtraction direction matches 以A減B.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0291",
+            "excerpt": "求朔弦望晨昏定程：各以其朔昏定月減上弦昏定月，餘為朔後昏定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0093",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the first-quarter dusk moon from the full-moon dusk moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0292",
+            "excerpt": "以上弦昏定月減望昏定月，餘為上弦後昏定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0094",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the first-quarter dusk moon from the full-moon dusk moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0292",
+            "excerpt": "以上弦昏定月減望昏定月，餘為上弦後昏定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0095",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the full-moon dawn moon from the last-quarter dawn moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0293",
+            "excerpt": "以望晨定月減下弦晨定月，餘為望後晨定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0096",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the full-moon dawn moon from the last-quarter dawn moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0293",
+            "excerpt": "以望晨定月減下弦晨定月，餘為望後晨定程；"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0097",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the last-quarter dawn moon from the following new moon's dawn moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0294",
+            "excerpt": "以下弦晨定月減後朔晨定月，餘為下弦後晨定程。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0098",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields subtract the last-quarter dawn moon from the following new moon's dawn moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0294",
+            "excerpt": "以下弦晨定月減後朔晨定月，餘為下弦後晨定程。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0099",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adds 35 degrees 80 parts 61 seconds or 22 degrees 43 parts 73.5 seconds and casts out 周天度及約分、秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0304",
+            "excerpt": "求次定朔夜半平行月：置天正十一月定朔晨前夜半平行月積度及分秒，大月加三十五度八十分、秒六十一，小月加二十二度四十三分、秒七十三半，滿周天度及約分、秒去之，即得次定朔晨前夜半平行月積度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0100",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English adjusts the rotation day with the true new moon and gives 入轉日及分秒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0306",
+            "excerpt": "求定朔晨前夜半入轉：置其月經朔晨前夜半入轉日及餘秒，若定朔大餘有進退者，亦進退轉日，否則因經為定，其餘如統法退除為分秒，即得其月定朔晨前夜半入轉日及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0101",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English applies 遲減疾加 and gives the predawn midnight lodge departure for the true new moon, quarter, and full moon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0309",
+            "excerpt": "遲減疾加定朔、弦、望晨前夜半平行月積度及分秒，以天正冬至加時黃道日度加而命之，即各得定朔、弦、望晨前夜半月離宿度及分秒。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0102",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 去赤道內外 as distance inside or outside the equator.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0342",
+            "excerpt": "求每日太陽去赤道內外度：置其日黃道去極度及分，與一象度相減，餘為太陽去赤道內、外度及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0103",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 去赤道內外 as distance inside or outside the equator.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0342",
+            "excerpt": "求每日太陽去赤道內外度：置其日黃道去極度及分，與一象度相減，餘為太陽去赤道內、外度及分。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0104",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English reads 赤道外 and 赤道內 as outside and inside the equator.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0343",
+            "excerpt": "去極多為日在赤道外，去極少為日在赤道內。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0105",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 中星 as the meridian star and keep 所格宿次 and 初更中星.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0364",
+            "excerpt": "求每日昏曉中星及五更中星：置距中度，以其日昏後夜半赤道日度加而命之，即得其日昏中星所格宿次，命之曰初更中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0106",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 中星 as the meridian star and keep 所格宿次 and 初更中星.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0364",
+            "excerpt": "求每日昏曉中星及五更中星：置距中度，以其日昏後夜半赤道日度加而命之，即得其日昏中星所格宿次，命之曰初更中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0107",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields add 每更差度 and give 乙夜中星 as the second-watch meridian star.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0365",
+            "excerpt": "以每更差度加而命之，即乙夜中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0108",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields add 每更差度 and give 乙夜中星 as the second-watch meridian star.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0365",
+            "excerpt": "以每更差度加而命之，即乙夜中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0109",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields add the watch difference cumulatively and give 五更及曉中星 as the watch and dawn meridian stars.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0366",
+            "excerpt": "以更差度累加之，去命如前，即五更及曉中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0110",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields add the watch difference cumulatively and give 五更及曉中星 as the watch and dawn meridian stars.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0366",
+            "excerpt": "以更差度累加之，去命如前，即五更及曉中星。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0111",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields double 距子度, subtract 三十六度五十二分半, and give the inner dusk, dawn, five-watch, and gathered-point meridian stars.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0367",
+            "excerpt": "若依司辰星漏倍距子度，減去待旦三十六度五十二分半，餘依術求更點差度，即內中昏曉五更及攢點中星也。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0112",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields double 距子度, subtract 三十六度五十二分半, and give the inner dusk, dawn, five-watch, and gathered-point meridian stars.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0367",
+            "excerpt": "若依司辰星漏倍距子度，減去待旦三十六度五十二分半，餘依術求更點差度，即內中昏曉五更及攢點中星也。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0113",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English matches the shadow after the winter solstice with Yue Terrace's winter-solstice shadow and counts from after the winter solstice. It does not add an unstated noon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0368",
+            "excerpt": "求九服距差日：各於所在立表候之，若地在嶽臺北，測冬至後與嶽台冬至晷影同者，累冬至後至其日，為距差日。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "songshi:077:r0003",
-      "unit": {
-        "id": "s0281",
-        "kind": "paragraph-sentence",
-        "blockIndex": 179,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:604e22b0211c8b885266da2693b3eef8f2fd5e1544021846f626ff0c49cfac85",
+        "proposalsFingerprint": "sha256:b8ec1e5692370e5333d03b08fdbc672028d58058d8aab3250c80b75763c369e8"
       },
-      "field": "literal",
-      "before": "Whenever at conjunction, if it is not a true crossing, the sun is on the Yellow Path and the moon on the nine paths, at the lodges entered—though the amounts differ.",
-      "after": "Whenever at conjunction, if it is not a true crossing, the sun is on the Yellow Path and the moon on the nine paths, at the lodges entered.",
-      "reason": "Chinese s0281 ends at 所入宿度; 雖多少不同 belongs to the next sentence (s0282) and was incorrectly fused into this unit.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Song Shi 077 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-0d2e79c0-93f1-40c5-9755-f4dca3f7d3ca",
+        "runId": "run-cb0aca91-297a-4a4a-9b28-7e707fed56ee",
+        "completedAt": "2026-12-20T16:50:32.668Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:077:r0114",
+          "unit": {
+            "id": "s0369",
+            "kind": "paragraph-sentence",
+            "blockIndex": 220,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "If the place lies south of Yue Terrace and after the summer solstice its noon shadow matches Yue Terrace's, accumulate the days from the summer solstice to that day as the distance-difference day.",
+          "after": "If the place lies south of Yue Terrace and after the summer solstice its shadow matches Yue Terrace's, accumulate the days from after the summer solstice to that day as the distance-difference day.",
+          "reason": "The unit says 晷影, not a noon shadow, and 累夏至後至其日 counts from after the summer solstice. The idiomatic field adds noon and starts the count at the solstice.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0115",
+          "unit": {
+            "id": "s0370",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find gnomon shadows for the nine regions: if north of Yue Terrace around the winter solstice, subtract the distance-difference day from the winter-solstice day-count to obtain the remainder days.",
+          "after": "To find gnomon shadows for the nine regions: if north of Yue Terrace before and after the winter solstice, subtract the days before and after the winter solstice from the distance-difference day to obtain the remainder days.",
+          "reason": "以冬至前後日數減距差日 subtracts the days before and after the winter solstice from the distance-difference day. Both fields reverse the subtraction, and the idiomatic field also drops 前後.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0116",
+          "unit": {
+            "id": "s0370",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek nine regions' gnomon shadows: if north of Yue Terrace before and after winter solstice, subtract distance-difference day from days before and after winter solstice for remainder days.",
+          "after": "To seek nine regions' gnomon shadows: if north of Yue Terrace before and after winter solstice, subtract days before and after winter solstice from the distance-difference day for remainder days.",
+          "reason": "以冬至前後日數減距差日 subtracts the days before and after the winter solstice from the distance-difference day. Both fields reverse the subtraction, and the idiomatic field also drops 前後.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0117",
+          "unit": {
+            "id": "s0373",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "If the winter-solstice day-count exceeds the distance-difference day, subtract the distance-difference day and compute by the method to obtain that place and day's fixed noon gnomon shadow.",
+          "after": "If the days before and after the winter solstice exceed the distance-difference day, subtract the distance-difference day and compute by the method to obtain that place and day's fixed noon gnomon shadow.",
+          "reason": "冬至前後日 is the day-count before and after the winter solstice. The idiomatic field drops 前後.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0118",
+          "unit": {
+            "id": "s0374",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "If south of Yue Terrace around the summer solstice, subtract the distance-difference day from the summer-solstice day-count to obtain the remainder days.",
+          "after": "If south of Yue Terrace before and after the summer solstice, subtract the days before and after the summer solstice from the distance-difference day to obtain the remainder days.",
+          "reason": "以夏至前後日數減距差日 subtracts the days before and after the summer solstice from the distance-difference day. Both fields reverse the subtraction, and the idiomatic field also drops 前後.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0119",
+          "unit": {
+            "id": "s0374",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "If south of Yue Terrace before and after summer solstice, subtract distance-difference day from days before and after summer solstice for remainder days.",
+          "after": "If south of Yue Terrace before and after summer solstice, subtract days before and after summer solstice from the distance-difference day for remainder days.",
+          "reason": "以夏至前後日數減距差日 subtracts the days before and after the summer solstice from the distance-difference day. Both fields reverse the subtraction, and the idiomatic field also drops 前後.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0120",
+          "unit": {
+            "id": "s0377",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "If the summer-solstice day-count exceeds the distance-difference day, subtract the distance-difference day and compute by the method to obtain that place and day's fixed noon gnomon shadow, with the shadow falling south of the table.",
+          "after": "If the days before and after the summer solstice exceed the distance-difference day, subtract the distance-difference day and compute by the method to obtain that place and day's fixed noon gnomon shadow, with the shadow falling south of the gnomon.",
+          "reason": "夏至前後日數 includes the days before and after the summer solstice, and 即晷在表南也 means the shadow lies south of the gnomon. The idiomatic field drops 前後 and calls 表 a table. The literal field makes the gnomon south of the table.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0121",
+          "unit": {
+            "id": "s0377",
+            "kind": "paragraph-sentence",
+            "blockIndex": 221,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "If summer-solstice days before and after exceed distance-difference day, subtract distance-difference day; seek by the method for that place and day's noon gnomon-shadow fixed number—the gnomon is then south of the table.",
+          "after": "If summer-solstice days before and after exceed distance-difference day, subtract distance-difference day; seek by the method for that place and day's noon gnomon-shadow fixed number—the shadow is then south of the gnomon.",
+          "reason": "夏至前後日數 includes the days before and after the summer solstice, and 即晷在表南也 means the shadow lies south of the gnomon. The idiomatic field drops 前後 and calls 表 a table. The literal field makes the gnomon south of the table.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0122",
+          "unit": {
+            "id": "s0378",
+            "kind": "paragraph-sentence",
+            "blockIndex": 222,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "To find day and night clepsydra graduations for each of the nine regions: at each location run the clepsydra below, fix the two-solstice night graduations, subtract them, and the remainder is the two-solstice difference in graduations.",
+          "after": "To find day and night clepsydra graduations for each of the nine regions: at each location set the water clock, fix the two-solstice night graduations, subtract them, and the remainder is the two-solstice difference in graduations.",
+          "reason": "下水漏 means to set the water clock in operation. The idiomatic field reads 下 as below, and the literal field says drain, which reverses the operation.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0123",
+          "unit": {
+            "id": "s0378",
+            "kind": "paragraph-sentence",
+            "blockIndex": 222,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "To seek day-night clepsydra graduations at each nine-region location: at each location drain the clepsydra below, set the fixed two-solstice night graduations, subtract—the remainder is the two-solstice difference graduations.",
+          "after": "To seek day-night clepsydra graduations at each nine-region location: at each location set the water clock, set the fixed two-solstice night graduations, subtract—the remainder is the two-solstice difference graduations.",
+          "reason": "下水漏 means to set the water clock in operation. The idiomatic field reads 下 as below, and the literal field says drain, which reverses the operation.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0124",
+          "unit": {
+            "id": "s0384",
+            "kind": "paragraph-sentence",
+            "blockIndex": 223,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "To find sunrise-sunset difference graduations and five-watch midnight stars, apply the Yue Terrace method throughout.",
+          "after": "To find sunrise-sunset difference graduations and five-watch meridian stars, apply the Yue Terrace method throughout.",
+          "reason": "五更中星 are the five-watch meridian stars. Both fields call them midnight stars.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0125",
+          "unit": {
+            "id": "s0384",
+            "kind": "paragraph-sentence",
+            "blockIndex": 223,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "To seek sunrise-sunset difference graduations and five-watch midnight stars, all seek by the Yue Terrace method.",
+          "after": "To seek sunrise-sunset difference graduations and five-watch meridian stars, all seek by the Yue Terrace method.",
+          "reason": "五更中星 are the five-watch meridian stars. Both fields call them midnight stars.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:077:r0114",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English matches 若地在岳台南，測夏至後與嶽台晷影同者，累夏至後至其日. It counts from after the summer solstice and does not add an unstated noon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0369",
+            "excerpt": "若地在岳台南，測夏至後與嶽台晷影同者，累夏至後至其日，為距差日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0115",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 以冬至前後日數減距差日: subtract the days before and after the winter solstice from the distance-difference day. 冬至前後 is kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0370",
+            "excerpt": "求九服晷影：若地在嶽臺北冬至前後者，以冬至前後日數減距差日，為餘日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0116",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 以冬至前後日數減距差日: subtract the days before and after the winter solstice from the distance-difference day. 冬至前後 is kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0370",
+            "excerpt": "求九服晷影：若地在嶽臺北冬至前後者，以冬至前後日數減距差日，為餘日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0117",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final idiomatic English keeps 冬至前後 and, when those days exceed the distance-difference day, subtracts the distance-difference day as 乃減去距差日.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0373",
+            "excerpt": "冬至前後日多於距差日者，乃減去距差日，餘依法求之，即得其地其日午中晷影定數。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0118",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 以夏至前後日數減距差日: subtract the days before and after the summer solstice from the distance-difference day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0374",
+            "excerpt": "若地在岳台南夏至前後者，以夏至前後日數減距差日，為餘日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0119",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields follow 以夏至前後日數減距差日: subtract the days before and after the summer solstice from the distance-difference day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0374",
+            "excerpt": "若地在岳台南夏至前後者，以夏至前後日數減距差日，為餘日。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0120",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 夏至前後日數, subtract the distance-difference day when those days are greater, and read 晷在表南 as the shadow south of the gnomon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0377",
+            "excerpt": "如夏至前後日數多於距差日，乃減去距差日，餘依法求之，即得其地其日午中晷影定數，即晷在表南也。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0121",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields keep 夏至前後日數, subtract the distance-difference day when those days are greater, and read 晷在表南 as the shadow south of the gnomon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0377",
+            "excerpt": "如夏至前後日數多於距差日，乃減去距差日，餘依法求之，即得其地其日午中晷影定數，即晷在表南也。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0122",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 下水漏 as setting the water clock, fix the two-solstice night graduations, and take their difference as 二至差刻.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0378",
+            "excerpt": "求九服所在晝夜漏刻：各於所在下水漏，以定二至夜刻，乃相減，餘為二至差刻。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0123",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 下水漏 as setting the water clock, fix the two-solstice night graduations, and take their difference as 二至差刻.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0378",
+            "excerpt": "求九服所在晝夜漏刻：各於所在下水漏，以定二至夜刻，乃相減，餘為二至差刻。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0124",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 五更中星 as the five-watch meridian stars and apply the Yue Terrace method to 日出入差刻 as well.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0384",
+            "excerpt": "求日出入差刻及五更中星，並依嶽台法求之。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0125",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both final fields read 五更中星 as the five-watch meridian stars and apply the Yue Terrace method to 日出入差刻 as well.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0384",
+            "excerpt": "求日出入差刻及五更中星，並依嶽台法求之。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:604e22b0211c8b885266da2693b3eef8f2fd5e1544021846f626ff0c49cfac85",
+        "proposalsFingerprint": "sha256:712a6caaa0447b6613a5b4caf86224d628f891680c60e889b1cbd66051d9b313"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Song Shi 077 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-0d2e79c0-93f1-40c5-9755-f4dca3f7d3ca",
+        "runId": "run-cb637158-49f4-47f8-a108-bfdca38e62b1",
+        "completedAt": "2026-12-20T16:56:46.792Z"
+      },
+      "proposals": [
+        {
+          "id": "songshi:077:r0010",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "With the greater remainder count from jiazi, outside the count, that is the day, double-hour, and remainder of the winter solstice of heaven's first month for the year sought.",
+          "after": "With the greater remainder count from jiazi, outside the count, that is the sexagenary day and remainder of the winter solstice of heaven's standard for the year sought.",
+          "reason": "天正冬至 is the winter solstice of the calendar's standard reckoning. 'Heaven's first month' misstates 天正 as a month name. Only the literal field is offered; the idiomatic field and chronology stay unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0017",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 23,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "With the greater remainder count from jiazi, outside the count, that is the day, double-hour, and remainder of the mean new moon of the eleventh month of heaven's first month for the year sought.",
+          "after": "With the greater remainder count from jiazi, outside the count, that is the sexagenary day and remainder of the mean new moon of the eleventh month of heaven's standard for the year sought.",
+          "reason": "天正十一月 is the eleventh month of heaven's standard. 'Eleventh month of heaven's first month' misstates 天正 and stacks two month labels. Only the literal field is offered.",
+          "confidence": "high"
+        },
+        {
+          "id": "songshi:077:r0050",
+          "unit": {
+            "id": "s0126",
+            "kind": "paragraph-sentence",
+            "blockIndex": 89,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Count from four degrees outside the equatorial Void lodge and remove; when it no longer fills a lodge, that is the equatorial solar degree and remainder-seconds at the time of the winter solstice of heaven's first month for the year sought.",
+          "after": "Count from four degrees of the equatorial Void lodge and remove onward; when it no longer fills a lodge, that is the equatorial solar degree and remainder-seconds at the time of the winter solstice of heaven's standard for the year sought.",
+          "reason": "天正冬至 is the winter solstice of heaven's standard. 'Heaven's first month' misstates 天正. Only the literal field is offered; the already settled lodge-start and remainder-seconds wording stays.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "songshi:077:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal English matches 其大餘命甲子，算外，即所求年天正冬至日辰及餘. 天正冬至 is the winter solstice of heaven's standard, and 日辰 is the sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0025",
+            "excerpt": "其大餘命甲子，算外，即所求年天正冬至日辰及餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal English matches 其大餘命甲子，算外，即所求年天正十一月經朔日辰及餘. 天正十一月 is the eleventh month of heaven's standard, and 日辰 is the sexagenary day.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0031",
+            "excerpt": "其大餘命甲子，算外，即所求年天正十一月經朔日辰及餘。"
+          }
+        },
+        {
+          "repairId": "songshi:077:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "The final literal English matches 命起赤道虛宿四度外去之，至不滿宿，即為所求年天正冬至加時赤道日度及餘秒. 天正冬至 is the winter solstice of heaven's standard, and 加時 is kept as the time of that solstice.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "songshi/077 s0126",
+            "excerpt": "命起赤道虛宿四度外去之，至不滿宿，即為所求年天正冬至加時赤道日度及餘秒。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "songshi:077:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "補治 requires both supplement and correct, and 開封進士、國學進士、常州百姓 mark credential/status, not bare place-of phrases; the proposed wording restores those senses without inventing content.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0181",
-        "excerpt": "太史局吳澤等補治有此一段，開封進士吳時舉、國學進士程憙、常州百姓張文進本並無之"
-      }
-    },
-    {
-      "repairId": "songshi:077:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0281 ends at 所入宿度; 雖多少不同 opens s0282, so the fused clause “though the amounts differ” does not belong in this unit.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0281",
-        "excerpt": "凡合朔加時，若非正交，即日在黃道、月在九道所入宿度。"
-      }
-    },
-    {
-      "repairId": "songshi:077:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "The Chinese unit stops at 所入宿度; 雖多少不同 is the start of s0282, so removing the fused clause from the literal is required.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0281",
-        "excerpt": "凡合朔加時，若非正交，即日在黃道、月在九道所入宿度。"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
