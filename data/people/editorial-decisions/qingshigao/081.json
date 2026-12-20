@@ -1,75 +1,1083 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "081",
-  "input": {
-    "chapterFingerprint": "sha256:ce396e14cd9f1f18c7bb91ac904710138dd5f4e40d522ee801ced0d1e9b0f854",
-    "proposalsFingerprint": "sha256:d3984db2ffd7b5fc36b3d6a2a3ab818e15c5eb0104b7689e0a7bf7ca1436b61a"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-ac8c35d0-3fb7-45d9-8378-4f349eb26a53",
-    "runId": "run-08f6c315-33b1-4bc7-88fe-e2d51a0778f5",
-    "completedAt": "2026-08-12T06:38:18.477Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:081:r0001",
-      "unit": {
-        "id": "s0010",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:ce396e14cd9f1f18c7bb91ac904710138dd5f4e40d522ee801ced0d1e9b0f854",
+        "proposalsFingerprint": "sha256:d3984db2ffd7b5fc36b3d6a2a3ab818e15c5eb0104b7689e0a7bf7ca1436b61a"
       },
-      "field": "idiomatic",
-      "before": "In Kangxi 14 Burne's brothers rebelled, were suppressed and executed, and the people were relocated to graze beyond the Xuanhua–Datong border.",
-      "after": "In Kangxi 14 his son Burne and his brothers rebelled, were suppressed and executed, and the people were relocated to graze beyond the Xuanhua–Datong border.",
-      "reason": "Chinese 其子布爾呢兄弟叛 names Burne with his brothers as the rebel subject; the idiomatic \"Burne's brothers\" wrongly excludes Burne himself.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-ac8c35d0-3fb7-45d9-8378-4f349eb26a53",
+        "runId": "run-08f6c315-33b1-4bc7-88fe-e2d51a0778f5",
+        "completedAt": "2026-08-12T06:38:18.477Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:081:r0001",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In Kangxi 14 Burne's brothers rebelled, were suppressed and executed, and the people were relocated to graze beyond the Xuanhua–Datong border.",
+          "after": "In Kangxi 14 his son Burne and his brothers rebelled, were suppressed and executed, and the people were relocated to graze beyond the Xuanhua–Datong border.",
+          "reason": "Chinese 其子布爾呢兄弟叛 names Burne with his brothers as the rebel subject; the idiomatic \"Burne's brothers\" wrongly excludes Burne himself.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0002",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "In the fourteenth year of Kangxi, his son Burne's brothers rebelled; they were suppressed and put to death, and the tribespeople were moved to pasture beyond the Xuanhua and Datong frontier.",
+          "after": "In the fourteenth year of Kangxi, his son Burne and his brothers rebelled; they were suppressed and put to death, and the tribespeople were moved to pasture beyond the Xuanhua and Datong frontier.",
+          "reason": "Chinese 布爾呢兄弟 is Burne together with his brothers, not only the brothers of Burne.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:081:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0010 reads 其子布爾呢兄弟叛: 布爾呢兄弟 is Burne together with his brothers as the rebel subject, and 其子 marks Burne as the prior figure's son. The idiomatic \"Burne's brothers\" wrongly excludes Burne and drops 其子; the proposed wording restores both.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0010",
+            "excerpt": "其子布爾呢兄弟叛"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0010's 布爾呢兄弟 is the classical \"X and his brothers\" construction, not \"the brothers of Burne.\" The possessive \"Burne's brothers\" excludes Burne from the rebellion; \"his son Burne and his brothers\" matches 其子布爾呢兄弟.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0010",
+            "excerpt": "布爾呢兄弟叛"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "qingshigao:081:r0002",
-      "unit": {
-        "id": "s0010",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:a26f82d9c7c60a631f4d8e1c4cde7c0a71b5f076da4ed63866a7bbba663ba075",
+        "proposalsFingerprint": "sha256:6ac7763034ba7666c3c84fb20e4e074c8a698f1c37aaa036664b65e529362114"
       },
-      "field": "literal",
-      "before": "In the fourteenth year of Kangxi, his son Burne's brothers rebelled; they were suppressed and put to death, and the tribespeople were moved to pasture beyond the Xuanhua and Datong frontier.",
-      "after": "In the fourteenth year of Kangxi, his son Burne and his brothers rebelled; they were suppressed and put to death, and the tribespeople were moved to pasture beyond the Xuanhua and Datong frontier.",
-      "reason": "Chinese 布爾呢兄弟 is Burne together with his brothers, not only the brothers of Burne.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:081:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0010 reads 其子布爾呢兄弟叛: 布爾呢兄弟 is Burne together with his brothers as the rebel subject, and 其子 marks Burne as the prior figure's son. The idiomatic \"Burne's brothers\" wrongly excludes Burne and drops 其子; the proposed wording restores both.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0010",
-        "excerpt": "其子布爾呢兄弟叛"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 081 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-58678599-9a31-48e7-99f3-87043b13fb03",
+        "runId": "run-3d6a1b2e-12bd-4750-827b-5f50bc40cf44",
+        "completedAt": "2026-12-20T15:49:40.089Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:081:r0005",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Ligdan's son Kökege Erjen submitted; his people were enrolled in banners and settled at Yizhou.",
+          "after": "Ligdan's son Khongor Ejei came to submit; his people were enrolled in banners and stationed at Yizhou.",
+          "reason": "s0009 says 來降 and 駐義州. The current idiomatic says submitted and settled. The proposed idiomatic says came to submit and stationed at Yizhou. The current literal already says Khongor Ejei, came to submit, and stationed at Yizhou, so that field stays as it is.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0006",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "His son Kökege Erjen came to submit; his people were organized into banners and stationed at Yizhou.",
+          "after": "His son Khongor Ejei came to submit; his people were organized into banners and stationed at Yizhou.",
+          "reason": "s0009 names 孔果爾額哲. The current display name \"Kökege Erjen\" matches neither 孔果爾 nor 額哲, and the plain form \"Kongguer Eizhe\" does not match the row's own pinyin Kǒngguǒ'ěr Ézhé. Both English fields repeat Kökege Erjen. The after row uses Khongor Ejei and Kongguo'er Ezhe, keeps the Chinese name and the AD 1632 hint, and the English replacements change only the name.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0007",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The Chahar Eight Banners lie four hundred thirty li southeast of the capital.",
+          "after": "The capital lies four hundred thirty li southeast of the Chahar Eight Banners.",
+          "reason": "s0004 says 東南距京師四百三十里. The capital lies 430 li to the southeast of the banners. Both current fields reverse that into southeast of the capital. The two proposed sentences restore the direction.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0008",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Chahar Eight Banners: four hundred thirty li southeast of the capital.",
+          "after": "Chahar Eight Banners: southeast, four hundred thirty li to the capital.",
+          "reason": "s0004 says 東南距京師四百三十里. The capital lies 430 li to the southeast of the banners. Both current fields reverse that into southeast of the capital. The two proposed sentences restore the direction.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0009",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "They lie beyond the border outside Zhili's Xuanhua and Shanxi's Datong.",
+          "after": "They lie beyond the frontier of Zhili's Xuanhua and Shanxi's Datong.",
+          "reason": "s0005 says 邊外, beyond the frontier. The current literal says beyond the border outside, which repeats 外. The proposed literal says beyond the frontier.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0010",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "During Jiajing, Buxi grazed his people on Chahar lands, and the tribe took its name from that place.",
+          "after": "During Jiajing, Buxi pastured in the lands of Chahar, and the tribe took its name from that place.",
+          "reason": "s0007 says 布希駐牧察哈爾之地. 駐牧 is pasturing, not grazing his people. The proposed idiomatic sentence says Buxi pastured in the lands of Chahar.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0011",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "Submitted Khalkha and Oirat were also enrolled as assistant commandants under its jurisdiction.",
+          "after": "Submitted Khalkha and Oirat were also organized into zuoling companies under its jurisdiction.",
+          "reason": "s0011 says 編為佐領. That organizes the submitted Khalkha and Oirat into zuoling, not into assistant commandants. The host idiomatic says only companies. The revised idiomatic keeps zuoling.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0012",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "Khalkha and Oirat who had submitted were also organized as assistant commandants subordinate to it.",
+          "after": "Khalkha and Oirat who had submitted were also organized into zuoling subordinate to it.",
+          "reason": "s0011 says 編為佐領. That organizes the submitted Khalkha and Oirat into zuoling, not into assistant commandants. The host idiomatic says only companies. The revised idiomatic keeps zuoling.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0013",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "In Qianlong 26 a superintendent was appointed, with his seat at Zhangjiakou.",
+          "after": "In Qianlong 26 the office of dutong was established, with its seat at Zhangjiakou.",
+          "reason": "s0012 says 設都統，駐張家口. 設 establishes the office, and 都統 is the dutong, not a superintendent. Both proposed fields say the dutong was established at Zhangjiakou.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0014",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "In the twenty-sixth year of Qianlong a superintendent was established, stationed at Zhangjiakou.",
+          "after": "In the twenty-sixth year of Qianlong the dutong was established, stationed at Zhangjiakou.",
+          "reason": "s0012 says 設都統，駐張家口. 設 establishes the office, and 都統 is the dutong, not a superintendent. Both proposed fields say the dutong was established at Zhangjiakou.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0015",
+          "unit": {
+            "id": "s0013",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "On the east it borders Keshiketeng; on the west the Tumet of Guihua; on the south Dushi and Zhangjia passes in Zhili and Datong and Shuoping in Shanxi; on the north Sunite and the Four Sons tribes.",
+          "after": "On the east it borders Keshiketeng; on the west the Tumet of Guihua City; on the south Dushi and Zhangjia passes in Zhili and Datong and Shuoping in Shanxi; on the north Sunite and the Four Sons tribes.",
+          "reason": "s0013 says 歸化城土默特. The current idiomatic drops 城. The proposed sentence restores Guihua City.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0016",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "It lies seven hundred fifty li southeast of the capital.",
+          "after": "The capital lies seven hundred fifty li to the southeast.",
+          "reason": "s0018 says 東南距京師七百五十里. Both current fields place the banner southeast of the capital. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0017",
+          "unit": {
+            "id": "s0018",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "Seven hundred fifty li southeast of the capital.",
+          "after": "Southeast, seven hundred fifty li to the capital.",
+          "reason": "s0018 says 東南距京師七百五十里. Both current fields place the banner southeast of the capital. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0018",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "idiomatic",
+          "before": "It lies seven hundred sixty li southeast of the capital.",
+          "after": "The capital lies seven hundred sixty li to the southeast.",
+          "reason": "s0034 says 東南距京師七百六十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0019",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "literal",
+          "before": "Seven hundred sixty li southeast of the capital.",
+          "after": "Southeast, seven hundred sixty li to the capital.",
+          "reason": "s0034 says 東南距京師七百六十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0020",
+          "unit": {
+            "id": "s0051",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 47
+          },
+          "field": "idiomatic",
+          "before": "It lies eight hundred thirty li southeast of the capital.",
+          "after": "The capital lies eight hundred thirty li to the southeast.",
+          "reason": "s0051 says 東南距京師八百三十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0021",
+          "unit": {
+            "id": "s0051",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 47
+          },
+          "field": "literal",
+          "before": "Eight hundred thirty li southeast of the capital.",
+          "after": "Southeast, eight hundred thirty li to the capital.",
+          "reason": "s0051 says 東南距京師八百三十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0022",
+          "unit": {
+            "id": "s0063",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 59
+          },
+          "field": "idiomatic",
+          "before": "It lies eight hundred li southeast of the capital.",
+          "after": "The capital lies eight hundred li to the southeast.",
+          "reason": "s0063 says 東南距京師八百里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0023",
+          "unit": {
+            "id": "s0063",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 59
+          },
+          "field": "literal",
+          "before": "Eight hundred li southeast of the capital.",
+          "after": "Southeast, eight hundred li to the capital.",
+          "reason": "s0063 says 東南距京師八百里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0024",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 64
+          },
+          "field": "idiomatic",
+          "before": "Its mountains: to the east, Apaitalan Mountain.",
+          "after": "Its mountains: to the east, Apaitalantai Mountain.",
+          "reason": "s0068 says 阿拍撻蘭台山. Both current fields drop 台. The proposed fields say Apaitalantai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0025",
+          "unit": {
+            "id": "s0068",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 64
+          },
+          "field": "literal",
+          "before": "Its mountains: on the east, Apaitalan Mountain.",
+          "after": "Its mountains: on the east, Apaitalantai Mountain.",
+          "reason": "s0068 says 阿拍撻蘭台山. Both current fields drop 台. The proposed fields say Apaitalantai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0026",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 71
+          },
+          "field": "idiomatic",
+          "before": "It lies seven hundred seventy li southeast of the capital.",
+          "after": "The capital lies seven hundred seventy li to the southeast.",
+          "reason": "s0075 says 東南距京師七百七十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0027",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 71
+          },
+          "field": "literal",
+          "before": "Seven hundred seventy li southeast of the capital.",
+          "after": "Southeast, seven hundred seventy li to the capital.",
+          "reason": "s0075 says 東南距京師七百七十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0028",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 80
+          },
+          "field": "idiomatic",
+          "before": "To the northwest: Red Salt Pool (Mongol Ulan Pool and Kuisu Pool).",
+          "after": "To the northwest: Red Salt Pool (Mongol name Ulan Pool) and Kuisu Pool.",
+          "reason": "s0084 says 紅鹽池蒙名烏蘭池、魁素池. 烏蘭池 is the Mongol name of Red Salt Pool, and 魁素池 is a further pool. Both current fields make Kuisu a second Mongol name. The proposed fields separate the two pools.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0029",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 80
+          },
+          "field": "literal",
+          "before": "To the northwest: Red Salt Pool, Mongol names Ulan Pool and Kuisu Pool.",
+          "after": "To the northwest: Red Salt Pool, Mongol name Ulan Pool, and Kuisu Pool.",
+          "reason": "s0084 says 紅鹽池蒙名烏蘭池、魁素池. 烏蘭池 is the Mongol name of Red Salt Pool, and 魁素池 is a further pool. Both current fields make Kuisu a second Mongol name. The proposed fields separate the two pools.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0030",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 82
+          },
+          "field": "idiomatic",
+          "before": "It lies eight hundred twenty li southeast of the capital.",
+          "after": "The capital lies eight hundred twenty li to the southeast.",
+          "reason": "s0086 says 東南距京師八百二十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0031",
+          "unit": {
+            "id": "s0086",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 82
+          },
+          "field": "literal",
+          "before": "Eight hundred twenty li southeast of the capital.",
+          "after": "Southeast, eight hundred twenty li to the capital.",
+          "reason": "s0086 says 東南距京師八百二十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0032",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 92
+          },
+          "field": "idiomatic",
+          "before": "Bordered Blue Banner Chahar is stationed at Abahankala Mountain, ninety li northeast of Shakhukou.",
+          "after": "Bordered Blue Banner Chahar is stationed at Abahankala Mountain, ninety li northeast of Shahukou.",
+          "reason": "s0096 says 殺虎口. Both current fields write Shakhukou. The proposed fields write Shahukou.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0033",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 92
+          },
+          "field": "literal",
+          "before": "Bordered Blue Banner Chahar is stationed at Abahankala Mountain, ninety li northeast of Shakhukou.",
+          "after": "Bordered Blue Banner Chahar is stationed at Abahankala Mountain, ninety li northeast of Shahukou.",
+          "reason": "s0096 says 殺虎口. Both current fields write Shakhukou. The proposed fields write Shahukou.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0034",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 93
+          },
+          "field": "idiomatic",
+          "before": "It lies one thousand li southeast of the capital.",
+          "after": "The capital lies one thousand li to the southeast.",
+          "reason": "s0097 says 東南距京師一千里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0035",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 93
+          },
+          "field": "literal",
+          "before": "One thousand li southeast of the capital.",
+          "after": "Southeast, one thousand li to the capital.",
+          "reason": "s0097 says 東南距京師一千里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0036",
+          "unit": {
+            "id": "s0113",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 109
+          },
+          "field": "idiomatic",
+          "before": "It lies eight hundred ninety li southeast of the capital.",
+          "after": "The capital lies eight hundred ninety li to the southeast.",
+          "reason": "s0113 says 東南距京師八百九十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0037",
+          "unit": {
+            "id": "s0113",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 109
+          },
+          "field": "literal",
+          "before": "Eight hundred ninety li southeast of the capital.",
+          "after": "Southeast, eight hundred ninety li to the capital.",
+          "reason": "s0113 says 東南距京師八百九十里. Both current fields reverse the direction. The proposed fields place the capital to the southeast.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0038",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "In the sixth year of Tiancong, Ligdan Khan was attacked and fled to his death.",
+          "after": "In the sixth year of Tiancong, they campaigned against Ligdan Khan, who fled and died.",
+          "reason": "s0008 says 天聰六年，征林丹汗，走死. 征 is a campaign, and 走死 is fled and died. The current literal says attacked and fled to his death, which makes the flight the cause of death. The proposed literal says campaigned against Ligdan Khan, who fled and died. This date belongs to Ligdan's flight and death, not to his son's submission.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0039",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 44
+          },
+          "field": "literal",
+          "before": "It flows on south, enters the border from Datong's Tianzhen, passes through Chaigou Fort, enters Huai'an from the northwest, and becomes the Dongyang River.",
+          "after": "It flows on south, enters the border from Datong’s Tianzhen, passes through Chaigou Fort, enters Huai’an northwestward, and becomes the Dongyang River.",
+          "reason": "s0047 says 蘇爾扎河自東北來注之, using 自 for coming from the northeast. s0048 says 西北入懷安, with 西北 before 入 and no 自, and the same unit uses 從大同天鎮入邊 when it means entering from a place. s0049 says 南入邊城, where 南 is the direction of travel into the wall. The current literal, enters Huai'an from the northwest, treats 西北 as a source direction.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:081:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "其子孔果爾額哲來降，即其部編旗，駐義州。 The current English says Ligdan's son Khongor Ejei came to submit, his people were enrolled in banners, and they were stationed at Yizhou. The unit itself gives no year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0009",
+            "excerpt": "其子孔果爾額哲來降，即其部編旗，駐義州。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "其子孔果爾額哲來降，即其部編旗，駐義州。 The current English says Ligdan's son Khongor Ejei came to submit, his people were enrolled in banners, and they were stationed at Yizhou. The unit itself gives no year.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0009",
+            "excerpt": "其子孔果爾額哲來降，即其部編旗，駐義州。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "察哈爾八旗：東南距京師四百三十里。 The current English places the capital four hundred thirty li to the southeast, matching 東南距京師.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0004",
+            "excerpt": "察哈爾八旗：東南距京師四百三十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "察哈爾八旗：東南距京師四百三十里。 The current English places the capital four hundred thirty li to the southeast, matching 東南距京師.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0004",
+            "excerpt": "察哈爾八旗：東南距京師四百三十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "當直隸宣化、山西大同邊外。 Both current fields say the territory lies beyond the frontier of Zhili Xuanhua and Shanxi Datong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0005",
+            "excerpt": "當直隸宣化、山西大同邊外。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "嘉靖間，布希駐牧察哈爾之地，因以名部。 The current English says Buxi pastured in Chahar lands and the tribe took its name from that place, matching 駐牧 and 因以名部.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0007",
+            "excerpt": "嘉靖間，布希駐牧察哈爾之地，因以名部。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "又以來降之喀爾喀、厄魯特編為佐領隸焉。 Both current fields render 編為佐領 as organization into zuoling, subordinate to the Chahar jurisdiction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0011",
+            "excerpt": "又以來降之喀爾喀、厄魯特編為佐領隸焉。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "又以來降之喀爾喀、厄魯特編為佐領隸焉。 Both current fields render 編為佐領 as organization into zuoling, subordinate to the Chahar jurisdiction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0011",
+            "excerpt": "又以來降之喀爾喀、厄魯特編為佐領隸焉。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "乾隆二十六年，設都統，駐張家口。 Both current fields say the dutong was established in Qianlong 26 and stationed at Zhangjiakou.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0012",
+            "excerpt": "乾隆二十六年，設都統，駐張家口。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "乾隆二十六年，設都統，駐張家口。 Both current fields say the dutong was established in Qianlong 26 and stationed at Zhangjiakou.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0012",
+            "excerpt": "乾隆二十六年，設都統，駐張家口。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "其地東界克什克騰，西界歸化城土默特，南界直隸獨石、張家二口及山西大同、朔平，北界蘇尼特及四子部落。 The current English keeps Guihua City and the four borders.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0013",
+            "excerpt": "其地東界克什克騰，西界歸化城土默特，南界直隸獨石、張家二口及山西大同、朔平，北界蘇尼特及四子部落。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百五十里。 The current English places the capital seven hundred fifty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0018",
+            "excerpt": "東南距京師七百五十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百五十里。 The current English places the capital seven hundred fifty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0018",
+            "excerpt": "東南距京師七百五十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百六十里。 The current English places the capital seven hundred sixty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0034",
+            "excerpt": "東南距京師七百六十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百六十里。 The current English places the capital seven hundred sixty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0034",
+            "excerpt": "東南距京師七百六十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百三十里。 The current English places the capital eight hundred thirty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0051",
+            "excerpt": "東南距京師八百三十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百三十里。 The current English places the capital eight hundred thirty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0051",
+            "excerpt": "東南距京師八百三十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百里。 The current English places the capital eight hundred li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0063",
+            "excerpt": "東南距京師八百里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百里。 The current English places the capital eight hundred li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0063",
+            "excerpt": "東南距京師八百里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "其山：東曰阿拍撻蘭台山。 Both current fields now keep 台 in Apaitalantai Mountain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0068",
+            "excerpt": "其山：東曰阿拍撻蘭台山。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "其山：東曰阿拍撻蘭台山。 Both current fields now keep 台 in Apaitalantai Mountain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0068",
+            "excerpt": "其山：東曰阿拍撻蘭台山。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百七十里。 The current English places the capital seven hundred seventy li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0075",
+            "excerpt": "東南距京師七百七十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師七百七十里。 The current English places the capital seven hundred seventy li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0075",
+            "excerpt": "東南距京師七百七十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "西北：紅鹽池蒙名烏蘭池、魁素池。 The current English gives Ulan Pool as the Mongol name of Red Salt Pool and lists Kuisu Pool separately.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0084",
+            "excerpt": "西北：紅鹽池蒙名烏蘭池、魁素池。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "西北：紅鹽池蒙名烏蘭池、魁素池。 The current English gives Ulan Pool as the Mongol name of Red Salt Pool and lists Kuisu Pool separately.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0084",
+            "excerpt": "西北：紅鹽池蒙名烏蘭池、魁素池。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百二十里。 The current English places the capital eight hundred twenty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0086",
+            "excerpt": "東南距京師八百二十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百二十里。 The current English places the capital eight hundred twenty li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0086",
+            "excerpt": "東南距京師八百二十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "鑲藍旗察哈爾駐阿巴漢喀喇山，在殺虎口東北九十里。 Both current fields use Shahukou for 殺虎口 and keep ninety li northeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0096",
+            "excerpt": "鑲藍旗察哈爾駐阿巴漢喀喇山，在殺虎口東北九十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "鑲藍旗察哈爾駐阿巴漢喀喇山，在殺虎口東北九十里。 Both current fields use Shahukou for 殺虎口 and keep ninety li northeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0096",
+            "excerpt": "鑲藍旗察哈爾駐阿巴漢喀喇山，在殺虎口東北九十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師一千里。 The current English places the capital one thousand li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0097",
+            "excerpt": "東南距京師一千里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師一千里。 The current English places the capital one thousand li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0097",
+            "excerpt": "東南距京師一千里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百九十里。 The current English places the capital eight hundred ninety li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0113",
+            "excerpt": "東南距京師八百九十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "東南距京師八百九十里。 The current English places the capital eight hundred ninety li to the southeast.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0113",
+            "excerpt": "東南距京師八百九十里。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "天聰六年，征林丹汗，走死。 The current literal now says they campaigned against Ligdan Khan, who fled and died, matching 征 and 走死.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0008",
+            "excerpt": "天聰六年，征林丹汗，走死。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "又南流，從大同天鎮入邊，逕柴溝堡，西北入懷安，為東洋河。 The current literal says the river enters Huai'an northwestward, matching 西北入懷安.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0048",
+            "excerpt": "又南流，從大同天鎮入邊，逕柴溝堡，西北入懷安，為東洋河。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "qingshigao:081:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0010's 布爾呢兄弟 is the classical \"X and his brothers\" construction, not \"the brothers of Burne.\" The possessive \"Burne's brothers\" excludes Burne from the rebellion; \"his son Burne and his brothers\" matches 其子布爾呢兄弟.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0010",
-        "excerpt": "布爾呢兄弟叛"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:a26f82d9c7c60a631f4d8e1c4cde7c0a71b5f076da4ed63866a7bbba663ba075",
+        "proposalsFingerprint": "sha256:656ba72ded36c6c0a8a1d54122594eec01a3c74cff276f0e9baf073c4610607f"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 081 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-58678599-9a31-48e7-99f3-87043b13fb03",
+        "runId": "run-1ead87b2-4f40-4549-bbc0-87807513860a",
+        "completedAt": "2026-12-20T16:32:46.741Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:081:r0003",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In Ming times this was Cha Han, a people descended from the Yuan collateral line of the Little Prince.",
+          "after": "In Ming times this was Cha Han, a people descended from the Little Prince, a scion of the Yuan house.",
+          "reason": "The person row still carries the research-required hint. s0006 supports the title 小王子 and the Yuan descent, and it supports no personal date. Both English fields say \"collateral,\" which is not in 本元裔小王子後. The person after clears the hint. The two English replacements remove the unsupported collateral claim and keep the Little Prince as a Yuan descendant.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:081:r0004",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "In the Ming it was Cha Han, originally descended from the Yuan collateral royal house of the Little Prince.",
+          "after": "In the Ming it was Cha Han, originally the descendants of the Little Prince, a scion of the Yuan.",
+          "reason": "The person row still carries the research-required hint. s0006 supports the title 小王子 and the Yuan descent, and it supports no personal date. Both English fields say \"collateral,\" which is not in 本元裔小王子後. The person after clears the hint. The two English replacements remove the unsupported collateral claim and keep the Little Prince as a Yuan descendant.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:081:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "明插漢，本元裔小王子後。 The revised idiomatic and literal lines say Cha Han were descendants of the Little Prince, a scion of the Yuan. That matches 元裔小王子後. The earlier wording added a collateral line and a collateral royal house, neither of which is in the unit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0006",
+            "excerpt": "明插漢，本元裔小王子後。"
+          }
+        },
+        {
+          "repairId": "qingshigao:081:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "明插漢，本元裔小王子後。 The revised idiomatic and literal lines say Cha Han were descendants of the Little Prince, a scion of the Yuan. That matches 元裔小王子後. The earlier wording added a collateral line and a collateral royal house, neither of which is in the unit.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/081 s0006",
+            "excerpt": "明插漢，本元裔小王子後。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
