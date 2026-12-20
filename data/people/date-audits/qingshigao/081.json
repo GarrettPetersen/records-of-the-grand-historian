@@ -3,22 +3,18 @@
   "auditVersion": 1,
   "book": "qingshigao",
   "chapter": "081",
-  "sourceHash": "sha256:2c274a843c8d5f4041eb7836553f519e6fe5008e2df071b51214d84ada8c455f",
-  "extractionHash": "sha256:e2f6a6a04fc93371ac024a799863c9c4cb729828a54f1a52f66f95f03c25a5db",
-  "status": "research-blocked",
+  "sourceHash": "sha256:8cb3efe6c5594b7dcbc11057c53c1a440f39b703218e01856b1f48582f198be3",
+  "extractionHash": "sha256:4375ffab925154d619d2558937a43c5ce4fee64a54385e5a1212865909a2ba40",
+  "status": "audited",
   "reviewer": {
-    "name": "Codex independent source reviewer",
-    "independentOfExtractor": true,
-    "workers": [
-      {
-        "name": "Codex independent source reviewer",
-        "agentId": "fresh-audit-qingshigao081",
-        "independentOfExtractor": true
-      }
-    ]
+    "name": "Independent Qing Shi Gao 081 reviewer",
+    "agentId": "bc-58678599-9a31-48e7-99f3-87043b13fb03",
+    "runId": "run-1f6afbaa-647e-423a-a5d1-6646dfab16a2",
+    "model": "grok-4.7",
+    "independentOfExtractor": true
   },
-  "reviewedAt": "2026-09-23T11:21:11.147Z",
-  "summary": "Fresh independent canonical chronology review after the Qingshigao 081 repair. All 119 Chinese units, all 19 temporal or active-hint items, and all five extracted people were checked against the current canonical extraction. Buxi’s Jiajing act, Ligdan Khan’s Tiancong 6 death, Kökege Erjen’s own 1632 submission, and Burne’s Kangxi 14 rebellion and execution have correct event ownership and year-level conversions. The repair correctly removes the false personal chronology formerly borrowed from the Little Prince’s Ming genealogy and from Burne’s later rebellion. Those source-context references remain explicit research holds, so this complete fresh audit is research-blocked rather than date approval. No source, extraction, candidate, curation, or publication edit was made.",
+  "reviewedAt": "2026-12-20T16:29:29.123Z",
+  "summary": "The full-source and affected-row reviews support each current personal attestation and keep unsupported ruler, parental and institutional date inferences outside these personal facts.",
   "reviewedUnits": [
     "s0001",
     "s0002",
@@ -143,9 +139,9 @@
   "itemChecks": [
     {
       "id": "claim-5",
-      "verdict": "research-blocked",
-      "event": "Little Prince: Ming-period genealogical reference, not a personal life date.",
-      "reason": "The phrase 明 qualifies the historical genealogy of the Chahar name and its Yuan collateral descent. It neither names a personal act nor supplies an endpoint for the unnamed Little Prince; retaining the source-specific hold is correct.",
+      "verdict": "supported",
+      "reason": "明插漢，本元裔小王子後。 s0006 names 小王子 as the Yuan-descended ancestor in a Ming notice and gives no calendar date.",
+      "event": "s0006 attests the Little Prince as the Yuan-descended ancestor of the Ming Cha Han line, with no calendar date.",
       "evidence": [
         {
           "unit": "s0006",
@@ -156,8 +152,8 @@
     {
       "id": "claim-8",
       "verdict": "supported",
-      "event": "Buxi pastures his people in Chahar during Jiajing.",
-      "reason": "嘉靖間 directly modifies Buxi’s own pasturing act. The conventional Jiajing reign labels AD 1522–1566 are preserved as a broad reign window rather than a claim that he was active throughout every year.",
+      "reason": "嘉靖間，布希駐牧察哈爾之地，因以名部。 The current value records pasturage by Buxi in Chahar during 嘉靖間. It no longer calls the act a migration or Buxi a leader.",
+      "event": "During Jiajing, Buxi pastured in Chahar territory, and the tribe took its name from that place.",
       "evidence": [
         {
           "unit": "s0007",
@@ -168,8 +164,8 @@
     {
       "id": "claim-9",
       "verdict": "supported",
-      "event": "Buxi is personally attested by the dated Jiajing pasturing act.",
-      "reason": "This attestation is anchored in Buxi’s explicitly named action in 嘉靖間. The AD 1522–1566 interval represents the named reign’s possible timing, not a birth date or continuous life interval.",
+      "reason": "s0007 dates Buxi with 嘉靖間. The western span AD 1522-1566 is the Jiajing reign interval for that phrase.",
+      "event": "s0007 attests Buxi during the Jiajing reign.",
       "evidence": [
         {
           "unit": "s0007",
@@ -180,8 +176,8 @@
     {
       "id": "claim-12",
       "verdict": "supported",
-      "event": "Ligdan Khan flees and dies in Tiancong 6.",
-      "reason": "The sentence names Ligdan Khan as the target of the campaign and says 走死. Tiancong 6 conventionally corresponds to AD 1632; no finer Gregorian day or month is asserted.",
+      "reason": "天聰六年，征林丹汗，走死。 Ligdan Khan fled and died in the year written in this unit. Tiancong 6 matches AD 1632.",
+      "event": "In Tiancong 6 Ligdan Khan fled and died.",
       "evidence": [
         {
           "unit": "s0008",
@@ -192,8 +188,8 @@
     {
       "id": "claim-13",
       "verdict": "supported",
-      "event": "Ligdan Khan is defeated and flees in Tiancong 6.",
-      "reason": "The dated military action is explicitly about Ligdan Khan, the sentence’s named object and subject of 走死. The AD 1632 conversion is appropriately limited to the stated regnal year.",
+      "reason": "天聰六年，征林丹汗，走死。 The current action fled-and-died matches 走死. The earlier defeated-and-fled wording is gone, and 敗 is not required.",
+      "event": "In Tiancong 6 Ligdan Khan, the opponent of the campaign, fled and died.",
       "evidence": [
         {
           "unit": "s0008",
@@ -204,57 +200,21 @@
     {
       "id": "claim-14",
       "verdict": "supported",
-      "event": "Ligdan Khan is personally attested in Tiancong 6.",
-      "reason": "His own named campaign, flight and death make this a genuine personal dated attestation, not a genealogy or later reception reference.",
+      "reason": "s0008 names 林丹汗 in the sentence headed 天聰六年. Tiancong 6 matches AD 1632.",
+      "event": "s0008 attests Ligdan Khan in Tiancong 6.",
       "evidence": [
         {
           "unit": "s0008",
           "quote": "天聰六年，征林丹汗，走死。"
-        }
-      ]
-    },
-    {
-      "id": "claim-19",
-      "verdict": "supported",
-      "event": "Kökege Erjen submits in Tiancong 6.",
-      "reason": "其子 immediately follows Ligdan Khan’s named death notice and identifies Kökege Erjen as the subject who 來降. The dated submission is his own act in AD 1632.",
-      "evidence": [
-        {
-          "unit": "s0008",
-          "quote": "天聰六年，征林丹汗，走死。"
-        },
-        {
-          "unit": "s0009",
-          "quote": "其子孔果爾額哲來降，即其部編旗，駐義州。"
-        }
-      ]
-    },
-    {
-      "id": "claim-20",
-      "verdict": "supported",
-      "event": "Kökege Erjen’s people are enrolled and stationed at Yizhou after his submission.",
-      "reason": "The enrollment and stationing follow the same Tiancong 6 submission clause and concern Kökege Erjen’s people; the record correctly treats him as the political subject rather than borrowing a later son’s rebellion date.",
-      "evidence": [
-        {
-          "unit": "s0008",
-          "quote": "天聰六年，征林丹汗，走死。"
-        },
-        {
-          "unit": "s0009",
-          "quote": "其子孔果爾額哲來降，即其部編旗，駐義州。"
         }
       ]
     },
     {
       "id": "claim-21",
       "verdict": "supported",
-      "event": "Kökege Erjen is personally attested by his 1632 submission.",
-      "reason": "The combined sequence identifies Ligdan’s son, Kökege Erjen, as the man who came to submit in Tiancong 6. AD 1632 belongs to that direct event, not to genealogy alone.",
+      "reason": "其子孔果爾額哲來降，即其部編旗，駐義州。 s0009 records the submission, banner enrollment, and stationing at Yizhou, and the unit writes no year. The current claim treats those personal acts as undated.",
+      "event": "s0009 records Khongor Ejei's submission, banner enrollment, and stationing at Yizhou, and gives no year for those acts.",
       "evidence": [
-        {
-          "unit": "s0008",
-          "quote": "天聰六年，征林丹汗，走死。"
-        },
         {
           "unit": "s0009",
           "quote": "其子孔果爾額哲來降，即其部編旗，駐義州。"
@@ -263,9 +223,9 @@
     },
     {
       "id": "claim-22",
-      "verdict": "research-blocked",
-      "event": "Kökege Erjen: Kangxi 14 dates his son’s rebellion, not him.",
-      "reason": "The source names Burne as 其子 and makes Burne and his brothers the rebels and executed persons. It offers no 1675 action, survival, death, or other life attestation for Kökege Erjen; the unresolved source-context hold must remain.",
+      "verdict": "supported",
+      "reason": "康熙十四年，其子布爾呢兄弟叛，討誅之，遷部眾駐牧宣化、大同邊外。 Kangxi 14 dates Burne's rebellion. The father is only the antecedent of 其 and has no personal act in that year.",
+      "event": "s0010 names the son Burne and dates his rebellion to Kangxi 14; the father named in s0009 has no personal act in that year.",
       "evidence": [
         {
           "unit": "s0010",
@@ -276,8 +236,8 @@
     {
       "id": "claim-25",
       "verdict": "supported",
-      "event": "Burne leads a rebellion in Kangxi 14.",
-      "reason": "The Chinese names Burne and his brothers as the people who rebelled. Kangxi 14 conventionally corresponds to AD 1675, with no unsupported finer precision.",
+      "reason": "康熙十四年，其子布爾呢兄弟叛。 Burne is the named son who rebelled, and Kangxi 14 matches AD 1675.",
+      "event": "In Kangxi 14 Burne and his brothers rebelled.",
       "evidence": [
         {
           "unit": "s0010",
@@ -288,8 +248,8 @@
     {
       "id": "claim-26",
       "verdict": "supported",
-      "event": "Burne is executed after the Kangxi 14 rebellion.",
-      "reason": "討誅之 resolves the immediately preceding named rebels, Burne and his brothers. The legal-action claim correctly stays with Burne’s 1675 rebellion sequence.",
+      "reason": "s0010 討誅之 puts the rebels to death in the Kangxi 14 sentence. 誅 matches executed, and Kangxi 14 matches AD 1675.",
+      "event": "In Kangxi 14 Burne and his brothers were attacked and executed.",
       "evidence": [
         {
           "unit": "s0010",
@@ -300,8 +260,8 @@
     {
       "id": "claim-27",
       "verdict": "supported",
-      "event": "Burne dies by execution in Kangxi 14.",
-      "reason": "The execution phrase is directed to Burne and his brothers after their explicitly dated rebellion. The death claim has the correct owner and year-level precision.",
+      "reason": "s0010 誅之 states death by execution in the Kangxi 14 sentence. Kangxi 14 matches AD 1675.",
+      "event": "In Kangxi 14 Burne died by execution.",
       "evidence": [
         {
           "unit": "s0010",
@@ -312,8 +272,8 @@
     {
       "id": "claim-28",
       "verdict": "supported",
-      "event": "Burne is personally attested in Kangxi 14.",
-      "reason": "Burne’s own named rebellion and execution supply direct personal chronology in AD 1675, unlike the separate paternal genealogy reference.",
+      "reason": "s0010 names 布爾呢 in the sentence headed 康熙十四年. Kangxi 14 matches AD 1675.",
+      "event": "s0010 attests Burne in Kangxi 14.",
       "evidence": [
         {
           "unit": "s0010",
@@ -323,9 +283,9 @@
     },
     {
       "id": "hints-p001",
-      "verdict": "research-blocked",
-      "event": "Little Prince active-date hint remains an explicit research hold.",
-      "reason": "The hint accurately says that 明 is genealogy context rather than individual activity. No chapter evidence can turn that dynastic label into a date for this unnamed Little Prince.",
+      "verdict": "supported",
+      "reason": "明插漢，本元裔小王子後。 The Little Prince has no calendar-bearing date, so an empty hint list matches the source.",
+      "event": "The Little Prince has no calendar-bearing date in s0006.",
       "evidence": [
         {
           "unit": "s0006",
@@ -336,8 +296,8 @@
     {
       "id": "hints-p002",
       "verdict": "supported",
-      "event": "Buxi active-date hint reflects the Jiajing event window.",
-      "reason": "The hint AD 1522–1566 faithfully mirrors the source’s 嘉靖間 wording and is not stated as continuous life activity.",
+      "reason": "s0007 dates Buxi with 嘉靖間. AD 1522-1566 is the Jiajing reign interval for that phrase.",
+      "event": "Buxi's dated activity in the offered unit is the Jiajing pasturage in s0007.",
       "evidence": [
         {
           "unit": "s0007",
@@ -348,20 +308,24 @@
     {
       "id": "hints-p003",
       "verdict": "supported",
-      "event": "Ligdan Khan active-date hint reflects Tiancong 6.",
-      "reason": "The hint AD 1632 is supported by his own dated campaign, flight and death.",
+      "reason": "s0008 dates 林丹汗 with 天聰六年, which matches AD 1632. s0009 is the son's undated submission and does not add a second year for Ligdan.",
+      "event": "Ligdan Khan's dated event in the offered units is Tiancong 6 in s0008.",
       "evidence": [
         {
           "unit": "s0008",
           "quote": "天聰六年，征林丹汗，走死。"
+        },
+        {
+          "unit": "s0009",
+          "quote": "其子孔果爾額哲來降，即其部編旗，駐義州。"
         }
       ]
     },
     {
       "id": "hints-p004",
-      "verdict": "research-blocked",
-      "event": "Kökege Erjen’s hint retains only the supported 1632 event while the separate 1675 paternal reference stays held.",
-      "reason": "The active hint AD 1632 is supported by his own submission; the report’s unresolved finding separately prevents treating his son’s 1675 rebellion as Kökege Erjen chronology.",
+      "verdict": "supported",
+      "reason": "s0009 records Khongor Ejei's submission with no year. s0010 dates 康熙十四年 for Burne's rebellion, and the father has no personal act that year. An empty hint list keeps those undated personal acts apart from the surrounding dated events.",
+      "event": "Khongor Ejei has no personal calendar date in s0009 or s0010.",
       "evidence": [
         {
           "unit": "s0009",
@@ -376,8 +340,8 @@
     {
       "id": "hints-p005",
       "verdict": "supported",
-      "event": "Burne active-date hint reflects the Kangxi 14 rebellion and execution.",
-      "reason": "The hint AD 1675 follows Burne’s own named rebellion and execution sequence.",
+      "reason": "s0010 dates Burne with 康熙十四年, which matches AD 1675.",
+      "event": "Burne's dated event in the offered unit is Kangxi 14 in s0010.",
       "evidence": [
         {
           "unit": "s0010",
@@ -389,8 +353,8 @@
   "personChecks": [
     {
       "id": "p001",
-      "verdict": "research-blocked",
-      "reason": "All 119 units were read. The only Little Prince evidence is the Ming/Yuan collateral genealogy in s0006; it contains no personal event, birth, death, age, or reliable life interval. The retained explicit research hold is therefore necessary.",
+      "verdict": "supported",
+      "reason": "明插漢，本元裔小王子後。 The current descriptor Yuan descendant matches 元裔, and the title 小王子 is explicit in the same unit. Tribal Leader is gone. royal-family-member remains marked strongly inferred from 元裔, and the unit gives no calendar date.",
       "evidence": [
         {
           "unit": "s0006",
@@ -401,7 +365,7 @@
     {
       "id": "p002",
       "verdict": "supported",
-      "reason": "All source units were read. Buxi appears in s0007, where 嘉靖間 directly dates his own pasturing of Chahar lands. No omitted birth, death, age, or other dated event is supplied by the chapter.",
+      "reason": "嘉靖間，布希駐牧察哈爾之地，因以名部。 The descriptor Pastured in Chahar still matches 駐牧察哈爾之地. The only row change is named-individual, now marked strongly inferred rather than explicit. The unit names 布希 and does not state that catalog role, so the inferred classification matches the source.",
       "evidence": [
         {
           "unit": "s0007",
@@ -412,7 +376,7 @@
     {
       "id": "p003",
       "verdict": "supported",
-      "reason": "All source units were read. Ligdan Khan’s personal death and flight are explicitly dated Tiancong 6 in s0008, and his son’s later acts are not borrowed into his chronology. No omitted life date is supplied.",
+      "reason": "s0008 writes 林丹汗 and dates him with 天聰六年. The names match, Ruler fits 汗, and the hint AD 1632 matches Tiancong 6. s0009 refers to him only as the father in 其子.",
       "evidence": [
         {
           "unit": "s0008",
@@ -426,9 +390,13 @@
     },
     {
       "id": "p004",
-      "verdict": "research-blocked",
-      "reason": "All source units were read. Kökege Erjen’s own 1632 submission is supported, but s0010 gives only a filial identification before Burne’s dated rebellion. Chapter evidence cannot decide a 1675 life date for the father, so the separate source-context hold remains necessary.",
+      "verdict": "supported",
+      "reason": "天聰六年，征林丹汗，走死。 其子孔果爾額哲來降，即其部編旗，駐義州。 康熙十四年，其子布爾呢兄弟叛，討誅之，遷部眾駐牧宣化、大同邊外。 Came to submit still matches 來降. royal-family-member is now strongly inferred from 林丹汗 in s0008 and 其子 in s0009. Yizhou is removed, since 駐義州 stations 其部. Later Jin is removed, and neither offered unit assigns that affiliation to him. The empty date hints still fit the undated submission.",
       "evidence": [
+        {
+          "unit": "s0008",
+          "quote": "天聰六年，征林丹汗，走死。"
+        },
         {
           "unit": "s0009",
           "quote": "其子孔果爾額哲來降，即其部編旗，駐義州。"
@@ -442,7 +410,7 @@
     {
       "id": "p005",
       "verdict": "supported",
-      "reason": "All source units were read. Burne is directly named as a rebel in Kangxi 14 and is included in the subsequent execution. No additional dated birth, age, or life event is omitted.",
+      "reason": "s0010 writes 布爾呢 and 叛 in the sentence headed 康熙十四年. The names match, Rebel fits 叛, and the hint AD 1675 matches Kangxi 14.",
       "evidence": [
         {
           "unit": "s0010",
@@ -451,25 +419,6 @@
       ]
     }
   ],
-  "findings": [
-    {
-      "items": [
-        "claim-5",
-        "hints-p001",
-        "p001"
-      ],
-      "problem": "The Ming label in s0006 is a genealogy and polity context, not a dated personal event for the unnamed Little Prince; no chapter endpoint can be justified.",
-      "action": "Retain the source-specific unresolved hold and do not infer personal activity or a life interval without supplementary evidence."
-    },
-    {
-      "items": [
-        "claim-22",
-        "hints-p004",
-        "p004"
-      ],
-      "problem": "Kangxi 14 in s0010 dates Burne and his brothers, while Kökege Erjen appears only as Burne’s father; treating it as the father’s personal chronology would be an ownership error.",
-      "action": "Retain the 1632 submission as Kökege Erjen’s supported event and keep the 1675 paternal reference explicitly unresolved unless supplementary evidence establishes a personal event."
-    }
-  ],
+  "findings": [],
   "references": []
 }
