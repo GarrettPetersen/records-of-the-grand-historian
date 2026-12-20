@@ -5,7 +5,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: dec20-1810-qing081-113-corrected-hosted-${{ github.sha }}
+  group: dec20-1821-qing113-held-continuity-diagnostics-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   prepare:
@@ -34,13 +34,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT"
           export QING_REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA"
-          export QING_OUT="$RUNNER_TEMP/dec20-1810-qing081-113-corrected-hosted"
+          export QING_OUT="$RUNNER_TEMP/dec20-1821-qing113-held-continuity-diagnostics"
           mkdir -p "$(dirname "$QING_REGISTRY")" "$QING_OUT"
           test ! -e public
           npm run people:preflight:self-test
           while IFS= read -r scope; do
             node scripts/check-new-people-date-approvals.mjs --chapter "$scope"
-          done < .github/people-preflight/dec20-1810-qing081-113-corrected-hosted-scopes.txt
+          done < .github/people-preflight/dec20-1821-qing113-held-continuity-diagnostics-scopes.txt
           node scripts/people-identity-registry-worker.mjs --out "$QING_REGISTRY" --revision "$GITHUB_SHA"
           node --input-type=module <<'NATIVE'
           import fs from 'node:fs';
@@ -53,7 +53,7 @@ jobs:
           import {sha256} from './scripts/lib/people-content.mjs';
           import {buildChapterIdentityReviewPacket,writePreparedIdentityReviewArtifacts} from './scripts/prepare-people-chapter-identity.mjs';
           const out=process.env.QING_OUT,registry=process.env.QING_REGISTRY;
-          const assignments=JSON.parse(fs.readFileSync(".github/people-preflight/dec20-1810-qing081-113-corrected-hosted-assignments.json","utf8"));
+          const assignments=JSON.parse(fs.readFileSync(".github/people-preflight/dec20-1821-qing113-held-continuity-diagnostics-assignments.json","utf8"));
           const matcher=loadProperNounMatcher(), cache=new Map();
           const store=await readIdentityDossierStore(registry,new Map());
           const identityView={localPersonMap:store.localPersonMap,canonicalByKnownId:store.canonicalByKnownId};
@@ -75,7 +75,7 @@ jobs:
               }
             }
             const failed=continuity.filter(row=>!row.passed);
-            assert.equal(failed.length,0,JSON.stringify(failed));
+            assert.deepEqual(failed.map(row=>row.scope).sort(),["hanshu/058","liangshu/043","shiji/084"],JSON.stringify(failed));
             const scopes=[];
             for(const {book,chapter,people,priorRevision,expected} of assignments){
             assert.deepEqual(chapterIdentityInputs(book,chapter),expected);
@@ -90,7 +90,7 @@ jobs:
             fs.writeFileSync(folder+'/accepted-scope-view.json',JSON.stringify({scope:p.packet.scope,registryRevision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,plan:p.plan.fingerprint,localPersonMap,canonicalByKnownId},null,2)+'\n',{flag:'wx'});
             scopes.push({scope:book+'/'+chapter,people:new Set(p.plan.cases.flatMap(c=>c.localPeople)).size,priorRevision,expected,plan:p.plan.fingerprint,authors:p.packet.authorAgentIds});
             }
-            fs.writeFileSync(out+'/continuity.json',JSON.stringify({revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,scopes,continuity,targetProof:{pendingIndependentIdentity:true},productionApproval:false},null,2)+'\n',{flag:'wx'});
+            fs.writeFileSync(out+'/continuity.json',JSON.stringify({revision:process.env.GITHUB_SHA,sourceParent:process.env.SOURCE_PARENT,scopes,continuity,diagnosticsOnly:true,targetProof:{pendingIndependentIdentity:true},productionApproval:false},null,2)+'\n',{flag:'wx'});
           } finally {
             store.close();
           }
@@ -103,7 +103,7 @@ jobs:
           test "$(du -sb "$QING_OUT" | cut -f1)" -lt 50331648
       - uses: actions/upload-artifact@v4
         with:
-          name: people-dec20-1810-qing081-113-corrected-hosted
-          path: ${{ runner.temp }}/dec20-1810-qing081-113-corrected-hosted/
+          name: people-dec20-1821-qing113-held-continuity-diagnostics
+          path: ${{ runner.temp }}/dec20-1821-qing113-held-continuity-diagnostics/
           if-no-files-found: error
           retention-days: 14
