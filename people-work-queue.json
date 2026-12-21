@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T10:01:13.380Z",
+  "updatedAt": "2026-12-21T10:01:31.713Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -196098,8 +196098,8 @@
         "packetSha256": "sha256:8dfcc8ae8904257d494ad554bcfd8abe380cedf45f7a79a65dad8a39274362d9",
         "agentId": "bc-db74f91b-b423-4ccb-9bbf-5031131690fb",
         "jobId": "nov24-retained-staging-zhoushu-021",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-f823ab55-9e4b-4bd8-a98d-3af30a48db09",
@@ -196107,7 +196107,36 @@
         "ownerId": null,
         "promptSha256": "sha256:e9923178e5c6aaa096a1f1ec269aef5890986aead2905d36c0ecbc6f1a8ef11d",
         "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
-        "runId": "run-3742bc28-4d9b-4672-955d-d791fa6235dd"
+        "runId": "run-3742bc28-4d9b-4672-955d-d791fa6235dd",
+        "name": "zhoushu-021",
+        "providerStatus": "finished",
+        "createdAt": 1797847239813,
+        "durationMs": 11144,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:d3baad3ad5db04f94f7d6e0c9b92bc660af05bfbb4e578e2c42c873aa98437ad",
+        "usage": {
+          "runId": "run-3742bc28-4d9b-4672-955d-d791fa6235dd",
+          "usage": {
+            "inputTokens": 8023,
+            "outputTokens": 1700,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 71680,
+            "totalTokens": 81403
+          },
+          "cost": {
+            "rawCostCents": 6.2086,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "zhoushu/021 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "shiji/003": {
