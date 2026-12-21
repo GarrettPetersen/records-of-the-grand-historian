@@ -1,101 +1,1640 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "355",
-  "input": {
-    "chapterFingerprint": "sha256:886b41d3965342808d36e86e01442db9c9611d4d16eceb719bb9eff410c8bacc",
-    "proposalsFingerprint": "sha256:aecb7e854f49700de61998c246cc32aac70d2a69baf6c6185b8972b7eb45b6f2"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-8ebf05dd-c3b3-41af-8ba1-b59b5265f4be",
-    "runId": "run-870b6764-92b1-41ef-b70f-ed37c590468e",
-    "completedAt": "2026-08-12T14:31:30.100Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:355:r0001",
-      "unit": {
-        "id": "s0008",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 5
+      "input": {
+        "chapterFingerprint": "sha256:886b41d3965342808d36e86e01442db9c9611d4d16eceb719bb9eff410c8bacc",
+        "proposalsFingerprint": "sha256:aecb7e854f49700de61998c246cc32aac70d2a69baf6c6185b8972b7eb45b6f2"
       },
-      "field": "idiomatic",
-      "before": "Wula Na was notoriously corrupt, squeezed his subordinates for bribes, and winked at foreign pirates, whose vessels clustered outside the Wuhu Gate unchecked.",
-      "after": "Wula Na was notoriously corrupt, squeezed his subordinates for bribes, and winked at foreign pirates, whose vessels clustered outside the Five Tiger Gate unchecked.",
-      "reason": "Chinese 五虎門 is the Five Tiger Gate near Fuzhou; “Wuhu Gate” wrongly suggests Wuhu (蕪湖).",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-8ebf05dd-c3b3-41af-8ba1-b59b5265f4be",
+        "runId": "run-870b6764-92b1-41ef-b70f-ed37c590468e",
+        "completedAt": "2026-08-12T14:31:30.100Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0001",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Wula Na was notoriously corrupt, squeezed his subordinates for bribes, and winked at foreign pirates, whose vessels clustered outside the Wuhu Gate unchecked.",
+          "after": "Wula Na was notoriously corrupt, squeezed his subordinates for bribes, and winked at foreign pirates, whose vessels clustered outside the Five Tiger Gate unchecked.",
+          "reason": "Chinese 五虎門 is the Five Tiger Gate near Fuzhou; “Wuhu Gate” wrongly suggests Wuhu (蕪湖).",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0002",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "He sent agents to verify the facts and punished Yisang’a by law.",
+          "after": "An imperial commissioner was sent to verify the facts, and Yisang’a was punished by law.",
+          "reason": "After Chu’s impeachment, 遣使勘實 is the throne dispatching investigators, not Chu Pengling sending agents.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0003",
+          "unit": {
+            "id": "s0027",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Vice Minister Zhou Xingdai went to join the inquiry; soon Kui Lun was arrested and granted death, and his son Zhala Fen was banished to Yili.",
+          "after": "Vice Minister Zhou Xingdai went to join the inquiry; soon he was arrested to the capital and granted death, and his son Zhala Fen was banished to Yili.",
+          "reason": "Source 逮克賜死 is likely 逮京賜死 (arrested to the capital and granted suicide); literal should not invent the name Kui Lun.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0008 has 五虎門, the coastal Five Tiger Gate near Fuzhou; Wuhu Gate wrongly evokes 蕪湖 and is a clear mistranslation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0008",
+            "excerpt": "盜艇集五虎門外不問"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "After Chu’s 途次劾 in s0086, s0087’s 遣使勘實，置伊桑阿於法 is the throne sending investigators and punishing by law, not Chu dispatching his own agents.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0087",
+            "excerpt": "遣使勘實，置伊桑阿於法"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0003",
+          "decision": "reject",
+          "after": null,
+          "reason": "Wikisource and CText match the chapter’s 逮克賜死; 逮京 is unsupported there. Naming Kui Lun correctly resolves the subject from s0026, while the proposal’s “he” could be read as Zhou Xingdai and “arrested to the capital” is awkward.",
+          "sourceWitness": {
+            "source": "wikisource",
+            "citation": "https://zh.wikisource.org/wiki/清史稿/卷355",
+            "excerpt": "侍郎周興岱往會鞫，尋逮克賜死，子扎拉芬戍伊犁"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "qingshigao:355:r0002",
-      "unit": {
-        "id": "s0087",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:797bcdc2ffb4fcca29c5d7ec58f2630f1e810d234079339dc4b03b459c8ff7b2",
+        "proposalsFingerprint": "sha256:81bcb0df664300c2cbccd9b11897cd70e7fc5abc43bd641aecec8ead0e2d108f"
       },
-      "field": "idiomatic",
-      "before": "He sent agents to verify the facts and punished Yisang’a by law.",
-      "after": "An imperial commissioner was sent to verify the facts, and Yisang’a was punished by law.",
-      "reason": "After Chu’s impeachment, 遣使勘實 is the throne dispatching investigators, not Chu Pengling sending agents.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 355 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-f5dea0c1-66c2-4e33-a68d-88671a4fbe8f",
+        "runId": "run-50fecb72-a6de-42a9-b44a-8fe404a01226",
+        "completedAt": "2026-12-21T19:13:14.021Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0056",
+          "unit": {
+            "id": "s0077",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "The year before, when the Yi of Weiyuan stirred up trouble, such wicked men were among them.",
+          "after": "The year before last, when the Yi of Weiyuan stirred up trouble, such wicked men were among them.",
+          "reason": "前年 means the year before last, not the year before. This changes the chronology.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0057",
+          "unit": {
+            "id": "s0077",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "The year before, when the Yi of Weiyuan made trouble, there were such wicked men among them.",
+          "after": "The year before last, when the Yi of Weiyuan made trouble, there were such wicked men among them.",
+          "reason": "前年 means the year before last, not the year before. This changes the chronology.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0056",
+          "decision": "accept",
+          "after": null,
+          "reason": "In this Jiaqing memorial register 前年 is the year before last, not the previous year. That relative year can be rendered precisely as “the year before last” without importing a calendar date or a reign year the source does not give. The rest of the proposed English keeps 威遠倮夷滋擾 and 即有此等奸民.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0077",
+            "excerpt": "前年威遠倮夷滋擾，即有此等奸民。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0057",
+          "decision": "accept",
+          "after": null,
+          "reason": "In this memorial 前年 means the year before last. The relative year can be rendered precisely as “The year before last” without importing a calendar date. The proposed literal also keeps 滋擾 as made trouble and 即有此等奸民 as there were such wicked men among them.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0077",
+            "excerpt": "前年威遠倮夷滋擾，即有此等奸民。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "qingshigao:355:r0003",
-      "unit": {
-        "id": "s0027",
-        "kind": "paragraph-sentence",
-        "blockIndex": 4,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:797bcdc2ffb4fcca29c5d7ec58f2630f1e810d234079339dc4b03b459c8ff7b2",
+        "proposalsFingerprint": "sha256:4016870cf217e3a77a9b1be24d0a3be8807af91d98a084fef6028e9bc7aaeaeb"
       },
-      "field": "literal",
-      "before": "Vice Minister Zhou Xingdai went to join the inquiry; soon Kui Lun was arrested and granted death, and his son Zhala Fen was banished to Yili.",
-      "after": "Vice Minister Zhou Xingdai went to join the inquiry; soon he was arrested to the capital and granted death, and his son Zhala Fen was banished to Yili.",
-      "reason": "Source 逮克賜死 is likely 逮京賜死 (arrested to the capital and granted suicide); literal should not invent the name Kui Lun.",
-      "confidence": "medium"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 355 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-f5dea0c1-66c2-4e33-a68d-88671a4fbe8f",
+        "runId": "run-0c8cf579-4325-4183-a5e3-d393357874ba",
+        "completedAt": "2026-12-21T18:35:03.199Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0003",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Wula Na was by nature greedy, extorted bribes from subordinate officials, and again indulged foreign pirates, whose boats gathered outside the Wuhu Gate without inquiry.",
+          "after": "Wula Na was by nature greedy, extorted bribes from subordinate officials, and again indulged foreign pirates, whose boats gathered outside the Five Tiger Gate without inquiry.",
+          "reason": "The displayed Chinese is 盜艇集五虎門外不問. 五虎門 is the Five Tiger Gate; Wuhu is the English name of 芜湖, a different place.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0004",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Eledengbao became commander-in-chief; he and Delin Tai went in succession to Gansu to hunt down roving bandits, while Kui Lun alone handled military affairs in Sichuan.",
+          "after": "Eledengbao became commander-in-chief; he and Delengtai went in succession to Gansu to hunt down roving bandits, while Kui Lun alone handled military affairs in Sichuan.",
+          "reason": "The displayed Chinese is 與德楞泰先後赴甘肅剿竄匪. The name is 德楞泰, Delengtai, not Delin Tai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0005",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Eledengbao succeeded as commander-in-chief; he and Delin Tai went in turn to Gansu to suppress the roving bandits, while Kui Lun bore sole responsibility for Sichuan military affairs.",
+          "after": "Eledengbao succeeded as commander-in-chief; he and Delengtai went in turn to Gansu to suppress the roving bandits, while Kui Lun bore sole responsibility for Sichuan military affairs.",
+          "reason": "The displayed Chinese is 與德楞泰先後赴甘肅剿竄匪. The name is 德楞泰, Delengtai, not Delin Tai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0006",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the spring of the fifth year Ran Tianyuan rallied remnant bands from several routes and hid in Dazhu. Kui Lun dallied and did not strike. The rebels raised a host of tens of thousands, crossed the Jialing at Dingyuan, and aimed to ravage western Sichuan. Kui Lun detoured through Linshui and gave chase from Shunqing, while ordering Commander-in-Chief No. 75 back to hold Chongqing.",
+          "after": "In the spring of the fifth year Ran Tianyuan rallied remnant bands from several routes and hid in Dazhu. Kui Lun dallied and did not strike. The rebels raised a host of tens of thousands, crossed the Jialing at Dingyuan, and aimed to ravage western Sichuan. Kui Lun detoured through Linshui and gave chase from Shunqing, while ordering Commander-in-Chief Qishiwu back to hold Chongqing.",
+          "reason": "The displayed Chinese is 檄總兵七十五還守重慶. 七十五 is the personal name Qishiwu, not a numbered command.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0007",
+          "unit": {
+            "id": "s0021",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the spring of the fifth year Ran Tianyuan gathered remnant bandits from several routes and lay hidden in Dazhu. Kui Lun hesitated and did not move. The rebels mustered tens of thousands, crossed the Jialing River at Dingyuan, and intended to ravage western Sichuan. Kui Lun took a detour through Linshui and pursued from Shunqing, ordering Commander-in-Chief No. 75 to return and guard Chongqing.",
+          "after": "In the spring of the fifth year Ran Tianyuan gathered remnant bandits from several routes and lay hidden in Dazhu. Kui Lun hesitated and did not move. The rebels mustered tens of thousands, crossed the Jialing River at Dingyuan, and intended to ravage western Sichuan. Kui Lun took a detour through Linshui and pursued from Shunqing, ordering Commander-in-Chief Qishiwu to return and guard Chongqing.",
+          "reason": "The displayed Chinese is 檄總兵七十五還守重慶. 七十五 is the personal name Qishiwu, not a numbered command.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0008",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Lebao was restored as Sichuan provincial military commissioner and marched with Delin Tai to suppress the west and north of the province.",
+          "after": "Lebao was restored as Sichuan provincial military commissioner and marched with Delengtai to suppress the west and north of the province.",
+          "reason": "The displayed Chinese is 偕德楞泰進剿川西、川北. The name is 德楞泰, Delengtai, not Delin Tai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0009",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Lebao was again raised up as Sichuan provincial military commissioner and advanced with Delin Tai to suppress western and northern Sichuan.",
+          "after": "Lebao was again raised up as Sichuan provincial military commissioner and advanced with Delengtai to suppress western and northern Sichuan.",
+          "reason": "The displayed Chinese is 偕德楞泰進剿川西、川北. The name is 德楞泰, Delengtai, not Delin Tai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0010",
+          "unit": {
+            "id": "s0036",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Again he repeatedly impeached Governor-General Kui Lun in turn; he was recalled and demoted to vice commissioner of the Court of Transmission.",
+          "after": "Again he and Governor-General Kui Lun repeatedly impeached each other; he was recalled and demoted to vice commissioner of the Court of Transmission.",
+          "reason": "The displayed Chinese is 复屢與總督魁倫互劾. 互劾 means the two officials impeached each other, not that Guang Xing alone impeached Kui Lun.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0011",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "He impeached Associate Grand Secretary Peng Yuanrui for favoritism in advancing his son-in-law’s nephew; Yuanrui was dismissed.",
+          "after": "He impeached Associate Grand Secretary Peng Yuanrui for favoritism in advancing his son-in-law and nephew; Yuanrui was dismissed.",
+          "reason": "The displayed Chinese is 為婿侄營事. 婿侄 names a son-in-law and a nephew, not a nephew of the son-in-law.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0012",
+          "unit": {
+            "id": "s0060",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "He impeached Associate Grand Secretary Peng Yuanrui for showing favoritism in advancing his son-in-law’s nephew; Yuanrui was dismissed.",
+          "after": "He impeached Associate Grand Secretary Peng Yuanrui for showing favoritism in advancing his son-in-law and nephew; Yuanrui was dismissed.",
+          "reason": "The displayed Chinese is 為婿侄營事. 婿侄 names a son-in-law and a nephew, not a nephew of the son-in-law.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0013",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "Every smoking household, man or woman, old or young, had to pay the levy; poverty reached its limit.",
+          "after": "Every household, man or woman, old or young, had to pay the levy; poverty reached its limit.",
+          "reason": "The displayed Chinese is 煙戶無論男女老幼，皆應交課. 煙戶 means registered households, not tobacco smokers.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0014",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "Smoking households, whether male or female, old or young, all had to pay the levy; destitution reached its limit.",
+          "after": "Registered households, whether male or female, old or young, all had to pay the levy; destitution reached its limit.",
+          "reason": "The displayed Chinese is 煙戶無論男女老幼，皆應交課. 煙戶 means registered households, not tobacco smokers.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0015",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He sent agents to verify the facts and punished Yisang’a according to law.",
+          "after": "An envoy was sent to verify the facts, and Yisang’a was punished according to law.",
+          "reason": "The displayed Chinese is 遣使勘實，置伊桑阿於法. The emperor sent the verifier and imposed the punishment; Pengling is not the agent of 遣使 or 置於法.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0016",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "After more than a year he was restored as right assistant reader of the heir apparent and soon vaulted to grand secretary of the Grand Secretariat.",
+          "after": "After more than a year he was restored as right assistant reader of the heir apparent and soon vaulted to academician of the Grand Secretariat.",
+          "reason": "The displayed Chinese is 驟遷內閣學士. 內閣學士 is an academician of the Grand Secretariat; 大學士 is grand secretary.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0017",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "After more than a year he was raised to right assistant reader of the heir apparent and soon vaulted to grand secretary of the Grand Secretariat.",
+          "after": "After more than a year he was raised to right assistant reader of the heir apparent and soon vaulted to academician of the Grand Secretariat.",
+          "reason": "The displayed Chinese is 驟遷內閣學士. 內閣學士 is an academician of the Grand Secretariat; 大學士 is grand secretary.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0018",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "He was appointed intendant of Shuntian Prefecture.",
+          "after": "He was appointed prefect of Shuntian.",
+          "reason": "The displayed Chinese is 遷順天府尹. 府尹 is the prefect of Shuntian; 道員 is an intendant.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0019",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "He was transferred to intendant of Shuntian Prefecture.",
+          "after": "He was transferred to prefect of Shuntian.",
+          "reason": "The displayed Chinese is 遷順天府尹. 府尹 is the prefect of Shuntian; 道員 is an intendant.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0020",
+          "unit": {
+            "id": "s0124",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "Judging Pengling narrow and harsh in his hatred of evil, the emperor rebuked his rashness, demoted him to grand secretary of the Grand Secretariat, and recalled him to the capital.",
+          "after": "Judging Pengling narrow and harsh in his hatred of evil, the emperor rebuked his rashness, demoted him to academician of the Grand Secretariat, and recalled him to the capital.",
+          "reason": "The displayed Chinese is 降內閣學士. 內閣學士 is an academician of the Grand Secretariat; 大學士 is grand secretary.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0021",
+          "unit": {
+            "id": "s0124",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "The emperor, because Pengling’s nature was narrow and urgent and his hatred of evil too severe, rebuked his rashness, demoted him to grand secretary of the Grand Secretariat, and recalled him to the capital.",
+          "after": "The emperor, because Pengling’s nature was narrow and urgent and his hatred of evil too severe, rebuked his rashness, demoted him to academician of the Grand Secretariat, and recalled him to the capital.",
+          "reason": "The displayed Chinese is 降內閣學士. 內閣學士 is an academician of the Grand Secretariat; 大學士 is grand secretary.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0022",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the twenty-first year he was restored as director in the Ministry of Works.",
+          "after": "In the twenty-first year he was restored as secretary in the Ministry of Works.",
+          "reason": "The displayed Chinese is 起為工部主事. 主事 is a ministry secretary; 員外郎 is the vice director named in the next unit.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0023",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the twenty-first year he was raised to director in the Ministry of Works.",
+          "after": "In the twenty-first year he was raised to secretary in the Ministry of Works.",
+          "reason": "The displayed Chinese is 起為工部主事. 主事 is a ministry secretary; 員外郎 is the vice director named in the next unit.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0008 reads 盜艇集五虎門外不問. 五虎門 is the Five Tiger Gate on the Min coast; the complete literal replacement keeps 伍拉納故貪, 逼勒屬吏財賄, 复縱洋盜, and 不問, and only corrects the gate name.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0008",
+            "excerpt": "伍拉納故貪，逼勒屬吏財賄，复縱洋盜，盜艇集五虎門外不問。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0020 reads 與德楞泰先後赴甘肅剿竄匪. The personal name is 德楞泰, Delengtai. The complete English replacement otherwise keeps 額勒登保繼為經略, 先後赴甘肅剿竄匪, and 魁倫專任四川軍事.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0020",
+            "excerpt": "額勒登保繼為經略，與德楞泰先後赴甘肅剿竄匪，魁倫專任四川軍事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0020 reads 與德楞泰先後赴甘肅剿竄匪. The literal replacement correctly uses Delengtai for 德楞泰 and keeps 繼為經略, 先後, 剿竄匪, and 魁倫專任四川軍事.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0020",
+            "excerpt": "額勒登保繼為經略，與德楞泰先後赴甘肅剿竄匪，魁倫專任四川軍事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0021 reads 檄總兵七十五還守重慶. 七十五 is the personal name Qishiwu of the 總兵, not a numbered command. The complete English replacement keeps 五年春, 冉天元, 大竹, 魁倫逡巡未發, 數万, 定遠, 嘉陵江, 川西, 鄰水, 順慶, and 重慶.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0021",
+            "excerpt": "五年春，冉天元糾數路殘匪潛匿大竹，魁倫逡巡未發，賊脅眾數万由定遠渡嘉陵江，圖擾川西，魁倫繞道鄰水，自順慶追剿，檄總兵七十五還守重慶。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0021 reads 檄總兵七十五還守重慶. The literal replacement correctly names Commander-in-Chief Qishiwu and keeps the rest of the unit, including 數万, 定遠渡嘉陵江, 鄰水, 順慶, and 還守重慶.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0021",
+            "excerpt": "五年春，冉天元糾數路殘匪潛匿大竹，魁倫逡巡未發，賊脅眾數万由定遠渡嘉陵江，圖擾川西，魁倫繞道鄰水，自順慶追剿，檄總兵七十五還守重慶。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0025 reads 偕德楞泰進剿川西、川北. The name is 德楞泰, Delengtai. The complete English replacement keeps 復起勒保為四川提督 and the campaign against western and northern Sichuan.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0025",
+            "excerpt": "復起勒保為四川提督，偕德楞泰進剿川西、川北。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0025 reads 偕德楞泰進剿川西、川北. The literal replacement uses Delengtai for 德楞泰 and keeps 復起勒保為四川提督 and 進剿川西、川北.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0025",
+            "excerpt": "復起勒保為四川提督，偕德楞泰進剿川西、川北。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0036 reads 复屢與總督魁倫互劾. 互劾 means the two officials impeached each other; 與 marks joint action with Governor-General Kui Lun. The replacement keeps 屢, 召還, and 左遷通政副使.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0036",
+            "excerpt": "复屢與總督魁倫互劾，召還，左遷通政副使。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0060 reads 為婿侄營事. 婿侄 names a son-in-law and a nephew as two beneficiaries, not a nephew of the son-in-law. The complete English replacement keeps 劾協辦大學士彭元瑞徇私 and 元瑞被黜.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0060",
+            "excerpt": "劾協辦大學士彭元瑞徇私為婿侄營事，元瑞被黜；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0060 reads 為婿侄營事. The literal replacement correctly renders 婿侄 as son-in-law and nephew and keeps 協辦大學士彭元瑞, 徇私, 營事, and 元瑞被黜.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0060",
+            "excerpt": "劾協辦大學士彭元瑞徇私為婿侄營事，元瑞被黜；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0075 reads 煙戶無論男女老幼，皆應交課. 煙戶 means registered households, not tobacco smokers. The English replacement’s “Every household” is supported by 煙戶…皆, and it keeps 無論男女老幼 and 窮困已極.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0075",
+            "excerpt": "煙戶無論男女老幼，皆應交課，窮困已極。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0075 reads 煙戶無論男女老幼，皆應交課，窮困已極. The literal replacement’s “Registered households” matches 煙戶 and keeps the universal levy on male or female, old or young, and the closing destitution.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0075",
+            "excerpt": "煙戶無論男女老幼，皆應交課，窮困已極。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0087 reads 遣使勘實，置伊桑阿於法. The Chinese is agentless: an envoy was sent to verify the facts, and Yisang’a was punished according to law. The replacement does not assign 遣使 or 置於法 to Pengling.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0087",
+            "excerpt": "遣使勘實，置伊桑阿於法。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0096 reads 驟遷內閣學士. 內閣學士 is academician of the Grand Secretariat; 大學士 would be grand secretary. The complete English replacement keeps 逾年, 起授右庶子, and 驟遷.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0096",
+            "excerpt": "逾年，起授右庶子，驟遷內閣學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0096 reads 驟遷內閣學士. The literal replacement correctly uses academician of the Grand Secretariat for 內閣學士 and keeps 逾年 and 起授右庶子.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0096",
+            "excerpt": "逾年，起授右庶子，驟遷內閣學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0105 reads 遷順天府尹. 府尹 is the prefect of Shuntian; the office is not an intendant. The complete English replacement “He was appointed prefect of Shuntian” matches that title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0105",
+            "excerpt": "遷順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0105 reads 遷順天府尹. The literal replacement keeps 遷 as transferred and correctly names the prefect of Shuntian for 府尹.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0105",
+            "excerpt": "遷順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0124 reads 降內閣學士. 內閣學士 is academician of the Grand Secretariat. The complete English replacement keeps 上以彭齡性褊急，嫉惡過嚴，斥其輕躁 and 召回京.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0124",
+            "excerpt": "上以彭齡性褊急，嫉惡過嚴，斥其輕躁，降內閣學士，召回京。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0124 reads 降內閣學士，召回京. The literal replacement correctly demotes Pengling to academician of the Grand Secretariat and keeps 性褊急, 嫉惡過嚴, 斥其輕躁, and the recall to the capital.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0124",
+            "excerpt": "上以彭齡性褊急，嫉惡過嚴，斥其輕躁，降內閣學士，召回京。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0131 reads 起為工部主事. 主事 is a ministry secretary, not a director. The complete English replacement keeps 二十一年 and 起為工部.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0131",
+            "excerpt": "二十一年，起為工部主事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "Witness s0131 reads 二十一年，起為工部主事. The literal replacement correctly raises him to secretary in the Ministry of Works for 工部主事.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0131",
+            "excerpt": "二十一年，起為工部主事。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:797bcdc2ffb4fcca29c5d7ec58f2630f1e810d234079339dc4b03b459c8ff7b2",
+        "proposalsFingerprint": "sha256:e5a797eb1d06906f411bf9deb86cc7e0f841dd7d7aec10818aac295adc074721"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 355 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-f5dea0c1-66c2-4e33-a68d-88671a4fbe8f",
+        "runId": "run-81130fa1-68b9-4173-8eb0-ca97f2cba14d",
+        "completedAt": "2026-12-21T20:26:56.677Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0024",
+          "unit": {
+            "id": "s0100",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He returned on mourning for his father.",
+          "after": "He returned home on account of mourning for his father.",
+          "reason": "The literal sentence is ungrammatical. 父憂歸 means he went home because of mourning for his father.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0025",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "He impeached the former governor Cheng Ling for demanding supplies, again impeached Administration Commissioner Liu Qing, acting surveillance commissioner Zhang Cengxian, and many prefects and counties, and soon was transferred to Shaanxi.",
+          "after": "He impeached the former governor Cheng Ling for demanding supplies, again impeached Administration Commissioner Liu Qing, acting surveillance commissioner Zhang Cengxian, and many prefectural and county officials, and soon was transferred to Shaanxi.",
+          "reason": "府州縣多人 means many officials of prefectures, departments and counties. Prefects and counties confuses an office with an administrative unit. The idiomatic English already has prefectural and county officials.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0026",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Hedong Circuit Intendant Liu Daguan exposed a memorial impeaching Chu Pengling for willfulness and perversity; he was ordered back to Shanxi to await investigation. For angrily rebuking the former governor Jin Yingqi and showing favoritism toward Prefect Zhu Xigeng, the ministry deliberated dismissal from office; an edict was lenient and he was demoted to superintendent of the Court of Imperial Entertainments.",
+          "after": "Hedong Circuit Intendant Liu Daguan lodged an impeachment accusing Chu Pengling of willfulness and perversity; he was ordered back to Shanxi to await investigation. For angrily rebuking the former governor Jin Yingqi and showing favoritism toward Prefect Zhu Xigeng, the ministry deliberated dismissal from office; an edict showed leniency and he was demoted to superintendent of the Court of Imperial Entertainments.",
+          "reason": "揭劾 means Liu Daguan himself filed an accusation against Pengling. Exposed a memorial wrongly suggests he revealed someone else's memorial.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0027",
+          "unit": {
+            "id": "s0108",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Soon he was sent to the two Hu to investigate Hubei Surveillance Commissioner Zhou Jitang and Hunan Education Commissioner Xu Song. Jitang showed no greed but sheltered his subordinates; he was stripped of office but not punished.",
+          "after": "Soon he was sent to Hubei and Hunan to investigate Hubei Surveillance Commissioner Zhou Jitang and Hunan Education Commissioner Xu Song. Jitang showed no greed but sheltered his subordinates; he was stripped of office but not punished.",
+          "reason": "兩湖 means Hubei and Hunan. The two Hu is opaque to an English reader.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0028",
+          "unit": {
+            "id": "s0108",
+            "kind": "paragraph-sentence",
+            "blockIndex": 15,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Soon he was ordered to the two Hu to investigate Hubei Surveillance Commissioner Zhou Jitang and Hunan Education Commissioner Xu Song. Jitang had no trace of greed but shielded subordinates; he was stripped of office but spared punishment.",
+          "after": "Soon he was ordered to the two Hu provinces, Hubei and Hunan, to investigate Hubei Surveillance Commissioner Zhou Jitang and Hunan Education Commissioner Xu Song. Jitang had no trace of greed but shielded subordinates; he was stripped of office but spared punishment.",
+          "reason": "兩湖 means Hubei and Hunan. The two Hu is opaque to an English reader.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0029",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Mao Yu had accompanied him to Guangxi as a ministry clerk, stayed in Jiangsu to assist, and was made prefect.",
+          "after": "Mao Yu had accompanied him to Guangxi as a ministry official, stayed in Jiangsu to assist, and was made prefect.",
+          "reason": "部員 is a ministry staff official. Clerk understates the rank and clashes with 改知府.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0030",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Mao Yu had followed as a ministry clerk on the mission to Guangxi, remained in Jiangsu to assist, and was made prefect.",
+          "after": "Mao Yu had followed as a ministry official on the mission to Guangxi, remained in Jiangsu to assist, and was made prefect.",
+          "reason": "部員 is a ministry staff official. Clerk understates the rank and clashes with 改知府.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0031",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "An edict rebuked overstepping authority and acting on one’s own; he was demoted again and made a candidate reader or expositor of the Hanlin Academy.",
+          "after": "An edict rebuked him for overstepping his office and acting arbitrarily on his own; he was demoted again and made a candidate reader or expositor of the Hanlin Academy.",
+          "reason": "The literal English leaves out that Pengling is the object of 詔斥越職專擅, which is a proposition omission.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0032",
+          "unit": {
+            "id": "s0128",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "Bai Ling impeached Pengling again for drowning himself in wine, leaving all business to Mao Yu, fabricating Chen Guisheng’s crimes, opening memorials privately, and lodging charges out of spite.",
+          "after": "Bai Ling impeached Pengling again for drowning himself in wine, leaving all business to Mao Yu, fabricating Chen Guisheng’s crimes, privately opening rescripted memorials, and lodging charges out of spite.",
+          "reason": "私拆批摺 means privately opening memorials that already carried the imperial rescript. The English drops 批.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0033",
+          "unit": {
+            "id": "s0128",
+            "kind": "paragraph-sentence",
+            "blockIndex": 17,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "Bai Ling again impeached Pengling for drowning himself in wine, leaving all affairs to Mao Yu, fabricating Chen Guisheng’s crimes, privately opening memorials and reports, and impeaching out of spite.",
+          "after": "Bai Ling again impeached Pengling for drowning himself in wine, leaving all affairs to Mao Yu, fabricating Chen Guisheng’s crimes, privately opening memorials bearing the imperial rescript, and impeaching out of spite.",
+          "reason": "批摺 is a memorial that has received the imperial rescript. And reports is an invented word with no source.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0034",
+          "unit": {
+            "id": "s0134",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "In the third year, at the imperial birthday feast for the fifteen aged ministers, his portrait was painted at the Yulan Hall on Longevity Hill; the emperor composed a poem praising his integrity and bestowed rare gifts.",
+          "after": "In the third year, on the imperial birthday, he feasted with fifteen aged ministers, and a picture of them was painted at the Yulan Hall on Longevity Hill; the emperor composed a poem praising his integrity and bestowed rare gifts.",
+          "reason": "The Chinese is 與十五老臣宴，繪圖. He dined with fifteen aged ministers and a picture was painted. It does not say it was a feast for the fifteen ministers or that only his portrait was painted.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0035",
+          "unit": {
+            "id": "s0134",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "In the third year, on the imperial birthday, he dined with the fifteen aged ministers; their portraits were painted at the Yulan Hall on Longevity Hill, and the emperor composed a poem praising his integrity and bestowed fine gifts.",
+          "after": "In the third year, on the imperial birthday, he dined with fifteen aged ministers; a picture was painted at the Yulan Hall on Longevity Hill, and the emperor composed a poem praising his integrity and bestowed fine gifts.",
+          "reason": "Source 十五老臣 has no definite article and 繪圖 is one picture. Their portraits (plural) over-specifies.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0036",
+          "unit": {
+            "id": "s0136",
+            "kind": "paragraph-sentence",
+            "blockIndex": 18,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In the fifth year he died; an edict granted generous condolence.",
+          "after": "In the fifth year he died; an edict granted generous posthumous relief.",
+          "reason": "優恤 is posthumous relief or honors from the court, not condolence.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0037",
+          "unit": {
+            "id": "s0138",
+            "kind": "paragraph-sentence",
+            "blockIndex": 19,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "With a loyal heart for the state, speaking bluntly even at the risk of the ruler’s wrath, and the sovereign forgiving him—",
+          "after": "With a loyal heart for the state, he risked the ruler’s wrath by blunt remonstrance, and the sovereign forgave him.",
+          "reason": "The English is a dangling fragment ending in a dash. The Chinese 赤心為國，犯顏批鱗，而人主諒之 is a complete statement.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0038",
+          "unit": {
+            "id": "s0138",
+            "kind": "paragraph-sentence",
+            "blockIndex": 19,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "With a loyal heart for the state, risking the ruler’s displeasure to remonstrate, and the sovereign understanding him.",
+          "after": "With a loyal heart for the state, he offended the ruler’s face and struck the dragon’s scales, yet the sovereign understood him.",
+          "reason": "The English is an incomplete fragment, and 犯顏批鱗 is dropped to a gloss. The literal should keep both clauses as a complete proposition.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "父憂歸 means he returned home because of mourning for his father. The proposed literal restores a grammatical sentence and keeps both the mourning and the return.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0100",
+            "excerpt": "父憂歸。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "府州縣多人 names many officials of the prefectures, departments, and counties. The proposed literal replaces prefects and counties with prefectural and county officials and keeps the rest of the impeachment and transfer.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0103",
+            "excerpt": "劾前巡撫成齡需索供應，又劾布政使劉清、署按察使張曾獻及府州縣多人，尋調陝西。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "揭劾 means Liu Daguan himself lodged the accusation against Chu Pengling. The proposed literal replaces exposed a memorial and also renders 詔寬之 as an edict that showed leniency, while keeping the investigation, dismissal deliberation, and demotion.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0104",
+            "excerpt": "河東道劉大觀揭劾初彭齡任性乖張，命回山西聽勘，以怒斥前撫金應琦及瞻徇知府硃錫庚，部議革職，詔寬之，降補鴻臚寺卿。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "兩湖 means Hubei and Hunan. The proposed idiomatic English names those provinces and keeps the investigation of Zhou Jitang and Xu Song and Jitang’s punishment.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0108",
+            "excerpt": "尋命往兩湖按訊湖北按察使周季堂及湖南學政徐松，季堂無貪跡，惟袒庇屬員，褫職，免治罪；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "兩湖 is the two provinces Hubei and Hunan. The proposed literal keeps the two Hu wording and adds those province names, and the rest of the investigation sentence is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0108",
+            "excerpt": "尋命往兩湖按訊湖北按察使周季堂及湖南學政徐松，季堂無貪跡，惟袒庇屬員，褫職，免治罪；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "部員 is a ministry official. The proposed idiomatic English replaces clerk and keeps the Guangxi mission, the Jiangsu assistance, and the appointment as prefect.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0125",
+            "excerpt": "茅豫者，以部員隨赴廣西，因留江蘇佐理，改知府。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "部員 is a ministry official. The proposed literal replaces clerk and keeps the Guangxi mission, the stay in Jiangsu, and the change to prefect.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0125",
+            "excerpt": "茅豫者，以部員隨赴廣西，因留江蘇佐理，改知府。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "詔斥越職專擅 rebukes Pengling for overstepping his office and acting on his own. The proposed literal supplies him as the object and keeps the second demotion and the Hanlin candidacy.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0127",
+            "excerpt": "詔斥越職專擅，再降，以翰林院侍讀、侍講候補。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "私拆批摺 means privately opening memorials that already bore the imperial rescript. The proposed idiomatic English restores 批 as rescripted memorials and keeps the other charges.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0128",
+            "excerpt": "百齡复劾彭齡沉湎於酒，事一委茅豫，文致陳桂生之罪，私拆批摺，挾怨誣參；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "批摺 is a memorial bearing the imperial rescript, and the source has no separate reports. The proposed literal replaces memorials and reports with that reading and keeps the other charges.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0128",
+            "excerpt": "百齡复劾彭齡沉湎於酒，事一委茅豫，文致陳桂生之罪，私拆批摺，挾怨誣參；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "與十五老臣宴，繪圖 means he feasted with fifteen aged ministers and a picture was painted. The proposed idiomatic English replaces the feast-for-the-ministers wording and the single portrait, and keeps the poem and gifts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0134",
+            "excerpt": "三年，萬壽節，與十五老臣宴，繪圖於萬壽山玉瀾堂，御製詩稱其耿介，優賚珍物。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "十五老臣 has no definite article, and 繪圖 is one picture. The proposed literal drops the fifteen and their portraits, and keeps the birthday, the poem, and the gifts.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0134",
+            "excerpt": "三年，萬壽節，與十五老臣宴，繪圖於萬壽山玉瀾堂，御製詩稱其耿介，優賚珍物。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "詔優恤 is a court grant of generous posthumous relief after 卒. The proposed literal replaces condolence and keeps the fifth-year death.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0136",
+            "excerpt": "五年，卒，詔優恤。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "赤心為國，犯顏批鱗，而人主諒之 is a complete statement. The proposed idiomatic English turns the dangling fragment into a full sentence and keeps the loyalty, the risky remonstrance, and the sovereign’s allowance.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0138",
+            "excerpt": "赤心為國，犯顏批鱗，而人主諒之。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "犯顏批鱗 names offending the ruler’s face and striking the dragon’s scales, and 人主諒之 completes the sentence. The proposed literal keeps both images and the sovereign’s understanding.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0138",
+            "excerpt": "赤心為國，犯顏批鱗，而人主諒之。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:797bcdc2ffb4fcca29c5d7ec58f2630f1e810d234079339dc4b03b459c8ff7b2",
+        "proposalsFingerprint": "sha256:97682328ba914a2cc53f05f374c982c1511b8f06d20b283304fbb99f50dcd8a0"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 355 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-f5dea0c1-66c2-4e33-a68d-88671a4fbe8f",
+        "runId": "run-4e0a10a1-d03d-4221-92cc-63dc1fda8990",
+        "completedAt": "2026-12-21T20:28:02.841Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0039",
+          "unit": {
+            "id": "s0139",
+            "kind": "paragraph-sentence",
+            "blockIndex": 19,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "if one harbors a mind to exclude rivals and trade on fame, using remonstrance as a ladder to glory, the arrows of the multitude gather.",
+          "after": "But if one harbors a mind to exclude rivals and trade on fame, using remonstrance as a ladder to glory, the arrows of the multitude gather.",
+          "reason": "苟有 sets up the contrast with the sincere remonstrator in s0138. The English omits that contrast and starts mid-sentence.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0040",
+          "unit": {
+            "id": "s0140",
+            "kind": "paragraph-sentence",
+            "blockIndex": 19,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "How much more if one personally falls into overloading the cart, or adds greed to it?",
+          "after": "How much more so if one personally falls into the case of a porter riding in a carriage, or adds greed to it?",
+          "reason": "負乘 is the Yijing image 負且乘, a man who carries burdens yet rides in a carriage, meaning an unworthy man in high station. Overloading the cart misreads it.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0041",
+          "unit": {
+            "id": "s0010",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "The emperor was enraged, stripped Wula Na and the others of office and had them arrested for trial, ordered Chang Lin to act as governor-general, and together with Kui Lun conducted the inquiry; the greed of Wula Na and the others and the deficits in the treasury were established, and all were executed.",
+          "after": "The emperor was enraged, stripped Wula Na and the others of office and had them arrested for trial, and ordered Chang Lin to act as governor-general and, together with Kui Lun, to conduct the inquiry; the greed of Wula Na and the others and the deficits in the treasury were established, and all were executed.",
+          "reason": "In 命長麟署總督，偕魁倫鞫訊, Chang Lin is the one who conducts the inquiry with Kui Lun. The current literal makes the emperor the subject of 鞫訊.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0042",
+          "unit": {
+            "id": "s0015",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He had himself governed the Fujian cases.",
+          "after": "He had himself handled the Fujian cases.",
+          "reason": "治 in 自治閩獄 means to handle or try. Governed misrepresents the verb.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0043",
+          "unit": {
+            "id": "s0019",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "Lebao’s punishment arose from rumor; once he was arrested his subordinates pleaded his innocence and begged someone to memorialize on his behalf. Kui Lun made some effort to speak for him, but in the end the finding was dereliction of military duty with a recommendation of heavy execution. Army morale therefore dissolved and he was of no use.",
+          "after": "Lebao’s punishment arose from rumor; once he was arrested his subordinates pleaded his innocence and begged someone to memorialize on his behalf. Kui Lun made some effort to speak for him, but in the end the finding was dereliction of military duty with a recommendation of capital punishment. Army morale therefore dissolved and the troops were of no use.",
+          "reason": "The Chinese 軍心因之渙散，不為用 says the troops could not be used. He is ambiguous and could be read as Lebao or Kui Lun. 重闢 is the severe or capital penalty, and heavy execution is not idiomatic.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0044",
+          "unit": {
+            "id": "s0023",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "The rebels soon crossed again and looted Pengxi. Of all the generals only Zhu Shedou fought fiercely with too few troops. Kui Lun had promised support but once more failed to arrive, and Shedou fell in battle.",
+          "after": "The rebels soon crossed the river and looted Pengxi. Of all the generals only Commander-in-Chief Zhu Shedou fought fiercely with too few troops. Kui Lun had promised support but once more failed to arrive, and Shedou fell in battle.",
+          "reason": "賊尋渡江 has no word for again; the only 復 in the unit modifies Kui Lun’s failure to arrive. The title 總兵 before Zhu Shedou is also omitted in the idiomatic English although the literal keeps it.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0045",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "He bought his way in as a director and received appointment in the Ministry of Rites.",
+          "after": "He bought his way in as a secretary and received appointment in the Ministry of Rites.",
+          "reason": "主事 is a ministry secretary, not a director. This is the same rank correction already applied at s0131.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0046",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "He entered office by purchase as a director and was appointed in the Ministry of Rites.",
+          "after": "He entered office by purchase as a secretary and was appointed in the Ministry of Rites.",
+          "reason": "主事 is a ministry secretary, not a director.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0047",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "Soon he was made superintendent of the Imperial Parks, promoted to vice minister of justice, and again given the Imperial Household concurrent post.",
+          "after": "Soon he was made superintendent of the Imperial Parks, promoted to vice minister of justice, and again concurrently made a minister of the Imperial Household Department.",
+          "reason": "The literal drops the office title 大臣 in 內務府大臣, and given the concurrent post is vague.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0048",
+          "unit": {
+            "id": "s0050",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Because he could not name which treasury official in fact, and was judged to have deceived the emperor’s face with false charges, the case was sent to the court for punishment; soon he was pardoned.",
+          "after": "Because he could not specify which treasury official it actually was, and was judged to have deceived the emperor to his face with false charges, the case was sent to the court officials to deliberate punishment; soon he was pardoned.",
+          "reason": "The first clause is ungrammatical, and 面欺 means deceiving the emperor to his face. 下廷臣議罪 sends the case to court ministers to deliberate the sentence.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0049",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Over time corrupt prefects and counties colluded with well officials, privately bought surplus salt beyond the quota, and sold it for private gain.",
+          "after": "Over time corrupt prefectural and county officials colluded with well officials, privately bought surplus salt beyond the quota, and sold it for private gain.",
+          "reason": "不肖州縣 refers to the officials of prefectures, departments and counties. Prefects is a specific office not named in the source.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0050",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "As time went on, unworthy prefects and counties colluded with well officials, privately bought extra surplus salt, and sold it to enrich themselves.",
+          "after": "As time went on, unworthy prefectural and county officials colluded with well officials, privately bought extra surplus salt, and sold it to enrich themselves.",
+          "reason": "Prefects and counties mixes an office with a unit of administration. 州縣 here means the prefectural and county authorities.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0051",
+          "unit": {
+            "id": "s0071",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Former Governor Liu Bingtian then ordered counties with a hundred-thousand-jin quota to sell an extra ten or twenty thousand jin to fund office expenses.",
+          "after": "Former Governor Liu Bingtian then ordered prefectures and counties with a hundred-thousand-jin quota to sell an extra ten or twenty thousand jin to fund office expenses.",
+          "reason": "The idiomatic English omits 州 from 州縣, while the literal keeps prefectures and counties.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0052",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "Fuel stipends fell short and furnace households could not boil more; they adulterated with ash and earth. Counties could not move the salt and resorted to forced levies.",
+          "after": "Fuel stipends fell short and furnace households could not boil more; they adulterated with ash and earth. Prefectures and counties could not move the salt and resorted to forced levies.",
+          "reason": "The idiomatic English omits 州 from 州縣, while the literal keeps prefectures and counties.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0053",
+          "unit": {
+            "id": "s0073",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "In the fifty-sixth year of Qianlong Salt Controller Jiang Jixun used government silver to buy all privately boiled salt from Anning and other wells and pushed it on the counties for sale, hoping to paper over deficits.",
+          "after": "In the fifty-sixth year of Qianlong Salt Controller Jiang Jixun used government silver to buy all privately boiled salt from Anning and other wells and pushed it on the prefectures and counties for sale, hoping to paper over deficits.",
+          "reason": "The idiomatic English omits 州 from 州縣, while the literal keeps prefectures and counties.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "苟有 opens the contrasting case after the sincere remonstrator. The proposed idiomatic English adds But if and keeps the exclusion of rivals, the trade in fame, remonstrance as a ladder, and the arrows of the multitude.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0139",
+            "excerpt": "苟有排異己市盛名之心，借徑梯榮，眾矢集焉；"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "負乘 is the image of a burden-bearer riding in a carriage, not an overloaded cart. The proposed literal restores that image and keeps the added greed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0140",
+            "excerpt": "況身罹負乘，或加之貪婪乎？"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "命長麟署總督，偕魁倫鞫訊 makes Chang Lin the one who conducts the inquiry with Kui Lun. The proposed literal assigns 鞫訊 to Chang Lin and keeps the arrest, the established greed and deficits, and the executions.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0010",
+            "excerpt": "上怒，褫伍拉納等職逮問，命長麟署總督，偕魁倫鞫訊，得伍拉納等貪婪及庫藏虧絀狀，俱伏法。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "自治閩獄 means he himself handled the Fujian cases. The proposed literal replaces governed with handled.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0015",
+            "excerpt": "自治閩獄。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "軍心因之渙散，不為用 says the troops could not be used, and 重闢 is the capital penalty. The proposed literal names the troops and replaces heavy execution, while keeping the rumor, the plea, and Kui Lun’s partial defense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0019",
+            "excerpt": "勒保獲譴由蜚語，既就逮，所部訴其冤，乞代奏，魁倫稍稍為置辯，終以玩誤軍務讞擬重闢，軍心因之渙散，不為用。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "賊尋渡江 has no word for again, and 總兵硃射鬥 names the commander. The proposed idiomatic English drops again, restores Commander-in-Chief, and keeps the failed support and Shedou’s death.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0023",
+            "excerpt": "賊尋渡江掠蓬溪，諸將獨總兵硃射鬥力戰而兵少，魁倫約為接應復不至，射鬥戰死。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "主事 is a ministry secretary. The proposed idiomatic English replaces director and keeps the purchase and the appointment in the Ministry of Rites.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0031",
+            "excerpt": "入貲為主事，補官禮部。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "主事 is a ministry secretary. The proposed literal replaces director and keeps the purchase and the Ministry of Rites appointment.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0031",
+            "excerpt": "入貲為主事，補官禮部。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "复兼內務府大臣 restores the concurrent office of minister of the Imperial Household Department. The proposed literal names that office and keeps the parks superintendency and the promotion to vice minister of justice.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0040",
+            "excerpt": "尋補奉宸苑卿，擢刑部侍郎，复兼內務府大臣。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "不能指實庫官何人，挾詐面欺，下廷臣議罪 means he could not specify the treasury official, deceived the emperor to his face, and the case went to the court ministers to deliberate punishment. The proposed literal repairs the grammar and keeps the later pardon.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0050",
+            "excerpt": "上以其不能指實庫官何人，挾詐面欺，下廷臣議罪，尋寬之。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "不肖州縣 names unworthy prefectural and county officials. The proposed idiomatic English replaces prefects and counties and keeps the collusion, the surplus salt, and the private sale.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0069",
+            "excerpt": "行之日久，不肖州縣勾通井官，私買額外馀鹽，行銷肥己。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "不肖州縣 names unworthy prefectural and county officials. The proposed literal replaces prefects and counties and keeps the collusion and the private enrichment.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0069",
+            "excerpt": "行之日久，不肖州縣勾通井官，私買額外馀鹽，行銷肥己。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "州縣 covers prefectures and counties. The proposed idiomatic English restores prefectures and keeps the extra ten or twenty thousand jin for office expenses.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0071",
+            "excerpt": "前巡撫劉秉恬遂令州縣額銷十萬斤者加銷一二萬，以資辦公。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "州縣滯銷 covers prefectures and counties that could not move the salt. The proposed idiomatic English restores prefectures and keeps the fuel shortage, the adulteration, and the forced levies.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0072",
+            "excerpt": "灶戶薪本不敷，無力加煎，攙和灰土，州縣滯銷，因有派累之事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "並發州縣銷售 sends the salt to the prefectures and counties. The proposed idiomatic English restores prefectures and keeps the Qianlong date, Jiang Jixun, and the attempt to cover deficits.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0073",
+            "excerpt": "乾隆五十六年，鹽道蔣繼勳以官銀盡買安寧等井私煎之鹽，並發州縣銷售，欲以彌縫虧空。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:797bcdc2ffb4fcca29c5d7ec58f2630f1e810d234079339dc4b03b459c8ff7b2",
+        "proposalsFingerprint": "sha256:ca6da7d0586db313c48d8157c50c6a688b23ca5a705e2dead97395172c2dfb91"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 355 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-f5dea0c1-66c2-4e33-a68d-88671a4fbe8f",
+        "runId": "run-afd1610a-2e7d-4841-9614-03e794ee60ee",
+        "completedAt": "2026-12-21T20:28:47.513Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:355:r0054",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Quota salt piled up ever higher; counties then revived abuses such as allotting salt by head count and short weights with extra levies.",
+          "after": "Quota salt piled up ever higher; prefectures and counties then revived abuses such as allotting salt by head count and short weights with extra levies.",
+          "reason": "The idiomatic English omits 州 from 州縣, while the literal keeps prefectures and counties.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:355:r0055",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "In the western districts people gathered to resist officials, killed couriers, and burned houses.",
+          "after": "In the western districts people gathered to resist officials, killed yamen runners, and burned houses.",
+          "reason": "差 in 斃差 means the dispatched yamen runners or bailiffs. Couriers wrongly suggests postal couriers and is inconsistent with the literal, which has runners.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:355:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "州縣 covers prefectures and counties. The proposed idiomatic English restores prefectures and keeps the piled quota salt, the allotment by head count, and the short weights with extra levies.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0074",
+            "excerpt": "額鹽積壓愈多，於是州縣又有計口授鹽、短秤加課之弊。"
+          }
+        },
+        {
+          "repairId": "qingshigao:355:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "斃差 means the dispatched yamen runners were killed, in the same clause as resisting officials. The proposed idiomatic English replaces couriers with yamen runners and keeps the gathering and the burning of houses.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/355 s0076",
+            "excerpt": "迤西一帶，遂至聚眾抗官，斃差焚屋。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:355:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0008 has 五虎門, the coastal Five Tiger Gate near Fuzhou; Wuhu Gate wrongly evokes 蕪湖 and is a clear mistranslation.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0008",
-        "excerpt": "盜艇集五虎門外不問"
-      }
-    },
-    {
-      "repairId": "qingshigao:355:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "After Chu’s 途次劾 in s0086, s0087’s 遣使勘實，置伊桑阿於法 is the throne sending investigators and punishing by law, not Chu dispatching his own agents.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0087",
-        "excerpt": "遣使勘實，置伊桑阿於法"
-      }
-    },
-    {
-      "repairId": "qingshigao:355:r0003",
-      "decision": "reject",
-      "after": null,
-      "reason": "Wikisource and CText match the chapter’s 逮克賜死; 逮京 is unsupported there. Naming Kui Lun correctly resolves the subject from s0026, while the proposal’s “he” could be read as Zhou Xingdai and “arrested to the capital” is awkward.",
-      "sourceWitness": {
-        "source": "wikisource",
-        "citation": "https://zh.wikisource.org/wiki/清史稿/卷355",
-        "excerpt": "侍郎周興岱往會鞫，尋逮克賜死，子扎拉芬戍伊犁"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
