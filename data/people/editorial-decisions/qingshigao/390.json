@@ -1,245 +1,1763 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "390",
-  "input": {
-    "chapterFingerprint": "sha256:90e34437a42e54fd5e416301fcf3b8bc5e4643573800b0bbf100ffe3b039061a",
-    "proposalsFingerprint": "sha256:80bf34f49efdee1d113dcd3b25016750563879d026c8d55a314bca90ce98f026"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-1eb25c9c-36d7-49c9-bb4e-d4399f9589e0",
-    "runId": "run-51074cb6-354f-4727-99fe-0fff16fab190",
-    "completedAt": "2026-08-13T05:01:28.802Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:390:r0001",
-      "unit": {
-        "id": "s0002",
-        "kind": "paragraph-sentence",
-        "blockIndex": 0,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:90e34437a42e54fd5e416301fcf3b8bc5e4643573800b0bbf100ffe3b039061a",
+        "proposalsFingerprint": "sha256:80bf34f49efdee1d113dcd3b25016750563879d026c8d55a314bca90ce98f026"
       },
-      "field": "idiomatic",
-      "before": "His father Yun Sheng had taken his jinshi degree in the sixtieth year of the Qianlong reign and advanced from Hanlin compiler to Vice Minister of War.",
-      "after": "His father Yunsheng had taken his jinshi degree in the sixtieth year of the Qianlong reign and advanced from Hanlin compiler to Vice Minister of War.",
-      "reason": "允升 is a single given name; spacing as Yun Sheng obscures the personal name.",
-      "confidence": "high"
-    },
-    {
-      "id": "qingshigao:390:r0002",
-      "unit": {
-        "id": "s0111",
-        "kind": "paragraph-sentence",
-        "blockIndex": 10,
-        "collection": "sentences",
-        "itemIndex": 1
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-1eb25c9c-36d7-49c9-bb4e-d4399f9589e0",
+        "runId": "run-51074cb6-354f-4727-99fe-0fff16fab190",
+        "completedAt": "2026-08-13T05:01:28.802Z"
       },
-      "field": "idiomatic",
-      "before": "Fengbiao joined Ministers Weng Qing, Quan Qing, and Wang Qingyun in a joint memorial: \"Huai'an is ground the rebels are certain to contest; if their forces cross the river, the people of Henan and Shandong will be thrown into alarm and suppression will become far more difficult.",
-      "after": "Fengbiao joined Minister Wenqing and Vice Ministers Quanqing and Wang Qingyun in a joint memorial: \"Huai'an is ground the rebels are certain to contest; if their forces cross the river, the people of Henan and Shandong will be thrown into alarm and suppression will become far more difficult.",
-      "reason": "文慶 is Wenqing, not Weng Qing; 尚書文慶，侍郎全慶、王慶雲 marks Wenqing as minister and the other two as vice ministers.",
-      "confidence": "high"
-    },
-    {
-      "id": "qingshigao:390:r0003",
-      "unit": {
-        "id": "s0127",
-        "kind": "paragraph-sentence",
-        "blockIndex": 11,
-        "collection": "sentences",
-        "itemIndex": 7
-      },
-      "field": "idiomatic",
-      "before": "In the seventh year of Tongzhi, As Minister of Personnel he was made Associate Grand Secretary and also chancellor of the Hanlin Academy.",
-      "after": "In the seventh year of Tongzhi, as Minister of Personnel he was made Associate Grand Secretary and also chancellor of the Hanlin Academy.",
-      "reason": "Capital A after the comma is a clear grammatical error.",
-      "confidence": "high"
-    },
-    {
-      "id": "qingshigao:390:r0004",
-      "unit": {
-        "id": "s0089",
-        "kind": "paragraph-sentence",
-        "blockIndex": 8,
-        "collection": "sentences",
-        "itemIndex": 6
-      },
-      "field": "idiomatic",
-      "before": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office, and ordered governors-general and governors to select officials impartially without favoritism.",
-      "after": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office, and asked that governors-general and governors be instructed to select officials impartially without favoritism.",
-      "reason": "疏言…諭各督撫 requests that the throne instruct the governors; the idiomatic English wrongly makes Zhou the one who ordered them.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:390:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0002 names the father 允升 as one given name; spacing it Yun Sheng invents a two-part Western personal name. Unspaced Yunsheng matches the Chinese and the parallel given-name claim already recorded as Yunsheng.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0002",
-        "excerpt": "父允升"
-      }
-    },
-    {
-      "repairId": "qingshigao:390:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0111 has 尚書文慶，侍郎全慶、王慶雲: 文慶 romanizes as Wenqing (not Weng Qing), 全慶 as Quanqing, and only Wenqing is 尚書 while Quanqing and Wang Qingyun are 侍郎. The proposed titles and names restore that reading.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0111",
-        "excerpt": "尚書文慶，侍郎全慶、王慶雲"
-      }
-    },
-    {
-      "repairId": "qingshigao:390:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0127 is continuous prose (同治七年，以吏部尚書…); capital As after the comma is only an English capitalization error, and lowercase as is the correct fix without changing meaning.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0127",
-        "excerpt": "同治七年，以吏部尚書協辦大學士"
-      }
-    },
-    {
-      "repairId": "qingshigao:390:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "In s0089 又言…諭各督撫 is still memorial language asking the throne to instruct the governors-general and governors; 諭 is the imperial directive requested, not an order Zhou himself issued. The proposed wording correctly restores that agency.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0089",
-        "excerpt": "又言近畿各處抗糧拒捕成風，由於州縣不得其人，諭各督撫秉公遴選"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": [
-    {
-      "repairId": "qingshigao:390:r0001",
-      "before": {
-        "id": "qingshigao:390:c0008",
-        "subject": "qingshigao:390:p002",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Yun Sheng",
-          "zh": "允升",
-          "pinyin": "Yunsheng"
+      "proposals": [
+        {
+          "id": "qingshigao:390:r0001",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "His father Yun Sheng had taken his jinshi degree in the sixtieth year of the Qianlong reign and advanced from Hanlin compiler to Vice Minister of War.",
+          "after": "His father Yunsheng had taken his jinshi degree in the sixtieth year of the Qianlong reign and advanced from Hanlin compiler to Vice Minister of War.",
+          "reason": "允升 is a single given name; spacing as Yun Sheng obscures the personal name.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0002"
-        ]
-      },
-      "after": {
-        "id": "qingshigao:390:c0008",
-        "subject": "qingshigao:390:p002",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Yunsheng",
-          "zh": "允升",
-          "pinyin": "Yunsheng"
+        {
+          "id": "qingshigao:390:r0002",
+          "unit": {
+            "id": "s0111",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "Fengbiao joined Ministers Weng Qing, Quan Qing, and Wang Qingyun in a joint memorial: \"Huai'an is ground the rebels are certain to contest; if their forces cross the river, the people of Henan and Shandong will be thrown into alarm and suppression will become far more difficult.",
+          "after": "Fengbiao joined Minister Wenqing and Vice Ministers Quanqing and Wang Qingyun in a joint memorial: \"Huai'an is ground the rebels are certain to contest; if their forces cross the river, the people of Henan and Shandong will be thrown into alarm and suppression will become far more difficult.",
+          "reason": "文慶 is Wenqing, not Weng Qing; 尚書文慶，侍郎全慶、王慶雲 marks Wenqing as minister and the other two as vice ministers.",
+          "confidence": "high"
         },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0002"
-        ]
-      },
-      "reason": "Accepted r0001 shows English Yun Sheng came only from spacing 允升 as two words; the personal-name claim must read Yunsheng while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0002",
-        "excerpt": "允升"
-      }
+        {
+          "id": "qingshigao:390:r0003",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the seventh year of Tongzhi, As Minister of Personnel he was made Associate Grand Secretary and also chancellor of the Hanlin Academy.",
+          "after": "In the seventh year of Tongzhi, as Minister of Personnel he was made Associate Grand Secretary and also chancellor of the Hanlin Academy.",
+          "reason": "Capital A after the comma is a clear grammatical error.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0004",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office, and ordered governors-general and governors to select officials impartially without favoritism.",
+          "after": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office, and asked that governors-general and governors be instructed to select officials impartially without favoritism.",
+          "reason": "疏言…諭各督撫 requests that the throne instruct the governors; the idiomatic English wrongly makes Zhou the one who ordered them.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:390:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0002 names the father 允升 as one given name; spacing it Yun Sheng invents a two-part Western personal name. Unspaced Yunsheng matches the Chinese and the parallel given-name claim already recorded as Yunsheng.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "父允升"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0111 has 尚書文慶，侍郎全慶、王慶雲: 文慶 romanizes as Wenqing (not Weng Qing), 全慶 as Quanqing, and only Wenqing is 尚書 while Quanqing and Wang Qingyun are 侍郎. The proposed titles and names restore that reading.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0111",
+            "excerpt": "尚書文慶，侍郎全慶、王慶雲"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0127 is continuous prose (同治七年，以吏部尚書…); capital As after the comma is only an English capitalization error, and lowercase as is the correct fix without changing meaning.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0127",
+            "excerpt": "同治七年，以吏部尚書協辦大學士"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "In s0089 又言…諭各督撫 is still memorial language asking the throne to instruct the governors-general and governors; 諭 is the imperial directive requested, not an order Zhou himself issued. The proposed wording correctly restores that agency.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0089",
+            "excerpt": "又言近畿各處抗糧拒捕成風，由於州縣不得其人，諭各督撫秉公遴選"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [
+        {
+          "repairId": "qingshigao:390:r0001",
+          "before": {
+            "id": "qingshigao:390:c0008",
+            "subject": "qingshigao:390:p002",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Yun Sheng",
+              "zh": "允升",
+              "pinyin": "Yunsheng"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0002"
+            ]
+          },
+          "after": {
+            "id": "qingshigao:390:c0008",
+            "subject": "qingshigao:390:p002",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Yunsheng",
+              "zh": "允升",
+              "pinyin": "Yunsheng"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0002"
+            ]
+          },
+          "reason": "Accepted r0001 shows English Yun Sheng came only from spacing 允升 as two words; the personal-name claim must read Yunsheng while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0002",
+            "excerpt": "允升"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0002",
+          "before": {
+            "id": "qingshigao:390:c0153",
+            "subject": "qingshigao:390:p044",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Weng Qing",
+              "zh": "文慶",
+              "pinyin": "Wenqing"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0111"
+            ]
+          },
+          "after": {
+            "id": "qingshigao:390:c0153",
+            "subject": "qingshigao:390:p044",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Wenqing",
+              "zh": "文慶",
+              "pinyin": "Wenqing"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0111"
+            ]
+          },
+          "reason": "Accepted r0002 shows English Weng Qing came only from misromanizing 文慶; the personal-name claim must read Wenqing while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0111",
+            "excerpt": "文慶"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0002",
+          "before": {
+            "id": "qingshigao:390:c0155",
+            "subject": "qingshigao:390:p045",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Quan Qing",
+              "zh": "全慶",
+              "pinyin": "Quanqing"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0111"
+            ]
+          },
+          "after": {
+            "id": "qingshigao:390:c0155",
+            "subject": "qingshigao:390:p045",
+            "predicate": "name",
+            "value": {
+              "kind": "personal-name",
+              "en": "Quanqing",
+              "zh": "全慶",
+              "pinyin": "Quanqing"
+            },
+            "certainty": "explicit",
+            "evidence": [
+              "qingshigao:390:s0111"
+            ]
+          },
+          "reason": "Accepted r0002 shows English Quan Qing came only from spacing 全慶 as two words; the personal-name claim must read Quanqing while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0111",
+            "excerpt": "全慶"
+          }
+        }
+      ]
     },
     {
-      "repairId": "qingshigao:390:r0002",
-      "before": {
-        "id": "qingshigao:390:c0153",
-        "subject": "qingshigao:390:p044",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Weng Qing",
-          "zh": "文慶",
-          "pinyin": "Wenqing"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0111"
-        ]
+      "input": {
+        "chapterFingerprint": "sha256:0cfceb74c5c5e5bfc73b519732090a75e097dbc505f9dbb801f409b794d1d768",
+        "proposalsFingerprint": "sha256:7aa7dcca0f3632000a8818b2c584720e0616a750eface6ad3533e0cd5aeb775c"
       },
-      "after": {
-        "id": "qingshigao:390:c0153",
-        "subject": "qingshigao:390:p044",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Wenqing",
-          "zh": "文慶",
-          "pinyin": "Wenqing"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0111"
-        ]
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 390 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-1f850b9d-aea6-4dc3-9b06-0eeea464f958",
+        "runId": "run-4abcaedc-b33c-4ef5-be30-29b69378c532",
+        "completedAt": "2026-12-21T07:48:28.334Z"
       },
-      "reason": "Accepted r0002 shows English Weng Qing came only from misromanizing 文慶; the personal-name claim must read Wenqing while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0111",
-        "excerpt": "文慶"
-      }
+      "proposals": [
+        {
+          "id": "qingshigao:390:r0005",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "In the thirteenth year of the reign he earned the highest grade in the palace examination and was promoted to Hanlin expositor.",
+          "after": "In the thirteenth year of the reign he earned first-class standing in the grand examination of Hanlin officials and was promoted to Hanlin expositor.",
+          "reason": "大考一等 is the periodic grand examination of Hanlin officials. s0007 prints 大考翰詹 for the same examination. It is not the palace examination (殿試), which in English names the final jinshi examination already recorded in s0003.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0006",
+          "unit": {
+            "id": "s0004",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "In the thirteenth year he received top grade in the palace examination and was promoted to expositor.",
+          "after": "In the thirteenth year he placed in the first class in the grand examination and was promoted to expositor.",
+          "reason": "大考 means the grand examination of Hanlin officials, and 一等 means first class. It is not the palace examination.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0007",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "He held the posts of junior vice president of the Hanlin Academy and Grand Secretariat academician in turn.",
+          "after": "He held the posts of Junior Supervisor of the Household Administration of the Heir Apparent and Grand Secretariat academician in turn.",
+          "reason": "少詹事 belongs to the 詹事府, the heir apparent's household administration. The text prints no Hanlin Academy here. s0059 also renders 詹事 as an heir-apparent post.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0008",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "He served as Junior Vice President of the Hanlin Academy and as a Grand Secretariat academician.",
+          "after": "He served as Junior Supervisor of the Household Administration of the Heir Apparent and as a Grand Secretariat academician.",
+          "reason": "少詹事 is a 詹事府 post, not an office of the Hanlin Academy.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0009",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "He was made chief tutor of the Upper Study and also placed in charge of the Shuntian prefect.",
+          "after": "He was made chief tutor of the Upper Study and concurrently held the office of Prefect of Shuntian.",
+          "reason": "兼管順天府尹 means he concurrently administered the post of Shuntian prefect. The English makes the prefect an object he supervised.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0010",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "He was appointed chief tutor of the Upper Study and concurrently supervised the Shuntian prefect.",
+          "after": "He was appointed chief tutor of the Upper Study and concurrently managed the office of Shuntian prefect.",
+          "reason": "管 governs the office 順天府尹. The literal rendering treats the prefect as a person being supervised.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0011",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Empress Liu Zhangxian of Song was hailed as a Ren Ji for her age, and Empress Gao Xuanyi was praised as a Yao or Shun among women.",
+          "after": "Empress Liu Zhangxian of Song was hailed as a Ren and Si of her age, and Empress Gao Xuanyi was praised as a Yao or Shun among women.",
+          "reason": "任姒 names two figures, 任 and 姒. The people list records them separately as p021 Ren and p022 Si. 姒 is Si, not Ji, and \"Ren Ji\" hides the second person.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0012",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "As for Empress Liu Zhangxian of Song, she was called a Ren Ji of our age; Empress Gao Xuanyi was praised as a Yao or Shun among women.",
+          "after": "As for Empress Liu Zhangxian of Song, she was called a Ren and Si of our age; Empress Gao Xuanyi was praised as a Yao or Shun among women.",
+          "reason": "Same defect: 姒 is Si, and the pair 任姒 must stay two names.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0013",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the twenty-fourth year of Jiaqing, Zuopei passed the jinshi examination, was selected as a Hanlin bachelor, and was appointed compiler.",
+          "after": "In the twenty-fourth year of Jiaqing, Zupei passed the jinshi examination, was selected as a Hanlin bachelor, and was appointed compiler.",
+          "reason": "祖培 is Zupei, as in the people list (Zhou Zupei) and in s0054 and s0062. \"Zuopei\" is a typo for the same person.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0014",
+          "unit": {
+            "id": "s0056",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the twenty-fourth year of Jiaqing, Zuopei passed the jinshi examination, was selected as a bachelor of the Hanlin Academy, and was appointed compiler.",
+          "after": "In the twenty-fourth year of Jiaqing, Zupei passed the jinshi examination, was selected as a bachelor of the Hanlin Academy, and was appointed compiler.",
+          "reason": "Same typo. 祖培 is Zupei.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0015",
+          "unit": {
+            "id": "s0166",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the first year of Tongzhi, Miao Peilin, a surrendered rebel in Anhui, planned to divide his forces—one column through Qingjiang, the other crossing the Ying westward—claiming to join Sheng Bao's army in Shaanxi while in fact harboring other designs.",
+          "after": "In the first year of Tongzhi, Miao Peilin, a surrendered rebel in Anhui, planned to divide his forces—one column through Qingjiang, the other crossing the Ying westward—claiming to join Shengbao's army in Shaanxi while in fact harboring other designs.",
+          "reason": "勝保 is recorded as p031 Shengbao. \"Sheng Bao\" splits one name into two words and disagrees with the people list.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0016",
+          "unit": {
+            "id": "s0166",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the first year of Tongzhi, Miao Peilin, a surrendered rebel of Anhui, planned to divide his forces: one column by way of Qingjiang, the other crossing the Ying River westward, claiming to go to Sheng Bao's camp in Shaanxi to assist in suppression while in fact harboring other designs.",
+          "after": "In the first year of Tongzhi, Miao Peilin, a surrendered rebel of Anhui, planned to divide his forces: one column by way of Qingjiang, the other crossing the Ying River westward, claiming to go to Shengbao's camp in Shaanxi to assist in suppression while in fact harboring other designs.",
+          "reason": "Same naming inconsistency for 勝保.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0017",
+          "unit": {
+            "id": "s0172",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "I ask that orders be sent to Sheng Bao to block them strictly.\"",
+          "after": "I ask that orders be sent to Shengbao to block them strictly.\"",
+          "reason": "勝保 is recorded as Shengbao (p031).",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0018",
+          "unit": {
+            "id": "s0172",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "I ask that orders be sent to Sheng Bao to block them strictly.\"",
+          "after": "I ask that orders be sent to Shengbao to block them strictly.\"",
+          "reason": "Same naming inconsistency for 勝保.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0019",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the third year the major criminal Liu Qiugui died in prison before the examining officials had established the facts; Zuopei was demoted three ranks and transferred, and appointed Left Vice Censor-in-Chief.",
+          "after": "In the third year the major criminal Liu Qiugui died in prison before the examining officials had established the facts; Zupei was demoted three ranks and transferred, and appointed Left Vice Censor-in-Chief.",
+          "reason": "祖培 is Zupei, as the people list (Zhou Zupei) and s0054 have it. \"Zuopei\" is a typo for the same person.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0020",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the third year the major criminal Liu Qiugui died in prison; the examining officials had not obtained the true facts, and Zuopei was demoted three ranks and transferred, being appointed Left Vice Censor-in-Chief.",
+          "after": "In the third year the major criminal Liu Qiugui died in prison; the examining officials had not obtained the true facts, and Zupei was demoted three ranks and transferred, being appointed Left Vice Censor-in-Chief.",
+          "reason": "Same typo. 祖培 is Zupei.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0021",
+          "unit": {
+            "id": "s0081",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In the fourth year he was promoted in quick succession to Left Censor-in-Chief and Minister of War, and also placed in charge of the Shuntian prefect.",
+          "after": "In the fourth year he was promoted in quick succession to Left Censor-in-Chief and Minister of War, and concurrently held the office of Prefect of Shuntian.",
+          "reason": "兼管順天府尹 means he concurrently administered the office of Shuntian prefect. The English makes the prefect someone he supervised.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0022",
+          "unit": {
+            "id": "s0081",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "In the fourth year he was promoted in succession to Left Censor-in-Chief and Minister of War, and concurrently supervised the Shuntian prefect.",
+          "after": "In the fourth year he was promoted in succession to Left Censor-in-Chief and Minister of War, and concurrently managed the office of Shuntian prefect.",
+          "reason": "管 governs the office 順天府尹, not a person to be supervised.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0023",
+          "unit": {
+            "id": "s0083",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the eighth year he jointly managed militia defense for the Five Wards; as Minister of Personnel he was made Associate Grand Secretary and also acted head of the Board of Revenue.",
+          "after": "In the eighth year he jointly managed militia defense for the Five Wards; as Minister of Personnel he was made Associate Grand Secretary and concurrently served as acting head of the Board of Revenue.",
+          "reason": "兼署戶部 means concurrently serving as acting head. \"Also acted head of\" is ungrammatical and unclear.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0024",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "In the ninth year he was transferred to the Board of Revenue and also acted head of Personnel.",
+          "after": "In the ninth year he was transferred to the Board of Revenue and concurrently served as acting head of Personnel.",
+          "reason": "兼署吏部 means concurrently serving as acting head. The same ungrammatical phrasing appears in s0083.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0025",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "When the Muzong Emperor returned with the two palaces, Zuopei memorialized that Prince Yi Zaiyuan and others had proposed the reign title \"Qixiang,\" whose meaning was redundant, and asked that it be changed; the throne praised his concern for ritual propriety.",
+          "after": "When the Muzong Emperor returned with the two palaces, Zupei memorialized that Prince Yi Zaiyuan and others had proposed the reign title \"Qixiang,\" whose meaning was redundant, and asked that it be changed; the throne praised his concern for ritual propriety.",
+          "reason": "祖培 is Zupei. \"Zuopei\" is a typo.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0026",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "When the Muzong Emperor returned with the two palaces, Zuopei memorialized that Prince Yi Zaiyuan and others had proposed the reign title \"Qixiang,\" whose meaning was redundant, and asked that it be corrected; an edict praised his concern for ritual propriety.",
+          "after": "When the Muzong Emperor returned with the two palaces, Zupei memorialized that Prince Yi Zaiyuan and others had proposed the reign title \"Qixiang,\" whose meaning was redundant, and asked that it be corrected; an edict praised his concern for ritual propriety.",
+          "reason": "Same typo. 祖培 is Zupei.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0027",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office, and asked that governors-general and governors be instructed to select officials impartially without favoritism.",
+          "after": "He also reported that resistance to tax collection and arrest had become widespread near the capital because unfit men held local office; an edict instructed governors-general and governors to select officials impartially without favoritism.",
+          "reason": "諭各督撫… is a court instruction, as in the memorial-then-edict pattern of s0067-s0068. The Chinese prints no request by him.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0028",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "He also said that resistance to grain levies and arrest had become widespread near the capital because the wrong men held prefectural and district posts, and ordered each governor-general and governor to select officials impartially without the least favoritism.",
+          "after": "He also said that resistance to grain levies and arrest had become widespread near the capital because the wrong men held prefectural and district posts; an edict ordered each governor-general and governor to select officials impartially without the least favoritism.",
+          "reason": "The subject of 諭 is the throne. The literal line makes him the one who gave the order.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0029",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "In the fifth year, when the Wenzong Emperor's Veritable Record and Sacred Instructions were completed, his sons Wen Yue and Wen Ling were granted an outer-court secretaryship and provincial graduate status respectively.",
+          "after": "In the fifth year, when the Wenzong Emperor's Veritable Record and Sacred Instructions were completed, his sons Wenyue and Wenling were granted an outer-court secretaryship and provincial graduate status respectively.",
+          "reason": "The people list records 周文龠 as Zhou Wenyue (p038) and 周文令 as Zhou Wenling (p039). The English splits each name into two words.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0030",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "In the fifth year, when the Wenzong Emperor's Veritable Record and Sacred Instructions were completed, his sons Wen Yue and Wen Ling were granted the posts of secretary in the outer court and provincial graduate respectively.",
+          "after": "In the fifth year, when the Wenzong Emperor's Veritable Record and Sacred Instructions were completed, his sons Wenyue and Wenling were granted the posts of secretary in the outer court and provincial graduate respectively.",
+          "reason": "Same name inconsistency with p038 and p039.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:390:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "The candidate disposition and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0004",
+            "excerpt": "十三年，大考一等，擢侍講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "The candidate disposition and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0004",
+            "excerpt": "十三年，大考一等，擢侍講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The three not-person dispositions and the two English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0008",
+            "excerpt": "歷少詹事、內閣學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The three not-person dispositions and the two English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0008",
+            "excerpt": "歷少詹事、內閣學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "The disposition and both English fields are supported. 兼管順天府尹 means he concurrently administered the office of Shuntian prefect. The new idiomatic \"concurrently held the office of Prefect of Shuntian\" and the new literal \"concurrently managed the office of Shuntian prefect\" both reflect that. Candidate cand_0f70a750316eec90 is \"Prefect\", the 順天府尹 office title, so not-person/office is correct. No person or date operation is involved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0014",
+            "excerpt": "充上書房總師傅，兼管順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The disposition and both English fields are supported. 兼管順天府尹 means he concurrently administered the office of Shuntian prefect. The new idiomatic \"concurrently held the office of Prefect of Shuntian\" and the new literal \"concurrently managed the office of Shuntian prefect\" both reflect that. Candidate cand_0f70a750316eec90 is \"Prefect\", the 順天府尹 office title, so not-person/office is correct. No person or date operation is involved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0014",
+            "excerpt": "充上書房總師傅，兼管順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface changes and English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0044",
+            "excerpt": "至如宋之章獻劉皇后，有今世任姒之稱，宣仁高太后有女中堯舜之譽。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface changes and English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0044",
+            "excerpt": "至如宋之章獻劉皇后，有今世任姒之稱，宣仁高太后有女中堯舜之譽。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 祖培 is Zupei, matching p009 Zhou Zupei, and \"Zuopei\" is a typo for the same person, so retiring it and adding Zupei is correct. The Jiaqing 24 jinshi date is stated in the Chinese and is unchanged by these edits. The bare candidate cand_7c5f73f29837dd00 is treated as the scanner hit resolved by the surface.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0056",
+            "excerpt": "祖培，嘉慶二十四年進士，選庶吉士，授編修。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 祖培 is Zupei, matching p009 Zhou Zupei, and \"Zuopei\" is a typo for the same person, so retiring it and adding Zupei is correct. The Jiaqing 24 jinshi date is stated in the Chinese and is unchanged by these edits. The bare candidate cand_7c5f73f29837dd00 is treated as the scanner hit resolved by the surface.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0056",
+            "excerpt": "祖培，嘉慶二十四年進士，選庶吉士，授編修。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 勝保軍營 names the person recorded as p031 Shengbao. \"Sheng Bao\" splits one name into two words, so it is retired and \"Shengbao\" added, and both English fields now use the single-word form. The owner also lists candidate cand_773d8d7fc52a2cd8 with no disposition. I treat it only as the scanner hit that the surface replacement resolves. Nothing else is claimed for it. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0166",
+            "excerpt": "同治元年安徽降賊苗沛霖謀分兵：一由清江，一渡潁而西，聲稱赴陝西勝保軍營助剿，實有異圖。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 勝保軍營 names the person recorded as p031 Shengbao. \"Sheng Bao\" splits one name into two words, so it is retired and \"Shengbao\" added, and both English fields now use the single-word form. The owner also lists candidate cand_773d8d7fc52a2cd8 with no disposition. I treat it only as the scanner hit that the surface replacement resolves. Nothing else is claimed for it. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0166",
+            "excerpt": "同治元年安徽降賊苗沛霖謀分兵：一由清江，一渡潁而西，聲稱赴陝西勝保軍營助剿，實有異圖。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface retire and add for p031 and both English fields are supported. 請飭下勝保嚴阻 names 勝保, recorded as Shengbao, and both English fields now read \"Shengbao\". The bare candidate cand_719345f6673c467f is treated as the scanner hit resolved by this surface. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0172",
+            "excerpt": "請飭下勝保嚴阻。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface retire and add for p031 and both English fields are supported. 請飭下勝保嚴阻 names 勝保, recorded as Shengbao, and both English fields now read \"Shengbao\". The bare candidate cand_719345f6673c467f is treated as the scanner hit resolved by this surface. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0172",
+            "excerpt": "請飭下勝保嚴阻。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0075",
+            "excerpt": "三年，要犯劉秋貴死於獄，承審官未得實情，祖培坐降三級調用，授左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0075",
+            "excerpt": "三年，要犯劉秋貴死於獄，承審官未得實情，祖培坐降三級調用，授左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "The disposition and both English fields are supported. 兼管順天府尹 means he concurrently administered the office of Shuntian prefect. The idiomatic English now says he \"concurrently held the office of Prefect of Shuntian\", and the literal says he \"concurrently managed the office of Shuntian prefect\". Candidate cand_6b6bfb69019ae70c is \"Prefect\", the 順天府尹 office title, so not-person/office is correct. The fourth year stays a contextual regnal year with no new date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0081",
+            "excerpt": "四年，連擢左都御史、兵部尚書，兼管順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "The disposition and both English fields are supported. 兼管順天府尹 means he concurrently administered the office of Shuntian prefect. The idiomatic English now says he \"concurrently held the office of Prefect of Shuntian\", and the literal says he \"concurrently managed the office of Shuntian prefect\". Candidate cand_6b6bfb69019ae70c is \"Prefect\", the 順天府尹 office title, so not-person/office is correct. The fourth year stays a contextual regnal year with no new date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0081",
+            "excerpt": "四年，連擢左都御史、兵部尚書，兼管順天府尹。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic English edit is supported. 兼署戶部 means he concurrently served as acting head of the Board of Revenue, which \"concurrently served as acting head of the Board of Revenue\" renders accurately. The literal line \"concurrently acted for Revenue\" is unchanged and still conveys the meaning. There are no surface, claim or date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0083",
+            "excerpt": "八年，會辦五城團防，以吏部尚書協辦大學士，兼署戶部。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "The idiomatic English edit is supported. 兼署吏部 means he concurrently acted as head of Personnel, which \"concurrently served as acting head of Personnel\" renders accurately. The literal line \"concurrently acted for Personnel\" is unchanged and acceptable. There are no surface, claim or date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0084",
+            "excerpt": "九年，調戶部，兼署吏部。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 祖培疏言 names Zupei (p009), so \"Zuopei\" is retired and Zupei added, and both English fields now say Zupei. The English still correctly names the Muzong Emperor, Prince Yi Zaiyuan, the \"Qixiang\" reign title, and the praise for his concern with ritual. The bare candidate cand_a23d3e98ceb333f8 is treated as resolved by the surface. No date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0088",
+            "excerpt": "及穆宗奉兩宮回鑾，祖培疏言怡親王載垣等擬定「祺祥」年號，意義重複，請更正，詔嘉其關心典禮。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 祖培疏言 names Zupei (p009), so \"Zuopei\" is retired and Zupei added, and both English fields now say Zupei. The English still correctly names the Muzong Emperor, Prince Yi Zaiyuan, the \"Qixiang\" reign title, and the praise for his concern with ritual. The bare candidate cand_a23d3e98ceb333f8 is treated as resolved by the surface. No date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0088",
+            "excerpt": "及穆宗奉兩宮回鑾，祖培疏言怡親王載垣等擬定「祺祥」年號，意義重複，請更正，詔嘉其關心典禮。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both English edits are supported. In 又言...，諭各督撫秉公遴選, the instruction to the governors-general and governors is a court order. The new idiomatic and literal lines say an edict instructed or ordered them, instead of crediting a request or an order to him. His own statement about resistance to tax collection and arrest stays in both. The idiomatic \"tax collection\" and the literal \"grain levies\" are two acceptable renderings of 糧. No surface, claim or date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0089",
+            "excerpt": "又言近畿各處抗糧拒捕成風，由於州縣不得其人，諭各督撫秉公遴選，毋稍徇隱。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both English edits are supported. In 又言...，諭各督撫秉公遴選, the instruction to the governors-general and governors is a court order. The new idiomatic and literal lines say an edict instructed or ordered them, instead of crediting a request or an order to him. His own statement about resistance to tax collection and arrest stays in both. The idiomatic \"tax collection\" and the literal \"grain levies\" are two acceptable renderings of 糧. No surface, claim or date changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0089",
+            "excerpt": "又言近畿各處抗糧拒捕成風，由於州縣不得其人，諭各督撫秉公遴選，毋稍徇隱。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface changes and both English fields are supported. 其子文龠員外郎，文令舉人 names Wenyue (p038) and Wenling (p039), and \"Wen Yue\" and \"Wen Ling\" split each name in two. Both pairs are retired and replaced by the one-word forms, and both English fields now use them. The posts are unchanged: secretary in the outer court for Wenyue and provincial graduate status for Wenling. The fifth year stays a contextual regnal year with no new date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0092",
+            "excerpt": "五年，文宗實錄、聖訓成，賜其子文龠員外郎，文令舉人。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface changes and both English fields are supported. 其子文龠員外郎，文令舉人 names Wenyue (p038) and Wenling (p039), and \"Wen Yue\" and \"Wen Ling\" split each name in two. Both pairs are retired and replaced by the one-word forms, and both English fields now use them. The posts are unchanged: secretary in the outer court for Wenyue and provincial graduate status for Wenling. The fifth year stays a contextual regnal year with no new date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0092",
+            "excerpt": "五年，文宗實錄、聖訓成，賜其子文龠員外郎，文令舉人。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "qingshigao:390:r0002",
-      "before": {
-        "id": "qingshigao:390:c0155",
-        "subject": "qingshigao:390:p045",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Quan Qing",
-          "zh": "全慶",
-          "pinyin": "Quanqing"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0111"
-        ]
+      "input": {
+        "chapterFingerprint": "sha256:0cfceb74c5c5e5bfc73b519732090a75e097dbc505f9dbb801f409b794d1d768",
+        "proposalsFingerprint": "sha256:b4c487c3acbeeaa8bf36cf17aa3047b3fb9aa9f29eea074fdf16a5dccce98237"
       },
-      "after": {
-        "id": "qingshigao:390:c0155",
-        "subject": "qingshigao:390:p045",
-        "predicate": "name",
-        "value": {
-          "kind": "personal-name",
-          "en": "Quanqing",
-          "zh": "全慶",
-          "pinyin": "Quanqing"
-        },
-        "certainty": "explicit",
-        "evidence": [
-          "qingshigao:390:s0111"
-        ]
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 390 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-1f850b9d-aea6-4dc3-9b06-0eeea464f958",
+        "runId": "run-346a0fb0-cefe-482a-bf87-d9a1fea2fa8e",
+        "completedAt": "2026-12-21T07:55:55.696Z"
       },
-      "reason": "Accepted r0002 shows English Quan Qing came only from spacing 全慶 as two words; the personal-name claim must read Quanqing while zh, pinyin, id, subject, predicate, certainty, and evidence stay the same.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0111",
-        "excerpt": "全慶"
-      }
+      "proposals": [
+        {
+          "id": "qingshigao:390:r0031",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In the nineteenth year he earned second grade in the palace examination, was rewarded with patterned silk, and entered the Upper Study.",
+          "after": "In the nineteenth year he earned second class in the grand examination of Hanlin officials, was rewarded with patterned silk, and entered the Upper Study.",
+          "reason": "大考二等 is the periodic grand examination of Hanlin officials, not the palace examination (殿試). The same error appears in s0004 on the earlier page.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0032",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "In the nineteenth year he received second grade in the palace examination, was given patterned silk, and entered the Upper Study.",
+          "after": "In the nineteenth year he received second class in the grand examination, was given patterned silk, and entered the Upper Study.",
+          "reason": "大考 means the grand examination, not the palace examination.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0033",
+          "unit": {
+            "id": "s0111",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Fengbiao, together with Minister Weng Qing and Vice Ministers Quan Qing and Wang Qingyun, jointly memorialized, saying: \"Huai'an is ground the rebels are sure to contest; if by chance the rebel host crosses the river, the people of Henan and Shandong will be shaken, and suppression will become harder still.",
+          "after": "Fengbiao, together with Minister Wenqing and Vice Ministers Quanqing and Wang Qingyun, jointly memorialized, saying: \"Huai'an is ground the rebels are sure to contest; if by chance the rebel host crosses the river, the people of Henan and Shandong will be shaken, and suppression will become harder still.",
+          "reason": "The people list gives 文慶 as Wenqing (p044) and 全慶 as Quanqing (p045). \"Weng Qing\" also invites confusion with the surname Weng.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0034",
+          "unit": {
+            "id": "s0112",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "We ask that Governor Li Shen of Shandong be sent in person to Huai'an to block the rebels' northward advance, and that the Zhili governor-general be ordered to dispatch Provincial Administration Commissioner Zhang Jixin at once with troops to hold the strategic points that shield the capital.\"",
+          "after": "We ask that Governor Li Hui of Shandong be sent in person to Huai'an to block the rebels' northward advance, and that the Zhili governor-general be ordered to dispatch Provincial Administration Commissioner Zhang Jixin at once with troops to hold the strategic points that shield the capital.\"",
+          "reason": "李僡 is recorded as Li Hui (p047). \"Li Shen\" is a wrong reading of the name.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0035",
+          "unit": {
+            "id": "s0112",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "We ask that the Shandong governor Li Shen be ordered to go in person to Huai'an to block the rebels' northward flight, and that the Zhili governor-general be commanded to dispatch Provincial Administration Commissioner Zhang Jixin at once with troops to hold key points as a shield for the capital.\"",
+          "after": "We ask that the Shandong governor Li Hui be ordered to go in person to Huai'an to block the rebels' northward flight, and that the Zhili governor-general be commanded to dispatch Provincial Administration Commissioner Zhang Jixin at once with troops to hold key points as a shield for the capital.\"",
+          "reason": "Same wrong reading of 李僡. It is Li Hui (p047).",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0036",
+          "unit": {
+            "id": "s0114",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "In the fifth month the rebels captured Guide in Henan; Fengbiao joined Grand Secretary Jia Zhen, Minister Weng Xincong, and others in drafting six proposals for defense and suppression, many of which the court adopted.",
+          "after": "In the fifth month the rebels captured Guide in Henan; Fengbiao joined Grand Secretary Jia Zhen, Minister Weng Xincun, and others in drafting six proposals for defense and suppression, many of which the court adopted.",
+          "reason": "翁心存 is recorded as Weng Xincun (p049). \"Xincong\" is a wrong reading.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0037",
+          "unit": {
+            "id": "s0114",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "In the fifth month the rebels took Guide in Henan; Fengbiao, together with Grand Secretary Jia Zhen, Minister Weng Xincong, and others, drafted six items on defense and suppression, many of which were adopted.",
+          "after": "In the fifth month the rebels took Guide in Henan; Fengbiao, together with Grand Secretary Jia Zhen, Minister Weng Xincun, and others, drafted six items on defense and suppression, many of which were adopted.",
+          "reason": "Same wrong reading of 翁心存. It is Xincun.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0038",
+          "unit": {
+            "id": "s0115",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Before long the fierce rebel Lin Fengxiang and others broke into the capital region; Fengbiao again joined Zhen, Xincong, and others in memorializing on preparations for the capital's defense.",
+          "after": "Before long the fierce rebel Lin Fengxiang and others broke into the capital region; Fengbiao again joined Zhen, Xincun, and others in memorializing on preparations for the capital's defense.",
+          "reason": "心存 is the given name of Weng Xincun (p049). \"Xincong\" is a wrong reading.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0039",
+          "unit": {
+            "id": "s0115",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Before long the fierce rebel Lin Fengxiang and others raided the capital region; Fengbiao again joined Zhen, Xincong, and others in memorializing on advance preparations for defending the city.",
+          "after": "Before long the fierce rebel Lin Fengxiang and others raided the capital region; Fengbiao again joined Zhen, Xincun, and others in memorializing on advance preparations for defending the city.",
+          "reason": "Same wrong reading of 心存.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0040",
+          "unit": {
+            "id": "s0120",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "In the eighth year he presided over the Shuntian provincial examination; when the successful candidate Ping Ling's papers failed to match the official copies, the censors impeached him, a major scandal erupted, Grand Secretary Bai Jun was sentenced to death, and Fengbiao was removed from office pending investigation.",
+          "after": "In the eighth year he presided over the Shuntian provincial examination; when the successful candidate Ping Ling's papers failed to match the official copies, the censors impeached him, a major scandal erupted, Grand Secretary Baijun was sentenced to death, and Fengbiao was removed from office pending investigation.",
+          "reason": "柏葰 is recorded as Baijun (p052). \"Bai Jun\" splits the name.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0041",
+          "unit": {
+            "id": "s0120",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "In the eighth year he presided over the Shuntian provincial examination; because the successful candidate Ping Ling's examination papers did not match the red and black copies, remonstrating officials impeached him, a major case was raised, Grand Secretary Bai Jun was sentenced to death, and Fengbiao was also removed from office pending investigation.",
+          "after": "In the eighth year he presided over the Shuntian provincial examination; because the successful candidate Ping Ling's examination papers did not match the red and black copies, remonstrating officials impeached him, a major case was raised, Grand Secretary Baijun was sentenced to death, and Fengbiao was also removed from office pending investigation.",
+          "reason": "Same name inconsistency with p052.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0043",
+          "unit": {
+            "id": "s0127",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the seventh year of Tongzhi, As Minister of Personnel he was made Associate Grand Secretary and concurrently Chancellor of the Hanlin Academy.",
+          "after": "In the seventh year of Tongzhi, as Minister of Personnel he was made Associate Grand Secretary and concurrently Chancellor of the Hanlin Academy.",
+          "reason": "Stray capital \"As\" mid-sentence.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0044",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "His son Qi Xuan served as a director in the Board of Works and rose to Provincial Administration Commissioner of Shandong.",
+          "after": "His son Qixuan served as a director in the Board of Works and rose to Provincial Administration Commissioner of Shandong.",
+          "reason": "其煊 is recorded as Zhu Qixuan (p053). The English splits the given name into two words.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0045",
+          "unit": {
+            "id": "s0131",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "His son Qi Xuan was a director in the Board of Works and rose to Provincial Administration Commissioner of Shandong.",
+          "after": "His son Qixuan was a director in the Board of Works and rose to Provincial Administration Commissioner of Shandong.",
+          "reason": "Same name inconsistency with p053.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:390:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "The English edits and the not-person disposition are supported. 大考二等 is the grand examination of Hanlin officials, not the palace examination. The new idiomatic and literal lines say \"second class in the grand examination\". Candidate cand_f6cdefba481633dc is \"Hanlin\" in \"grand examination of Hanlin officials\", which names the academy, so not-person/organization is correct. The nineteenth year is not turned into a date here.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0096",
+            "excerpt": "十九年，大考二等，賜文綺，直上書房。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "The English edits and the not-person disposition are supported. 大考二等 is the grand examination of Hanlin officials, not the palace examination. The new idiomatic and literal lines say \"second class in the grand examination\". Candidate cand_f6cdefba481633dc is \"Hanlin\" in \"grand examination of Hanlin officials\", which names the academy, so not-person/organization is correct. The nineteenth year is not turned into a date here.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0096",
+            "excerpt": "十九年，大考二等，賜文綺，直上書房。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal-field edit is supported. 文慶 and 全慶 are the recorded people Wenqing (p044) and Quanqing (p045), so \"Weng Qing\" and \"Quan Qing\" are corrected to the one-word forms. The idiomatic line already used them. The change has no surface, claim or date operations.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0111",
+            "excerpt": "鳳標與尚書文慶，侍郎全慶、王慶雲合疏，言：「淮安賊所必爭，萬一賊眾渡河，則河南、山東民情震動，撲滅愈難。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 山東巡撫李僡 names Li Hui (p047). The change retires \"Li Shen\" and adds \"Li Hui\" at occurrence 0 for the same person, and both English fields now read Li Hui. Zhang Jixin and the troop request are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0112",
+            "excerpt": "請命山東巡撫李僡親往淮安扼賊北竄，並請敕直隸總督迅派布政使張集馨率兵扼要駐守，以為京師屏蔽。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 山東巡撫李僡 names Li Hui (p047). The change retires \"Li Shen\" and adds \"Li Hui\" at occurrence 0 for the same person, and both English fields now read Li Hui. Zhang Jixin and the troop request are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0112",
+            "excerpt": "請命山東巡撫李僡親往淮安扼賊北竄，並請敕直隸總督迅派布政使張集馨率兵扼要駐守，以為京師屏蔽。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four surface operations and both English fields are supported. The Chinese prints 大學士賈楨 and 翁心存. The new zh surface 賈楨 and en surface Jia Zhen for p001 are each present once, which fixes the person-link omission I flagged for this unit. The retire of \"Weng Xincong\" and add of \"Weng Xincun\" for p049 matches the corrected English. The fifth month carries no date claim in this change.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0114",
+            "excerpt": "五月，賊陷河南歸德，鳳標與大學士賈楨、尚書翁心存等條擬防剿六事，多被採擇。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four surface operations and both English fields are supported. The Chinese prints 大學士賈楨 and 翁心存. The new zh surface 賈楨 and en surface Jia Zhen for p001 are each present once, which fixes the person-link omission I flagged for this unit. The retire of \"Weng Xincong\" and add of \"Weng Xincun\" for p049 matches the corrected English. The fifth month carries no date claim in this change.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0114",
+            "excerpt": "五月，賊陷河南歸德，鳳標與大學士賈楨、尚書翁心存等條擬防剿六事，多被採擇。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. In 复偕楨、心存等, 心存 is the given name of Weng Xincun (p049). The change retires \"Xincong\" and adds \"Xincun\" at occurrence 0, and both English fields now read Xincun. There is no date or claim operation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0115",
+            "excerpt": "未幾，悍賊林鳳祥等竄畿輔，复偕楨、心存等奏陳預籌守城事宜。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. In 复偕楨、心存等, 心存 is the given name of Weng Xincun (p049). The change retires \"Xincong\" and adds \"Xincun\" at occurrence 0, and both English fields now read Xincun. There is no date or claim operation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0115",
+            "excerpt": "未幾，悍賊林鳳祥等竄畿輔，复偕楨、心存等奏陳預籌守城事宜。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 柏葰 is the recorded person Baijun (p052). The change retires \"Bai Jun\" and adds \"Baijun\" at occurrence 0, and both English fields now read Baijun. Nothing else in the unit changed, and no date or claim operation is involved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0120",
+            "excerpt": "八年，典順天鄉試，因中式舉人平齡朱墨不符，為言官論劾，興大獄，大學士柏葰論大辟，鳳標亦解任聽勘。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 柏葰 is the recorded person Baijun (p052). The change retires \"Bai Jun\" and adds \"Baijun\" at occurrence 0, and both English fields now read Baijun. Nothing else in the unit changed, and no date or claim operation is involved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0120",
+            "excerpt": "八年，典順天鄉試，因中式舉人平齡朱墨不符，為言官論劾，興大獄，大學士柏葰論大辟，鳳標亦解任聽勘。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal-field edit is supported. It only lowercases the stray \"As\" before \"Minister of Personnel\", and the rest still matches 以吏部尚書協辦大學士，兼翰林院掌院學士. There are no surface, claim or date operations.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0127",
+            "excerpt": "同治七年，以吏部尚書協辦大學士，兼翰林院掌院學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "The kinship-surface change and both English fields are supported. The Chinese 子其煊 names Zhu Qixuan (p053). The change retires the exact surface \"His son Qi Xuan\" and adds \"His son Qixuan\" at occurrence 0, and both English fields now carry that phrase once. This review covers only the kinship surface shown. If a separate personal-name surface \"Qi Xuan\" exists for p053, it would need the same correction, but none is displayed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0131",
+            "excerpt": "子其煊，工部郎中，官至山東布政使。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "The kinship-surface change and both English fields are supported. The Chinese 子其煊 names Zhu Qixuan (p053). The change retires the exact surface \"His son Qi Xuan\" and adds \"His son Qixuan\" at occurrence 0, and both English fields now carry that phrase once. This review covers only the kinship surface shown. If a separate personal-name surface \"Qi Xuan\" exists for p053, it would need the same correction, but none is displayed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0131",
+            "excerpt": "子其煊，工部郎中，官至山東布政使。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:0cfceb74c5c5e5bfc73b519732090a75e097dbc505f9dbb801f409b794d1d768",
+        "proposalsFingerprint": "sha256:129bcd9838b0af78c3b854001c4ac63eaf0b5a4e3d34c1fa4dc02ca1f6cf5b03"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 390 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-1f850b9d-aea6-4dc3-9b06-0eeea464f958",
+        "runId": "run-9848eeea-2eb6-4593-84c0-d41a1f1e644f",
+        "completedAt": "2026-12-21T09:52:59.835Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:390:r0042",
+          "unit": {
+            "id": "s0125",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In the eleventh year he escorted the Wenzong Emperor's coffin back to the capital; his service in attendance was recorded posthumously and he was given two additional ranks.",
+          "after": "In the eleventh year he escorted the Wenzong Emperor's coffin back to the capital; his service in attendance was recorded afterward and he was given two additional ranks.",
+          "reason": "追錄 means the service was recorded after the fact. \"Posthumously\" wrongly suggests the person died.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0046",
+          "unit": {
+            "id": "s0135",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "In the nineteenth year he earned second grade in the palace examination and was promoted from the post of mentor to the heir apparent.",
+          "after": "In the nineteenth year he earned second class in the grand examination of Hanlin officials and was promoted from the post of mentor to the heir apparent.",
+          "reason": "大考二等 is the grand examination of Hanlin officials, not the palace examination.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0047",
+          "unit": {
+            "id": "s0135",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "In the nineteenth year he received second grade in the palace examination and was promoted from the post of mentor.",
+          "after": "In the nineteenth year he received second class in the grand examination and was promoted from the post of mentor.",
+          "reason": "大考 is the grand examination, not the palace examination.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0058",
+          "unit": {
+            "id": "s0135",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "In the nineteenth year he earned second class in the grand examination of Hanlin officials and was promoted from the post of mentor to the heir apparent.",
+          "after": "In the nineteenth year he earned second class in the grand examination of Hanlin officials and was promoted to the post of mentor to the heir apparent.",
+          "reason": "s0135 prints 以贊善升用 after 大考二等. 升用 means promotion for appointment, so the result is the 贊善 post. s0133 gives him only 授編修, and nothing before this sentence shows him already holding 贊善. Both current English fields wrongly say he was promoted from the mentor post.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0059",
+          "unit": {
+            "id": "s0135",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "In the nineteenth year he received second class in the grand examination and was promoted from the post of mentor.",
+          "after": "In the nineteenth year he received second class in the grand examination and was promoted for appointment as mentor.",
+          "reason": "s0135 prints 以贊善升用 after 大考二等. 升用 means promotion for appointment, so the result is the 贊善 post. s0133 gives him only 授編修, and nothing before this sentence shows him already holding 贊善. Both current English fields wrongly say he was promoted from the mentor post.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:390:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "The one applied step is correct. 追錄扈從勞 means the service in attendance was recorded after the fact. \"Recorded afterward\" says that, and \"posthumously\" wrongly suggested the person died. The rest of the literal field is accurate. 護送文宗梓宮回京 is \"escorted the Wenzong Emperor's coffin back to the capital\", 十一年 is the eleventh year, and 加二級 is two additional ranks. No further field repair is needed. This is an editorial verdict, separate from the chronological report.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0125",
+            "excerpt": "追錄扈從勞，加二級"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four applied steps are correct, taken individually.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0135",
+            "excerpt": "十九年，大考二等，以贊善升用。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four applied steps are correct, taken individually.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0135",
+            "excerpt": "十九年，大考二等，以贊善升用。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0058",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four applied steps are correct, taken individually.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0135",
+            "excerpt": "十九年，大考二等，以贊善升用。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0059",
+          "decision": "accept",
+          "after": null,
+          "reason": "All four applied steps are correct, taken individually.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0135",
+            "excerpt": "十九年，大考二等，以贊善升用。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:0cfceb74c5c5e5bfc73b519732090a75e097dbc505f9dbb801f409b794d1d768",
+        "proposalsFingerprint": "sha256:da0443d7a0f12944e0caeb5f743f756a64230ecc3ecf7ba5bf0e32699a6ae3da"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Independent Qing Shi Gao 390 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-1f850b9d-aea6-4dc3-9b06-0eeea464f958",
+        "runId": "run-c692727a-1197-4d44-80c2-b1f1ecd420e8",
+        "completedAt": "2026-12-21T08:04:15.088Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:390:r0048",
+          "unit": {
+            "id": "s0141",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "In the seventh year he was appointed Superintendent of Education for Jiangxi while holding the posts of Hanlin reader, junior vice president of the Hanlin Academy, Grand Secretariat academician, and Vice Minister of Works, all without relinquishing his educational commission.",
+          "after": "In the seventh year he was appointed Superintendent of Education for Jiangxi and successively held the posts of Hanlin reader, Junior Supervisor of the Household Administration of the Heir Apparent, Grand Secretariat academician, and Vice Minister of Works, all without relinquishing his educational commission.",
+          "reason": "少詹事 belongs to the 詹事府, not the Hanlin Academy. 歷 means the posts were held in succession, not at the same moment.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0049",
+          "unit": {
+            "id": "s0141",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "In the seventh year he served as Superintendent of Education for Jiangxi and held the posts of reader of the Hanlin Academy, junior vice president of the Hanlin Academy, Grand Secretariat academician, and Vice Minister of Works, all while retaining his educational commission.",
+          "after": "In the seventh year he served as Superintendent of Education for Jiangxi and held in succession the posts of reader of the Hanlin Academy, Junior Supervisor of the Household Administration of the Heir Apparent, Grand Secretariat academician, and Vice Minister of Works, all while retaining his educational commission.",
+          "reason": "少詹事 is a 詹事府 post, not a Hanlin Academy office.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0050",
+          "unit": {
+            "id": "s0142",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "In the eleventh year Governors Yu Ke and Administration Commissioner Qing Lian were impeached by the censors; Maoqian was ordered to investigate and memorialized: \"Yu Ke lacks the resourcefulness needed in an emergency; with bandits active, provincial defense is especially critical.",
+          "after": "In the eleventh year Governor Yuke and Administration Commissioner Qinglian were impeached by the censors; Maoqian was ordered to investigate and memorialized: \"Yuke lacks the resourcefulness needed in an emergency; with bandits active, provincial defense is especially critical.",
+          "reason": "巡撫毓科 names one governor, so \"Governors\" is wrong. The people list records Yuke (p057) and Qinglian (p058) as single words.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0051",
+          "unit": {
+            "id": "s0142",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "In the eleventh year Governors Yu Ke and Administration Commissioner Qing Lian were impeached by remonstrating officials; Maoqian was ordered to investigate and memorialized, saying: \"Yu Ke is not a man of resource in emergencies; just as bandits are active, provincial defense is especially important.",
+          "after": "In the eleventh year Governor Yuke and Administration Commissioner Qinglian were impeached by remonstrating officials; Maoqian was ordered to investigate and memorialized, saying: \"Yuke is not a man of resource in emergencies; just as bandits are active, provincial defense is especially important.",
+          "reason": "Same number and name inconsistency.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0052",
+          "unit": {
+            "id": "s0145",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "idiomatic",
+          "before": "Qing Lian has not yet taken up his post; there is no record of his conduct to judge, and I dare not speak without evidence.\"",
+          "after": "Qinglian has not yet taken up his post; there is no record of his conduct to judge, and I dare not speak without evidence.\"",
+          "reason": "慶廉 is recorded as Qinglian (p058).",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0053",
+          "unit": {
+            "id": "s0145",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 13
+          },
+          "field": "literal",
+          "before": "Qing Lian has not yet assumed his post; there are no deeds to examine, and I dare not speak rashly.\"",
+          "after": "Qinglian has not yet assumed his post; there are no deeds to examine, and I dare not speak rashly.\"",
+          "reason": "Same name inconsistency with p058.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0054",
+          "unit": {
+            "id": "s0161",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "He was posthumously granted the title Grand Guardian of the Heir Apparent and the posthumous name Wenkai.",
+          "after": "He was posthumously granted the title Grand Guardian of the Heir Apparent and the posthumous name Wenke.",
+          "reason": "諡文恪: 恪 is read ke, so the posthumous name is Wenke, not Wenkai.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0055",
+          "unit": {
+            "id": "s0161",
+            "kind": "paragraph-sentence",
+            "blockIndex": 13,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "He was posthumously given the title Grand Guardian of the Heir Apparent and the posthumous name Wenkai.",
+          "after": "He was posthumously given the title Grand Guardian of the Heir Apparent and the posthumous name Wenke.",
+          "reason": "Same romanization error for 文恪.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0056",
+          "unit": {
+            "id": "s0165",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "When the Muzong Emperor came to the throne and the southeast was pacified, Han Chinese grand secretaries were mostly drawn from men of merit and renown; few received the highest appointments in the Six Ministries, and only Shan Maoqian entered the Grand Secretariat directly from a chief minister's post—a distinction regarded at the time as a singular honor.",
+          "after": "When the Muzong Emperor came to the throne and the southeast was pacified, Han Chinese grand secretaries were mostly drawn from men of merit and renown; few of the Six Ministers were raised to Grand Secretary, and only Shan Maoqian entered the Grand Secretariat directly from a chief minister's post—a distinction regarded at the time as a singular honor.",
+          "reason": "六官中大拜者鮮 means that among the heads of the Six Boards few received the Grand Secretary appointment (大拜). The English reads as if few received high appointment inside the ministries.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:390:r0057",
+          "unit": {
+            "id": "s0165",
+            "kind": "paragraph-sentence",
+            "blockIndex": 14,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "When the Muzong Emperor ascended the throne and the southeast was pacified, Han Chinese grand secretaries were mostly chosen for merit and renown; few received high appointment in the Six Ministries, and only Shan Maoqian alone entered the Grand Secretariat from a chief minister's post—a distinction regarded at the time as a signal honor.",
+          "after": "When the Muzong Emperor ascended the throne and the southeast was pacified, Han Chinese grand secretaries were mostly chosen for merit and renown; among the Six Ministries few were given the great appointment, and only Shan Maoqian entered the Grand Secretariat alone from a chief minister's post—a distinction regarded at the time as a signal honor.",
+          "reason": "The same misreading of 大拜 as a high appointment inside the ministries, and \"only ... alone\" doubles 惟 and 獨.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:390:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "The three not-person dispositions and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0141",
+            "excerpt": "七年，督江西學政，歷侍讀學士、少詹事、內閣學士、工部侍郎，均留學政任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "The three not-person dispositions and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0141",
+            "excerpt": "七年，督江西學政，歷侍讀學士、少詹事、內閣學士、工部侍郎，均留學政任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "The six surface operations and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0142",
+            "excerpt": "十一年，巡撫毓科、布政使慶廉為言官論劾，命懋謙按之，疏言：「毓科非應變之才，適當賊擾，省防尤重。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "The six surface operations and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0142",
+            "excerpt": "十一年，巡撫毓科、布政使慶廉為言官論劾，命懋謙按之，疏言：「毓科非應變之才，適當賊擾，省防尤重。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 慶廉現未到任 names Qinglian (p058). The change retires \"Qing Lian\" and adds \"Qinglian\" at occurrence 0, and both English fields now read Qinglian once. The English otherwise matches 無事蹟可考，未敢妄陳. There is no date or claim operation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0145",
+            "excerpt": "慶廉現未到任，無事蹟可考，未敢妄陳。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 慶廉現未到任 names Qinglian (p058). The change retires \"Qing Lian\" and adds \"Qinglian\" at occurrence 0, and both English fields now read Qinglian once. The English otherwise matches 無事蹟可考，未敢妄陳. There is no date or claim operation.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0145",
+            "excerpt": "慶廉現未到任，無事蹟可考，未敢妄陳。」"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 諡文恪 gives the posthumous name Wenke, since 恪 is read ke. The change retires the posthumous-name surface \"Wenkai\" and adds \"Wenke\" at occurrence 0 for p054, and both English fields now read Wenke once. The owner also lists a bare candidate, cand_1b8f092c41e7bf9d, with no disposition. I treat it only as the scanner hit that this surface replacement resolves. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0161",
+            "excerpt": "贈太子太保，諡文恪。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "The surface change and both English fields are supported. 諡文恪 gives the posthumous name Wenke, since 恪 is read ke. The change retires the posthumous-name surface \"Wenkai\" and adds \"Wenke\" at occurrence 0 for p054, and both English fields now read Wenke once. The owner also lists a bare candidate, cand_1b8f092c41e7bf9d, with no disposition. I treat it only as the scanner hit that this surface replacement resolves. No date or claim is affected.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0161",
+            "excerpt": "贈太子太保，諡文恪。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0056",
+          "decision": "accept",
+          "after": null,
+          "reason": "The not-person disposition and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0165",
+            "excerpt": "至穆宗踐阼，底定東南，漢閣臣多取勳望，六官中大拜者鮮，惟單懋謙獨由正卿入閣，時以為榮遇焉。"
+          }
+        },
+        {
+          "repairId": "qingshigao:390:r0057",
+          "decision": "accept",
+          "after": null,
+          "reason": "The not-person disposition and both English fields are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/390 s0165",
+            "excerpt": "至穆宗踐阼，底定東南，漢閣臣多取勳望，六官中大拜者鮮，惟單懋謙獨由正卿入閣，時以為榮遇焉。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
   ]
 }
