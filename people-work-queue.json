@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T07:01:11.165Z",
+  "updatedAt": "2026-12-21T07:01:27.478Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -181475,14 +181475,15 @@
         "agentId": "bc-31695779-403f-487c-8b38-86dd88ecb75b",
         "jobId": "nov24-retained-staging-qingshigao-437",
         "active": true,
-        "phase": "dispatching",
+        "phase": "running",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-f931beaf-40f2-4304-b189-04bc00d367fe",
         "freshIndependentReviewer": false,
         "ownerId": null,
         "promptSha256": "sha256:96c654c6c46381d054bc54c92a7ad2ce3413119b50b49c3448342ac404752f9e",
-        "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9"
+        "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
+        "runId": "run-a3f95191-840a-4681-a044-7508891fd119"
       }
     },
     "liaoshi/100": {
@@ -182410,8 +182411,8 @@
         "packetSha256": "sha256:233d70b00f18f00fa431d8966bb2e4cc7772426249196d59a77837dd50b2dafd",
         "agentId": "bc-c268de4e-d862-499a-ae2e-0224ceca6b31",
         "jobId": "nov24-retained-staging-liaoshi-085",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-c0ffca52-2a3a-4b0c-b4a8-dbab41dda39b",
@@ -182420,7 +182421,29 @@
         "promptSha256": "sha256:b7959aec9052c4e96337ba0559ad9fde552b0d1d4b5b199b48fc88b7b8b10f75",
         "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
         "runId": "run-7e914a75-889e-4d05-b7a7-03a041512bd8",
-        "reviewerAgentId": "bc-c268de4e-d862-499a-ae2e-0224ceca6b31"
+        "reviewerAgentId": "bc-c268de4e-d862-499a-ae2e-0224ceca6b31",
+        "name": "liaoshi-085",
+        "providerStatus": "finished",
+        "createdAt": 1797836141566,
+        "durationMs": 325913,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(Array.isArray(answer.decisions))\n",
+        "rawSha256": "sha256:da0846b3d41829402992d2a7172427685142fdfa84f3dade1f632a56f7a5579c",
+        "usage": {
+          "runId": "run-7e914a75-889e-4d05-b7a7-03a041512bd8",
+          "usage": {
+            "inputTokens": 29648,
+            "outputTokens": 23620,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3200,
+            "totalTokens": 56468
+          },
+          "cost": {
+            "rawCostCents": 20.2616,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "qingshigao/362": {
