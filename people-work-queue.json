@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T16:32:04.964Z",
+  "updatedAt": "2026-12-21T16:32:15.609Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -165250,8 +165250,8 @@
         "packetSha256": "sha256:e482d19d8254eba8b79b7c9e00d75117474fafc2d1716509d3622cb41ecf7434",
         "agentId": "bc-435d82fd-aa5d-4f20-97e5-f4035d15281f",
         "jobId": "nov24-retained-staging-shiji-080",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-1d085bc1-be19-4ac8-b196-d2119716c068",
@@ -165259,7 +165259,29 @@
         "ownerId": null,
         "promptSha256": "sha256:2c606548e1784672e74d311a454be0b59a262d9deedf4720a2fa45138f62b420",
         "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
-        "runId": "run-5677d359-662f-4389-bafe-2355bdf88c38"
+        "runId": "run-5677d359-662f-4389-bafe-2355bdf88c38",
+        "name": "shiji-080",
+        "providerStatus": "finished",
+        "createdAt": 1797870698524,
+        "durationMs": 29759,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:a4e63b76661f4dbbce10ae04cbfe493917ec786af3a24404cd722b5375d75cf5",
+        "usage": {
+          "runId": "run-5677d359-662f-4389-bafe-2355bdf88c38",
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 0,
+            "totalTokens": 0
+          },
+          "cost": {
+            "rawCostCents": 0,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "shiji/099": {
@@ -169793,8 +169815,8 @@
         "packetSha256": "sha256:857cce954c7f4eb674d224a8a8c148aff60ad3127f573478eff609231be26dea",
         "agentId": "bc-0abe5935-7744-4bfc-8c0c-354ee13dcbf4",
         "jobId": "nov24-retained-staging-xinwudaishi-053",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-60c519ae-cbbc-42bb-8baa-d5c9f9493b69",
@@ -169802,7 +169824,36 @@
         "ownerId": null,
         "promptSha256": "sha256:76494a259412e81fc1bbf9b3cedb43b5318c0b4a1d3c179818052d723c3e0998",
         "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
-        "runId": "run-c35a8dee-0887-4ceb-a56b-477cea093dc6"
+        "runId": "run-c35a8dee-0887-4ceb-a56b-477cea093dc6",
+        "name": "xinwudaishi-053",
+        "providerStatus": "finished",
+        "createdAt": 1797870698553,
+        "durationMs": 22046,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:3f1e1bdb69a970f0b46e47a8c9840b000913e9fbb896a1aacbdab71db9ee02cd",
+        "usage": {
+          "runId": "run-c35a8dee-0887-4ceb-a56b-477cea093dc6",
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 0,
+            "totalTokens": 0
+          },
+          "cost": {
+            "rawCostCents": 0,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "xinwudaishi/053 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "liaoshi/087": {
