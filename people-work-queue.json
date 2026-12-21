@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T06:59:48.418Z",
+  "updatedAt": "2026-12-21T07:00:04.667Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -167509,8 +167509,8 @@
         "packetSha256": "sha256:69bb4a1b08f900d56bda491dd093f1e11f512d70515e164aca27dbe21c6ad1dc",
         "agentId": "bc-20f814f3-2250-46a1-b0f8-4ab0cb08933b",
         "jobId": "nov24-retained-staging-qingshigao-387",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-8a18838c-3557-45c4-9f14-2fbda884cd21",
@@ -167518,7 +167518,29 @@
         "ownerId": null,
         "promptSha256": "sha256:55f5811569fcd457e4589e66c614bf48d785e7992406a1ec4f6c9b91f17b4597",
         "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
-        "runId": "run-f2670e8c-f495-4033-bd4d-f8e441c9a297"
+        "runId": "run-f2670e8c-f495-4033-bd4d-f8e441c9a297",
+        "name": "qingshigao-387",
+        "providerStatus": "finished",
+        "createdAt": 1797836123836,
+        "durationMs": 254470,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:6a09c915ad19eb23fb68396f1925260abbd472e872fafc0da041e9d4ac06d0a4",
+        "usage": {
+          "runId": "run-f2670e8c-f495-4033-bd4d-f8e441c9a297",
+          "usage": {
+            "inputTokens": 180111,
+            "outputTokens": 15593,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 430208,
+            "totalTokens": 625912
+          },
+          "cost": {
+            "rawCostCents": 66.8884,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "qingshigao/285": {
@@ -184054,8 +184076,8 @@
         "packetSha256": "sha256:39f8c54d396b0d58d6e4e206a1bcaa92e67b5bf23049974334851f016e034009",
         "agentId": "bc-1f850b9d-aea6-4dc3-9b06-0eeea464f958",
         "jobId": "nov24-retained-staging-qingshigao-390",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "claude-sonnet-5-5",
         "priorRunId": "run-694cd653-a269-4f53-8862-d17db49a7d2e",
@@ -184063,7 +184085,36 @@
         "ownerId": null,
         "promptSha256": "sha256:e47807ec85682dcb9c1e96042b3815ba44b19ec70c3696272a3c3d38d5318782",
         "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
-        "runId": "run-5fd39e8a-9bbc-42c2-a0bb-01ad8785f18f"
+        "runId": "run-5fd39e8a-9bbc-42c2-a0bb-01ad8785f18f",
+        "name": "qingshigao-390",
+        "providerStatus": "finished",
+        "createdAt": 1797836355545,
+        "durationMs": 13494,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:21ceb593eecf2b0e87f9da4ef69c06b54759524fb72f06f6a1f1fbbb28c225f2",
+        "usage": {
+          "runId": "run-5fd39e8a-9bbc-42c2-a0bb-01ad8785f18f",
+          "usage": {
+            "inputTokens": 4,
+            "outputTokens": 1282,
+            "cacheWriteTokens": 227961,
+            "cacheReadTokens": 0,
+            "totalTokens": 229247
+          },
+          "cost": {
+            "rawCostCents": 58.27305,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "qingshigao/390 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "qingshigao/327": {
