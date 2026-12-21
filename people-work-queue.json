@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T05:42:51.142Z",
+  "updatedAt": "2026-12-21T05:43:07.100Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -171016,8 +171016,8 @@
         "packetSha256": "sha256:2361a0a371537a1adffb381e1e830a82f5bbe755d298dfb54571f02b8d50544f",
         "agentId": "bc-1c009c97-2e6b-456a-8653-523b6ac04b78",
         "jobId": "nov24-retained-staging-liaoshi-098",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-bfea79ea-1d46-4af8-af64-6b389d960466",
@@ -171025,7 +171025,36 @@
         "ownerId": null,
         "promptSha256": "sha256:ef6ca223cddddc601eb057dd47e3905e77852c52c5d0c277666664e820ce4070",
         "master": "027c96fdf5ec5d3edebbc0aded55fb776b5953e9",
-        "runId": "run-4a230d8d-0fce-4403-86c9-2e223d1a6de5"
+        "runId": "run-4a230d8d-0fce-4403-86c9-2e223d1a6de5",
+        "name": "liaoshi-098",
+        "providerStatus": "finished",
+        "createdAt": 1797831737287,
+        "durationMs": 13541,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:35379fe9600d4ec89768440f797e291451cc0fad781dc6ed4b51c9e24be485ee",
+        "usage": {
+          "runId": "run-4a230d8d-0fce-4403-86c9-2e223d1a6de5",
+          "usage": {
+            "inputTokens": 113567,
+            "outputTokens": 1408,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2560,
+            "totalTokens": 117535
+          },
+          "cost": {
+            "rawCostCents": 23.6862,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "liaoshi/098 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "suishu/044": {
