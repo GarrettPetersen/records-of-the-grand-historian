@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T21:16:53.218Z",
+  "updatedAt": "2026-12-21T21:17:01.683Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -190599,14 +190599,15 @@
         "agentId": "bc-5dcb9eab-13db-4e2c-92dc-522b6b019216",
         "jobId": "nov24-retained-staging-qingshigao-353",
         "active": true,
-        "phase": "dispatching",
+        "phase": "running",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-dffdecd7-cd37-470e-a528-7d03e0a63fff",
         "freshIndependentReviewer": false,
         "ownerId": null,
         "promptSha256": "sha256:81c036615c1e6ce6ba5787e08cb9f0bf9acd0da1aa480a5e272e027d704f5359",
-        "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00"
+        "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
+        "runId": "run-b1b35762-b6de-425b-bf7e-1a4b47a8e95c"
       }
     },
     "nanqishu/016": {
@@ -219433,8 +219434,8 @@
         "packetSha256": "sha256:26b5bd6c6aca149191444b5d537ed3c453a1cc7ad3bdf1b098f5095020bc224b",
         "agentId": "bc-54e14529-d5b7-4c20-9547-7ede0bbb53e3",
         "jobId": "nov24-retained-staging-qingshigao-375",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-b955cd2c-7432-4a7e-94a5-5b10d445eef0",
@@ -219443,7 +219444,36 @@
         "promptSha256": "sha256:ad68ce4b2f4dba2376eaa86e6259cc4a6ad1fdd71be73080c122c2657088518f",
         "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
         "runId": "run-c7c846b5-752b-4076-90bc-8137f00200a0",
-        "reviewerAgentId": "bc-54e14529-d5b7-4c20-9547-7ede0bbb53e3"
+        "reviewerAgentId": "bc-54e14529-d5b7-4c20-9547-7ede0bbb53e3",
+        "name": "qingshigao-375",
+        "providerStatus": "finished",
+        "createdAt": 1797887745798,
+        "durationMs": 47082,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:23f97b02278d78eb09d97f383c86ca03b11252c412103d730a30b95e50b6220a",
+        "usage": {
+          "runId": "run-c7c846b5-752b-4076-90bc-8137f00200a0",
+          "usage": {
+            "inputTokens": 30100,
+            "outputTokens": 8088,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3456,
+            "totalTokens": 41644
+          },
+          "cost": {
+            "rawCostCents": 11.0456,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "qingshigao/375 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "shiji/059": {
@@ -226450,8 +226480,8 @@
         "packetSha256": "sha256:4d3d77f5205da26e2be8fb6fe707b03f025aca84c55f02cbcc4fed23b424bd44",
         "agentId": "bc-9cab0bb3-ca47-435e-98e5-0396cee56e17",
         "jobId": "nov24-retained-staging-qingshigao-376",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-5827725d-842f-4f55-b43e-31458c68075c",
@@ -226460,7 +226490,29 @@
         "promptSha256": "sha256:46f392de5daade8a852382e6e193c0a0c3240873138868a3a7022247a019c76a",
         "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
         "runId": "run-3d8fe396-fd03-45db-8a4e-81f9942e3e43",
-        "reviewerAgentId": "bc-9cab0bb3-ca47-435e-98e5-0396cee56e17"
+        "reviewerAgentId": "bc-9cab0bb3-ca47-435e-98e5-0396cee56e17",
+        "name": "qingshigao-376",
+        "providerStatus": "finished",
+        "createdAt": 1797887742391,
+        "durationMs": 58975,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:ca6372b04ba319973a7c484a7bde04156acd019de620bfc11e2ea74d860c9fb1",
+        "usage": {
+          "runId": "run-3d8fe396-fd03-45db-8a4e-81f9942e3e43",
+          "usage": {
+            "inputTokens": 29287,
+            "outputTokens": 9977,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3200,
+            "totalTokens": 42464
+          },
+          "cost": {
+            "rawCostCents": 12.0036,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "zhoushu/023": {
