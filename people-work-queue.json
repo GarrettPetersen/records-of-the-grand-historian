@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T12:53:31.500Z",
+  "updatedAt": "2026-12-21T12:53:48.332Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -212713,8 +212713,8 @@
         "packetSha256": "sha256:a940e4fb401d0b91fe51d081a86ad37fd2ba313e3b03236becc1a4309a10b7aa",
         "agentId": "bc-ad135af5-d9a9-4ce2-84e6-cf76f2dea69c",
         "jobId": "nov24-retained-staging-yuanshi-002",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-6dfc87c6-93e8-4767-a620-62d4980d45f4",
@@ -212722,7 +212722,36 @@
         "ownerId": null,
         "promptSha256": "sha256:6fdcc807b72bc7c8053905727f89e617b8abb456dc4fe82dc8e3655eed2c08d8",
         "master": "4c7c9495178c23ca0d778820f66025667e2c24dd",
-        "runId": "run-ab008ddc-ed20-4ee6-8b7c-1c759c8a0f59"
+        "runId": "run-ab008ddc-ed20-4ee6-8b7c-1c759c8a0f59",
+        "name": "yuanshi-002",
+        "providerStatus": "finished",
+        "createdAt": 1797857558233,
+        "durationMs": 45668,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:39e43dca747cbd3dfbd11c558a9865400b0162d2b181b363c556ad10e609f27a",
+        "usage": {
+          "runId": "run-ab008ddc-ed20-4ee6-8b7c-1c759c8a0f59",
+          "usage": {
+            "inputTokens": 111424,
+            "outputTokens": 5989,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3200,
+            "totalTokens": 120613
+          },
+          "cost": {
+            "rawCostCents": 26.0382,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "yuanshi/002 focused chronology review usage read timed out after 8s",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "xinwudaishi/046": {
