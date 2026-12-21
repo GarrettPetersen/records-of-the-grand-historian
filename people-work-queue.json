@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T16:00:46.929Z",
+  "updatedAt": "2026-12-21T16:00:59.149Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -165503,8 +165503,8 @@
         "packetSha256": "sha256:b6d2393b4ad082b12d8461d5957cb9cc131f047823675b3b95e263716d36c896",
         "agentId": "bc-6676d427-4e73-44d1-ad27-16c3dc3efcef",
         "jobId": "nov24-retained-staging-liaoshi-084",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-59db2bd4-1081-45e4-a6bc-2d27a055171a",
@@ -165512,7 +165512,36 @@
         "ownerId": null,
         "promptSha256": "sha256:15110efcbc54d428cce77635e09545c68321430edc4ed5dbbc39b5a6a0155796",
         "master": "e04ff572e0ea2f2eabdb105e792f20c907e08c00",
-        "runId": "run-fc56b09d-740f-459b-8d50-f2563abc2454"
+        "runId": "run-fc56b09d-740f-459b-8d50-f2563abc2454",
+        "name": "liaoshi-084",
+        "providerStatus": "cancelled",
+        "createdAt": 1797868673915,
+        "durationMs": 180034,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-fc56b09d-740f-459b-8d50-f2563abc2454",
+          "usage": {
+            "inputTokens": 594666,
+            "outputTokens": 23765,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2913024,
+            "totalTokens": 3531455
+          },
+          "cost": {
+            "rawCostCents": 278.8434,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "liaoshi/084 focused chronology review: cancelled cloud run run-fc56b09d-740f-459b-8d50-f2563abc2454 at 3,531,455 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3531455,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "nanqishu/010": {
