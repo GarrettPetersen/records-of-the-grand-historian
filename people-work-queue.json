@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T11:55:41.374Z",
+  "updatedAt": "2026-12-22T11:55:50.220Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -326678,15 +326678,44 @@
         "packetSha256": "sha256:147bd10f4ac1f259c48e848c89f9b3b3c2961deaf64d7a10b4602e96fe3162a9",
         "agentId": "bc-a4a2036e-1769-4177-8f19-a19b8cfc8e66",
         "jobId": "qingshigao-165-9bf31886229d",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "nativeRole": "owner",
         "ownerId": null,
         "promptSha256": "sha256:03034ef7a7eb87fa67050ae2cf73118bc09410ecd16df655e744c8d117200ead",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-76854868-c351-4f79-a2a7-9ae7fc1f2a3e"
+        "runId": "run-76854868-c351-4f79-a2a7-9ae7fc1f2a3e",
+        "name": "qingshigao-165",
+        "providerStatus": "cancelled",
+        "createdAt": 1797940324541,
+        "durationMs": 208928,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-76854868-c351-4f79-a2a7-9ae7fc1f2a3e",
+          "usage": {
+            "inputTokens": 140633,
+            "outputTokens": 32403,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3235456,
+            "totalTokens": 3408492
+          },
+          "cost": {
+            "rawCostCents": 209.3412,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "qingshigao/165 focused chronology review: cancelled cloud run run-76854868-c351-4f79-a2a7-9ae7fc1f2a3e at 3,408,492 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3408492,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       },
       "agentId": "bc-a4a2036e-1769-4177-8f19-a19b8cfc8e66"
     },
