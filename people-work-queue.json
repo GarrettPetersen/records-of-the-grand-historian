@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T04:42:39.025Z",
+  "updatedAt": "2026-12-22T04:43:04.995Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -305116,8 +305116,8 @@
         "packetSha256": "sha256:ed731c6de5ceb425f7d848999b486f74111f15e5701237b8e69995f9a9aa4b49",
         "agentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5",
         "jobId": "jiutangshu-042-83208ef314d0",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-28a63882-e847-4410-8326-b3c33cc8fe1a",
@@ -305127,7 +305127,29 @@
         "promptSha256": "sha256:87ace98cfd11d8800f5d79e9869d7b9fdb1620f4d62cae9f1791d982bca4f30f",
         "master": "da507cf7fcc5a4cf3db7b1296ed60e8ab48efc5b",
         "runId": "run-320c2970-b9fb-49a5-acee-de6a3544ad2a",
-        "reviewerAgentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5"
+        "reviewerAgentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5",
+        "name": "jiutangshu-042",
+        "providerStatus": "finished",
+        "createdAt": 1797914519943,
+        "durationMs": 51558,
+        "captured": false,
+        "issue": "Date resumption changed already recorded itemChecks\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      event: 'Yu is attested only through the undated citation of the Tribute of Yu among ancient administrative classics.',\n      evidence: [\n        {\n...\n        {\n+         quote: '自北殄突厥頡利，西平高昌',\n-         quote: '自北殮突厥頡利，西平高昌',\n          unit: 's0037'\n        },\n        {\n          quote: '至十四年平高昌',\n          unit: 's0036'\n...\n      id: 'claim-18',\n+     reason: 's0037 says 殄突厥頡利 and then 西平高昌, but states no year. Nearby s0036 dates Gaochang to 十四年 without naming a reign era; that numbered year is not copied onto Xieli, and the attestation correctly remains undated.',\n-     reason: 's0037 says 殮突厥頡利 and then 西平高昌, but states no year. Nearby s0036 dates Gaochang to 十四年 without naming a reign era; that numbered year is not copied onto Xieli, and the attestation correctly remains undated.',\n      verdict: 'supported'\n    },\n    {\n      event: 'Tang Gaozong is attested for the Goguryeo and Baekje pacification in his time and for establishing Daming Palace.',\n      evidence: [\n...\n        {\n+         quote: '本玄宗在籓時宅也。',\n-         quote: '本玄宗在藩時宅也。',\n          unit: 's0085'\n        }\n      ],\n      id: 'claim-27',\n+     reason: 's0085 says 本玄宗在籓時宅也, a princely life-stage with no year. The undated attestation preserves that residence without inferring a date for the princely establishment or later reign.',\n-     reason: 's0085 says 本玄宗在藩時宅也, a princely life-stage with no year. The undated attestation preserves that residence without inferring a date for the princely establishment or later reign.',\n      verdict: 'supported'\n    },\n    {\n      event: 'No active-date hint is recorded for Yu, because the chapter supplies no life-date window.',\n      evidence: [\n...\n        {\n+         quote: '殄突厥頡利',\n-         quote: '殮突厥頡利',\n          unit: 's0037'\n        },\n        {\n          quote: '至十四年平高昌',\n          unit: 's0036'\n...\n        {\n+         quote: '玄宗在籓時宅也',\n-         quote: '玄宗在藩時宅也',\n          unit: 's0085'\n        }\n      ],\n      id: 'hints-p008',\n+     reason: 's0085 places Xuanzong only in the princely residence phrase 在籓時. Empty hints preserve that undated life stage and do not infer a princely or reign year.',\n-     reason: 's0085 places Xuanzong only in the princely residence phrase 在藩時. Empty hints preserve that undated life stage and do not infer a princely or reign year.',\n      verdict: 'supported'\n    }\n  ]\n",
+        "rawSha256": "sha256:c195760675484219bd1a5b696de67366ad56c2e1dcaf7299cb83d6bc798db19b",
+        "usage": {
+          "runId": "run-320c2970-b9fb-49a5-acee-de6a3544ad2a",
+          "usage": {
+            "inputTokens": 30194,
+            "outputTokens": 8044,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 1964160,
+            "totalTokens": 2002398
+          },
+          "cost": {
+            "rawCostCents": 109.0732,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "jiutangshu/154": {
