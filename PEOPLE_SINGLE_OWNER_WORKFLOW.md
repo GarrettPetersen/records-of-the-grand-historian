@@ -29,6 +29,28 @@ independent review. Use the shortlist as a retrieval aid. A shared name requires
 source evidence for a merge, and all approved changes still use native membership
 composition and redirect verification.
 
+When an exact hosted identity plan is available, rerun that command with
+`--identity-plan PLAN_JSON` before dispatching independent review. Inspect the
+groups marked `needsMembershipReview` and send them to the same chapter owner
+as one focused pass. The comparison checks the plan fingerprint and the exact
+source and extraction bytes. The reported groups are leads: a title or shared
+name may correctly map to multiple people. Use the source to distinguish those
+cases and keep the native approvals and redirect checks.
+
+The exact-plan shortlist also flags claim-only relatives assigned to separate
+canonical records when their descriptive Chinese labels match, or when their
+biological father claims point to children with the same Chinese name. Compare
+the exact source units and the children’s identities before any membership
+change. The shortlist records both current assignments and the claims or name
+evidence that triggered the lead.
+
+The shortlist also lists people supported solely by claims under
+`claimOnlyPeople`, with exact source units, incoming kinship relationships and
+date hints. Review these in the owner pass, including before an identity
+plan exists. Confirm that the evidence supports the specific person and
+the direction of the kinship. Check dates separately, since a date in the
+surrounding narrative may refer to another person or event.
+
 Assign one capable reasoning model in a persistent Cursor cloud conversation to
 own the draft through source review, extraction, chronology, identity proposals,
 validation and corrections. Select an actually available model explicitly; do not
