@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T11:51:27.478Z",
+  "updatedAt": "2026-12-22T11:51:36.845Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -326096,15 +326096,44 @@
         "packetSha256": "sha256:d09a6dea44bfe89c72c7a92b9a1eded22d67adde82419c4794a570adda6cee31",
         "agentId": "bc-cadaf651-bd8f-4568-aa2b-5916f70ec130",
         "jobId": "jiutangshu-120-535db8a906b8",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "nativeRole": "owner",
         "ownerId": null,
         "promptSha256": "sha256:41e569e9f52808f7765a6cce9919f2b528b5b2b0bf4ccd5f944f83a963c9452a",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-33081795-ebbf-432f-acd8-38805caa93f6"
+        "runId": "run-33081795-ebbf-432f-acd8-38805caa93f6",
+        "name": "jiutangshu-120",
+        "providerStatus": "finished",
+        "createdAt": 1797940070602,
+        "durationMs": 218928,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:8f2817ccde926c9218f3ff519959630145400bb020eb58b7661443ab5a9b75bb",
+        "usage": {
+          "runId": "run-33081795-ebbf-432f-acd8-38805caa93f6",
+          "usage": {
+            "inputTokens": 171901,
+            "outputTokens": 36664,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 4185472,
+            "totalTokens": 4394037
+          },
+          "cost": {
+            "rawCostCents": 265.6522,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiutangshu/120 focused chronology review: cancelled cloud run run-33081795-ebbf-432f-acd8-38805caa93f6 at 4,394,037 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 4394037,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       },
       "agentId": "bc-cadaf651-bd8f-4568-aa2b-5916f70ec130"
     },
