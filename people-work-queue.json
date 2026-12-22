@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T06:13:25.590Z",
+  "updatedAt": "2026-12-22T06:13:35.401Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -312556,8 +312556,8 @@
         "packetSha256": "sha256:c6f73a7a01036636fc5dd36622df36954a036b5943fe0b8efedb1d6c3e4038cf",
         "agentId": "bc-43ab4c93-1b30-480c-9fee-a36c48801d82",
         "jobId": "yuanshi-065-21f8ff45b391",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-48d7f42b-7771-4a2f-94d7-671a7a6ef53c",
@@ -312566,7 +312566,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:c817e9c538ffdbdef7ebcca58a9f07d6a5a95b8ad0c0590e462d38161a7ca74e",
         "master": "da507cf7fcc5a4cf3db7b1296ed60e8ab48efc5b",
-        "runId": "run-e543734b-5a2f-426c-8083-1c2dd1770d83"
+        "runId": "run-e543734b-5a2f-426c-8083-1c2dd1770d83",
+        "name": "yuanshi-065",
+        "providerStatus": "cancelled",
+        "createdAt": 1797919891833,
+        "durationMs": 118094,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-e543734b-5a2f-426c-8083-1c2dd1770d83",
+          "usage": {
+            "inputTokens": 575089,
+            "outputTokens": 17746,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2600064,
+            "totalTokens": 3192899
+          },
+          "cost": {
+            "rawCostCents": 255.6686,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "yuanshi/065 focused chronology review: cancelled cloud run run-e543734b-5a2f-426c-8083-1c2dd1770d83 at 3,192,899 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3192899,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "jiutangshu/034": {
