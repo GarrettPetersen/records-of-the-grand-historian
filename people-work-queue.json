@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T19:06:28.007Z",
+  "updatedAt": "2026-12-22T19:06:37.036Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -350729,8 +350729,8 @@
         "packetSha256": "sha256:4e3ab1b6027f27d814572e582a46ff98b4df78e214e5d9df921b0c74458e0a97",
         "agentId": "bc-e7125e7f-ee29-497f-9d26-81a112a84de6",
         "jobId": "jiutangshu-128-6b9d8b6fc040",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-f193a8a2-4fa0-4ad3-941f-7b8d79964872",
@@ -350739,7 +350739,29 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:ca1a7b1c068cfaa758e726ebb2fed47c6eb8c7f71259b642199e81b9ce773acf",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-a1fee074-2c41-42bb-aeff-d660345ebd92"
+        "runId": "run-a1fee074-2c41-42bb-aeff-d660345ebd92",
+        "name": "jiutangshu-128",
+        "providerStatus": "finished",
+        "createdAt": 1797966348294,
+        "durationMs": 34296,
+        "captured": false,
+        "issue": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    book: 'jiutangshu',\n    candidateDispositions: [\n      [\n        'not-person',\n...\n          dateContext: {\n+           qualitative: 'In the fourteenth year.',\n            sourceDate: {\n-             regnalYear: 14,\n-             reign: 'Yuanhe',\n              text: '十四年'\n            },\n-           westernYear: {\n-             era: 'AD',\n-             precision: 'year',\n-             year: 819\n-           }\n          },\n          kind: 'remonstrance',\n          role: 'supervisory attendant'\n        },\n+       'explicit',\n-       'explicit-event-contextual-date',\n        [\n          's0148'\n        ]\n      ],\n      [\n...\n          event: 'Cui Zhi sealed and returned the order summoning Tong.',\n+         qualitative: 'In the fourteenth year.',\n          sourceDate: {\n-           regnalYear: 14,\n-           reign: 'Yuanhe',\n            text: '十四年'\n          },\n-         westernYear: {\n-           era: 'AD',\n-           precision: 'year',\n-           year: 819\n-         }\n        },\n+       'explicit',\n-       'explicit-event-contextual-date',\n        [\n          's0148'\n        ]\n      ],\n      [\n...\n          ],\n+         x: 'The chapter says 元和中 for the memorial. Later units print 十四年 and 長慶初 with no Western year on this page.'\n-         x: 'The chapter says 元和中. The corresponding memorial in Cefu Yuangui supplies the year. The later summons in 十四年 is separately attested in Yuanhe 14, and the chapter describes Tong’s subsequent appointment and death at the beginning of Changqing.'\n        },\n        [\n          [\n            {\n              en: 'Tong',\n...\n          a: [\n+           'Source-quoted fourteenth year — Cui Zhi sealed and returned the order summoning Tong (s0148). The unit prints 十四年 and no reign or Western year.'\n-           'AD 819 — Cui Zhi sealed and returned the order summoning Tong (s0148; Cefu Yuangui 131 places the same summons in Yuanhe 14).'\n          ],\n          e: [],\n          n: [],\n          p: [],\n          r: [\n            'p041'\n          ],\n+         x: 's0148 dates the summons only as 十四年. No sealed witness on this page converts that year.'\n-         x: 'The chapter prints 十四年. Cefu Yuangui 131 places the same summons and Cui Zhi’s intervention in Yuanhe 14.'\n        },\n        [\n          [\n            {\n              en: 'Cui Zhi',\n",
+        "rawSha256": "sha256:be5ecce365ffd4974b6cdc044f01d303e9bd02f248e1a16d1edfd1a6a2b4ca8c",
+        "usage": {
+          "runId": "run-a1fee074-2c41-42bb-aeff-d660345ebd92",
+          "usage": {
+            "inputTokens": 83807,
+            "outputTokens": 1524,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 80000,
+            "totalTokens": 165331
+          },
+          "cost": {
+            "rawCostCents": 21.6758,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     }
   }
