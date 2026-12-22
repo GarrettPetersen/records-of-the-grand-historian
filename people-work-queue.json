@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T09:22:10.226Z",
+  "updatedAt": "2026-12-22T09:22:28.109Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -322087,8 +322087,8 @@
         "packetSha256": "sha256:f468f85cd6bb6c7955d1351754f32e2dd7ae8c5f40f974424ad05394aea2cc52",
         "agentId": "bc-ea55f409-532a-4a75-8edd-f41806c2d689",
         "jobId": "songshi-375-aad086ad5f8c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-bcbda146-6ed6-4171-8866-4c18c0f64031",
@@ -322097,7 +322097,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:fc499cec82b0e74dba0ebc15313216e87508e9d0be78b46e02b960ac467072f2",
         "master": "4d293868c8919b2a2364dbff3366ff95493d07ba",
-        "runId": "run-a6e03263-c0a7-4615-9a8b-c6b6d38cc1c9"
+        "runId": "run-a6e03263-c0a7-4615-9a8b-c6b6d38cc1c9",
+        "name": "songshi-375",
+        "providerStatus": "finished",
+        "createdAt": 1797931189518,
+        "durationMs": 151767,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:40d670bc061ff2c459571c93ffd065d60bc0dadc2826bb53a1c3f8adbdc0b720",
+        "usage": {
+          "runId": "run-a6e03263-c0a7-4615-9a8b-c6b6d38cc1c9",
+          "usage": {
+            "inputTokens": 62759,
+            "outputTokens": 23076,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 4028160,
+            "totalTokens": 4113995
+          },
+          "cost": {
+            "rawCostCents": 227.8054,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/375 focused chronology review: cancelled cloud run run-a6e03263-c0a7-4615-9a8b-c6b6d38cc1c9 at 4,113,995 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 4113995,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       }
     }
   }
