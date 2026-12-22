@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T13:40:47.054Z",
+  "updatedAt": "2026-12-22T13:41:25.577Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -307463,8 +307463,8 @@
         "packetSha256": "sha256:e501bd84bf17a833c237a8065054f97acbddc6486bbff9e364823a11c8f3b62f",
         "agentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782",
         "jobId": "jiutangshu-118-3b68af6ad4f3",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "claude-sonnet-5-5",
         "nativeRole": "reviewer",
@@ -307472,7 +307472,36 @@
         "promptSha256": "sha256:146e3e8211786b8307b0db63cc5e0471d07ec6feeca5837978fe0a695c4dfa5f",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
         "runId": "run-e8d4269e-f859-40fa-b85e-5e9a16ccb3d1",
-        "reviewerAgentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782"
+        "reviewerAgentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782",
+        "name": "jiutangshu-118",
+        "providerStatus": "cancelled",
+        "createdAt": 1797946660775,
+        "durationMs": 220754,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-e8d4269e-f859-40fa-b85e-5e9a16ccb3d1",
+          "usage": {
+            "inputTokens": 58,
+            "outputTokens": 27521,
+            "cacheWriteTokens": 189936,
+            "cacheReadTokens": 3057586,
+            "totalTokens": 3275101
+          },
+          "cost": {
+            "rawCostCents": 105.59246,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiutangshu/118 focused chronology review: cancelled cloud run run-e8d4269e-f859-40fa-b85e-5e9a16ccb3d1 at 3,275,101 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3275101,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "jiutangshu/184": {
