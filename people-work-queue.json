@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T15:52:05.881Z",
+  "updatedAt": "2026-12-22T15:52:20.330Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -338924,15 +338924,37 @@
         "packetSha256": "sha256:757066af4df77ba58aed53efb037365a93aad3fe1713250cb7dc001153d6ad45",
         "agentId": "bc-daf2f355-28bd-429d-84e6-37cc17c613ee",
         "jobId": "songshi-444-c8d3987d21f7",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "nativeRole": "owner",
         "ownerId": null,
         "promptSha256": "sha256:b4d593a40725d7935f3bdfcc89d445146648f3cd8e86b210290caffcdea7a6c0",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-3924fff1-5d4e-40b1-8e0d-33bf7ce9eb2d"
+        "runId": "run-3924fff1-5d4e-40b1-8e0d-33bf7ce9eb2d",
+        "name": "songshi-444",
+        "providerStatus": "finished",
+        "createdAt": 1797954550112,
+        "durationMs": 174416,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:fd538d27880be2d5e69e31226934ea1e6284e8cbf37a6052abe0690ec1f2122f",
+        "usage": {
+          "runId": "run-3924fff1-5d4e-40b1-8e0d-33bf7ce9eb2d",
+          "usage": {
+            "inputTokens": 135310,
+            "outputTokens": 27930,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2267776,
+            "totalTokens": 2431016
+          },
+          "cost": {
+            "rawCostCents": 157.2088,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       },
       "agentId": "bc-daf2f355-28bd-429d-84e6-37cc17c613ee"
     },
@@ -338948,15 +338970,44 @@
         "packetSha256": "sha256:1a301f9137797b63536dc904d61afd48b44eaed80311ec26f67ff3ee1987e07d",
         "agentId": "bc-4b666d55-07c1-47ed-bc1a-da6a82a3c40b",
         "jobId": "yuanshi-209-62496bc1ecab",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "nativeRole": "owner",
         "ownerId": null,
         "promptSha256": "sha256:dd0240b9aebd998203cd5c3ade03401b2e83480e4f71661e0d93221dc2224a6f",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-3028a676-836e-4793-a7aa-732cebcd1d09"
+        "runId": "run-3028a676-836e-4793-a7aa-732cebcd1d09",
+        "name": "yuanshi-209",
+        "providerStatus": "cancelled",
+        "createdAt": 1797954550077,
+        "durationMs": 186542,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-3028a676-836e-4793-a7aa-732cebcd1d09",
+          "usage": {
+            "inputTokens": 161263,
+            "outputTokens": 25850,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3672576,
+            "totalTokens": 3859689
+          },
+          "cost": {
+            "rawCostCents": 231.3914,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "yuanshi/209 focused chronology review: cancelled cloud run run-3028a676-836e-4793-a7aa-732cebcd1d09 at 3,859,689 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3859689,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       },
       "agentId": "bc-4b666d55-07c1-47ed-bc1a-da6a82a3c40b"
     },
