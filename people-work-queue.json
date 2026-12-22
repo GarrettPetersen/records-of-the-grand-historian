@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T14:17:39.834Z",
+  "updatedAt": "2026-12-22T14:18:04.668Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -333427,8 +333427,8 @@
         "packetSha256": "sha256:c08bf652f9015ca64081f12166d0987bd2a737a8c57af7821c470c10d3016ccd",
         "agentId": "bc-a4a2036e-1769-4177-8f19-a19b8cfc8e66",
         "jobId": "qingshigao-165-9bf31886229d",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-ef7f0ead-2eb3-4225-8b23-02726b62ff7a",
@@ -333437,7 +333437,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:2bb8f047df62253c2617823bf6b44e7ff6931215a395ec564deb32e939301cd0",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-f4201d65-7817-4295-a3b5-633d3de3b277"
+        "runId": "run-f4201d65-7817-4295-a3b5-633d3de3b277",
+        "name": "qingshigao-165",
+        "providerStatus": "finished",
+        "createdAt": 1797948997033,
+        "durationMs": 79402,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:16ef0663b029df9e6fdcad7e1ec92a43c33a9754ed85485f538bc66d4e04d9f2",
+        "usage": {
+          "runId": "run-f4201d65-7817-4295-a3b5-633d3de3b277",
+          "usage": {
+            "inputTokens": 44747,
+            "outputTokens": 18823,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3599872,
+            "totalTokens": 3663442
+          },
+          "cost": {
+            "rawCostCents": 200.2368,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "qingshigao/165 focused chronology review: cloud run finished run-f4201d65-7817-4295-a3b5-633d3de3b277 at 3,663,442 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3663442,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "songshi/152": {
