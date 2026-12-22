@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T17:35:43.538Z",
+  "updatedAt": "2026-12-22T17:35:52.539Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -333303,8 +333303,8 @@
         "packetSha256": "sha256:f338fb5adcda092bd022807d8db27ae7ad89d7b40c515ce1a482d4a8a81b416c",
         "agentId": "bc-59447062-3f00-4f06-8e59-3923234d4b5a",
         "jobId": "songshi-058-8be368320458",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-4e915e1c-3cb8-477e-a6d5-159683274b62",
@@ -333313,7 +333313,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:d992dc31327797ab13febfda1f9fe1b84d945b3af4d971b6b7e60ed9430294bd",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-68a3d433-26ce-4ee5-a8a2-c0f1fee9968b"
+        "runId": "run-68a3d433-26ce-4ee5-a8a2-c0f1fee9968b",
+        "name": "songshi-058",
+        "providerStatus": "finished",
+        "createdAt": 1797960790604,
+        "durationMs": 138832,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:4223a2c13bb5566a29f9971375e4bf5e9b3cd1a897f601e53b7616f98ecbbde8",
+        "usage": {
+          "runId": "run-68a3d433-26ce-4ee5-a8a2-c0f1fee9968b",
+          "usage": {
+            "inputTokens": 407696,
+            "outputTokens": 21522,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2836480,
+            "totalTokens": 3265698
+          },
+          "cost": {
+            "rawCostCents": 236.2764,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/058 focused chronology review: cancelled cloud run run-68a3d433-26ce-4ee5-a8a2-c0f1fee9968b at 3,265,698 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 3265698,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       }
     },
     "qingshigao/345": {
