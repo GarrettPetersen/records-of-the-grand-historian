@@ -35,6 +35,11 @@ jobs:
         if: steps.existing.outputs.exists != 'true'
         with:
           fetch-depth: 1
+          # Identity registry inputs do not include generated website assets.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
         if: steps.existing.outputs.exists != 'true'
         with:
@@ -47,6 +52,7 @@ jobs:
       - name: Build one source-pinned shared registry remotely
         if: steps.existing.outputs.exists != 'true'
         run: |
+          test ! -e public
           mkdir -p data/people/generated/identity-dossiers
           node scripts/people-identity-registry-worker.mjs \
             --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
