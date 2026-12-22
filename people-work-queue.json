@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T12:05:55.832Z",
+  "updatedAt": "2026-12-22T12:06:40.725Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -326773,8 +326773,8 @@
         "packetSha256": "sha256:24a6802509bc4dd1a1dc90c4a83d4a4bc5d564820653697e98f87bff65d102ac",
         "agentId": "bc-59447062-3f00-4f06-8e59-3923234d4b5a",
         "jobId": "songshi-058-8be368320458",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-76d8c97f-714a-48b5-9d56-32ae19519225",
@@ -326783,7 +326783,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:0762e42dfcc9829d65dbe2500a88e41b9e69fb98d7c036122f708ab00ba2fe68",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-e86a7f48-9639-405e-be03-402f28fdc11d"
+        "runId": "run-e86a7f48-9639-405e-be03-402f28fdc11d",
+        "name": "songshi-058",
+        "providerStatus": "cancelled",
+        "createdAt": 1797941105991,
+        "durationMs": 82287,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-e86a7f48-9639-405e-be03-402f28fdc11d",
+          "usage": {
+            "inputTokens": 341942,
+            "outputTokens": 13959,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2997632,
+            "totalTokens": 3353533
+          },
+          "cost": {
+            "rawCostCents": 226.6454,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/058 focused chronology review: cancelled cloud run run-e86a7f48-9639-405e-be03-402f28fdc11d at 3,353,533 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3353533,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "qingshigao/345": {
@@ -327368,8 +327397,8 @@
         "packetSha256": "sha256:b1cf8f923942b4681f5049710f7f731238121e6a1a3ab833c5bc5796c407e4e0",
         "agentId": "bc-ff16b6b2-2f35-4279-89cd-6801d5f2c42c",
         "jobId": "jiutangshu-039-3e58bfa55183",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-captured",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-57a46f96-1d6c-4407-af72-63959f9b1d14",
@@ -327378,7 +327407,29 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:667d6358c4d8ca355ce871c0641520beb184d0dab80fe8b635e33f080c518648",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-69829604-d640-4007-abd5-5f320cc7d4dc"
+        "runId": "run-69829604-d640-4007-abd5-5f320cc7d4dc",
+        "name": "jiutangshu-039",
+        "providerStatus": "finished",
+        "createdAt": 1797941106066,
+        "durationMs": 85309,
+        "captured": true,
+        "issue": null,
+        "rawSha256": "sha256:161d15e21d66eb1883ecd402e3ff15b88247420863236fdb2873d4b41a54773e",
+        "usage": {
+          "runId": "run-69829604-d640-4007-abd5-5f320cc7d4dc",
+          "usage": {
+            "inputTokens": 25631,
+            "outputTokens": 5572,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 599936,
+            "totalTokens": 631139
+          },
+          "cost": {
+            "rawCostCents": 38.4662,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": null
       }
     },
     "qingshigao/165": {
