@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T09:59:03.359Z",
+  "updatedAt": "2026-12-22T09:59:11.837Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -323320,8 +323320,8 @@
         "packetSha256": "sha256:c13fbbff01d24344c2a066d1bf0216dee16eaaeb013561d8f53c633967903118",
         "agentId": "bc-ea55f409-532a-4a75-8edd-f41806c2d689",
         "jobId": "songshi-375-aad086ad5f8c",
-        "active": true,
-        "phase": "dispatching",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-301ce0d2-8cca-4989-8eec-cf6947fb6df4",
@@ -323329,7 +323329,34 @@
         "ownerId": "bc-ea55f409-532a-4a75-8edd-f41806c2d689",
         "nativeRole": "owner",
         "promptSha256": "sha256:0b5259c927f357a777c4a919f92b1ba5933e48aaa0f804c5f1ad3b1ab3cc3ae8",
-        "master": "4d293868c8919b2a2364dbff3366ff95493d07ba"
+        "master": "4d293868c8919b2a2364dbff3366ff95493d07ba",
+        "runId": "run-089d1d4a-1f3f-492e-8d25-e27e54df35cb",
+        "providerStatus": "finished",
+        "captured": false,
+        "createdAt": 1797933001962,
+        "durationMs": 293922,
+        "usage": {
+          "runId": "run-089d1d4a-1f3f-492e-8d25-e27e54df35cb",
+          "usage": {
+            "inputTokens": 38857,
+            "outputTokens": 17669,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2977280,
+            "totalTokens": 3033806
+          },
+          "cost": {
+            "rawCostCents": 167.2368,
+            "chargedCents": 0
+          }
+        },
+        "rawSha256": "sha256:e71018ec6078e681b0ff32337f471509d3f3533f89986642e7468024a819037b",
+        "issue": "Provider send returned a network error locally. The bound terminal run exceeded the 3M token cap. Exact native page progress is preserved for recovery and is unapproved.",
+        "watchdogError": {
+          "metric": "tokens",
+          "observed": 3033806,
+          "limit": 3000000,
+          "message": "Recovered terminal run exceeded the token limit before observation resumed."
+        }
       }
     }
   }
