@@ -57,10 +57,14 @@ export function assembleOwnerRepairChain({ journal, manualRows, repairConfidence
     need(s, `${label} has no source journal record for ${k}`);
     const p = position.get(k) ?? 0;
     need(before === s.values[p], `${label} does not start from the current ${k} text (source-before mismatch)`);
-    const q = s.values.findIndex((value, j) => j > p && value === after);
-    need(before !== after && q > p, `${label} is not a recorded source journal change`);
+    const firstMatch = s.values.findIndex((value, j) => j > p && value === after);
+    need(before !== after && firstMatch > p, `${label} is not a recorded source journal change`);
     const reviewed = contracts.filter(c => same(contractTuple(c), row.slice(0, 4))).flatMap(c => c.reasons);
-    need(reason.trim() && (s.steps.slice(p, q).some(step => step.reason === reason) || reviewed.includes(reason)),
+    const reasonStep = s.steps.findIndex((step, j) => j >= p && step.reason === reason);
+    const q = reviewed.includes(reason) ? firstMatch : s.values.findIndex(
+      (value, j) => reasonStep >= p && j > reasonStep && value === after,
+    );
+    need(reason.trim() && q > p,
       `${label} reason is bound to neither its source journal records nor an actual review`);
     need(CONFIDENCE.includes(confidence), `${label} has missing or invalid confidence`);
     position.set(k, q);
