@@ -1,49 +1,1500 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "191",
-  "input": {
-    "chapterFingerprint": "sha256:674fea0be5f9355f4cace8409df6b7d8a63853f2c5e663e87c347b11b5c01338",
-    "proposalsFingerprint": "sha256:00458bd1b9af5a6a89118907f0fce7044cff80736549f3ba32dd00b42f1c5027"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-596f8083-4ed1-4eb1-bef4-fdbefbac1205",
-    "runId": "run-d00492f1-712d-46d1-bc13-a8763c696acf",
-    "completedAt": "2026-08-12T06:40:13.461Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:191:r0001",
-      "unit": {
-        "id": "s0103",
-        "kind": "table-header-cell",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 6
+      "input": {
+        "chapterFingerprint": "sha256:674fea0be5f9355f4cace8409df6b7d8a63853f2c5e663e87c347b11b5c01338",
+        "proposalsFingerprint": "sha256:00458bd1b9af5a6a89118907f0fce7044cff80736549f3ba32dd00b42f1c5027"
       },
-      "field": "idiomatic",
-      "before": "聯奎. On the jiyou day of the fourth month, 富廉: Left Deputy Censor-in-Chief.",
-      "after": "聯奎 [continued]. On the jiyou day of the fourth month, 富廉: Left Deputy Censor-in-Chief.",
-      "reason": "The English fragment '聯奎.' alone is unclear; Chinese continues 聯奎 in office before recording 富廉's appointment.",
-      "confidence": "medium"
-    }
-  ],
-  "decisions": [
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-596f8083-4ed1-4eb1-bef4-fdbefbac1205",
+        "runId": "run-d00492f1-712d-46d1-bc13-a8763c696acf",
+        "completedAt": "2026-08-12T06:40:13.461Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0001",
+          "unit": {
+            "id": "s0103",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "聯奎. On the jiyou day of the fourth month, 富廉: Left Deputy Censor-in-Chief.",
+          "after": "聯奎 [continued]. On the jiyou day of the fourth month, 富廉: Left Deputy Censor-in-Chief.",
+          "reason": "The English fragment '聯奎.' alone is unclear; Chinese continues 聯奎 in office before recording 富廉's appointment.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0001",
+          "decision": "reject",
+          "after": null,
+          "reason": "s0103 opens with bare 聯奎 then 四月己酉富廉左副都御史, the standard table shorthand for the incumbent before a dated replacement; the current '聯奎. On the jiyou day…' already matches that and neighbors such as 朱嶟./程庭桂. Adding '[continued]' is an interpretive gloss, not a semantic correction.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0103",
+            "excerpt": "聯奎四月己酉富廉左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
+    },
     {
-      "repairId": "qingshigao:191:r0001",
-      "decision": "reject",
-      "after": null,
-      "reason": "s0103 opens with bare 聯奎 then 四月己酉富廉左副都御史, the standard table shorthand for the incumbent before a dated replacement; the current '聯奎. On the jiyou day…' already matches that and neighbors such as 朱嶟./程庭桂. Adding '[continued]' is an interpretive gloss, not a semantic correction.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0103",
-        "excerpt": "聯奎四月己酉富廉左副都御史。"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:d884c8c4cc7d79ff36584d0587d6ed7be572ca1992a8b83576a8a26502fde1e0"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-5408296e-3bff-4cbc-bb56-2115c9f3c8cd",
+        "completedAt": "2026-12-21T21:21:08.164Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0001",
+          "unit": {
+            "id": "s0052",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "idiomatic",
+          "before": "On the jiyou day of the ninth month, Cheng Tinggui requested leave to care for a parent. On the xinwei day of the eleventh month, Luo Dunyan: Left Deputy Censor-in-Chief.",
+          "after": "On the jiyou day of the ninth month, Cheng Tinggui requested leave to care for a parent. On the xinwei day of the eleventh month, Luo Dunyan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier independent reading of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0002",
+          "unit": {
+            "id": "s0052",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "literal",
+          "before": "On the jiyou day of the ninth month, Cheng Tinggui requested leave to care for a parent. On the xinwei day of the eleventh month, Luo Dunyan: Left Deputy Censor-in-Chief.",
+          "after": "On the jiyou day of the ninth month, Cheng Tinggui requested leave to care for a parent. On the xinwei day of the eleventh month, Luo Dunyan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier independent reading of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier independent reading of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0052",
+            "excerpt": "程庭桂九月己酉乞養。十一月辛未羅惇衍左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier independent reading of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0052",
+            "excerpt": "程庭桂九月己酉乞養。十一月辛未羅惇衍左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:ed7ec3ae6e4b3c8c7c7c14ba65595f4ef2d636a836c00ab0d4b1600a374f33d6"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-a9b20549-18d4-4c3f-b587-e1bddc545579",
+        "completedAt": "2026-12-21T21:31:45.094Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0003",
+          "unit": {
+            "id": "s0061",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 28
+          },
+          "field": "idiomatic",
+          "before": "Hechun was demoted. On the jiaxu day of the third month, Dailing: Left Deputy Censor-in-Chief. On the dingwei day of the ninth month, was transferred. On the xinhai day of the eleventh month, Fuxinga: Left Deputy Censor-in-Chief.",
+          "after": "Hechun was demoted. On the jiaxu day of the third month, Dailing: Left Vice Censor-in-Chief. On the dingwei day of the ninth month, was transferred. On the xinhai day of the eleventh month, Fuxinga: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0004",
+          "unit": {
+            "id": "s0061",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 28
+          },
+          "field": "literal",
+          "before": "Hechun was demoted. On the jiaxu day of the third month, Dailing: Left Deputy Censor-in-Chief. On the dingwei day of the ninth month, was transferred. On the xinhai day of the eleventh month, Fuxinga: Left Deputy Censor-in-Chief.",
+          "after": "Hechun was demoted. On the jiaxu day of the third month, Dailing: Left Vice Censor-in-Chief. On the dingwei day of the ninth month, was transferred. On the xinhai day of the eleventh month, Fuxinga: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0005",
+          "unit": {
+            "id": "s0062",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 29
+          },
+          "field": "idiomatic",
+          "before": "On the wuzi day of the tenth month, Wenrui was transferred. On the bingzi day of the twelfth month, Wencai: Left Deputy Censor-in-Chief.",
+          "after": "On the wuzi day of the tenth month, Wenrui was transferred. On the bingzi day of the twelfth month, Wencai: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0006",
+          "unit": {
+            "id": "s0062",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 29
+          },
+          "field": "literal",
+          "before": "On the wuzi day of the tenth month, Wenrui was transferred. On the bingzi day of the twelfth month, Wencai: Left Deputy Censor-in-Chief.",
+          "after": "On the wuzi day of the tenth month, Wenrui was transferred. On the bingzi day of the twelfth month, Wencai: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0007",
+          "unit": {
+            "id": "s0063",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "idiomatic",
+          "before": "On the jiashen day of the second month, Luo Dunyan was transferred. Lei Yicheng: Left Deputy Censor-in-Chief. On the xinyou day of the fifth month, was transferred. Zhou Zupei: Left Deputy Censor-in-Chief. On the jiyou day of the eleventh month, was transferred. On the yiyou day of the twelfth month, Gong Wenling: Left Deputy Censor-in-Chief. On the bingshen day, was transferred.",
+          "after": "On the jiashen day of the second month, Luo Dunyan was transferred. Lei Yicheng: Left Vice Censor-in-Chief. On the xinyou day of the fifth month, was transferred. Zhou Zupei: Left Vice Censor-in-Chief. On the jiyou day of the eleventh month, was transferred. On the yiyou day of the twelfth month, Gong Wenling: Left Vice Censor-in-Chief. On the bingshen day, was transferred.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0008",
+          "unit": {
+            "id": "s0063",
+            "kind": "table-header-cell",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "literal",
+          "before": "On the jiashen day of the second month, Luo Dunyan was transferred. Lei Yicheng: Left Deputy Censor-in-Chief. On the xinyou day of the fifth month, was transferred. Zhou Zupei: Left Deputy Censor-in-Chief. On the jiyou day of the eleventh month, was transferred. On the yiyou day of the twelfth month, Gong Wenling: Left Deputy Censor-in-Chief. On the bingshen day, was transferred.",
+          "after": "On the jiashen day of the second month, Luo Dunyan was transferred. Lei Yicheng: Left Vice Censor-in-Chief. On the xinyou day of the fifth month, was transferred. Zhou Zupei: Left Vice Censor-in-Chief. On the jiyou day of the eleventh month, was transferred. On the yiyou day of the twelfth month, Gong Wenling: Left Vice Censor-in-Chief. On the bingshen day, was transferred.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0061",
+            "excerpt": "和淳降。三月甲戌戴齡左副都御史。九月丁未遷。十一月辛亥富興阿左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0061",
+            "excerpt": "和淳降。三月甲戌戴齡左副都御史。九月丁未遷。十一月辛亥富興阿左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0062",
+            "excerpt": "文瑞十月戊子遷。十二月丙子文彩左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0062",
+            "excerpt": "文瑞十月戊子遷。十二月丙子文彩左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0063",
+            "excerpt": "羅惇衍二月甲申遷。雷以誠左副都御史。五月辛酉遷。周祖培左副都御史。十一月己酉遷。十二月乙酉龔文齡左副都御史。丙申遷。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier s0052 reading. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0063",
+            "excerpt": "羅惇衍二月甲申遷。雷以誠左副都御史。五月辛酉遷。周祖培左副都御史。十一月己酉遷。十二月乙酉龔文齡左副都御史。丙申遷。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:84d1f003e20838cc22e0873b2ee207d985833a95159e521d542767cf87ee988c"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-89d1c207-24e2-42a6-97a9-61e46e4633d4",
+        "completedAt": "2026-12-21T21:33:18.331Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0009",
+          "unit": {
+            "id": "s0072",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the tenth month, Wencai was transferred. Bojun: Left Deputy Censor-in-Chief. In the twelfth month, was transferred.",
+          "after": "In the tenth month, Wencai was transferred. Bojun: Left Vice Censor-in-Chief. In the twelfth month, was transferred.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0010",
+          "unit": {
+            "id": "s0072",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the tenth month, Wencai was transferred. Bojun: Left Deputy Censor-in-Chief. In the twelfth month, was transferred.",
+          "after": "In the tenth month, Wencai was transferred. Bojun: Left Vice Censor-in-Chief. In the twelfth month, was transferred.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0011",
+          "unit": {
+            "id": "s0073",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "In the third month, Li Han was transferred. On the gengxu day of the fifth month, Yuan Jiasan: Left Deputy Censor-in-Chief.",
+          "after": "In the third month, Li Han was transferred. On the gengxu day of the fifth month, Yuan Jiasan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0012",
+          "unit": {
+            "id": "s0073",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "In the third month, Li Han was transferred. On the gengxu day of the fifth month, Yuan Jiasan: Left Deputy Censor-in-Chief.",
+          "after": "In the third month, Li Han was transferred. On the gengxu day of the fifth month, Yuan Jiasan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0013",
+          "unit": {
+            "id": "s0074",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "On the guiwei day of the third month, Qi Chengyan: Deputy Censor-in-Chief. On the xinhai day of the third month, was transferred. On the xinsi day of the fourth month, Wang Lüqian: Left Deputy Censor-in-Chief.",
+          "after": "On the guiwei day of the third month, Qi Chengyan: Vice Censor-in-Chief. On the xinhai day of the third month, was transferred. On the xinsi day of the fourth month, Wang Lüqian: Left Vice Censor-in-Chief.",
+          "reason": "副都御史 is Vice Censor-in-Chief, and 左副都御史 is Left Vice Censor-in-Chief. The first Chinese title has no 左, so Left stays off Qi Chengyan. Deputy is a different English title for 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0014",
+          "unit": {
+            "id": "s0074",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "On the guiwei day of the third month, Qi Chengyan: Deputy Censor-in-Chief. On the xinhai day of the third month, was transferred. On the xinsi day of the fourth month, Wang Lüqian: Left Deputy Censor-in-Chief.",
+          "after": "On the guiwei day of the third month, Qi Chengyan: Vice Censor-in-Chief. On the xinhai day of the third month, was transferred. On the xinsi day of the fourth month, Wang Lüqian: Left Vice Censor-in-Chief.",
+          "reason": "副都御史 is Vice Censor-in-Chief, and 左副都御史 is Left Vice Censor-in-Chief. The first Chinese title has no 左, so Left stays off Qi Chengyan. Deputy is a different English title for 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0015",
+          "unit": {
+            "id": "s0082",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "idiomatic",
+          "before": "On the dinghai day of the first month, Fuxinga retired. On the bingzi day of the third month, Jipu: Left Deputy Censor-in-Chief. On the xinhai day of the sixth month, was transferred. On the jiawu day of the eighth month, Liankui: Left Deputy Censor-in-Chief.",
+          "after": "On the dinghai day of the first month, Fuxinga retired. On the bingzi day of the third month, Jipu: Left Vice Censor-in-Chief. On the xinhai day of the sixth month, was transferred. On the jiawu day of the eighth month, Liankui: Left Vice Censor-in-Chief.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0016",
+          "unit": {
+            "id": "s0082",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "literal",
+          "before": "On the dinghai day of the first month, Fuxinga retired. On the bingzi day of the third month, Jipu: Left Deputy Censor-in-Chief. On the xinhai day of the sixth month, was transferred. On the jiawu day of the eighth month, Liankui: Left Deputy Censor-in-Chief.",
+          "after": "On the dinghai day of the first month, Fuxinga retired. On the bingzi day of the third month, Jipu: Left Vice Censor-in-Chief. On the xinhai day of the sixth month, was transferred. On the jiawu day of the eighth month, Liankui: Left Vice Censor-in-Chief.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0017",
+          "unit": {
+            "id": "s0083",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "idiomatic",
+          "before": "In the third month, Shuangfu: Left Deputy Censor-in-Chief.",
+          "after": "In the third month, Shuangfu: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0018",
+          "unit": {
+            "id": "s0083",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "literal",
+          "before": "In the third month, Shuangfu: Left Deputy Censor-in-Chief.",
+          "after": "In the third month, Shuangfu: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0019",
+          "unit": {
+            "id": "s0084",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "idiomatic",
+          "before": "In the fourth month, Yuan Jiasan was dismissed. On the yihai day of the fifth month, Li Qingfeng: Left Deputy Censor-in-Chief.",
+          "after": "In the fourth month, Yuan Jiasan was dismissed. On the yihai day of the fifth month, Li Qingfeng: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0020",
+          "unit": {
+            "id": "s0084",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "literal",
+          "before": "In the fourth month, Yuan Jiasan was dismissed. On the yihai day of the fifth month, Li Qingfeng: Left Deputy Censor-in-Chief.",
+          "after": "In the fourth month, Yuan Jiasan was dismissed. On the yihai day of the fifth month, Li Qingfeng: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0072",
+            "excerpt": "文彩十月遷。柏葰左副都御史。十二月遷。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0072",
+            "excerpt": "文彩十月遷。柏葰左副都御史。十二月遷。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0073",
+            "excerpt": "李菡三月遷。五月庚戌袁甲三左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0073",
+            "excerpt": "李菡三月遷。五月庚戌袁甲三左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "副都御史 is Vice Censor-in-Chief, and 左副都御史 is Left Vice Censor-in-Chief. The first Chinese title has no 左, so Left stays off Qi Chengyan. Deputy is a different English title for 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0074",
+            "excerpt": "齊承彥三月癸未副都御史。三月辛亥遷。四月辛巳王履謙左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "副都御史 is Vice Censor-in-Chief, and 左副都御史 is Left Vice Censor-in-Chief. The first Chinese title has no 左, so Left stays off Qi Chengyan. Deputy is a different English title for 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0074",
+            "excerpt": "齊承彥三月癸未副都御史。三月辛亥遷。四月辛巳王履謙左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0082",
+            "excerpt": "富興阿正月丁亥休。三月丙子基溥左副都御史。六月辛亥遷。八月甲午聯奎左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0082",
+            "excerpt": "富興阿正月丁亥休。三月丙子基溥左副都御史。六月辛亥遷。八月甲午聯奎左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0083",
+            "excerpt": "雙福三月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0083",
+            "excerpt": "雙福三月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0084",
+            "excerpt": "袁甲三四月革。五月乙亥李清鳳左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0084",
+            "excerpt": "袁甲三四月革。五月乙亥李清鳳左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:4a378dcb08234525af456b39885f77a0de8d857eb2de517a4e890e7b2255affb"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-035eb6bd-4930-480a-9e76-25f6522edf46",
+        "completedAt": "2026-12-21T21:34:43.590Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0021",
+          "unit": {
+            "id": "s0093",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 28
+          },
+          "field": "idiomatic",
+          "before": "In the tenth month, Liankui was transferred. In the twelfth month, Neerji: Left Deputy Censor-in-Chief.",
+          "after": "In the tenth month, Liankui was transferred. In the twelfth month, Neerji: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0022",
+          "unit": {
+            "id": "s0093",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 28
+          },
+          "field": "literal",
+          "before": "In the tenth month, Liankui was transferred. In the twelfth month, Neerji: Left Deputy Censor-in-Chief.",
+          "after": "In the tenth month, Liankui was transferred. In the twelfth month, Neerji: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0023",
+          "unit": {
+            "id": "s0095",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "idiomatic",
+          "before": "On the wuzi day of the eighth month, Li Qingfeng was transferred. On the wuyin day of the ninth month, Cheng Tinggui: Left Deputy Censor-in-Chief.",
+          "after": "On the wuzi day of the eighth month, Li Qingfeng was transferred. On the wuyin day of the ninth month, Cheng Tinggui: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0024",
+          "unit": {
+            "id": "s0095",
+            "kind": "table-header-cell",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "literal",
+          "before": "On the wuzi day of the eighth month, Li Qingfeng was transferred. On the wuyin day of the ninth month, Cheng Tinggui: Left Deputy Censor-in-Chief.",
+          "after": "On the wuzi day of the eighth month, Li Qingfeng was transferred. On the wuyin day of the ninth month, Cheng Tinggui: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0025",
+          "unit": {
+            "id": "s0103",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Liankui. On the jiyou day of the fourth month, Fulian: Left Deputy Censor-in-Chief.",
+          "after": "Liankui. On the jiyou day of the fourth month, Fulian: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0026",
+          "unit": {
+            "id": "s0103",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Liankui. On the jiyou day of the fourth month, Fulian: Left Deputy Censor-in-Chief.",
+          "after": "Liankui. On the jiyou day of the fourth month, Fulian: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0027",
+          "unit": {
+            "id": "s0104",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the fourth month, Shuyuan: Left Deputy Censor-in-Chief.",
+          "after": "In the fourth month, Shuyuan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0028",
+          "unit": {
+            "id": "s0104",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the fourth month, Shuyuan: Left Deputy Censor-in-Chief.",
+          "after": "In the fourth month, Shuyuan: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0093",
+            "excerpt": "聯奎十月遷。十二月訥爾濟左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0093",
+            "excerpt": "聯奎十月遷。十二月訥爾濟左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0095",
+            "excerpt": "李清鳳八月戊子遷。九月戊寅程庭桂左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0095",
+            "excerpt": "李清鳳八月戊子遷。九月戊寅程庭桂左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0103",
+            "excerpt": "聯奎四月己酉富廉左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0103",
+            "excerpt": "聯奎四月己酉富廉左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0104",
+            "excerpt": "書元四月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0104",
+            "excerpt": "書元四月左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:8416b702898d9fd5073b778f890f74040a1abe37e45dcd1ab8b4523a4b457dca"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-b763622d-c4c1-496d-86eb-ec50bd27bde5",
+        "completedAt": "2026-12-21T21:36:00.100Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0029",
+          "unit": {
+            "id": "s0106",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "On the bingzi day of the first month, Wang Lüqian was removed from office. On the jiyou day of the fourth month, Zhang Xigeng: Left Deputy Censor-in-Chief.",
+          "after": "On the bingzi day of the first month, Wang Lüqian was removed from office. On the jiyou day of the fourth month, Zhang Xigeng: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0030",
+          "unit": {
+            "id": "s0106",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "On the bingzi day of the first month, Wang Lüqian was removed from office. On the jiyou day of the fourth month, Zhang Xigeng: Left Deputy Censor-in-Chief.",
+          "after": "On the bingzi day of the first month, Wang Lüqian was removed from office. On the jiyou day of the fourth month, Zhang Xigeng: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0031",
+          "unit": {
+            "id": "s0115",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "idiomatic",
+          "before": "In the sixth month, Shuyuan was transferred. On the jiawu day of the ninth month, Chengqi: Left Deputy Censor-in-Chief.",
+          "after": "In the sixth month, Shuyuan was transferred. On the jiawu day of the ninth month, Chengqi: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0032",
+          "unit": {
+            "id": "s0115",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "literal",
+          "before": "In the sixth month, Shuyuan was transferred. On the jiawu day of the ninth month, Chengqi: Left Deputy Censor-in-Chief.",
+          "after": "In the sixth month, Shuyuan was transferred. On the jiawu day of the ninth month, Chengqi: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0033",
+          "unit": {
+            "id": "s0116",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "idiomatic",
+          "before": "In the tenth month, Cheng Tinggui was removed from office. On the jiayin day of the twelfth month, Liang Han: Left Deputy Censor-in-Chief.",
+          "after": "In the tenth month, Cheng Tinggui was removed from office. On the jiayin day of the twelfth month, Liang Han: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0034",
+          "unit": {
+            "id": "s0116",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "literal",
+          "before": "In the tenth month, Cheng Tinggui was removed from office. On the jiayin day of the twelfth month, Liang Han: Left Deputy Censor-in-Chief.",
+          "after": "In the tenth month, Cheng Tinggui was removed from office. On the jiayin day of the twelfth month, Liang Han: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0106",
+            "excerpt": "王履謙正月丙子免。四月己酉張錫庚左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0106",
+            "excerpt": "王履謙正月丙子免。四月己酉張錫庚左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0115",
+            "excerpt": "書元六月遷。九月甲午成琦左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0115",
+            "excerpt": "書元六月遷。九月甲午成琦左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0116",
+            "excerpt": "程庭桂十月免。十二月甲寅梁瀚左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0116",
+            "excerpt": "程庭桂十月免。十二月甲寅梁瀚左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:539511d806916076cff49aaa91f123696b22fd05abc6150795d637a2ffd3d320"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-6797d173-6f7f-4a7a-b537-0b20bd5c5ff2",
+        "completedAt": "2026-12-21T21:37:47.184Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0035",
+          "unit": {
+            "id": "s0126",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 29
+          },
+          "field": "idiomatic",
+          "before": "On the jiachen day of the second month, Chengqi was transferred. On the jichou day of the fifth month, Yulun: Left Deputy Censor-in-Chief. On the wuzi day of the ninth month, was transferred. In the eleventh month, Liankang: Left Deputy Censor-in-Chief.",
+          "after": "On the jiachen day of the second month, Chengqi was transferred. On the jichou day of the fifth month, Yulun: Left Vice Censor-in-Chief. On the wuzi day of the ninth month, was transferred. In the eleventh month, Liankang: Left Vice Censor-in-Chief.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0036",
+          "unit": {
+            "id": "s0126",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 29
+          },
+          "field": "literal",
+          "before": "On the jiachen day of the second month, Chengqi was transferred. On the jichou day of the fifth month, Yulun: Left Deputy Censor-in-Chief. On the wuzi day of the ninth month, was transferred. In the eleventh month, Liankang: Left Deputy Censor-in-Chief.",
+          "after": "On the jiachen day of the second month, Chengqi was transferred. On the jichou day of the fifth month, Yulun: Left Vice Censor-in-Chief. On the wuzi day of the ninth month, was transferred. In the eleventh month, Liankang: Left Vice Censor-in-Chief.",
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0037",
+          "unit": {
+            "id": "s0127",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "idiomatic",
+          "before": "On the jiawu day of the fifth month, Liang Han was transferred. On the jiachen day of the tenth month, Zhang Fei: Left Deputy Censor-in-Chief.",
+          "after": "On the jiawu day of the fifth month, Liang Han was transferred. On the jiachen day of the tenth month, Zhang Fei: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0038",
+          "unit": {
+            "id": "s0127",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 30
+          },
+          "field": "literal",
+          "before": "On the jiawu day of the fifth month, Liang Han was transferred. On the jiachen day of the tenth month, Zhang Fei: Left Deputy Censor-in-Chief.",
+          "after": "On the jiawu day of the fifth month, Liang Han was transferred. On the jiachen day of the tenth month, Zhang Fei: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0039",
+          "unit": {
+            "id": "s0128",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 31
+          },
+          "field": "idiomatic",
+          "before": "On the xinmao day of the third month, Zhang Xigeng was transferred. On the jichou day of the fifth month, Qian Baoqing: Left Deputy Censor-in-Chief.",
+          "after": "On the xinmao day of the third month, Zhang Xigeng was transferred. On the jichou day of the fifth month, Qian Baoqing: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0040",
+          "unit": {
+            "id": "s0128",
+            "kind": "table-header-cell",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 31
+          },
+          "field": "literal",
+          "before": "On the xinmao day of the third month, Zhang Xigeng was transferred. On the jichou day of the fifth month, Qian Baoqing: Left Deputy Censor-in-Chief.",
+          "after": "On the xinmao day of the third month, Zhang Xigeng was transferred. On the jichou day of the fifth month, Qian Baoqing: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0041",
+          "unit": {
+            "id": "s0137",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Zhang Fei was dismissed. On the jiayin day of the fifth month, Zhu Fengbiao: Left Deputy Censor-in-Chief. On the bingxu day of the twelfth month, was transferred.",
+          "after": "Zhang Fei was dismissed. On the jiayin day of the fifth month, Zhu Fengbiao: Left Vice Censor-in-Chief. On the bingxu day of the twelfth month, was transferred.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0042",
+          "unit": {
+            "id": "s0137",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Zhang Fei was dismissed. On the jiayin day of the fifth month, Zhu Fengbiao: Left Deputy Censor-in-Chief. On the bingxu day of the twelfth month, was transferred.",
+          "after": "Zhang Fei was dismissed. On the jiayin day of the fifth month, Zhu Fengbiao: Left Vice Censor-in-Chief. On the bingxu day of the twelfth month, was transferred.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0043",
+          "unit": {
+            "id": "s0138",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "In the intercalary third month, Qian Baoqing died. On the gengshen day of the twelfth month, Yan Duanshu: Left Deputy Censor-in-Chief.",
+          "after": "In the intercalary third month, Qian Baoqing died. On the gengshen day of the twelfth month, Yan Duanshu: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0044",
+          "unit": {
+            "id": "s0138",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "In the intercalary third month, Qian Baoqing died. On the gengshen day of the twelfth month, Yan Duanshu: Left Deputy Censor-in-Chief.",
+          "after": "In the intercalary third month, Qian Baoqing died. On the gengshen day of the twelfth month, Yan Duanshu: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0126",
+            "excerpt": "成琦二月甲辰遷。五月己丑煜綸左副都御史。九月戊子遷。聯康十一月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "Each 左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0126",
+            "excerpt": "成琦二月甲辰遷。五月己丑煜綸左副都御史。九月戊子遷。聯康十一月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0127",
+            "excerpt": "梁瀚五月甲午遷。十月甲辰張芾左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0127",
+            "excerpt": "梁瀚五月甲午遷。十月甲辰張芾左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0128",
+            "excerpt": "張錫庚三月辛卯遷。五月己丑錢寶清左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0128",
+            "excerpt": "張錫庚三月辛卯遷。五月己丑錢寶清左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0137",
+            "excerpt": "張芾革。五月甲寅朱鳳標左副都御史。十二月丙戌遷。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0137",
+            "excerpt": "張芾革。五月甲寅朱鳳標左副都御史。十二月丙戌遷。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0138",
+            "excerpt": "錢寶清閏三月卒。十二月庚申晏端書左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0138",
+            "excerpt": "錢寶清閏三月卒。十二月庚申晏端書左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:d03f19dc52a5e5d5304ef81188454db5d92b55250fd4e5ddd5acaf933de9033b",
+        "proposalsFingerprint": "sha256:c92c7122135afe28ccbadebea24ac4cfacf2da659916acf818d48e5b2ef4a0d8"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Qing Shi Gao 191 reviewer",
+        "model": "grok-4.7",
+        "agentId": "bc-ef550816-df9c-474c-8759-ccfd39a7c1ac",
+        "runId": "run-be8ae03e-d96d-46ee-94fa-84c9b0af9e0d",
+        "completedAt": "2026-12-21T21:38:50.752Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:191:r0045",
+          "unit": {
+            "id": "s0146",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "idiomatic",
+          "before": "On the yiwei day of the tenth month, Fulian was dismissed. In the twelfth month, Zhihe: Left Deputy Censor-in-Chief.",
+          "after": "On the yiwei day of the tenth month, Fulian was dismissed. In the twelfth month, Zhihe: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0046",
+          "unit": {
+            "id": "s0146",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "literal",
+          "before": "On the yiwei day of the tenth month, Fulian was dismissed. In the twelfth month, Zhihe: Left Deputy Censor-in-Chief.",
+          "after": "On the yiwei day of the tenth month, Fulian was dismissed. In the twelfth month, Zhihe: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0047",
+          "unit": {
+            "id": "s0147",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "idiomatic",
+          "before": "In the eleventh month, Liankang was transferred. In the twelfth month, Chonghou: Left Deputy Censor-in-Chief.",
+          "after": "In the eleventh month, Liankang was transferred. In the twelfth month, Chonghou: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0048",
+          "unit": {
+            "id": "s0147",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "literal",
+          "before": "In the eleventh month, Liankang was transferred. In the twelfth month, Chonghou: Left Deputy Censor-in-Chief.",
+          "after": "In the eleventh month, Liankang was transferred. In the twelfth month, Chonghou: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0049",
+          "unit": {
+            "id": "s0148",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "idiomatic",
+          "before": "On the gengchen day of the second month, Wang Fagui: Left Deputy Censor-in-Chief.",
+          "after": "On the gengchen day of the second month, Wang Fagui: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:191:r0050",
+          "unit": {
+            "id": "s0148",
+            "kind": "table-header-cell",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 19
+          },
+          "field": "literal",
+          "before": "On the gengchen day of the second month, Wang Fagui: Left Deputy Censor-in-Chief.",
+          "after": "On the gengchen day of the second month, Wang Fagui: Left Vice Censor-in-Chief.",
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:191:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0146",
+            "excerpt": "富廉十月乙未革。志和十二月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0146",
+            "excerpt": "富廉十月乙未革。志和十二月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0147",
+            "excerpt": "聯康十一月遷。崇厚十二月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0147",
+            "excerpt": "聯康十一月遷。崇厚十二月左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0148",
+            "excerpt": "王發桂二月庚辰左副都御史。"
+          }
+        },
+        {
+          "repairId": "qingshigao:191:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "左副都御史 is Left Vice Censor-in-Chief, matching the chapter headers and the earlier readings of that office. Deputy is a different English title for the same 副.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/191 s0148",
+            "excerpt": "王發桂二月庚辰左副都御史。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
