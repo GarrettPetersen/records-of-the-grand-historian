@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T17:45:33.491Z",
+  "updatedAt": "2026-12-22T17:45:43.036Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -346682,8 +346682,8 @@
         "packetSha256": "sha256:1f6e51d00b52c35c50deb9540874891d3d4dd6bacc2e04e77cb784c7634fd914",
         "agentId": "bc-e7125e7f-ee29-497f-9d26-81a112a84de6",
         "jobId": "jiutangshu-128-6b9d8b6fc040",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-230fff7a-49bf-4599-8e18-ee5a85e607a7",
@@ -346692,7 +346692,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:5c02ae6e5c920083b717153ca10fd42084eb280c32a8f1f9badbc7b4ec12fb44",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-be46b45b-bb7b-4eb8-be25-a76c8d2d434a"
+        "runId": "run-be46b45b-bb7b-4eb8-be25-a76c8d2d434a",
+        "name": "jiutangshu-128",
+        "providerStatus": "finished",
+        "createdAt": 1797961417836,
+        "durationMs": 114117,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:f10663f0a914452a337ba7245d29abd17d274289f37cadd6f0d5f047791425ff",
+        "usage": {
+          "runId": "run-be46b45b-bb7b-4eb8-be25-a76c8d2d434a",
+          "usage": {
+            "inputTokens": 330627,
+            "outputTokens": 20770,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2985472,
+            "totalTokens": 3336869
+          },
+          "cost": {
+            "rawCostCents": 227.861,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiutangshu/128 focused chronology review: cancelled cloud run run-be46b45b-bb7b-4eb8-be25-a76c8d2d434a at 3,336,869 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 3336869,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       }
     }
   }
