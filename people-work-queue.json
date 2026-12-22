@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T13:45:06.421Z",
+  "updatedAt": "2026-12-22T13:45:33.891Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -307509,8 +307509,8 @@
         "packetSha256": "sha256:a198a4039c425adef0a9e6c6cbfbdf49895123fcca17af763cba3286d36d4ee0",
         "agentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782",
         "jobId": "jiutangshu-118-3b68af6ad4f3",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "claude-sonnet-5-5",
         "priorRunId": "run-e8d4269e-f859-40fa-b85e-5e9a16ccb3d1",
@@ -307520,7 +307520,36 @@
         "promptSha256": "sha256:146e3e8211786b8307b0db63cc5e0471d07ec6feeca5837978fe0a695c4dfa5f",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
         "runId": "run-f7eded3b-408a-4d81-9ddc-5dfb29e552e4",
-        "reviewerAgentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782"
+        "reviewerAgentId": "bc-dc3cf4a3-26b6-45f7-b5f3-cedbd320e782",
+        "name": "jiutangshu-118",
+        "providerStatus": "cancelled",
+        "createdAt": 1797946952307,
+        "durationMs": 178598,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-f7eded3b-408a-4d81-9ddc-5dfb29e552e4",
+          "usage": {
+            "inputTokens": 32,
+            "outputTokens": 26372,
+            "cacheWriteTokens": 56334,
+            "cacheReadTokens": 3305305,
+            "totalTokens": 3388043
+          },
+          "cost": {
+            "rawCostCents": 73.51495,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiutangshu/118 focused chronology review: cancelled cloud run run-f7eded3b-408a-4d81-9ddc-5dfb29e552e4 at 3,388,043 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3388043,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "jiutangshu/184": {
