@@ -5,13 +5,14 @@ import { parseArgs } from 'node:util';
 import { PEOPLE_DIR, readJson, writeJsonAtomic } from './lib/people-content.mjs';
 import { sourceChapterIds } from './lib/people-corpus.mjs';
 import { buildDateAuditPacket, dateAuditDiagnostics, dateAuditItems, dateAuditStatus, recordDateAudit, DATE_AUDIT_VERSION } from './lib/people-date-audit.mjs';
+import { triageDateEvidence } from './lib/people-date-evidence-triage.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   book: { type: 'string' }, chapter: { type: 'string' }, out: { type: 'string' }, report: { type: 'string' },
 } });
 const [command] = positionals;
 if (positionals.length !== 1 || (values.chapter && !values.book)) throw new Error('Use one command; --chapter requires --book');
-const scopes = sourceChapterIds();
+const scopes = command === 'triage' ? [] : sourceChapterIds();
 if (command === 'init') {
   const file = path.join(PEOPLE_DIR, 'date-audit-baseline.json');
   if (fs.existsSync(file)) throw new Error('Date audit baseline already exists; refusing to reset audit work');
@@ -27,6 +28,13 @@ if (command === 'init') {
 } else if (command === 'record') {
   if (!values.report) throw new Error('record requires --report');
   console.log(JSON.stringify(recordDateAudit(readJson(path.resolve(values.report)))));
+} else if (command === 'triage') {
+  if (!values.book || !values.chapter) throw new Error('triage requires --book and --chapter');
+  const packet = buildDateAuditPacket(values.book, values.chapter);
+  const report = values.report ? readJson(path.resolve(values.report)) : null;
+  const result = triageDateEvidence(packet, report);
+  if (values.out) writeJsonAtomic(path.resolve(values.out), result);
+  else console.log(JSON.stringify(result, null, 2));
 } else if (command === 'scan') {
   const findings = [];
   let extractedChapters = 0;
@@ -56,4 +64,4 @@ if (command === 'init') {
   if (values.out) writeJsonAtomic(path.resolve(values.out), result);
   console.log(JSON.stringify({ total: result.total, counts, ...(values.chapter ? { chapters } : {}) }, null, 2));
   if (command === 'verify' && chapters.some(chapter => chapter.status === 'stale')) process.exitCode = 1;
-} else throw new Error('Use init, packet --book B --chapter NNN --out PATH, record --report PATH, scan, status, or verify');
+} else throw new Error('Use init, packet, record, triage, scan, status, or verify');
