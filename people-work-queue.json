@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T04:38:57.598Z",
+  "updatedAt": "2026-12-22T04:39:20.643Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -305068,8 +305068,8 @@
         "packetSha256": "sha256:e1ff472a5d5f2da9bba4b579031d45d3028383f82b398baafda7ae00a7d613e1",
         "agentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5",
         "jobId": "jiutangshu-042-83208ef314d0",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-1c30d721-4330-48ac-a397-95a39e5ccafa",
@@ -305079,7 +305079,36 @@
         "promptSha256": "sha256:43e132f2739195039afd6aeb94630cd22ad18103ffc6691d684bb58b2136143c",
         "master": "da507cf7fcc5a4cf3db7b1296ed60e8ab48efc5b",
         "runId": "run-28a63882-e847-4410-8326-b3c33cc8fe1a",
-        "reviewerAgentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5"
+        "reviewerAgentId": "bc-fa023b54-1535-4827-98cb-91d54bdc2ea5",
+        "name": "jiutangshu-042",
+        "providerStatus": "cancelled",
+        "createdAt": 1797914196281,
+        "durationMs": 152131,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-28a63882-e847-4410-8326-b3c33cc8fe1a",
+          "usage": {
+            "inputTokens": 400808,
+            "outputTokens": 26462,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2895104,
+            "totalTokens": 3322374
+          },
+          "cost": {
+            "rawCostCents": 292.7836,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "jiutangshu/042 focused chronology review: cancelled cloud run run-28a63882-e847-4410-8326-b3c33cc8fe1a at 3,322,374 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3322374,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "jiutangshu/154": {
