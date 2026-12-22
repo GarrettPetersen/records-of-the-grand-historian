@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T12:46:26.755Z",
+  "updatedAt": "2026-12-22T12:46:35.378Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -326145,8 +326145,8 @@
         "packetSha256": "sha256:670bc1a72f11974e069b6b8458f7a19e5ef30cb7b9a8b7de6c91556a47110b51",
         "agentId": "bc-ea55f409-532a-4a75-8edd-f41806c2d689",
         "jobId": "songshi-375-aad086ad5f8c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-9fcd45df-a290-4e1d-a0cd-540b5f63eb2e",
@@ -326155,7 +326155,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:846529cb7efd309d46ba340abe7ba62473da80887846f2d9d07362b8201c3c0a",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-61802eb9-22c8-4481-afc6-a3bc752de56d"
+        "runId": "run-61802eb9-22c8-4481-afc6-a3bc752de56d",
+        "name": "songshi-375",
+        "providerStatus": "finished",
+        "createdAt": 1797943457168,
+        "durationMs": 123355,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:617fcf2f0010a1d9f198147b8ae8607b108aec4887bdb7d31b0bdb8f7eed94cd",
+        "usage": {
+          "runId": "run-61802eb9-22c8-4481-afc6-a3bc752de56d",
+          "usage": {
+            "inputTokens": 373469,
+            "outputTokens": 15773,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2781824,
+            "totalTokens": 3171066
+          },
+          "cost": {
+            "rawCostCents": 223.2488,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/375 focused chronology review: cancelled cloud run run-61802eb9-22c8-4481-afc6-a3bc752de56d at 3,171,066 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 3171066,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       }
     },
     "jiutangshu/075": {
