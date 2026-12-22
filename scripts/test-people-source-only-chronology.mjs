@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { REPO_ROOT, sha256 } from './lib/people-content.mjs';
 import assert from 'node:assert/strict';
 import {buildPeopleExtractionPacket,buildPeopleExtractionSeed} from './build-people-extraction-packet.mjs';
 import {buildCompactInput,deduplicateCompactMentionOccurrences} from './lib/people-compact.mjs';
@@ -64,4 +67,25 @@ test('a contextual attestation still requires the source date quote',()=>{
  raw.claims[0][3]='explicit-event-contextual-date';
  raw.claims[0][2].sourceDate.text='永和中';
  assert.throws(()=>validateCompactPeopleExtraction(raw,packet),/Western/);
+});
+
+test('chronology table packet preserves same-row year witnesses and rejects mixed rows', () => {
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  const script = fileURLToPath(new URL('./prepare-people-chronology-table-witnesses.mjs', import.meta.url));
+  const readCells = (first, second) => spawnSync(process.execPath, [
+    script, '--revision', revision, '--book', 'shiji', '--chapter', '022',
+    '--cell', first, '--cell', second,
+  ], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const sameRow = readCells('s835', 's834');
+  assert.equal(sameRow.status, 0, sameRow.stderr);
+  const receipt = JSON.parse(sameRow.stdout);
+  assert.equal(receipt.sourceRevision, revision);
+  assert.deepEqual(receipt.references.map(({ unit, quote, sourceHash }) => ({ unit, quote, sourceHash })), [
+    { unit: 's834', quote: '68', sourceHash: sha256('68') },
+    { unit: 's835', quote: '二', sourceHash: sha256('二') },
+  ]);
+  const mixedRows = readCells('s828', 's835');
+  assert.equal(mixedRows.status, 1);
+  assert.match(mixedRows.stderr, /same table body row/u);
+  assert.equal(mixedRows.stdout, '');
 });
