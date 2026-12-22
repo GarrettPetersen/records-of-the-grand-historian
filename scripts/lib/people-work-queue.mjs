@@ -126,23 +126,24 @@ export function dateExecutorIsBusy(claim, { executorToken, now = Date.now(), tak
     Date.parse(claim.executorExpiresAt) > now && !takeover);
 }
 
-function remoteRef(remote, branch) {
-  return `refs/remotes/${remote}/${branch}`;
-}
-
 function fetchQueueSnapshot({ remote, branch }) {
-  const destination = remoteRef(remote, branch);
-  const fetched = git([
-    'fetch', '--quiet', remote, `+refs/heads/${branch}:${destination}`,
-  ], { allowFailure: true });
-  if (fetched.status !== 0) {
-    const exists = git(['ls-remote','--exit-code','--heads',remote,`refs/heads/${branch}`],{allowFailure:true});
-    if (exists.status === 2) return { oid: null, ledger: emptyLedger() };
-    throw new Error(`Cannot fetch shared people queue ${branch}; refusing to treat an unavailable queue as empty`);
+  const ref = `refs/heads/${branch}`;
+  const advertised = git(['ls-remote', '--refs', '--exit-code', remote, ref], { allowFailure: true });
+  if (advertised.status === 2) return { oid: null, ledger: emptyLedger() };
+  if (advertised.status !== 0) {
+    throw new Error(`Cannot resolve shared people queue ${branch}: ${advertised.stderr.trim()}`);
   }
-  const oid = git(['rev-parse', destination]).stdout.trim();
+  const [oid, returnedRef, ...extra] = advertised.stdout.trim().split(/\s+/u);
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(oid) || returnedRef !== ref || extra.length) {
+    throw new Error(`Expected one exact commit for shared people queue ${branch}`);
+  }
+  // Fetch only the pinned object when absent. Concurrent readers and writers
+  // do not need a shared tracking ref or FETCH_HEAD to identify this snapshot.
+  if (git(['cat-file', '-e', `${oid}^{commit}`], { allowFailure: true }).status !== 0) {
+    git(['fetch', '--quiet', '--no-tags', '--refmap=', '--no-write-fetch-head', '--no-auto-maintenance', remote, oid]);
+  }
   const shown = git(['show', `${oid}:${PEOPLE_QUEUE_FILE}`], { allowFailure: true });
-  if (shown.status !== 0) throw new Error(`${branch} exists without ${PEOPLE_QUEUE_FILE}`);
+  if (shown.status !== 0) throw new Error(`${branch} at ${oid} exists without ${PEOPLE_QUEUE_FILE}`);
   return { oid, ledger: validatePeopleWorkLedger(JSON.parse(shown.stdout)) };
 }
 

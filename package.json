@@ -91,7 +91,7 @@
     "people:campaign:plan": "node scripts/plan-people-campaign.mjs",
     "people:campaign:self-test": "node scripts/plan-people-campaign.mjs --self-test",
     "people:queue": "node scripts/people-work-queue.mjs",
-    "people:queue:self-test": "node scripts/people-work-queue.mjs --self-test",
+    "people:queue:self-test": "node scripts/people-work-queue.mjs --self-test && node --test scripts/test-people-work-queue-refs.mjs",
     "people:queue:status": "node scripts/people-work-queue.mjs status",
     "people:queue:sync-cursor": "node scripts/people-work-queue.mjs sync-cursor",
     "people:grokbot:backfill-plans": "node scripts/people-work-queue.mjs backfill-grokbot-plans",
