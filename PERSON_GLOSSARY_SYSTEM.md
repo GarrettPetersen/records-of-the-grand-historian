@@ -1,5 +1,7 @@
 # Person Glossary and Cross-Reference System
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 ## Status
 
 This document is the implementation design for a corpus-wide person glossary.
