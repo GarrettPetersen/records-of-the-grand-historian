@@ -1,5 +1,7 @@
 # Grok Bot People-Glossary Lane
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 Grok Bot has a weekly allowance separate from the Cursor SDK. It is a persistent-agent
 product, not another SDK model endpoint, so it runs as a second worker lane while the
 repository owns assignment, validation, and publication.

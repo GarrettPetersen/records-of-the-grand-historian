@@ -1,5 +1,7 @@
 # Any chapter: one owner, one complete submission
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 This is the default at every level of completeness: untouched, partially extracted,
 translated/repaired, independently audited, partly identity-reviewed, or awaiting
 publication. Completion state is an input to one workflow, not a choice of pipelines.

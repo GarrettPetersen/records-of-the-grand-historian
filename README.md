@@ -1,5 +1,7 @@
 # Records of the Grand Historian
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 A web frontend for translated copies of the official 24 Dynastic Histories of China (二十四史), scraped from [chinesenotes.com](https://chinesenotes.com) and [ctext.org](https://ctext.org).
 
 ## The 24 Dynastic Histories

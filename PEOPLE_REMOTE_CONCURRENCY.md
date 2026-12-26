@@ -1,5 +1,7 @@
 # Remote completion concurrency
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 The November 15 user direction favors more Cursor cloud parallelism and useful
 GrokBot work from included capacity. The initial one-assignment recovery limit is
 superseded by staged remote admission, not by unlimited local concurrency.
