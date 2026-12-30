@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T15:35:18.201Z",
+  "updatedAt": "2026-12-30T15:35:49.090Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -355436,8 +355436,8 @@
         "packetSha256": "sha256:dea4fe4adc75cc41b4952a0f4b9b520d8287914cd73ef8c79648b1877ab2f787",
         "agentId": "bc-3bc25a96-3af6-44c2-9fe5-af47386ec935",
         "jobId": "songshi-194-71026add741a",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-29110aa8-a120-4c0b-8cfd-811ed7f5548b",
@@ -355446,7 +355446,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:4d3cad40edef9b4a0477a59ea0580e81ce1fca45daa372cb939ade5f1973556d",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-66c351cb-d87a-4cbd-91fb-2521eb9550d9"
+        "runId": "run-66c351cb-d87a-4cbd-91fb-2521eb9550d9",
+        "name": "songshi-194",
+        "providerStatus": "finished",
+        "createdAt": 1798644769715,
+        "durationMs": 173815,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:c89390777be784942900693df9e2647e0c61bb5cb27b4b8727ac6dfd4a2e15dc",
+        "usage": {
+          "runId": "run-66c351cb-d87a-4cbd-91fb-2521eb9550d9",
+          "usage": {
+            "inputTokens": 124946,
+            "outputTokens": 35003,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 2961280,
+            "totalTokens": 3121229
+          },
+          "cost": {
+            "rawCostCents": 223.8966,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/194 focused chronology review: cloud run finished run-66c351cb-d87a-4cbd-91fb-2521eb9550d9 at 3,121,229 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3121229,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "songshi/177": {
