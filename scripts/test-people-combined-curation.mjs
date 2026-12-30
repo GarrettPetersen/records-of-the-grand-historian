@@ -1397,6 +1397,25 @@ function firstInstallFixture(t){
  const prepared=prepareCombinedCuration(f.spec);return{...f,...prepared};
 }
 
+test('first install pins settled rolling history and rejects active or conflicting runs',t=>{
+ const f=firstInstallFixture(t);
+ const key='dec20Measured6057testbook001';
+ const run={scope:'testbook/001',jobId:f.spec.initialOwner.jobId,lane:'cursor-sdk',active:false,
+  phase:'terminal-scoped-return-captured',providerStatus:'finished',captured:true,
+  agentId:'bc-1234',runId:'run-1234',rawSha256:'sha256:'+'a'.repeat(64)};
+ const owner={...f.spec.initialOwner,agentId:'bc-4321',[key]:run};
+ const spec={...f.spec,initialOwner:owner,initialOwnerHash:documentHash(owner)};
+ f.ledger.chapterOwners[f.key]=structuredClone(owner);
+ const prepared=prepareCombinedCuration(spec);
+ assert.deepEqual(prepared.receipt.initialOwner,owner);
+ const active={...owner,[key]:{...run,active:true}};
+ assert.throws(()=>prepareCombinedCuration({...spec,initialOwner:active,initialOwnerHash:documentHash(active)}),/settled chapter-owner history/);
+ const conflict={...owner,[key]:{...run,scope:'testbook/002'}};
+ assert.throws(()=>prepareCombinedCuration({...spec,initialOwner:conflict,initialOwnerHash:documentHash(conflict)}),/settled chapter-owner history/);
+ f.ledger.chapterOwners[f.key][key].runId='run-9999';
+ assert.throws(()=>publishCombinedCuration(prepared.receipt,prepared.hash,f.options),/owned initial chapter reservation/);
+});
+
 test('first install publishes from real null baselines only after complete independent approval',t=>{
  const f=firstInstallFixture(t);
  assert.equal(f.receipt.before.extraction,null);assert.equal(f.receipt.before.editorial,null);assert.equal(f.receipt.before.dateReport,null);
