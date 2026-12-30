@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T22:10:10.417Z",
+  "updatedAt": "2026-12-30T22:11:08.624Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -363594,8 +363594,8 @@
         "packetSha256": "sha256:7677bfc71eb52268831e1f6783ea4017eb3341667b90e6aa979c370d4ba18213",
         "agentId": "bc-9d24c6f1-0e8f-454d-88e5-079fa77d05ab",
         "jobId": "songshi-075-830e35abce4a",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-cef9ef0e-70ae-4d22-be8c-06ca008298ce",
@@ -363605,7 +363605,36 @@
         "promptSha256": "sha256:8a05238f430be9b9da3634157d326bba05422911ba265fc56079834354f3c3ee",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
         "runId": "run-5dac1d60-6b86-4f25-9822-ef8bc927364b",
-        "reviewerAgentId": "bc-9d24c6f1-0e8f-454d-88e5-079fa77d05ab"
+        "reviewerAgentId": "bc-9d24c6f1-0e8f-454d-88e5-079fa77d05ab",
+        "name": "songshi-075",
+        "providerStatus": "finished",
+        "createdAt": 1798668607833,
+        "durationMs": 46546,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:35e02e003f1c46d12ae5aeb103e93cf2b32b34092258cc583522305be18278a1",
+        "usage": {
+          "runId": "run-5dac1d60-6b86-4f25-9822-ef8bc927364b",
+          "usage": {
+            "inputTokens": 25595,
+            "outputTokens": 7850,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 785280,
+            "totalTokens": 818725
+          },
+          "cost": {
+            "rawCostCents": 49.093,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "Cursor terminal confirmation timed out",
+          "metric": null,
+          "observed": null,
+          "limit": null,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     }
   }
