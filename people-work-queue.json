@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T15:08:10.465Z",
+  "updatedAt": "2026-12-30T15:12:48.037Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -355105,15 +355105,44 @@
         "packetSha256": "sha256:e95f9a565ac3447bd8944fd2b4f1a86bcafeff28edd8d80ea26351af0a1e4354",
         "agentId": "bc-0a073238-64f8-4a9d-8b33-913bf94e4b97",
         "jobId": "songshi-177-c930abd0f47c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "nativeRole": "owner",
         "ownerId": null,
         "promptSha256": "sha256:e97d751919671a86443c8040a1f5abbe26a5b4f525933b03bc63ecf53a8425fb",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-e7e245a8-572c-4907-ada6-2d22a9a419a4"
+        "runId": "run-e7e245a8-572c-4907-ada6-2d22a9a419a4",
+        "name": "songshi-177",
+        "providerStatus": "cancelled",
+        "createdAt": 1798643286877,
+        "durationMs": 276533,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-e7e245a8-572c-4907-ada6-2d22a9a419a4",
+          "usage": {
+            "inputTokens": 196050,
+            "outputTokens": 28171,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3468928,
+            "totalTokens": 3693149
+          },
+          "cost": {
+            "rawCostCents": 229.559,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/177 focused chronology review: cancelled cloud run run-e7e245a8-572c-4907-ada6-2d22a9a419a4 at 3,693,149 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3693149,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       },
       "agentId": "bc-0a073238-64f8-4a9d-8b33-913bf94e4b97"
     },
