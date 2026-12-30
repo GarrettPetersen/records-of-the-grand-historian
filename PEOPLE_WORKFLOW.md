@@ -66,6 +66,21 @@ tail -5 "$D/dec20-1425-rolling-controller.jsonl"
    Refill disjoint scopes while hosted checks run. Avoid a second assignment
    against the same chapter, actor or overlapping canonical change.
 
+## Cursor is the primary provider
+
+Use Cursor Cloud for the main workload. Cursor's Grok and Other Models pools
+both remain eligible when the separate Grok Bot desktop app is unavailable.
+Do not wait for a desktop restart to run unrelated Cursor jobs.
+
+When the desktop roster is unavailable, suspend new Grok Bot sends. Before
+dispatching Cursor work, reconcile the shared ledger, host jobs, pending sends,
+reservations and live Cursor statuses. Count outstanding and uncertain work
+against the shared concurrency limit. Keep claims sticky and exclude conflicting
+scopes and actors. An unavailable roster is never evidence of zero active jobs.
+If the scheduler cannot bound outstanding work, report the specific missing
+evidence and repair that inventory path. Never supply an empty roster as a
+substitute. Verify the live Grok Bot roster before resuming that secondary lane.
+
 ## Take over or hand back
 
 Run the recovery checks above on the production host first. Capacity exhaustion,
