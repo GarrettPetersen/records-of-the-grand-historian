@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T20:39:43.992Z",
+  "updatedAt": "2026-12-30T20:41:08.755Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -339938,8 +339938,8 @@
         "packetSha256": "sha256:3e85f57d1b86608afb1456478c247473996bedf3bdf21dd21db1f7c2c05c97e6",
         "agentId": "bc-c362b7cf-1a4d-4f13-9cbc-ad535afc0fc6",
         "jobId": "songshi-058-8be368320458",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-246da3c5-ef07-4d8c-b129-ec2f22362ed6",
@@ -339949,7 +339949,36 @@
         "promptSha256": "sha256:e6c833e9f42b09bc72967afa66de23b8fdc78ed9981181addbf34f762f0a8145",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
         "runId": "run-2172c203-4f25-41e8-93c0-440933acb66e",
-        "reviewerAgentId": "bc-c362b7cf-1a4d-4f13-9cbc-ad535afc0fc6"
+        "reviewerAgentId": "bc-c362b7cf-1a4d-4f13-9cbc-ad535afc0fc6",
+        "name": "songshi-058",
+        "providerStatus": "cancelled",
+        "createdAt": 1798663114952,
+        "durationMs": 147230,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-2172c203-4f25-41e8-93c0-440933acb66e",
+          "usage": {
+            "inputTokens": 167886,
+            "outputTokens": 18352,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3358080,
+            "totalTokens": 3544318
+          },
+          "cost": {
+            "rawCostCents": 212.4924,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/058 focused chronology review: cancelled cloud run run-2172c203-4f25-41e8-93c0-440933acb66e at 3,544,318 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3544318,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "qingshigao/345": {
