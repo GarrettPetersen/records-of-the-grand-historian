@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T16:57:57.987Z",
+  "updatedAt": "2026-12-30T16:59:06.121Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -355726,8 +355726,8 @@
         "packetSha256": "sha256:121ea7ae6c74ea461e9c6da1d6c2fffa14b98e7b315ababe17af85034670cbba",
         "agentId": "bc-d95391c4-4d39-47b7-8111-1c6fc649d39d",
         "jobId": "songshi-401-9980a7dbb21c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-36b6161c-519e-497e-9af4-6331e0abcd17",
@@ -355736,7 +355736,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:d5e2d56e9ecd0e1f063cc4cc1b47977e83d9452b89fddb3b99c8edf8f16347e4",
         "master": "2eff1c23418a79122fff53027a1b7cb9aee7b7a0",
-        "runId": "run-006543aa-191e-42ba-b275-f1d929fa2b74"
+        "runId": "run-006543aa-191e-42ba-b275-f1d929fa2b74",
+        "name": "songshi-401",
+        "providerStatus": "finished",
+        "createdAt": 1798649859176,
+        "durationMs": 82390,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": "sha256:1b71d2c4993fb94c563c05f79e548157f429bc00b753b193cbc5cc133432cf94",
+        "usage": {
+          "runId": "run-006543aa-191e-42ba-b275-f1d929fa2b74",
+          "usage": {
+            "inputTokens": 61093,
+            "outputTokens": 8106,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 5234048,
+            "totalTokens": 5303247
+          },
+          "cost": {
+            "rawCostCents": 278.7846,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/401 focused chronology review: cancelled cloud run run-006543aa-191e-42ba-b275-f1d929fa2b74 at 5,303,247 tokens (limit 3,000,000); cancellation also failed: [run_not_cancellable] Run is already finished",
+          "metric": "tokens",
+          "observed": 5303247,
+          "limit": 3000000,
+          "cancellationError": "[run_not_cancellable] Run is already finished",
+          "confirmationError": null
+        }
       }
     },
     "songshi/195": {
