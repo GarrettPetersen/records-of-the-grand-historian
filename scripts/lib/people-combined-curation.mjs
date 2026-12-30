@@ -225,7 +225,25 @@ export function verifyCombinedCuration(receipt, expectedHash, { root = REPO_ROOT
     if (!owner || typeof owner.jobId !== 'string' || !owner.jobId.startsWith(receipt.book+'-'+receipt.chapter+'-') || typeof owner.worker !== 'string' || !owner.worker || owner.worker !== owner.worker.trim() ||
         !['cursor-sdk', 'grokbot', 'manual', 'openrouter'].includes(owner.lane) || owner.status !== 'active' ||
         !Number.isFinite(Date.parse(owner.updatedAt))) throw new Error('First install requires an exact active chapter-owner reservation');
-    keys(owner, ['jobId', 'worker', 'lane', 'status', 'updatedAt'], 'initial chapter-owner fields');
+    const coreOwnerFields = new Set(['jobId', 'worker', 'lane', 'status', 'updatedAt', 'agentId']);
+    if (Object.hasOwn(owner, 'agentId') && !/^bc-[a-f0-9-]+$/u.test(owner.agentId ?? '')) {
+      throw new Error('Invalid chapter-owner actor');
+    }
+    const historyKey = new RegExp('^dec20Measured[0-9]{4}' + receipt.book + receipt.chapter + '$', 'u');
+    for (const [key, run] of Object.entries(owner)) {
+      if (coreOwnerFields.has(key)) continue;
+      if (!historyKey.test(key) || !run || Array.isArray(run) ||
+          run.jobId !== owner.jobId || run.scope !== receipt.book + '/' + receipt.chapter ||
+          run.lane !== 'cursor-sdk' || run.active !== false || run.activeRun ||
+          !/^bc-[a-f0-9-]+$/u.test(run.agentId ?? '') || !/^run-[a-f0-9-]+$/u.test(run.runId ?? '')) {
+        throw new Error('First install requires settled chapter-owner history');
+      }
+      const captured = run.phase === 'terminal-scoped-return-captured' && run.providerStatus === 'finished' &&
+        run.captured === true && /^sha256:[a-f0-9]{64}$/u.test(run.rawSha256 ?? '');
+      const held = run.phase === 'terminal-scoped-return-held' && run.captured === false &&
+        ['finished', 'cancelled', 'canceled', 'error', 'expired'].includes(run.providerStatus);
+      if (!captured && !held) throw new Error('First install requires settled chapter-owner history');
+    }
     requireEqual(documentHash(owner), receipt.initialOwnerHash, 'original chapter-owner pin');
   }
   requireEqual(documentHash(receipt.priorClaim), receipt.claimHash, 'original queue claim');
