@@ -1,127 +1,1087 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "031",
-  "input": {
-    "chapterFingerprint": "sha256:ce67f8b5d73d8b160e0b4eff47fd09517c93be09b472d4f1049c0aa7dde253f1",
-    "proposalsFingerprint": "sha256:7b648d14f95cdbbf46df0f1d1e8ce60b61927bde34283d5cf4383e5155c6e072"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-790eb58a-1d34-4804-ae4c-6fb3bf1fb884",
-    "runId": "run-c6b96d1d-b3c6-46c9-a476-90242133d6fb",
-    "completedAt": "2026-08-12T20:05:04.339Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:031:r0001",
-      "unit": {
-        "id": "s0024",
-        "kind": "paragraph-sentence",
-        "blockIndex": 3,
-        "collection": "sentences",
-        "itemIndex": 3
+      "input": {
+        "chapterFingerprint": "sha256:ce67f8b5d73d8b160e0b4eff47fd09517c93be09b472d4f1049c0aa7dde253f1",
+        "proposalsFingerprint": "sha256:7b648d14f95cdbbf46df0f1d1e8ce60b61927bde34283d5cf4383e5155c6e072"
       },
-      "field": "literal",
-      "before": "Taizu was called Hongyi Palace, Empress Yingtian was called Changning Palace, Taizong was called Yongxing Palace, Shizong was called Jiqing Palace.",
-      "after": "Taizu: Hongyi Palace; Empress Yingtian: Changning Palace; Taizong: Yongxing Palace; Shizong: Jiqing Palace.",
-      "reason": "Literal English wrongly treats palace designations as names of the rulers rather than naming each ruler’s palace.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-790eb58a-1d34-4804-ae4c-6fb3bf1fb884",
+        "runId": "run-c6b96d1d-b3c6-46c9-a476-90242133d6fb",
+        "completedAt": "2026-08-12T20:05:04.339Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:031:r0001",
+          "unit": {
+            "id": "s0024",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Taizu was called Hongyi Palace, Empress Yingtian was called Changning Palace, Taizong was called Yongxing Palace, Shizong was called Jiqing Palace.",
+          "after": "Taizu: Hongyi Palace; Empress Yingtian: Changning Palace; Taizong: Yongxing Palace; Shizong: Jiqing Palace.",
+          "reason": "Literal English wrongly treats palace designations as names of the rulers rather than naming each ruler’s palace.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0002",
+          "unit": {
+            "id": "s0141",
+            "kind": "paragraph-sentence",
+            "blockIndex": 41,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Called called Ouliben, called Yansi, called Miansi, called Yiseng, called North Deli, and called South Deli.",
+          "after": "Called Ouliben, called Yansi, called Miansi, called Yiseng, called North Deli, and called South Deli.",
+          "reason": "Duplicated “Called called” is a clear corruption of the literal rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0003",
+          "unit": {
+            "id": "s0159",
+            "kind": "paragraph-sentence",
+            "blockIndex": 48,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Called called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "after": "Called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "reason": "Duplicated “Called called” is a clear corruption of the literal rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0004",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 54,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Registered-household gentlemen: At first, when Yaolian Hendejin Khan had the three clans of Puguzhi and others kill Yuyue Shilu, their families were confiscated and entered the wali.",
+          "after": "Registered-household gentlemen: At first, when the three clans of Puguzhi and others killed Yuyue Shilu under Yaolian Hendejin Khan, their families were confiscated and entered the wali.",
+          "reason": "Chinese 以蒲古只等三族害於越釋魯 marks the three clans as the killers; English “had … kill” overstates the khan’s causative agency.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:031:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "太祖曰弘義宮 pairs each ruler with a palace orudo name; “was called Hongyi Palace” wrongly treats the palace designation as the ruler’s own name. The colon list matches the same 曰 palace-naming pattern continued in s0025.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0024",
+            "excerpt": "太祖曰弘義宮，應天皇后曰長寧宮，太宗曰永興宮，世宗曰積慶宮"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese begins 曰歐裏本 with a single 曰; the doubled “Called called” is an English corruption with no source warrant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0141",
+            "excerpt": "曰歐裏本"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "Chinese begins 曰蒲速碗 with a single 曰; the doubled “Called called” is an English corruption with no source warrant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0159",
+            "excerpt": "曰蒲速碗"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "以蒲古只等三族害於越釋魯 names the three clans as those who harmed Yuyue Shilu; the following 籍沒家屬入瓦裏 is punishment of those killers’ households. “Had … kill” invents khan-ordered causative agency the Chinese does not state.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0181",
+            "excerpt": "以蒲古只等三族害於越釋魯，籍沒家屬入瓦裏"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:031:r0002",
-      "unit": {
-        "id": "s0141",
-        "kind": "paragraph-sentence",
-        "blockIndex": 41,
-        "collection": "sentences",
-        "itemIndex": 1
+      "input": {
+        "chapterFingerprint": "sha256:2bd3ca7dfe053fe7d6033fd6e855ddf331d255ca540d9a1efacd396ba5b1c543",
+        "proposalsFingerprint": "sha256:dc34332808efc4942088d6e995b038c9791a0e3666af4a3a219d653622a28600"
       },
-      "field": "literal",
-      "before": "Called called Ouliben, called Yansi, called Miansi, called Yiseng, called North Deli, and called South Deli.",
-      "after": "Called Ouliben, called Yansi, called Miansi, called Yiseng, called North Deli, and called South Deli.",
-      "reason": "Duplicated “Called called” is a clear corruption of the literal rendering.",
-      "confidence": "high"
-    },
-    {
-      "id": "liaoshi:031:r0003",
-      "unit": {
-        "id": "s0159",
-        "kind": "paragraph-sentence",
-        "blockIndex": 48,
-        "collection": "sentences",
-        "itemIndex": 1
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Cursor reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-52cad5b1-c786-40da-9325-04c0ae3fdfce",
+        "runId": "run-b413d41b-f152-468e-8cce-e6160074ed6c",
+        "completedAt": "2026-12-31T20:37:32.041Z"
       },
-      "field": "literal",
-      "before": "Called called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
-      "after": "Called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
-      "reason": "Duplicated “Called called” is a clear corruption of the literal rendering.",
-      "confidence": "high"
-    },
-    {
-      "id": "liaoshi:031:r0004",
-      "unit": {
-        "id": "s0181",
-        "kind": "paragraph-sentence",
-        "blockIndex": 54,
-        "collection": "sentences",
-        "itemIndex": 0
-      },
-      "field": "idiomatic",
-      "before": "Registered-household gentlemen: At first, when Yaolian Hendejin Khan had the three clans of Puguzhi and others kill Yuyue Shilu, their families were confiscated and entered the wali.",
-      "after": "Registered-household gentlemen: At first, when the three clans of Puguzhi and others killed Yuyue Shilu under Yaolian Hendejin Khan, their families were confiscated and entered the wali.",
-      "reason": "Chinese 以蒲古只等三族害於越釋魯 marks the three clans as the killers; English “had … kill” overstates the khan’s causative agency.",
-      "confidence": "medium"
+      "proposals": [
+        {
+          "id": "liaoshi:031:r0005",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "From when the reign of the Flame Emperor declined and Chiyou raised disorder, weapons were first fashioned to poison the realm.",
+          "after": "From when the reign of the Flame Emperor declined, Chiyou raised disorder, first made weapons, and so poisoned the realm.",
+          "reason": "s0003 prints 蚩尤作亂，始制干戈，以毒天下, so Chiyou is the one who first made the weapons. The new English makes him the active subject, and 干戈 as 'weapons' (literal: spears and shields) is sound. The surfaces still link only p001 (炎帝) and p002 (蚩尤), which is correct. No new scanner candidates.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0006",
+          "unit": {
+            "id": "s0003",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "From when the Flame Emperor's government declined, Chiyou made disorder, and weapons were first made to poison all under heaven.",
+          "after": "From when the Flame Emperor's government declined, Chiyou made disorder, first made spears and shields, and so poisoned all under heaven.",
+          "reason": "s0003 prints 蚩尤作亂，始制干戈，以毒天下, so Chiyou is the one who first made the weapons. The new English makes him the active subject, and 干戈 as 'weapons' (literal: spears and shields) is sound. The surfaces still link only p001 (炎帝) and p002 (蚩尤), which is correct. No new scanner candidates.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0007",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "At rest he displayed elephant tusks in the palace; on the march he hung yak tails on the banners, as a warning to all under heaven for ten thousand generations.",
+          "after": "At rest he placed a mouth or snout form, described by an ambiguous term and not further specified, in the palace; on the march he hung yak tails from the great standards, as a warning to all under heaven for ten thousand generations.",
+          "reason": "Both replaced English fields are supported. The Chinese characters are gone from the production English, so ordinary readers get a readable gloss. The gloss keeps the uncertainty: 'a mouth or snout' follows the plain senses of 吻, 'described by an ambiguous term and not further specified' and '(the source term is ambiguous)' state that the reading is unresolved, and no animal, tusk, material, roof or other fixture is introduced.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0008",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "At rest then elephant tusks in the palace; on the march then yak tails hung on the banners, taking this as a warning to all under heaven for ten thousand generations.",
+          "after": "At rest, a mouth or snout (the source term is ambiguous), in the palace; on the march, yak tails hung from the great standards, as a warning to all under heaven for ten thousand generations.",
+          "reason": "Both replaced English fields are supported. The Chinese characters are gone from the production English, so ordinary readers get a readable gloss. The gloss keeps the uncertainty: 'a mouth or snout' follows the plain senses of 吻, 'described by an ambiguous term and not further specified' and '(the source term is ambiguous)' state that the reading is unresolved, and no animal, tusk, material, roof or other fixture is introduced.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0009",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "South of Ji prefecture, after the transformation wrought by the Great Flood, the Xia first established walls and cities.",
+          "after": "South of Ji prefecture, after the transformation wrought by the Great Flood, the Xia ruler first established walls and cities.",
+          "reason": "s0007 prints 夏後始制城郭, so the actor is the Xia ruler. 'The Xia ruler' now matches the literal and the p004 surface 夏後. 歷洪水之變 is rendered correctly. No date and no new candidates.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0010",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Muzong: Yanchang Palace; Jingzong: Zhangmin Palace; Empress Chengtian: Chongde Palace; Shengzong: Xingsheng Palace; Xingzong: Yanqing Palace; Daozong: Taihe Palace; Tianzuo: Yongchang Palace.",
+          "after": "Muzong: Yanchang Palace; Jingzong: Zhangmin Palace; Empress Dowager Chengtian: Chongde Palace; Shengzong: Xingsheng Palace; Xingzong: Yanqing Palace; Daozong: Taihe Palace; Tianzuo: Yongchang Palace.",
+          "reason": "s0025 prints 承天太后曰崇德宮, and 'Empress Dowager Chengtian' is correct in both fields. New candidate liaoshi:031:cand_d56ddbf896e110b3 ('Empress Dowager Chengtian') is a linked occurrence of p011, matching the Chinese surface 承天太后. New candidate liaoshi:031:cand_d6ab91c6125e6764 ('Empress Dowager') is a contextual non-person disposition. It is only the title component 太后 inside that p011 span and adds no actor. The retired 'Empress Chengtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0011",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Muzong: Yanchang Palace; Jingzong: Zhangmin Palace; Empress Chengtian: Chongde Palace; Shengzong: Xingsheng Palace; Xingzong: Yanqing Palace; Daozong: Taihe Palace; Tianzuo: Yongchang Palace.",
+          "after": "Muzong: Yanchang Palace; Jingzong: Zhangmin Palace; Empress Dowager Chengtian: Chongde Palace; Shengzong: Xingsheng Palace; Xingzong: Yanqing Palace; Daozong: Taihe Palace; Tianzuo: Yongchang Palace.",
+          "reason": "s0025 prints 承天太后曰崇德宮, and 'Empress Dowager Chengtian' is correct in both fields. New candidate liaoshi:031:cand_d56ddbf896e110b3 ('Empress Dowager Chengtian') is a linked occurrence of p011, matching the Chinese surface 承天太后. New candidate liaoshi:031:cand_d6ab91c6125e6764 ('Empress Dowager') is a contextual non-person disposition. It is only the title component 太后 inside that p011 span and adds no actor. The retired 'Empress Chengtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0012",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "In the national language it is called \"Guoalian.\"",
+          "after": "In the national language \"taking in the realm\" is called \"Guoalian.\"",
+          "reason": "s0044 prints 收國曰「國阿輦」, and both English fields now keep the glossed phrase 收國 as 'taking in the realm'. No people and no date.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0013",
+          "unit": {
+            "id": "s0044",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "National language it is called \"Guoalian.\"",
+          "after": "National language: \"taking in the realm\" is called \"Guoalian.\"",
+          "reason": "s0044 prints 收國曰「國阿輦」, and both English fields now keep the glossed phrase 收國 as 'taking in the realm'. No people and no date.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0014",
+          "unit": {
+            "id": "s0046",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "It was established from Taizu's Bohai captives, the Tokyo and Huaizhou supervisory offices, and households of Huairen county in Yun prefecture, Luanhe county in Ze prefecture, and the like.",
+          "after": "It was established from the captive households from Taizu's pacification of Bohai, the Dongjing and Huaizhou supervisory offices, and households of Huairen county in Yun prefecture, Luanhe county in Ze prefecture, and the like.",
+          "reason": "太祖平渤海俘戶 is rendered correctly: the households are captives from Taizu's pacification of Bohai, and 東京 is Dongjing, not Tokyo. New candidate liaoshi:031:cand_85ce54a78bae92f4 ('Taizu') is a linked occurrence of p005, matching the Chinese surface 太祖. New candidate liaoshi:031:cand_cafbe21b90cd65ac ('Bohai') is a contextual non-person disposition, because 渤海 is a state or region and no actor can be inferred from the transliteration.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0015",
+          "unit": {
+            "id": "s0046",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Set up using Taizu's Bohai captives, the Tokyo and Huaizhou supervisory offices, and households of Huairen county in Yun prefecture, Luanhe county in Ze prefecture, and the like.",
+          "after": "Set up using the households captured in Taizu's pacification of Bohai, the Dongjing and Huaizhou supervisory offices, and households of Huairen county in Yun prefecture, Luanhe county in Ze prefecture, and the like.",
+          "reason": "太祖平渤海俘戶 is rendered correctly: the households are captives from Taizu's pacification of Bohai, and 東京 is Dongjing, not Tokyo. New candidate liaoshi:031:cand_85ce54a78bae92f4 ('Taizu') is a linked occurrence of p005, matching the Chinese surface 太祖. New candidate liaoshi:031:cand_cafbe21b90cd65ac ('Bohai') is a contextual non-person disposition, because 渤海 is a state or region and no actor can be inferred from the transliteration.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0016",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The Pusuwan orudo, established by Empress Yingtian.",
+          "after": "The Pusuwan orudo, established by Empress Dowager Yingtian.",
+          "reason": "s0069 prints 應天皇太后置, and 'Empress Dowager Yingtian' is correct in both fields and matches the p006 Chinese surface. New candidate liaoshi:031:cand_027929d538111c8f ('Empress Dowager Yingtian') is a linked occurrence of p006. New candidate liaoshi:031:cand_250753a45852c0de ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p006 span. The retired 'Empress Yingtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0017",
+          "unit": {
+            "id": "s0069",
+            "kind": "paragraph-sentence",
+            "blockIndex": 16,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Pusuwan orudo, Empress Yingtian established.",
+          "after": "Pusuwan orudo, Empress Dowager Yingtian established.",
+          "reason": "s0069 prints 應天皇太后置, and 'Empress Dowager Yingtian' is correct in both fields and matches the p006 Chinese surface. New candidate liaoshi:031:cand_027929d538111c8f ('Empress Dowager Yingtian') is a linked occurrence of p006. New candidate liaoshi:031:cand_250753a45852c0de ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p006 span. The retired 'Empress Yingtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0018",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "It was established from households of the Guoalian orudo and Zubu captives, the Zhongjing supervisory office, the Nanjing pacification office, and households of Xian, Xin, Han, and other prefectures.",
+          "after": "It was established from households of the Guoalian orudo and Zubu captive households, the Zhongjing supervisory office, the Nanjing control office, and households of Xian, Xin, Han, and other prefectures.",
+          "reason": "s0085 prints 以國阿輦斡魯朵戶及阻卜俘戶. The updated English and literal now both read 'Zubu captive households', so the 戶 of 俘戶 is explicit. 南京制置司 is rendered 'the Nanjing control office' and 提轄司 as 'supervisory office', both consistent with the retained decisions. No people, no date and no scanner changes.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0019",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 20,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "It was established from households of the Guoalian orudo and Zubu captives, the Zhongjing supervisory office, the Nanjing pacification office, and households of Xian, Xin, Han, and other prefectures.",
+          "after": "It was established from households of the Guoalian orudo and Zubu captive households, the Zhongjing supervisory office, the Nanjing control office, and households of Xian, Xin, Han, and other prefectures.",
+          "reason": "s0085 prints 以國阿輦斡魯朵戶及阻卜俘戶. The updated English and literal now both read 'Zubu captive households', so the 戶 of 俘戶 is explicit. 南京制置司 is rendered 'the Nanjing control office' and 提轄司 as 'supervisory office', both consistent with the retained decisions. No people, no date and no scanner changes.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0020",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 27,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Eleven moli: called Nimuhuolieyinshaowazhi, called Chagaiyinmadebu, called Yishilinwazhi, called Xingubuzhi, called Sagai zhen, called Yagezhi, called Huohuo'ailin, called Pokun, called Tanma, called Zhala, and called Chuwuzhenguolin.",
+          "after": "Eleven moli: called Nimuhuolieyinshaowazhi, called Chagaiyinmadebu, called Yishilinwozhi, called Xingubuzhi, called Sagai zhen, called Yagezhi, called Huohuo'ailin, called Pokun, called Tanma, called Zhala, and called Chuwuzhenguolin.",
+          "reason": "s0104 prints 曰移失鄰斡直, and the romanization 'Yishilinwozhi' now follows 斡 consistently. This is source romanization and creates no actor. The other ten names are unchanged. No candidates and no people.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0021",
+          "unit": {
+            "id": "s0104",
+            "kind": "paragraph-sentence",
+            "blockIndex": 27,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Eleven moli: called Nimuhuolieyinshaowazhi, called Chagaiyinmadebu, called Yishilinwazhi, called Xingubuzhi, called Sagai zhen, called Yagezhi, called Huohuo'ailin, called Pokun, called Tanma, called Zhala, and called Chuwuzhenguolin.",
+          "after": "Eleven moli: called Nimuhuolieyinshaowazhi, called Chagaiyinmadebu, called Yishilinwozhi, called Xingubuzhi, called Sagai zhen, called Yagezhi, called Huohuo'ailin, called Pokun, called Tanma, called Zhala, and called Chuwuzhenguolin.",
+          "reason": "s0104 prints 曰移失鄰斡直, and the romanization 'Yishilinwozhi' now follows 斡 consistently. This is source romanization and creates no actor. The other ten names are unchanged. No candidates and no people.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0022",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 28,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The Guwen orudo, established by Empress Chengtian.",
+          "after": "The Guwen orudo, established by Empress Dowager Chengtian.",
+          "reason": "s0105 prints 承天太后置, and 'Empress Dowager Chengtian' is correct in both fields and matches the p011 Chinese surface. New candidate liaoshi:031:cand_85f3e40c8cc2e0a7 ('Empress Dowager Chengtian') is a linked occurrence of p011. New candidate liaoshi:031:cand_7981447fec6d6be5 ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p011 span. The retired 'Empress Chengtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0023",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 28,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Guwen orudo, Empress Chengtian established.",
+          "after": "Guwen orudo, Empress Dowager Chengtian established.",
+          "reason": "s0105 prints 承天太后置, and 'Empress Dowager Chengtian' is correct in both fields and matches the p011 Chinese surface. New candidate liaoshi:031:cand_85f3e40c8cc2e0a7 ('Empress Dowager Chengtian') is a linked occurrence of p011. New candidate liaoshi:031:cand_7981447fec6d6be5 ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p011 span. The retired 'Empress Chengtian' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0024",
+          "unit": {
+            "id": "s0122",
+            "kind": "paragraph-sentence",
+            "blockIndex": 33,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Its orudo was at Nühunhuozhi; the tomb was at the southern peace of Qing prefecture.",
+          "after": "Its orudo was at Nühunhuozhi; the tomb was at Nan'an in Qing prefecture.",
+          "reason": "s0122 prints 陵寢在慶州南安, and 'Nan'an in Qing prefecture' is the correct place-name rendering in both fields. New candidate liaoshi:031:cand_d79085fd03190d2a ('Nan'an') is a contextual non-person disposition, since it is a place within Qing prefecture and not a person. The unit names no actor.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0025",
+          "unit": {
+            "id": "s0122",
+            "kind": "paragraph-sentence",
+            "blockIndex": 33,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Its orudo was at Nühunhuozhi; the tomb was at the southern peace of Qing prefecture.",
+          "after": "Its orudo was at Nühunhuozhi; the tomb was at Nan'an in Qing prefecture.",
+          "reason": "s0122 prints 陵寢在慶州南安, and 'Nan'an in Qing prefecture' is the correct place-name rendering in both fields. New candidate liaoshi:031:cand_d79085fd03190d2a ('Nan'an') is a contextual non-person disposition, since it is a place within Qing prefecture and not a person. The unit names no actor.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0026",
+          "unit": {
+            "id": "s0130",
+            "kind": "paragraph-sentence",
+            "blockIndex": 38,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The Woduwang orudo, established by Xingzong.",
+          "after": "The Woduwan orudo, established by Xingzong.",
+          "reason": "s0130 prints 窩篤碗斡魯朵，興宗置, and the romanization is now 'Woduwan'. New candidate liaoshi:031:cand_0a6c5d9cc00dc967 ('Woduwan') is a contextual non-person disposition, because it is the orudo name. The actor is taken from 興宗, which is already linked to p013, and nothing is inferred from the transliteration. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0027",
+          "unit": {
+            "id": "s0130",
+            "kind": "paragraph-sentence",
+            "blockIndex": 38,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Woduwang orudo, Xingzong established.",
+          "after": "Woduwan orudo, Xingzong established.",
+          "reason": "s0130 prints 窩篤碗斡魯朵，興宗置, and the romanization is now 'Woduwan'. New candidate liaoshi:031:cand_0a6c5d9cc00dc967 ('Woduwan') is a contextual non-person disposition, because it is the orudo name. The actor is taken from 興宗, which is already linked to p013, and nothing is inferred from the transliteration. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0028",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 38,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "In the national language \"increase and breed\" is \"Woduwang.\"",
+          "after": "In the national language \"increase and breed\" is \"Woduwan.\"",
+          "reason": "s0132 prints 孳息曰「窩篤碗」, and the gloss 'increase and breed' with 'Woduwan' is correct. New candidate liaoshi:031:cand_7a6bc5c110648664 ('Woduwan') is a contextual non-person disposition, because it is a national-language name. The unit names no actor. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0029",
+          "unit": {
+            "id": "s0132",
+            "kind": "paragraph-sentence",
+            "blockIndex": 38,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "National language \"increase and breed\" is \"Woduwang.\"",
+          "after": "National language \"increase and breed\" is \"Woduwan.\"",
+          "reason": "s0132 prints 孳息曰「窩篤碗」, and the gloss 'increase and breed' with 'Woduwan' is correct. New candidate liaoshi:031:cand_7a6bc5c110648664 ('Woduwan') is a contextual non-person disposition, because it is a national-language name. The unit names no actor. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0030",
+          "unit": {
+            "id": "s0138",
+            "kind": "paragraph-sentence",
+            "blockIndex": 39,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Two shile: called Woduwang and called Gudugu.",
+          "after": "Two shile: called Woduwan and called Gudugu.",
+          "reason": "s0138 prints 曰窩篤碗, so the shile name is 'Woduwan'. New candidate liaoshi:031:cand_49b01b84b5683529 ('Woduwan') is a contextual non-person disposition, because it is a shile name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0031",
+          "unit": {
+            "id": "s0138",
+            "kind": "paragraph-sentence",
+            "blockIndex": 39,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "Two shile: called Woduwang and called Gudugu.",
+          "after": "Two shile: called Woduwan and called Gudugu.",
+          "reason": "s0138 prints 曰窩篤碗, so the shile name is 'Woduwan'. New candidate liaoshi:031:cand_49b01b84b5683529 ('Woduwan') is a contextual non-person disposition, because it is a shile name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0032",
+          "unit": {
+            "id": "s0139",
+            "kind": "paragraph-sentence",
+            "blockIndex": 40,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Six wali: called Woduwang, called Siba, called Si'a, called Jiuli, called Deli, and called Oulie.",
+          "after": "Six wali: called Woduwan, called Siba, called Si'a, called Jiuli, called Deli, and called Oulie.",
+          "reason": "s0139 prints 曰窩篤碗, so the wali name is 'Woduwan'. New candidate liaoshi:031:cand_2357f6e517cbded9 ('Woduwan') is a contextual non-person disposition, because it is a wali name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0033",
+          "unit": {
+            "id": "s0139",
+            "kind": "paragraph-sentence",
+            "blockIndex": 40,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Six wali: called Woduwang, called Siba, called Si'a, called Jiuli, called Deli, and called Oulie.",
+          "after": "Six wali: called Woduwan, called Siba, called Si'a, called Jiuli, called Deli, and called Oulie.",
+          "reason": "s0139 prints 曰窩篤碗, so the wali name is 'Woduwan'. New candidate liaoshi:031:cand_2357f6e517cbded9 ('Woduwan') is a contextual non-person disposition, because it is a wali name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0034",
+          "unit": {
+            "id": "s0150",
+            "kind": "paragraph-sentence",
+            "blockIndex": 45,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Seven moli: called Enzhou Deli, called Woshe Deli, called Ouliben, called Teman, called Chala Tulin, called Jiuli, and called Ali'si Milijipinni.",
+          "after": "Seven moli: called Enzhou Deli, called Woshe Deli, called Ouliben, called Teman, called Chala Tulin, called Jiuli, and called Alisi Mili.",
+          "reason": "s0150 prints 曰阿裏廝迷裏, and 'Alisi Mili' now renders it without the unprinted 'jipinni'. New candidate liaoshi:031:cand_6b057e5a7c24308e ('Alisi Mili') is a contextual non-person disposition, because it is the name of one moli in a list of seven. No actor can be inferred from the transliteration. The retired 'Ali'si Milijipinni' candidate is superseded. The other six names are unchanged and the count of seven matches.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0035",
+          "unit": {
+            "id": "s0150",
+            "kind": "paragraph-sentence",
+            "blockIndex": 45,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Seven moli: called Enzhou Deli, called Woshe Deli, called Ouliben, called Teman, called Chala Tulin, called Jiuli, and called Ali'si Milijipinni.",
+          "after": "Seven moli: called Enzhou Deli, called Woshe Deli, called Ouliben, called Teman, called Chala Tulin, called Jiuli, and called Alisi Mili.",
+          "reason": "s0150 prints 曰阿裏廝迷裏, and 'Alisi Mili' now renders it without the unprinted 'jipinni'. New candidate liaoshi:031:cand_6b057e5a7c24308e ('Alisi Mili') is a contextual non-person disposition, because it is the name of one moli in a list of seven. No actor can be inferred from the transliteration. The retired 'Ali'si Milijipinni' candidate is superseded. The other six names are unchanged and the count of seven matches.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0036",
+          "unit": {
+            "id": "s0157",
+            "kind": "paragraph-sentence",
+            "blockIndex": 47,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Eight wali: called Aluwo, called Heliye, called Gutu, called Dila, called Moluwo, called Jiuli, called Duolili, and called Temoye.",
+          "after": "Eight wali: called Aluwo, called Heliye, called Gutu, called Dila, called Moluwo, called Jiuli, called Duolila, and called Temoye.",
+          "reason": "s0157 prints 曰奪裏剌, so the wali name is 'Duolila' (剌 is la), correct in both fields. There are no new scanner candidates and no retired ones. The unit is a list of eight wali names and names no person or date. The other seven names are unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0037",
+          "unit": {
+            "id": "s0157",
+            "kind": "paragraph-sentence",
+            "blockIndex": 47,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Eight wali: called Aluwo, called Heliye, called Gutu, called Dila, called Moluwo, called Jiuli, called Duolili, and called Temoye.",
+          "after": "Eight wali: called Aluwo, called Heliye, called Gutu, called Dila, called Moluwo, called Jiuli, called Duolila, and called Temoye.",
+          "reason": "s0157 prints 曰奪裏剌, so the wali name is 'Duolila' (剌 is la), correct in both fields. There are no new scanner candidates and no retired ones. The unit is a list of eight wali names and names no person or date. The other seven names are unchanged.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0038",
+          "unit": {
+            "id": "s0159",
+            "kind": "paragraph-sentence",
+            "blockIndex": 48,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "after": "called Pusuwan, called Yinian, called Woduwan, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "reason": "s0159 prints 曰斡篤碗, which is a Chinese spelling variant of 窩篤碗 in s0130, s0132, s0138 and s0139. 碗 is still wan, so the English 'Woduwan' is correct in both fields, and the variant spelling stays in the chapter's existing variants. This is a source spelling difference and not a wrong attribution. New candidate liaoshi:031:cand_5a211ad1fa93d2bf ('Woduwan') is a contextual non-person disposition, because it is a name in a list of eight with no actor.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0039",
+          "unit": {
+            "id": "s0159",
+            "kind": "paragraph-sentence",
+            "blockIndex": 48,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "Called Pusuwan, called Yinian, called Woduwang, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "after": "Called Pusuwan, called Yinian, called Woduwan, called Teman, called Moluwan, called Yidian, called Yue, and called Bodeben.",
+          "reason": "s0159 prints 曰斡篤碗, which is a Chinese spelling variant of 窩篤碗 in s0130, s0132, s0138 and s0139. 碗 is still wan, so the English 'Woduwan' is correct in both fields, and the variant spelling stays in the chapter's existing variants. This is a source spelling difference and not a wrong attribution. New candidate liaoshi:031:cand_5a211ad1fa93d2bf ('Woduwan') is a contextual non-person disposition, because it is a name in a list of eight with no actor.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:031:r0040",
+          "unit": {
+            "id": "s0181",
+            "kind": "paragraph-sentence",
+            "blockIndex": 54,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Registered-household gentlemen: at first, when Yaolian Hendejin Khan had the three clans of Puguzhi and others kill Yuyue Shilu, their families were confiscated and entered the wali.",
+          "after": "Registered-household gentlemen: at first, under Yaolian Hendejin Khan, the three clans of Puguzhi and others killed Yuyue Shilu, and their families were confiscated and entered the wali.",
+          "reason": "The unit prints 遙輦痕德堇可汗以蒲古只等三族害於越釋魯. The English and the new literal both say that the three clans of Puguzhi and others killed Yuyue Shilu 'under' Yaolian Hendejin Khan. The Khan is the reign context, not the one who directed the killing, and the unit does not say he did. 以 is ambiguous and the new literal no longer asserts a causal reading. The unit is a local notice explaining why the families were confiscated into the wali. 初 'at first' gives no point date.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:031:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0003 prints 蚩尤作亂，始制干戈，以毒天下, so Chiyou is the one who first made the weapons. The new English makes him the active subject, and 干戈 as 'weapons' (literal: spears and shields) is sound. The surfaces still link only p001 (炎帝) and p002 (蚩尤), which is correct. No new scanner candidates.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "爰自炎帝政衰，蚩尤作亂，始制干戈，以毒天下。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0003 prints 蚩尤作亂，始制干戈，以毒天下, so Chiyou is the one who first made the weapons. The new English makes him the active subject, and 干戈 as 'weapons' (literal: spears and shields) is sound. The surfaces still link only p001 (炎帝) and p002 (蚩尤), which is correct. No new scanner candidates.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0003",
+            "excerpt": "爰自炎帝政衰，蚩尤作亂，始制干戈，以毒天下。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both replaced English fields are supported. The Chinese characters are gone from the production English, so ordinary readers get a readable gloss. The gloss keeps the uncertainty: 'a mouth or snout' follows the plain senses of 吻, 'described by an ambiguous term and not further specified' and '(the source term is ambiguous)' state that the reading is unresolved, and no animal, tusk, material, roof or other fixture is introduced.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0005",
+            "excerpt": "處則象吻於宮，行則縣旄於纛"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "Both replaced English fields are supported. The Chinese characters are gone from the production English, so ordinary readers get a readable gloss. The gloss keeps the uncertainty: 'a mouth or snout' follows the plain senses of 吻, 'described by an ambiguous term and not further specified' and '(the source term is ambiguous)' state that the reading is unresolved, and no animal, tusk, material, roof or other fixture is introduced.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0005",
+            "excerpt": "處則象吻於宮，行則縣旄於纛"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0007 prints 夏後始制城郭, so the actor is the Xia ruler. 'The Xia ruler' now matches the literal and the p004 surface 夏後. 歷洪水之變 is rendered correctly. No date and no new candidates.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0007",
+            "excerpt": "冀州以南，歷洪水之變，夏後始制城郭。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0025 prints 承天太后曰崇德宮, and 'Empress Dowager Chengtian' is correct in both fields. New candidate liaoshi:031:cand_d56ddbf896e110b3 ('Empress Dowager Chengtian') is a linked occurrence of p011, matching the Chinese surface 承天太后. New candidate liaoshi:031:cand_d6ab91c6125e6764 ('Empress Dowager') is a contextual non-person disposition. It is only the title component 太后 inside that p011 span and adds no actor. The retired 'Empress Chengtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "承天太后曰崇德宮"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0025 prints 承天太后曰崇德宮, and 'Empress Dowager Chengtian' is correct in both fields. New candidate liaoshi:031:cand_d56ddbf896e110b3 ('Empress Dowager Chengtian') is a linked occurrence of p011, matching the Chinese surface 承天太后. New candidate liaoshi:031:cand_d6ab91c6125e6764 ('Empress Dowager') is a contextual non-person disposition. It is only the title component 太后 inside that p011 span and adds no actor. The retired 'Empress Chengtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0025",
+            "excerpt": "承天太后曰崇德宮"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0044 prints 收國曰「國阿輦」, and both English fields now keep the glossed phrase 收國 as 'taking in the realm'. No people and no date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0044",
+            "excerpt": "收國曰「國阿輦」。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0044 prints 收國曰「國阿輦」, and both English fields now keep the glossed phrase 收國 as 'taking in the realm'. No people and no date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0044",
+            "excerpt": "收國曰「國阿輦」。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "太祖平渤海俘戶 is rendered correctly: the households are captives from Taizu's pacification of Bohai, and 東京 is Dongjing, not Tokyo. New candidate liaoshi:031:cand_85ce54a78bae92f4 ('Taizu') is a linked occurrence of p005, matching the Chinese surface 太祖. New candidate liaoshi:031:cand_cafbe21b90cd65ac ('Bohai') is a contextual non-person disposition, because 渤海 is a state or region and no actor can be inferred from the transliteration.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0046",
+            "excerpt": "以太祖平渤海俘戶，東京、懷州提轄司"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "太祖平渤海俘戶 is rendered correctly: the households are captives from Taizu's pacification of Bohai, and 東京 is Dongjing, not Tokyo. New candidate liaoshi:031:cand_85ce54a78bae92f4 ('Taizu') is a linked occurrence of p005, matching the Chinese surface 太祖. New candidate liaoshi:031:cand_cafbe21b90cd65ac ('Bohai') is a contextual non-person disposition, because 渤海 is a state or region and no actor can be inferred from the transliteration.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0046",
+            "excerpt": "以太祖平渤海俘戶，東京、懷州提轄司"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0069 prints 應天皇太后置, and 'Empress Dowager Yingtian' is correct in both fields and matches the p006 Chinese surface. New candidate liaoshi:031:cand_027929d538111c8f ('Empress Dowager Yingtian') is a linked occurrence of p006. New candidate liaoshi:031:cand_250753a45852c0de ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p006 span. The retired 'Empress Yingtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0069",
+            "excerpt": "蒲速碗斡魯朵，應天皇太后置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0069 prints 應天皇太后置, and 'Empress Dowager Yingtian' is correct in both fields and matches the p006 Chinese surface. New candidate liaoshi:031:cand_027929d538111c8f ('Empress Dowager Yingtian') is a linked occurrence of p006. New candidate liaoshi:031:cand_250753a45852c0de ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p006 span. The retired 'Empress Yingtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0069",
+            "excerpt": "蒲速碗斡魯朵，應天皇太后置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0085 prints 以國阿輦斡魯朵戶及阻卜俘戶. The updated English and literal now both read 'Zubu captive households', so the 戶 of 俘戶 is explicit. 南京制置司 is rendered 'the Nanjing control office' and 提轄司 as 'supervisory office', both consistent with the retained decisions. No people, no date and no scanner changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0085",
+            "excerpt": "以國阿輦斡魯朵戶及阻卜俘戶"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0085 prints 以國阿輦斡魯朵戶及阻卜俘戶. The updated English and literal now both read 'Zubu captive households', so the 戶 of 俘戶 is explicit. 南京制置司 is rendered 'the Nanjing control office' and 提轄司 as 'supervisory office', both consistent with the retained decisions. No people, no date and no scanner changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0085",
+            "excerpt": "以國阿輦斡魯朵戶及阻卜俘戶"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0104 prints 曰移失鄰斡直, and the romanization 'Yishilinwozhi' now follows 斡 consistently. This is source romanization and creates no actor. The other ten names are unchanged. No candidates and no people.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "曰移失鄰斡直"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0104 prints 曰移失鄰斡直, and the romanization 'Yishilinwozhi' now follows 斡 consistently. This is source romanization and creates no actor. The other ten names are unchanged. No candidates and no people.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0104",
+            "excerpt": "曰移失鄰斡直"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0105 prints 承天太后置, and 'Empress Dowager Chengtian' is correct in both fields and matches the p011 Chinese surface. New candidate liaoshi:031:cand_85f3e40c8cc2e0a7 ('Empress Dowager Chengtian') is a linked occurrence of p011. New candidate liaoshi:031:cand_7981447fec6d6be5 ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p011 span. The retired 'Empress Chengtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0105",
+            "excerpt": "孤穩斡魯朵，承天太后置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0105 prints 承天太后置, and 'Empress Dowager Chengtian' is correct in both fields and matches the p011 Chinese surface. New candidate liaoshi:031:cand_85f3e40c8cc2e0a7 ('Empress Dowager Chengtian') is a linked occurrence of p011. New candidate liaoshi:031:cand_7981447fec6d6be5 ('Empress Dowager') is a contextual non-person disposition, because it is only the title component inside that p011 span. The retired 'Empress Chengtian' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0105",
+            "excerpt": "孤穩斡魯朵，承天太后置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0122 prints 陵寢在慶州南安, and 'Nan'an in Qing prefecture' is the correct place-name rendering in both fields. New candidate liaoshi:031:cand_d79085fd03190d2a ('Nan'an') is a contextual non-person disposition, since it is a place within Qing prefecture and not a person. The unit names no actor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0122",
+            "excerpt": "陵寢在慶州南安"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0122 prints 陵寢在慶州南安, and 'Nan'an in Qing prefecture' is the correct place-name rendering in both fields. New candidate liaoshi:031:cand_d79085fd03190d2a ('Nan'an') is a contextual non-person disposition, since it is a place within Qing prefecture and not a person. The unit names no actor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0122",
+            "excerpt": "陵寢在慶州南安"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0130 prints 窩篤碗斡魯朵，興宗置, and the romanization is now 'Woduwan'. New candidate liaoshi:031:cand_0a6c5d9cc00dc967 ('Woduwan') is a contextual non-person disposition, because it is the orudo name. The actor is taken from 興宗, which is already linked to p013, and nothing is inferred from the transliteration. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0130",
+            "excerpt": "窩篤碗斡魯朵，興宗置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0130 prints 窩篤碗斡魯朵，興宗置, and the romanization is now 'Woduwan'. New candidate liaoshi:031:cand_0a6c5d9cc00dc967 ('Woduwan') is a contextual non-person disposition, because it is the orudo name. The actor is taken from 興宗, which is already linked to p013, and nothing is inferred from the transliteration. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0130",
+            "excerpt": "窩篤碗斡魯朵，興宗置。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0132 prints 孳息曰「窩篤碗」, and the gloss 'increase and breed' with 'Woduwan' is correct. New candidate liaoshi:031:cand_7a6bc5c110648664 ('Woduwan') is a contextual non-person disposition, because it is a national-language name. The unit names no actor. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0132",
+            "excerpt": "孳息曰「窩篤碗」。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0132 prints 孳息曰「窩篤碗」, and the gloss 'increase and breed' with 'Woduwan' is correct. New candidate liaoshi:031:cand_7a6bc5c110648664 ('Woduwan') is a contextual non-person disposition, because it is a national-language name. The unit names no actor. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0132",
+            "excerpt": "孳息曰「窩篤碗」。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0138 prints 曰窩篤碗, so the shile name is 'Woduwan'. New candidate liaoshi:031:cand_49b01b84b5683529 ('Woduwan') is a contextual non-person disposition, because it is a shile name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0138",
+            "excerpt": "石烈二：曰窩篤碗、曰鶻篤骨。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0138 prints 曰窩篤碗, so the shile name is 'Woduwan'. New candidate liaoshi:031:cand_49b01b84b5683529 ('Woduwan') is a contextual non-person disposition, because it is a shile name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0138",
+            "excerpt": "石烈二：曰窩篤碗、曰鶻篤骨。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0139 prints 曰窩篤碗, so the wali name is 'Woduwan'. New candidate liaoshi:031:cand_2357f6e517cbded9 ('Woduwan') is a contextual non-person disposition, because it is a wali name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0139",
+            "excerpt": "瓦裏六：曰窩篤碗，曰廝把，曰廝阿，曰糺裏，曰得裏，曰歐烈。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0139 prints 曰窩篤碗, so the wali name is 'Woduwan'. New candidate liaoshi:031:cand_2357f6e517cbded9 ('Woduwan') is a contextual non-person disposition, because it is a wali name and no actor can be inferred. The retired 'Woduwang' candidate is superseded.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0139",
+            "excerpt": "瓦裏六：曰窩篤碗，曰廝把，曰廝阿，曰糺裏，曰得裏，曰歐烈。"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0150 prints 曰阿裏廝迷裏, and 'Alisi Mili' now renders it without the unprinted 'jipinni'. New candidate liaoshi:031:cand_6b057e5a7c24308e ('Alisi Mili') is a contextual non-person disposition, because it is the name of one moli in a list of seven. No actor can be inferred from the transliteration. The retired 'Ali'si Milijipinni' candidate is superseded. The other six names are unchanged and the count of seven matches.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0150",
+            "excerpt": "曰阿裏廝迷裏"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0150 prints 曰阿裏廝迷裏, and 'Alisi Mili' now renders it without the unprinted 'jipinni'. New candidate liaoshi:031:cand_6b057e5a7c24308e ('Alisi Mili') is a contextual non-person disposition, because it is the name of one moli in a list of seven. No actor can be inferred from the transliteration. The retired 'Ali'si Milijipinni' candidate is superseded. The other six names are unchanged and the count of seven matches.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0150",
+            "excerpt": "曰阿裏廝迷裏"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0157 prints 曰奪裏剌, so the wali name is 'Duolila' (剌 is la), correct in both fields. There are no new scanner candidates and no retired ones. The unit is a list of eight wali names and names no person or date. The other seven names are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0157",
+            "excerpt": "曰奪裏剌"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0157 prints 曰奪裏剌, so the wali name is 'Duolila' (剌 is la), correct in both fields. There are no new scanner candidates and no retired ones. The unit is a list of eight wali names and names no person or date. The other seven names are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0157",
+            "excerpt": "曰奪裏剌"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0159 prints 曰斡篤碗, which is a Chinese spelling variant of 窩篤碗 in s0130, s0132, s0138 and s0139. 碗 is still wan, so the English 'Woduwan' is correct in both fields, and the variant spelling stays in the chapter's existing variants. This is a source spelling difference and not a wrong attribution. New candidate liaoshi:031:cand_5a211ad1fa93d2bf ('Woduwan') is a contextual non-person disposition, because it is a name in a list of eight with no actor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0159",
+            "excerpt": "曰斡篤碗"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0159 prints 曰斡篤碗, which is a Chinese spelling variant of 窩篤碗 in s0130, s0132, s0138 and s0139. 碗 is still wan, so the English 'Woduwan' is correct in both fields, and the variant spelling stays in the chapter's existing variants. This is a source spelling difference and not a wrong attribution. New candidate liaoshi:031:cand_5a211ad1fa93d2bf ('Woduwan') is a contextual non-person disposition, because it is a name in a list of eight with no actor.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0159",
+            "excerpt": "曰斡篤碗"
+          }
+        },
+        {
+          "repairId": "liaoshi:031:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "The unit prints 遙輦痕德堇可汗以蒲古只等三族害於越釋魯. The English and the new literal both say that the three clans of Puguzhi and others killed Yuyue Shilu 'under' Yaolian Hendejin Khan. The Khan is the reign context, not the one who directed the killing, and the unit does not say he did. 以 is ambiguous and the new literal no longer asserts a causal reading. The unit is a local notice explaining why the families were confiscated into the wali. 初 'at first' gives no point date.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0181",
+            "excerpt": "遙輦痕德堇可汗以蒲古只等三族害於越釋魯，籍沒家屬入瓦裏"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:031:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "太祖曰弘義宮 pairs each ruler with a palace orudo name; “was called Hongyi Palace” wrongly treats the palace designation as the ruler’s own name. The colon list matches the same 曰 palace-naming pattern continued in s0025.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0024",
-        "excerpt": "太祖曰弘義宮，應天皇后曰長寧宮，太宗曰永興宮，世宗曰積慶宮"
-      }
-    },
-    {
-      "repairId": "liaoshi:031:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese begins 曰歐裏本 with a single 曰; the doubled “Called called” is an English corruption with no source warrant.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0141",
-        "excerpt": "曰歐裏本"
-      }
-    },
-    {
-      "repairId": "liaoshi:031:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "Chinese begins 曰蒲速碗 with a single 曰; the doubled “Called called” is an English corruption with no source warrant.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0159",
-        "excerpt": "曰蒲速碗"
-      }
-    },
-    {
-      "repairId": "liaoshi:031:r0004",
-      "decision": "accept",
-      "after": null,
-      "reason": "以蒲古只等三族害於越釋魯 names the three clans as those who harmed Yuyue Shilu; the following 籍沒家屬入瓦裏 is punishment of those killers’ households. “Had … kill” invents khan-ordered causative agency the Chinese does not state.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0181",
-        "excerpt": "以蒲古只等三族害於越釋魯，籍沒家屬入瓦裏"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
