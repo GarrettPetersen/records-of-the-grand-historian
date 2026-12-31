@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T02:28:11.322Z",
+  "updatedAt": "2026-12-31T02:30:39.809Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -362632,8 +362632,8 @@
         "packetSha256": "sha256:21f466e3978cef2c1ad6550c614c63470722937912aa7a7039928a50a3b5c299",
         "agentId": "bc-318cef3e-d416-4f6a-9e1b-d33dcaf9ae7c",
         "jobId": "songshi-195-27143075fade",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-ac8e94f6-b221-4d22-8042-bb23f09d6341",
@@ -362641,7 +362641,36 @@
         "ownerId": null,
         "promptSha256": "sha256:c575603b45c1211f609af8f433ddcef8c86deb7c6cfdf091c819fb216a09f631",
         "master": "cf5049bf09c19a566f86636f7a5ff3ff43a48cb1",
-        "runId": "run-77a8b663-c294-48b5-ba11-d403243e9f5c"
+        "runId": "run-77a8b663-c294-48b5-ba11-d403243e9f5c",
+        "name": "songshi-195",
+        "providerStatus": "cancelled",
+        "createdAt": 1798684089450,
+        "durationMs": 147097,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-77a8b663-c294-48b5-ba11-d403243e9f5c",
+          "usage": {
+            "inputTokens": 491949,
+            "outputTokens": 16420,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 1507840,
+            "totalTokens": 2016209
+          },
+          "cost": {
+            "rawCostCents": 300.3604,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/195 focused chronology review: cancelled cloud run run-77a8b663-c294-48b5-ba11-d403243e9f5c at $3.00 raw usage cost (limit $3.00)",
+          "metric": "raw-cost",
+          "observed": 300.3604,
+          "limit": 300,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "songshi/194": {
