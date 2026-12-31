@@ -1,3 +1,4 @@
+import { checkContinuousOwnerPageCoverage, checkContinuousOwnerPageRead } from './people-chapter-owner-page-scope.mjs';
 import {applyExactArrayRemovals} from './people-chapter-array-edits.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -173,6 +174,7 @@ export function chapterOperation(root,id,role,operation,args={}){
   instructions:'Read current source and extraction, then RESUME/HANDOFF and partial reviews. Reuse all valid work. Recovery evidence is not approval. Use bounded artifact reads and small patch/repair/coverage/finding calls. Use chapter_read pointers for multiple exact values from the same draft revision. For a new array record call chapter_patch with add:true, pointer:/claims/N (N=current array length, or /claims/-), after:ONE_RECORD and no before. Do not replace whole arrays to append. Terminal clients can call list_tools for exact argument schemas. Do not clone, create a worktree, build or edit Git. Host owns canonical publication. A finish call requests host validation; it does not grant approval.'};
  if(operation==='read'){
   try{
+   if(role==='owner')checkContinuousOwnerPageRead(job,args);
    const result=readChapterArtifact(root,dir,job,args);
    const page=typeof result.text==='string'
     ? {textBytes:Buffer.byteLength(result.text),pageHash:digest(result.text)} : {};
@@ -294,6 +296,7 @@ console.log(JSON.stringify(report));`;
   writeJsonAtomic(path.join(dir,'source.json'),source);job.repairs.push({unitId:args.unitId,field:args.field,before:args.before,after:args.after,reason:args.reason,confidence:args.confidence});
  }else if(operation==='coverage'){
   need(role==='owner'&&Array.isArray(args.unitIds)&&args.bothEnglishFields===true,'Owner must attest both English fields');
+  checkContinuousOwnerPageCoverage(job,args.unitIds);
   need(args.unitIds.every(u=>job.unitIds.includes(u)),'Unknown covered unit');job.coveredUnits=[...new Set([...job.coveredUnits,...args.unitIds])];
  }else if(operation==='finding'){
   need(typeof args.text==='string'&&args.text.trim()&&args.text.length<=12000,'Bounded concrete finding required');
