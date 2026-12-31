@@ -96,3 +96,42 @@ export function proveDossierClaimOrdinals(beforeCase, afterCase, beforeContracts
   });
   return replayDossierClaimOrdinals(beforeCase, afterCase, afterContracts, adapters);
 }
+
+// Only the composer has a reviewed row. Standalone ordinal proofs stay strict.
+// An unresolved assignment supported solely by its locals and anchor makes no
+// determination about a search neighbour. Compare the visible search window,
+// then prove the subject against the original window without rewriting either plan.
+function visibleSearch(item) {
+  const { queries, ...flags } = item.retrieval;
+  return {
+    ...flags,
+    queries: queries.map(query => {
+      if (!flags.overflow || !query.omitted) return query;
+      const { fullNamePostingCount, fullNamePostingFingerprint, postingFingerprint, totalDossiers, ...window } = query;
+      return window;
+    }),
+    candidates: item.candidateDossiers.map(({ version, ...candidate }) => {
+      assert(/^sha256:[0-9a-f]{64}$/u.test(version), 'Invalid candidate version');
+      return candidate;
+    }),
+  };
+}
+
+export function replayReviewedClaimOrdinals(before, current, contracts, adapters, row, originalLimits, currentLimits) {
+  const sameSearch = peopleDigest([before.candidateDossiers, before.retrieval]) ===
+    peopleDigest([current.candidateDossiers, current.retrieval]);
+  if (!sameSearch) {
+    assert.deepEqual(visibleSearch(current), visibleSearch(before),
+      'Ordinal replay requires unchanged candidate retrieval window');
+    const subject = new Set([...before.localPeople, before.canonicalMembership.anchorLocalId]);
+    assert(row.caseId === before.id && row.verdict === 'approve' && row.unresolvedIdentity === true &&
+      before.proposal.unresolvedIdentity === true && !row.resolvesHolds?.length &&
+      row.sourceWitnesses.length && row.sourceWitnesses.every(w => subject.has(w.localId)),
+    'Changed search requires unresolved approval supported only by the subject and anchor');
+    assert.deepEqual(currentLimits, originalLimits, 'Changed search limits during ordinal replay');
+  }
+  const projected = { ...current, candidateDossiers: before.candidateDossiers, retrieval: before.retrieval };
+  const proof = replayDossierClaimOrdinals(before, projected, contracts, adapters);
+  return { ...proof, retrievalChanged: peopleDigest(before.retrieval) !== peopleDigest(current.retrieval),
+    searchMetadataChanged: !sameSearch };
+}

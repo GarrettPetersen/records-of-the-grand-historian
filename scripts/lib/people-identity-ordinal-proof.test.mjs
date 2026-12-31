@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { proveDossierClaimOrdinals, replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
+import { proveDossierClaimOrdinals, replayDossierClaimOrdinals, replayReviewedClaimOrdinals } from './people-identity-ordinal-proof.mjs';
 import { peopleDigest } from './people-identity-seal.mjs';
 
 const target = { localId: 'shiji:003:p001', promptVersion: 7, names: [], claims: [] };
@@ -81,4 +81,46 @@ test('rejects incomplete mappings, unknown members and collisions during replay'
   assert.throws(() => run([{ ...adapter, localId: 'shiji:004:p999' }]), /Unknown or duplicate mapped member/);
   assert.throws(() => run([{ ...adapter, pairs: [{ current: claimId(3), original: claimId(2) }] }]), /Duplicate restored claim ID/);
   assert.throws(() => run([adapter, adapter]), /Unknown or duplicate mapped member/);
+});
+
+test('an uncited candidate version and an omitted posting tail do not invalidate an unresolved subject', () => {
+  const window = (contracts, count, version) => ({
+    ...seal(contracts), proposal: { unresolvedIdentity: true },
+    candidateDossiers: [{ id: 'king-wen', sharedKeys: ['zh:周㒚'], version: peopleDigest(version) }],
+    retrieval: { overflow: true, missingBlockingName: false, queries: [{ key: 'zh:禹', mode: 'exact-name',
+      fullNamePostingCount: count, fullNamePostingFingerprint: peopleDigest(count), postingFingerprint: peopleDigest(count),
+      totalDossiers: count, postingIdsVisited: 12, omitted: true }] },
+  });
+  const current = after(), original = window(before, 126, 'c0282');
+  const row = { caseId: original.id, verdict: 'approve', unresolvedIdentity: true,
+    sourceWitnesses: [{ localId: target.localId }, { localId: anchorLocalId }] };
+  const adapters = prove(current).adapters;
+  const limits = { maxPostingReadsPerKey: 12 };
+  const run = (item, review = row, nextLimits = limits) =>
+    replayReviewedClaimOrdinals(original, item, current, adapters, review, limits, nextLimits);
+  for (const item of [window(current, 126, 'c0278'), window(current, 127, 'c0282')]) {
+    const proof = run(item);
+    assert.equal(proof.searchMetadataChanged, true);
+    assert.equal(proof.grantsReviewReuse, false);
+  }
+  const item = window(current, 127, 'c0278');
+  for (const change of [
+    x => x.candidateDossiers[0].id = 'other',
+    x => x.candidateDossiers[0].sharedKeys = [],
+    x => x.retrieval.queries[0].omitted = false,
+    x => x.retrieval.queries[0].postingIdsVisited++,
+    x => x.retrieval.queries[0].key = 'zh:周',
+    x => x.retrieval.overflow = false,
+  ]) {
+    const copy = structuredClone(item);
+    change(copy);
+    assert.throws(() => run(copy), /unchanged candidate retrieval window/);
+  }
+  for (const change of [{ verdict: 'hold' }, { resolvesHolds: ['hold'] }, { unresolvedIdentity: false },
+    { sourceWitnesses: [{ localId: 'hanshu:098:p039' }] }]) {
+    assert.throws(() => run(item, { ...row, ...change }), /unresolved approval/);
+  }
+  assert.throws(() => run(item, row, { maxPostingReadsPerKey: 13 }), /search limits/);
+  current[1].claims[1].value = 'BC 101';
+  assert.throws(() => run(item), /Dossier version did not reproduce/);
 });
