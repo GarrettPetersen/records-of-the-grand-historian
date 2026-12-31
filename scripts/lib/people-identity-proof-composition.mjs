@@ -6,7 +6,7 @@ import { localNameKeys } from './people-resolution.mjs';
 import { extractionAuthorAgentIds } from './people-extraction-authorship.mjs';
 import { compactChapterIdentityReviewPacket, splitChapterIdentityReviewTransport, identityReviewTransportMaxBytes } from './people-identity-review-transport.mjs';
 import { semanticIdentitySourceFingerprint, identityChapterChineseFingerprint } from './people-identity-semantic-source.mjs';
-import { replayDossierClaimOrdinals } from './people-identity-ordinal-proof.mjs';
+import { replayReviewedClaimOrdinals } from './people-identity-ordinal-proof.mjs';
 
 const need = (ok, message) => { if (!ok) throw new Error(message); };
 const same = (a, b) => peopleDigest(a) === peopleDigest(b);
@@ -258,8 +258,7 @@ export function reconcileIdentityProofComposition(view, sourceChapters, plan, so
             need(person, `Missing current ordinal replay source person ${id}`);
             return memberContract(person, localNameKeys(person));
           });
-          const proof = replayDossierClaimOrdinals(before, current, contracts, replay.adapters);
-          need(!proof.retrievalChanged, 'Ordinal replay requires unchanged candidate retrieval');
+          replayReviewedClaimOrdinals(before, current, contracts, replay.adapters, row, parent.limits, plan.limits);
         }
         else if(row.unresolvedIdentity===true&&sameProtectedSingleton(before,current))singletonRebind=true;
         else reason = 'Current assigned dossier, member or anchor contract changed';
