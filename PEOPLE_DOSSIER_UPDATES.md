@@ -55,3 +55,23 @@ incorrect attribution and still-current false-merge holds cannot qualify a chapt
 
 Registry update and proof reconciliation run through the shared resource monitor,
 so synchronous source sealing does not prevent the regular host measurements.
+
+## Replay a published identity after claim renumbering
+
+Use native proof composition with the retained reviewer, report and ordinal mappings.
+Compare the original review case with the current plan by case ID. Check the
+subject's full member contracts, anchor, local witnesses and Chinese evidence.
+A changed search fingerprint alone does not justify a new model run.
+
+For an explicitly unresolved approval citing only the subject and anchor, the
+composer permits version changes on uncited search results and inventory changes
+behind an already capped query. The ordered candidate IDs, shared keys, query
+keys, modes, read counts, limits, omission and overflow flags must still match.
+Keep the current search in the ambiguity record. The original report stays sealed.
+This grants no merge, separation, certainty, hold resolution or publication.
+
+On a real mismatch, identify the case, its cited sources and the changed field.
+Preserve unrelated captures and repair or independently review only affected cases.
+Run the native composition tests and hosted continuity against the exact release
+tree before publication. Standalone ordinal comparison remains strict because
+it lacks the reviewer's witnesses and uncertainty decision.

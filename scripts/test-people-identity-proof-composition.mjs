@@ -181,8 +181,18 @@ test('bookkeeping reuse cannot cross a protected membership or anchor change, or
  const g=singletonFixture(),n=g.next();n.plan.cases[0].canonicalMembership.protectedLocalPeople.push('fixture:002:p001');const {fingerprint,...body}=n.plan;n.plan={...body,fingerprint:peopleDigest(body)};assert.equal(reconcileIdentityProofComposition(n.view,g.sources,n.plan,[g.plan],g.captured.map(c=>c.component)).remainingCaseIds.length,1);
 });
 
-function ordinalReplayFixture(useLocalTarget = false) {
+function ordinalReplayFixture(useLocalTarget = false, decorate = null) {
   const f = fixture();
+  const prepare = (plan, stage) => {
+    if (!decorate) return;
+    decorate(plan.cases[0], stage);
+    const { fingerprint, ...body } = plan;
+    plan.fingerprint = peopleDigest(body);
+  };
+  if (decorate) {
+    prepare(f.plan, 'before');
+    f.captured = f.plan.cases.map((item, i) => f.makeCapture(f.plan, item, 'reviewer-' + i));
+  }
   const original = f.plan.cases[0];
   const anchor = f.people.get(useLocalTarget ? original.localPeople[0] : original.canonicalMembership.anchorLocalId);
   const originalId = anchor.claims[0].id;
@@ -190,6 +200,7 @@ function ordinalReplayFixture(useLocalTarget = false) {
   anchor.claims[0].id = current;
   const index = buildIdentityDossierIndex(f.people, f.clusters, localNameKeys);
   const plan = planChapterIdentityReview(index, f.scope, inputs, IDENTITY_REVIEW_LIMITS);
+  prepare(plan, 'after');
   const components = f.captured.map(capture => capture.component);
   const component = components.find(candidate => candidate.receipt.reviewedCaseIds.includes(original.id));
   const ordinalReplays = [{ caseId: original.id, componentId: component.id,
@@ -414,4 +425,23 @@ test('recovered published packets exclude only cases with missing external menti
   assert.deepEqual(selection.selections.find(row=>row.componentId===component.id).caseIds,[secondCase.id]);
   assert.throws(()=>capturePublishedUnpartitionedIdentityComponent(packetBytes,reportBytes,transportBytes,job,policy,
     {...published,receipt:{...published.receipt,reportFingerprint:peopleDigest('unverified')}}),/Exact originally published/u);
+});
+
+test('unresolved ordinal replay retains current search data and immutable original review after unrelated index drift', () => {
+  const f = ordinalReplayFixture(false, (item, stage) => {
+    item.proposal.unresolvedIdentity = true;
+    item.candidateDossiers = [{ id: 'per_other', version: peopleDigest(stage), sharedKeys: ['zh:王偉'] }];
+    item.retrieval.overflow = true;
+    Object.assign(item.retrieval.queries[0], { omitted: true, totalDossiers: stage === 'before' ? 126 : 127,
+      postingFingerprint: peopleDigest(stage) });
+  });
+  const b = f.bundle, sealed = peopleDigest([b.sourcePlans, b.components]);
+  const result = reconcileIdentityProofComposition(f.view, f.sources, b.plan, b.sourcePlans, b.components, b.ordinalReplays);
+  assert.equal(result.eligible.get(f.original.id).candidateSearchChanged, true);
+  b.selections = result.selections;
+  const proof = validateChapterIdentityBundle(f.view, f.sources, f.scope, b, inputs);
+  const ambiguity = proof.ambiguity.find(item => item.caseId === f.original.id);
+  assert.equal(ambiguity.candidateDossiers[0].version, peopleDigest('after'));
+  assert.equal(ambiguity.retrieval.queries[0].totalDossiers, 127);
+  assert.equal(peopleDigest([b.sourcePlans, b.components]), sealed);
 });
