@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T07:46:17.792Z",
+  "updatedAt": "2026-12-31T07:46:30.871Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -357923,8 +357923,8 @@
         "packetSha256": "sha256:5d20e4cd163170ee7d7f945db9f4f0448fdf289e1f70e9f0b26757245b9753dc",
         "agentId": "bc-d95391c4-4d39-47b7-8111-1c6fc649d39d",
         "jobId": "songshi-401-9980a7dbb21c",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-1a32c9df-ae07-4be7-86b5-9e91d17588bf",
@@ -357933,7 +357933,36 @@
         "nativeRole": "owner",
         "promptSha256": "sha256:082475c0f4cc247853ba114dd5951497fe2ff8bf31c1d7d150df8e496f601e8a",
         "master": "94e3cbac3a84ee0cc8ce287a1138706ceb118155",
-        "runId": "run-a99d4a36-b1ff-446c-9765-82206ccd5c26"
+        "runId": "run-a99d4a36-b1ff-446c-9765-82206ccd5c26",
+        "name": "songshi-401",
+        "providerStatus": "cancelled",
+        "createdAt": 1798703041505,
+        "durationMs": 145365,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-a99d4a36-b1ff-446c-9765-82206ccd5c26",
+          "usage": {
+            "inputTokens": 370757,
+            "outputTokens": 15037,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3410304,
+            "totalTokens": 3796098
+          },
+          "cost": {
+            "rawCostCents": 253.6888,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "songshi/401 focused chronology review: cancelled cloud run run-a99d4a36-b1ff-446c-9765-82206ccd5c26 at 3,796,098 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3796098,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "songshi/195": {
