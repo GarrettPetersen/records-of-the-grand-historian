@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T02:07:44.844Z",
+  "updatedAt": "2027-01-01T02:08:41.833Z",
   "claims": {
     "nanshi/001": {
       "lane": "openrouter",
@@ -163276,8 +163276,8 @@
         "packetSha256": "sha256:1a4d8dda0b4cf40828d12bee4ce68b21a7f6cc4134e0b475dbab68f39b12ca17",
         "agentId": "bc-0b2c6a42-5c04-4285-8e37-1f266d3effd1",
         "jobId": "nov24-retained-staging-houhanshu-089",
-        "active": true,
-        "phase": "running",
+        "active": false,
+        "phase": "terminal-scoped-return-held",
         "lane": "cursor-sdk",
         "model": "grok-4.7",
         "priorRunId": "run-70ef351b-6bb7-4468-b312-d045cb9863c2",
@@ -163285,7 +163285,36 @@
         "ownerId": null,
         "promptSha256": "sha256:34a8d00dfcaef13527fb2b1768744135579f920366a142077ce11b53c7ea95f4",
         "master": "571f9b742aca2e5b3acb6143799443f64236e4ed",
-        "runId": "run-64488a36-8c8b-4df0-ad80-8b0936cccae3"
+        "runId": "run-64488a36-8c8b-4df0-ad80-8b0936cccae3",
+        "name": "houhanshu-089",
+        "providerStatus": "cancelled",
+        "createdAt": 1798768812159,
+        "durationMs": 503746,
+        "captured": false,
+        "issue": "The expression evaluated to a falsy value:\n\n  assert(actual.status==='finished'&&typeof actual.result==='string'&&!watched.watchdogError&&!watched.resourceFailures.length)\n",
+        "rawSha256": null,
+        "usage": {
+          "runId": "run-64488a36-8c8b-4df0-ad80-8b0936cccae3",
+          "usage": {
+            "inputTokens": 329975,
+            "outputTokens": 64314,
+            "cacheWriteTokens": 0,
+            "cacheReadTokens": 3155456,
+            "totalTokens": 3549745
+          },
+          "cost": {
+            "rawCostCents": 288.8722,
+            "chargedCents": 0
+          }
+        },
+        "watchdogError": {
+          "message": "houhanshu/089 focused chronology review: cancelled cloud run run-64488a36-8c8b-4df0-ad80-8b0936cccae3 at 3,549,745 tokens (limit 3,000,000)",
+          "metric": "tokens",
+          "observed": 3549745,
+          "limit": 3000000,
+          "cancellationError": null,
+          "confirmationError": null
+        }
       }
     },
     "hanshu/055": {
