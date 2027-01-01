@@ -144,6 +144,43 @@ proofs. Preserve native loop limits and held evidence. Do not rereview the entir
 chapter for formatting, file locators or a host code/state defect. Diagnose and fix
 the shared applier once, with required code review, without changing content approval.
 
+For a bounded chronology review, seal the exact page sent to the reviewer as
+JSON with `units` entries containing `id` and `zh`. Tell the reviewer to echo
+the page's `sha256:…` digest in `witnessSourceSha256` and select evidence in
+`itemChecks` and `personChecks` using `{"unit":"s0062","visibleUnit":true}`
+when the whole unit is the evidence. Use the normal exact `quote` when the
+claim depends on a narrower passage. After capturing the raw provider response,
+run `node scripts/expand-people-date-witness-selections.mjs DISPLAYED_PAGE.json RAW_REVIEW.json`
+to get native evidence rows. Preserve the raw return, page digest, provider run,
+and expanded output together. Keep the usual exact scope, reviewer binding,
+and chronology validation. Cross-chapter witnesses still use native references.
+
+For a chronology review returned in several pages by the same reviewer, run
+`node scripts/expand-people-date-witness-selections.mjs --pages DATE_PACKET.json CAPTURE_MANIFEST.json`.
+The capture manifest contains `authorAgentIds`, the reviewer's `finalReview`
+metadata, and `captures`. Each capture records `reviewerAgentId`, `runId`,
+`pageFile`, `reviewFile`, `pageSha256` and `rawSha256` from the verified run.
+Resolve file paths relative to the manifest. Each displayed page binds the scope,
+page number, challenge, source hash and extraction hash. Its JSON return echoes
+the scope, page number, challenge and page-byte hash as `packetHash` and gives
+`reviewedChineseUnits`, `itemChecks`, `personChecks` and `dateFindings`.
+Pages may include both English fields in rows shaped `[id, zh, en, literal]`.
+The assembler verifies every exact Chinese unit was covered once, expands only
+explicit source selections, and validates the assembled native date report.
+Keep editorial and identity decisions in their existing review artifacts.
+
+For a focused editorial slice, use `validateEditorialSliceReturn` from
+`scripts/lib/people-editorial-slice-return.mjs` on the sealed qualification,
+verified terminal provider receipt, exact displayed page and raw response bytes,
+and the exact editorial proposal rows. The validator accepts the echoed binding
+at the top level or in `binding`. It keeps per-unit judgments separate from
+proposal decisions and supplemental repairs. When the reviewer puts the revised
+wording only in a supplemental row, require the same unit, field and exact
+proposal after-value and record that row as the revision source. Apply the
+replacement once. Persist the raw result and scoped receipt. Use the existing
+editorial validator for acceptance and apply new repair proposals through the
+owner and independent review.
+
 For a held chronology report, `prepareHeldChronologyReview` in
 `scripts/lib/people-held-chronology.mjs` computes the changed item and person
 checks from the sealed before and after packets and compact extractions. It
