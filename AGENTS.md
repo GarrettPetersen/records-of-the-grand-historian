@@ -1,5 +1,11 @@
 # AGENTS.md
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+Only the current coordinator schedules and releases. Dot, Codex and other
+successors must follow [takeover and handback](PEOPLE_WORKFLOW.md#take-over-or-hand-back)
+and check `python3 scripts/people-coordinator.py status` on the production host.
+Reconcile outside returns first. Older lane commands below are reference material.
+
 ## Completion-first orchestration
 
 The user target is50completed and live-published chapters perday, documented in

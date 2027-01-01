@@ -1,6 +1,8 @@
 # Completion-first people glossary process
 
-This is the current orchestration policy.
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
+Use this guide for detailed completion and recovery rules.
 
 The November15 throughput objective is50completed, live-published chapters/day.
 Follow `PEOPLE_THROUGHPUT_TARGET.md` for measured4→8→12remote admission, bounded

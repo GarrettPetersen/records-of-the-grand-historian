@@ -1,5 +1,7 @@
 # Bounded chapter completion
 
+**People glossary agents** — [Start with the current production workflow](PEOPLE_WORKFLOW.md) before claiming, resuming or launching work.
+
 The operational deliverable is a deployed nonempty chapter with current source,
 editorial, chronology, identity, backlinks, search, sitemap and ebook-contribution
 checks. Completed packets and reduced pair counters are intermediate work.

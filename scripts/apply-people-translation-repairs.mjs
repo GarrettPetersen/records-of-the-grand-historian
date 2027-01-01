@@ -2027,13 +2027,16 @@ function selfTest() {
 }
 
 export function applyPeopleTranslationRepairs(opts) {
+  if (opts.previewOnly && (opts.reconcileCurrent || opts.prepareCandidateReview)) {
+    throw new Error('Cannot preview a writing reconciliation or candidate review');
+  }
   if (!opts.book || !opts.chapter) throw new Error('--book and --chapter are required');
 
   const chapterFile = chapterPath(opts.book, opts.chapter);
   const extractionFile = opts.extraction ?? extractionPath(opts.book, opts.chapter);
   if (!fs.existsSync(extractionFile)) throw new Error(`Extraction not found: ${path.relative(REPO_ROOT, extractionFile)}`);
   const chapter = readJson(chapterFile);
-  const matcher = loadProperNounMatcher();
+  const matcher = opts.properNounMatcher ?? loadProperNounMatcher();
   const storedExtraction = readJson(extractionFile);
   const compactStored = isCompactPeopleExtraction(storedExtraction);
   const currentPacket = buildPeopleExtractionPacket(opts.book, opts.chapter, { properNounMatcher: matcher });
@@ -2085,6 +2088,7 @@ export function applyPeopleTranslationRepairs(opts) {
   }
 
   if (!statuses.has('proposed')) {
+    if (opts.previewOnly) throw new Error('No pending proposals to preview');
     const decisionFile = opts.decisions ?? editorialDecisionPath(opts.book, opts.chapter);
     if (fs.existsSync(decisionFile)) {
       const decisionDocument = readJson(decisionFile);
@@ -2152,6 +2156,7 @@ export function applyPeopleTranslationRepairs(opts) {
 
   if (reviewedRepairs.length === 0) {
     const result = validatePeopleExtraction(reviewedExtraction, oldPacket);
+    if (opts.previewOnly) return { repairs: 0, people: result.stats.people };
     if (compactStored) {
       const compact = compactPeopleExtraction(result.normalized, oldPacket);
       validateCompactPeopleExtraction(compact, oldPacket);
@@ -2230,6 +2235,7 @@ export function applyPeopleTranslationRepairs(opts) {
     serializedExtraction = `${JSON.stringify(result.normalized, null, 2)}\n`;
   }
 
+  if (opts.previewOnly) return { repairs: reviewedRepairs.length, people: result.stats.people };
   writeJsonAtomic(chapterFile, applied.chapter);
   writeTextAtomic(extractionFile, serializedExtraction);
   writeJsonAtomic(packetPath(opts.book, opts.chapter), revisedPacket);
