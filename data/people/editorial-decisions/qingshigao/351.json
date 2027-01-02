@@ -1,75 +1,1432 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "qingshigao",
   "chapter": "351",
-  "input": {
-    "chapterFingerprint": "sha256:6633104d91c06a745ca2ea134a456a2746e46fd6bb19149e6169db773436d9a4",
-    "proposalsFingerprint": "sha256:e0e1070607cb617919b52cc448d65c78c1c583f6f7bb0a8dd8743418e1c20421"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-8499e7f6-2f54-4e36-bfaa-cf3520bc4b68",
-    "runId": "run-af4c3756-8281-4322-85cf-ef8a5155db8d",
-    "completedAt": "2026-08-12T14:29:48.490Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "qingshigao:351:r0001",
-      "unit": {
-        "id": "s0120",
-        "kind": "paragraph-sentence",
-        "blockIndex": 12,
-        "collection": "sentences",
-        "itemIndex": 10
+      "input": {
+        "chapterFingerprint": "sha256:6633104d91c06a745ca2ea134a456a2746e46fd6bb19149e6169db773436d9a4",
+        "proposalsFingerprint": "sha256:e0e1070607cb617919b52cc448d65c78c1c583f6f7bb0a8dd8743418e1c20421"
       },
-      "field": "idiomatic",
-      "before": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached Heze instructor Song Xuan, a military licentiate who had joined the rebels and escaped detection; sought honors for Kong Yujun and licentiate Kong Yuzhong of Caozhou, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
-      "after": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, the Heze instructor, for failing to detect military licentiates practicing the sect; sought honors for Kong Yujun and licentiate Kong Yuzhong of Caozhou, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
-      "reason": "Chinese 劾罷失察武生習教之菏澤訓導宋璇 marks Song Xuan as the instructor dismissed for 失察 (failure to detect) regarding 武生習教, not as himself having joined the rebels.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-8499e7f6-2f54-4e36-bfaa-cf3520bc4b68",
+        "runId": "run-af4c3756-8281-4322-85cf-ef8a5155db8d",
+        "completedAt": "2026-08-12T14:29:48.490Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0001",
+          "unit": {
+            "id": "s0120",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached Heze instructor Song Xuan, a military licentiate who had joined the rebels and escaped detection; sought honors for Kong Yujun and licentiate Kong Yuzhong of Caozhou, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
+          "after": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, the Heze instructor, for failing to detect military licentiates practicing the sect; sought honors for Kong Yujun and licentiate Kong Yuzhong of Caozhou, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
+          "reason": "Chinese 劾罷失察武生習教之菏澤訓導宋璇 marks Song Xuan as the instructor dismissed for 失察 (failure to detect) regarding 武生習教, not as himself having joined the rebels.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0002",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "In the 32nd year, he was assigned to the Maojin Hall, where he joined others in copying sutras to pray for blessings for the Empress Dowager.",
+          "after": "In the 32nd year, he was assigned to the Maoqin Hall, where he joined others in copying sutras to pray for blessings for the Empress Dowager.",
+          "reason": "懋勤殿 is Maoqin Hall (Hall of Assiduous Diligence), not Maojin; the idiomatic rendering is already correct.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0120 has 劾罷失察武生習教之菏澤訓導宋璇: Song Xuan is the Heze instructor impeached and dismissed for failure to detect military licentiates practicing the sect, not himself a rebel. The prior idiomatic invents that he joined the rebels; the proposed wording restores the Chinese sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0120",
+            "excerpt": "劾罷失察武生習教之菏澤訓導宋璇"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0007 has 直懋勤殿; 懋勤 is Maoqin (Hall of Assiduous Diligence), not Maojin. The literal misromanization is a real error; Maoqin Hall matches the Chinese and the idiomatic sense.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0007",
+            "excerpt": "直懋勤殿"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "qingshigao:351:r0002",
-      "unit": {
-        "id": "s0007",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 4
+      "input": {
+        "chapterFingerprint": "sha256:c532a98a9c0e52c8fce81d22e3079145f3b1afbd4952fe442bdc3d8cfb61731d",
+        "proposalsFingerprint": "sha256:073bf5ae12b222e59bdb8ed7bb84753ea65bbc066f6c32f9d5cd1ea1da5ec126"
       },
-      "field": "literal",
-      "before": "In the 32nd year, he was assigned to the Maojin Hall, where he joined others in copying sutras to pray for blessings for the Empress Dowager.",
-      "after": "In the 32nd year, he was assigned to the Maoqin Hall, where he joined others in copying sutras to pray for blessings for the Empress Dowager.",
-      "reason": "懋勤殿 is Maoqin Hall (Hall of Assiduous Diligence), not Maojin; the idiomatic rendering is already correct.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "qingshigao:351:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0120 has 劾罷失察武生習教之菏澤訓導宋璇: Song Xuan is the Heze instructor impeached and dismissed for failure to detect military licentiates practicing the sect, not himself a rebel. The prior idiomatic invents that he joined the rebels; the proposed wording restores the Chinese sense.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0120",
-        "excerpt": "劾罷失察武生習教之菏澤訓導宋璇"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent chapter reviewer",
+        "agentId": "bc-a7fe9acb-02af-4c30-b271-4f82ad9ad947",
+        "runId": "run-a9dcc43d-f709-493c-8686-fc23cc89fcbb",
+        "model": "grok-4.7",
+        "completedAt": "2026-12-30T15:25:15.393Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0003",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "In Qianlong 32 he served in the Hall of Assiduous Cultivation, copying scriptures with others to invoke blessings for the empress dowager.",
+          "after": "In Qianlong 32 he served in the Hall of Assiduous Diligence, copying scriptures with others to invoke blessings for the empress dowager.",
+          "reason": "懋勤殿 is the Maoqin hall; 勤 means diligence, not cultivation.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0006",
+          "unit": {
+            "id": "s0016",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Known for his scholarship, he served as deputy chief compiler for the Complete Library of the Four Treasuries and the Comprehensive Administrative Codes projects, helped continue the imperial art catalogues, and collated the academy stone classics.",
+          "after": "Known for his scholarship, he served as deputy chief compiler for the Complete Library of the Four Treasuries and the Three Comprehensive Institutes projects, helped continue the imperial art catalogues, and collated the academy stone classics.",
+          "reason": "三通館 is the Three Comprehensive Institutes project, not a set of administrative codes only.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0007",
+          "unit": {
+            "id": "s0009",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In Qianlong 36 he served in the Southern Library and was named Henan educational commissioner, but before he could take up the post he went into mourning for his grandmother.",
+          "after": "In Qianlong 36 he served in the Southern Library and was named Henan educational commissioner, but before he could take up the post he entered mourning for his grandmother as the designated successor bearing the heavy mourning obligations.",
+          "reason": "丁祖母承重憂 specifies 承重 mourning, not ordinary grandmother mourning alone.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0008",
+          "unit": {
+            "id": "s0017",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "In Jiaqing 1 he attended the Thousand Elders Banquet and presided over the metropolitan examinations.",
+          "after": "In Jiaqing 1 he attended the Thousand Elders Banquet and served as director of the metropolitan examination.",
+          "reason": "知貢舉 is the examination director, not the presiding chief examiner.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0009",
+          "unit": {
+            "id": "s0022",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "After passing the metropolitan provincial exam he reverted his registration to his native prefecture.",
+          "after": "After passing the Shuntian provincial examination he reverted his registration to his original domicile.",
+          "reason": "順天鄉試 is the Shuntian provincial examination, and 原籍 is original domicile.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0010",
+          "unit": {
+            "id": "s0024",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "He was promoted to Reader and assigned to copy scriptures in the Hall of Assiduous Cultivation.",
+          "after": "He was promoted to Reader and assigned to copy scriptures in the Hall of Assiduous Diligence.",
+          "reason": "懋勤殿 is the Hall of Assiduous Diligence; 勤 is diligence, not cultivation.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0011",
+          "unit": {
+            "id": "s0024",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He was transferred to Reader, assigned to the Maojin Hall to copy scriptures.",
+          "after": "He was transferred to Reader, assigned to the Maoqin Hall to copy scriptures.",
+          "reason": "懋勤 is Maoqin, not Maojin.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0012",
+          "unit": {
+            "id": "s0026",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "After serving in the Southern Library and rising to Grand Tutor, he went home to mourn his birth mother.",
+          "after": "After serving in the Southern Library and rising to Supervisor of the Household of the Heir Apparent, he went home to mourn his birth mother.",
+          "reason": "詹事 is the heir-apparent household supervisor, not Grand Tutor.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0013",
+          "unit": {
+            "id": "s0026",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "He was assigned to the Southern Library, was promoted in succession to Grand Tutor of the Heir Apparent, and returned home on mourning for his birth mother.",
+          "after": "He was assigned to the Southern Library, was promoted in succession to Supervisor of the Household of the Heir Apparent, and returned home on mourning for his birth mother.",
+          "reason": "詹事 is not Grand Tutor of the Heir Apparent.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0014",
+          "unit": {
+            "id": "s0031",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "At fifty-seven he was too young for the banquet, but the emperor had him compose a poem and rewarded him as if he ranked among the guests.",
+          "after": "At fifty-seven he did not qualify to attend the banquet, but he was specially ordered to submit a poem for examination and was rewarded on the same scale as the first rank.",
+          "reason": "賞賚同一品 awards first-rank gifts; 未得與 is ineligibility, not an explicit too-young claim.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0015",
+          "unit": {
+            "id": "s0038",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "A jinshi of Qianlong 37, he entered the Hanlin, served as compiler on the Complete Library project, and rose to Vice Director of the Imperial Academy.",
+          "after": "A jinshi of Qianlong 37, he was selected as a Hanlin bachelor, appointed compiler, compiled the Complete Library of the Four Treasuries, and rose to Vice Director of the Imperial Academy.",
+          "reason": "選庶吉士 is the Hanlin bachelor selection, distinct from 授編修.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0016",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "The academy still followed Yuan and Ming models and lacked a ceremonial hall; Bingtai memorialized citing ancient precedent.",
+          "after": "The academy still followed Yuan and Ming models and had not established the Piyong Hall; Bingtai memorialized citing ancient precedent.",
+          "reason": "辟雍 is the named Piyong Hall, not an unspecified ceremonial hall.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0018",
+          "unit": {
+            "id": "s0054",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "idiomatic",
+          "before": "When granary clerk Gao Tianfeng's theft came to light, Bingtai was blamed for failing to detect it during his long tenure; he lost his honorific rank and second-rank insignia, was dismissed but kept on, and eventually had them restored.",
+          "after": "When granary clerk Gao Tianfeng's theft came to light, Bingtai was blamed for failing to detect it during his long tenure; he was stripped of his palace honorific, demoted to second-rank insignia, dismissed from office but kept at his post, and only after a long time were these restored.",
+          "reason": "降二品頂戴 is demotion to second-rank insignia, not loss of that insignia.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0019",
+          "unit": {
+            "id": "s0063",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "When bandits robbed War Ministry secretary Yao Kun near Changping, the emperor blamed local incompetence so close to the capital and stripped Bingtai of his concurrent prefectural duties.",
+          "after": "When bandits robbed War Ministry secretary Yao Kun at Baxian Village in Changping, the emperor blamed local incompetence so close to the capital and stripped Bingtai of his concurrent prefectural duties.",
+          "reason": "Chinese locates the robbery at 昌平八仙莊, not merely near Changping.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0020",
+          "unit": {
+            "id": "s0064",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "When Lin Qing's sectarian rebellion broke out—many rebels lived in Gu'an and Huangcun—the court held that Bingtai should have known; he was demoted to middle academicianship and tutor.",
+          "after": "When Lin Qing's sectarian rebellion broke out—many rebels lived in Gu'an and Huangcun—the court held that Bingtai had failed to detect them while in office; he was demoted and reassigned as Companion and Admonisher.",
+          "reason": "中允 and 贊善 are the heir-apparent Companion and Admonisher posts, not middle academicianship and tutor.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0021",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "He presided over provincial exams in Shaanxi, Guangdong, and Jiangxi, served as educational commissioner in Guangxi and Hubei, and rose to Junior Tutor of the Heir Apparent.",
+          "after": "He presided over provincial exams in Shaanxi, Guangdong, and Jiangxi, served as educational commissioner in Guangxi and Hubei, and rose to Junior Supervisor of the Household of the Heir Apparent.",
+          "reason": "少詹事 is the junior household supervisor, not a tutor title.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0022",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "He presided over the provincial examinations of Shaanxi, Guangdong, and Jiangxi, served as educational commissioner of Guangxi and Hubei, and was promoted in succession to Junior Tutor of the Heir Apparent.",
+          "after": "He presided over the provincial examinations of Shaanxi, Guangdong, and Jiangxi, served as educational commissioner of Guangxi and Hubei, and was promoted in succession to Junior Supervisor of the Household of the Heir Apparent.",
+          "reason": "少詹事 is not Junior Tutor of the Heir Apparent.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0023",
+          "unit": {
+            "id": "s0088",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "In Qianlong 54 he retired on grounds of illness; after completing mourning for both parents he briefly returned, then again took sick leave.",
+          "after": "In Qianlong 54 he retired on grounds of illness; after completing mourning for both parents he returned to office, then again took sick leave.",
+          "reason": "始出 is return to service after mourning;  briefly is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0025",
+          "unit": {
+            "id": "s0115",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Yue answered frankly, received a warm response, and was soon assigned to the Hall of Assiduous Cultivation.",
+          "after": "Yue answered frankly, received a warm response, and was soon assigned to the Hall of Assiduous Diligence.",
+          "reason": "懋勤殿 is the Hall of Assiduous Diligence; 勤 is diligence, not cultivation.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0026",
+          "unit": {
+            "id": "s0115",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Yue answered truthfully, received a gracious edict, and soon was assigned to the Maojin Hall.",
+          "after": "Yue answered truthfully, received a gracious edict, and soon was assigned to the Maoqin Hall.",
+          "reason": "懋勤 is Maoqin, not Maojin.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 三十二年，直懋勤殿，合寫經為皇太后祝釐。 懋勤殿 is the Maoqin hall, and 勤 is diligence, so Hall of Assiduous Diligence is supported; the rest of the sentence still tracks serving there, jointly copying scriptures, and invoking blessings for the empress dowager.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0007",
+            "excerpt": "三十二年，直懋勤殿，合寫經為皇太后祝釐。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 初以文學受知，歷充四庫全書館、三通館副總裁，續編石渠寶笈、秘殿珠林，校勘太學石經。 三通館 is the Three Comprehensive Institutes project, and the sentence still covers recognition for scholarship, deputy chief compiler posts, continuation of the imperial art catalogues, and collation of the academy stone classics.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0016",
+            "excerpt": "初以文學受知，歷充四庫全書館、三通館副總裁，續編石渠寶笈、秘殿珠林，校勘太學石經。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 三十六年，直南書房，督河南學政，未赴任，丁祖母承重憂。 丁祖母承重憂 is mourning for the grandmother as the successor bearing the heavy mourning obligations, which the added clause records while the Southern Library service, Henan commission, and failure to take up the post remain intact.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0009",
+            "excerpt": "三十六年，直南書房，督河南學政，未赴任，丁祖母承重憂。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 嘉慶元年，與千叟宴，充會試知貢舉。 知貢舉 is the metropolitan examination director, so serving as director is supported and presiding as chief examiner is not.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0017",
+            "excerpt": "嘉慶元年，與千叟宴，充會試知貢舉。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 舉順天鄉試，改歸原籍。 順天鄉試 is the Shuntian provincial examination, and 原籍 is original domicile, so both corrections are supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0022",
+            "excerpt": "舉順天鄉試，改歸原籍。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 遷侍讀，直懋勤殿寫經。 Promotion to Reader and scripture-copying duty remain, and 懋勤殿 is the Hall of Assiduous Diligence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0024",
+            "excerpt": "遷侍讀，直懋勤殿寫經。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full literal replacement matches 遷侍讀，直懋勤殿寫經。 懋勤 is Maoqin, so Maoqin Hall is the supported romanization.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0024",
+            "excerpt": "遷侍讀，直懋勤殿寫經。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 直南書房，累遷詹事，以生母憂歸。 詹事 is Supervisor of the Household of the Heir Apparent, and the sentence still covers Southern Library service and return home for birth-mother mourning.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0026",
+            "excerpt": "直南書房，累遷詹事，以生母憂歸。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full literal replacement matches 直南書房，累遷詹事，以生母憂歸。 詹事 is not Grand Tutor of the Heir Apparent; Supervisor of the Household of the Heir Apparent is the supported title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0026",
+            "excerpt": "直南書房，累遷詹事，以生母憂歸。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 士松年五十七，未得與，特命試詩，賞賚同一品。 At fifty-seven he did not get to attend, was specially ordered to submit a poem for examination, and received gifts on the same scale as the first rank; the Chinese does not state that he was too young.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0031",
+            "excerpt": "士松年五十七，未得與，特命試詩，賞賚同一品。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 乾隆三十七年進士，選庶吉士，授編修，纂修四庫全書，遷國子監司業。 It keeps the Qianlong 37 jinshi degree and separates selection as Hanlin bachelor, appointment as compiler, compilation of the Complete Library of the Four Treasuries, and promotion to Vice Director of the Imperial Academy.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0038",
+            "excerpt": "乾隆三十七年進士，選庶吉士，授編修，纂修四庫全書，遷國子監司業。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 國學因元、明舊，未立辟雍，炳泰援古制疏請。 辟雍 is the named Piyong Hall, and the academy’s Yuan and Ming models plus Bingtai’s memorial citing ancient precedent remain supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0039",
+            "excerpt": "國學因元、明舊，未立辟雍，炳泰援古制疏請。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 倉吏高添鳳盜米事覺，坐久任倉場無所覺察，褫宮銜，降二品頂戴，革職留任，久乃復之。 After Gao Tianfeng’s theft and Bingtai’s failure to detect it, he was stripped of the palace honorific, demoted to second-rank insignia, dismissed but kept at his post, and only later restored; 降二品頂戴 is demotion to that insignia.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0054",
+            "excerpt": "倉吏高添鳳盜米事覺，坐久任倉場無所覺察，褫宮銜，降二品頂戴，​​革職留任，久乃復之。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 又盜劫兵部主事姚堃於昌平八仙莊，詔以地近京畿，官吏闒茸，不能治盜，罷炳泰兼管府尹事。 The robbery of Yao Kun is located at 昌平八仙莊, and the blame for nearby capital incompetence plus loss of concurrent prefectural duties remain supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0063",
+            "excerpt": "又盜劫兵部主事姚堃於昌平八仙莊，詔以地近京畿，官吏闒茸，不能治盜，罷炳泰兼管府尹事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 及教匪林清變起，逆黨多居固安及黃村，追論炳泰在官不能覺察，以中允、贊善降補。 The court held that Bingtai failed to detect the rebels while in office, and 中允、贊善 are Companion and Admonisher, the posts to which he was demoted and reassigned.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0064",
+            "excerpt": "及教匪林清變起，逆黨多居固安及黃村，追論炳泰在官不能覺察，以中允、贊善降補。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 典陝西、廣東、江西鄉試，督廣西、湖北學政，洊擢少詹事。 The provincial examinations and educational commissions remain, and 少詹事 is Junior Supervisor of the Household of the Heir Apparent.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0087",
+            "excerpt": "典陝西、廣東、江西鄉試，督廣西、湖北學政，洊擢少詹事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full literal replacement matches 典陝西、廣東、江西鄉試，督廣西、湖北學政，洊擢少詹事。 少詹事 is not Junior Tutor of the Heir Apparent; Junior Supervisor of the Household of the Heir Apparent is the supported title.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0087",
+            "excerpt": "典陝西、廣東、江西鄉試，督廣西、湖北學政，洊擢少詹事。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 五十四年，引病歸，終父母喪始出，复乞病在告。 After illness retirement and completion of mourning for both parents, 始出 is return to service, and 复乞病在告 is again taking sick leave; the Chinese has no briefly.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0088",
+            "excerpt": "五十四年，引病歸，終父母喪始出，复乞病在告。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full replacement matches 鉞以實對，荷溫諭，尋直懋勤殿。 Yue’s frank answer and warm reception remain, and 懋勤殿 is the Hall of Assiduous Diligence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0115",
+            "excerpt": "鉞以實對，荷溫諭，尋直懋勤殿。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "The full literal replacement matches 鉞以實對，荷溫諭，尋直懋勤殿。 懋勤 is Maoqin, so Maoqin Hall is the supported romanization.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0115",
+            "excerpt": "鉞以實對，荷溫諭，尋直懋勤殿。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "qingshigao:351:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0007 has 直懋勤殿; 懋勤 is Maoqin (Hall of Assiduous Diligence), not Maojin. The literal misromanization is a real error; Maoqin Hall matches the Chinese and the idiomatic sense.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0007",
-        "excerpt": "直懋勤殿"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:c532a98a9c0e52c8fce81d22e3079145f3b1afbd4952fe442bdc3d8cfb61731d",
+        "proposalsFingerprint": "sha256:95b258a640039956e58c5f9568cfd18d3a76a7885a758090c63bc45b4607157f"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent chapter reviewer",
+        "agentId": "bc-a7fe9acb-02af-4c30-b271-4f82ad9ad947",
+        "runId": "run-91b09e1f-e3c4-4048-91b6-b78eb2132272",
+        "model": "grok-4.7",
+        "completedAt": "2027-01-01T21:33:12.423Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0004",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "When the Hanlin triennial examinations came around, he was exempted because he was serving in the inner palace; the emperor commended his scholarship and promoted him one rank to Reader-in-Waiting.",
+          "after": "The following year, at the triennial examination of Hanlin and Zhanshi officials, he did not take the test because he was serving in the inner court; an edict commended Chu's excellent learning, specially promoted him one rank, and appointed him Reader-in-Waiting.",
+          "reason": "s0007 places the Maoqin duty in year 32, and s0008 opens with 逾年， so the examination is the following year. The offered idiomatic sentence omits that marker and also narrows 大考翰詹 to Hanlin alone. The offered literal keeps 逾年 but renders 詹 as Hanlin Bachelors; 翰詹 is Hanlin and Zhanshi. s0003 identifies the subject as 沈初, so 詔褒初 is praise of Chu.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0005",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "The following year, in the triennial examination of Hanlin and Hanlin Bachelors, because he was on duty in the inner court he did not take part in the test; an edict praised Chu's excellent learning and specially promoted him one rank, appointing him Reader-in-Waiting.",
+          "after": "The following year, in the triennial examination of Hanlin and Zhanshi officials, because he was on duty in the inner court he did not take part in the test; an edict praised Chu's excellent learning and specially promoted him one rank, appointing him Reader-in-Waiting.",
+          "reason": "s0007 places the Maoqin duty in year 32, and s0008 opens with 逾年， so the examination is the following year. The offered idiomatic sentence omits that marker and also narrows 大考翰詹 to Hanlin alone. The offered literal keeps 逾年 but renders 詹 as Hanlin Bachelors; 翰詹 is Hanlin and Zhanshi. s0003 identifies the subject as 沈初, so 詔褒初 is praise of Chu.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0017",
+          "unit": {
+            "id": "s0041",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Two years later the emperor presided at the academy for the first time—a ceremony hailed as grand indeed.",
+          "after": "More than two years later the emperor first performed the Lin Yong academy-visit rite—a ceremony hailed as grand indeed.",
+          "reason": "s0040 dates the order to build the Piyong to year 48, and s0041 says 逾兩年，始舉臨雍禮，稱盛典焉。 逾兩年 means more than two years later, so the offered idiomatic “Two years later” is short of the source. The offered literal already has “More than two years later” and the academy-visit rite, and that literal is supported.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0024",
+          "unit": {
+            "id": "s0098",
+            "kind": "paragraph-sentence",
+            "blockIndex": 10,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Two years later, on his eightieth birthday, he came to the palace to give thanks for the imperial birthday gift; the emperor, on his way to the classics lecture, personally took off his purse and gave it to him.",
+          "after": "More than two years later, on his eightieth birthday, he came to the palace gate to give thanks for the imperial birthday gift; the emperor, on his way to the classics lecture, personally took off his purse and gave it to him.",
+          "reason": "s0097 records retirement in year 18, and s0098 opens 逾二年，年八十，賜壽，謁宮門謝。 逾二年 means more than two years later, so the offered idiomatic “Two years later” is short of the source. The thanks were given at the palace gate, which the literal already states. The offered literal’s timing, age eighty, longevity grant, palace-gate thanks, classics lecture, and gift of the purse are supported.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete idiomatic replacement is supported. s0007 dates the Maoqin duty to year 32, and s0008 opens 逾年, so the examination is the following year. 大考翰詹 is the examination of Hanlin and Zhanshi officials; 以直內廷未與試 means he did not take the test because he was serving in the inner court; 詔褒初學問優美，特晉一秩，擢侍講 is the edict, the special one-rank promotion, and appointment as Reader-in-Waiting. s0002 and s0003 name the subject 沈初, so 初 is Chu, consistent with linked p001 初.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0008",
+            "excerpt": "逾年，大考翰詹，以直內廷未與試，詔褒初學問優美，特晉一秩，擢侍講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete literal replacement is supported by s0008 and the surrounding biography. It keeps 逾年, renders 翰詹 as Hanlin and Zhanshi rather than Hanlin Bachelors, and keeps the inner-court non-participation, the edict, the special promotion, and Reader-in-Waiting. s0003 沈初 supports attributing 詔褒初 to Chu, the same person as linked p001 初.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0008",
+            "excerpt": "逾年，大考翰詹，以直內廷未與試，詔褒初學問優美，特晉一秩，擢侍講。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete idiomatic replacement is supported by s0041 逾兩年，始舉臨雍禮，稱盛典焉. 逾兩年 is more than two years later, after s0040’s order to build the Piyong; 始舉臨雍禮 is the emperor’s first performance of the Lin Yong academy-visit rite; 稱盛典焉 is the ceremony hailed as grand. No linked personal-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0041",
+            "excerpt": "逾兩年，始舉臨雍禮，稱盛典焉。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete idiomatic replacement is supported by s0098 逾二年，年八十，賜壽，謁宮門謝，逢上出禦經筵，親解佩囊賜之, after s0097’s retirement in year 18. 逾二年 is more than two years later; 年八十 with 賜壽 supports the eightieth birthday and imperial birthday gift; 謁宮門謝 is thanks at the palace gate; 上 is the emperor on the way to the classics lecture, who personally gave his purse. No linked personal-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0098",
+            "excerpt": "逾二年，年八十，賜壽，謁宮門謝，逢上出禦經筵，親解佩囊賜之。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:c532a98a9c0e52c8fce81d22e3079145f3b1afbd4952fe442bdc3d8cfb61731d",
+        "proposalsFingerprint": "sha256:5334ac6760a49d197f60cc01f469d87868d4daa5459a5c33408a7b2014683e6e"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent chapter reviewer",
+        "agentId": "bc-a7fe9acb-02af-4c30-b271-4f82ad9ad947",
+        "runId": "run-88cc6eeb-6db7-44b3-81a7-74ffbc3bc6b9",
+        "model": "grok-4.7",
+        "completedAt": "2027-01-01T20:30:17.600Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0027",
+          "unit": {
+            "id": "s0120",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, the Heze instructor, for failing to detect military licentiates practicing the sect; sought honors for Kong Yujun and licentiate Kong Yuzhong of Caozhou, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
+          "after": "That year sectarian rebels erupted in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, the Heze instructor, for failing to detect military licentiates practicing the sect; sought honors for Caozhou academy recorder Kong Yujun and licentiate Kong Yuzhong, who died fighting the rebels; and rewarded Jinxiang licentiate Li Jiubiao for capturing a rebel leader.",
+          "reason": "曹州學錄孔毓俊 names Kong Yujun as academy recorder, which the idiomatic text omits.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0028",
+          "unit": {
+            "id": "s0120",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "That year, heterodox sect rebels rose in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, instructor of Heze, a military licentiate who had joined the sect and whose negligence went undetected; requested posthumous honors for Kong Yujun, recorder of Caozhou, and licentiate Kong Yuzhong, who died fighting the rebels; and rewarded Li Jiubiao, licentiate of Jinxiang, who personally captured the rebel chieftain.",
+          "after": "That year, heterodox sect rebels rose in Huaxian and spread into Shandong; he impeached and dismissed Song Xuan, instructor of Heze, for failing to detect military licentiates practicing the sect; requested posthumous honors for Kong Yujun, recorder of Caozhou, and licentiate Kong Yuzhong, who died fighting the rebels; and rewarded Li Jiubiao, licentiate of Jinxiang, who personally captured the rebel chieftain.",
+          "reason": "失察武生習教 means Song Xuan failed to detect military licentiates practicing the sect; he is not himself that licentiate.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete replacement is supported by 是年，滑縣教匪起，蔓延山東，劾罷失察武生習教之菏澤訓導宋璇，請卹擊匪陣歿之曹州學錄孔毓俊、生員孔毓仲，獎勵手擒賊渠之金鄉生員李九標。 The added title matches 曹州學錄孔毓俊: Kong Yujun is the Caozhou academy recorder, while Kong Yuzhong is the licentiate, and both died fighting the rebels. The rest of the sentence still tracks the Huaxian rising, Song Xuan’s dismissal for failing to detect military licentiates practicing the sect, and the reward to Jinxiang licentiate Li Jiubiao.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0120",
+            "excerpt": "是年，滑縣教匪起，蔓延山東，劾罷失察武生習教之菏澤訓導宋璇，請卹擊匪陣歿之曹州學錄孔毓俊、生員孔毓仲，獎勵手擒賊渠之金鄉生員李九標。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "The complete literal replacement is supported by 劾罷失察武生習教之菏澤訓導宋璇。 失察武生習教 means Song Xuan, instructor of Heze, failed to detect military licentiates practicing the sect; he is not himself that licentiate. The remainder still matches the Huaxian rising, posthumous honors for recorder Kong Yujun and licentiate Kong Yuzhong, and the reward to Li Jiubiao for personally capturing the rebel chieftain.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0120",
+            "excerpt": "是年，滑縣教匪起，蔓延山東，劾罷失察武生習教之菏澤訓導宋璇，請卹擊匪陣歿之曹州學錄孔毓俊、生員孔毓仲，獎勵手擒賊渠之金鄉生員李九標。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:c532a98a9c0e52c8fce81d22e3079145f3b1afbd4952fe442bdc3d8cfb61731d",
+        "proposalsFingerprint": "sha256:d626b01e4889f94d4f2d1d59c49c958119f85389a9f8eaf05a3354765ae3a4ba"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent chapter reviewer",
+        "agentId": "bc-a7fe9acb-02af-4c30-b271-4f82ad9ad947",
+        "runId": "run-98abd4e9-441c-433e-b14b-d00a2448948d",
+        "model": "claude-sonnet-5-5",
+        "completedAt": "2027-01-02T05:45:48.798Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0029",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Later recalled, he served as Shuntian educational commissioner and then was transferred to Jiangsu.",
+          "after": "Later he was recalled to his former post, served as educational commissioner of Shuntian, and was then transferred to Jiangsu.",
+          "reason": "Adopt the offered idiomatic replacement. s0014 後起故官，督順天學政，調江蘇 restores the recall to his former office, which the current idiomatic field omits. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0030",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "He died soon afterward and was posthumously titled Wenge and honored in the Temple of Worthies.",
+          "after": "He died soon afterward and was posthumously titled Wenke and honored in the Temple of Worthies.",
+          "reason": "Adopt Wenke. s0020 諡文恪 uses 恪, read ke, not ge. Flag the changed posthumous-name span Wenge occurrence 0 to Wenke for native validation of linked attribution before focused approval. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0031",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Before long he died; posthumous title Wenge; enshrined in the Temple of Worthies.",
+          "after": "Before long he died; posthumous title Wenke; enshrined in the Temple of Worthies.",
+          "reason": "Adopt Wenke in the literal field. s0020 諡文恪 is Wenke. Flag the changed posthumous-name span Wenge occurrence 0 to Wenke for native validation of linked attribution. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0032",
+          "unit": {
+            "id": "s0035",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "idiomatic",
+          "before": "In Jiaqing 5, on the way to pay respects at the Yuling Mausoleum, he fell ill and the emperor sent a court physician.",
+          "after": "In Jiaqing 5, while accompanying the emperor to pay respects at the Yuling Mausoleum, he fell ill on the way and the emperor sent a court physician.",
+          "reason": "Adopt the offered idiomatic replacement. s0035 扈蹕謁裕陵，途次嬰疾 states that he accompanied the imperial procession and fell ill on the way. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0033",
+          "unit": {
+            "id": "s0040",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "In Qianlong 48, after the emperor's ceremonial offerings at the academy, he ordered construction of the Hall of the Circular Moat.",
+          "after": "In Qianlong 48, after the emperor completed the sacrificial rites, he issued an edict ordering the Piyong Hall to be added.",
+          "reason": "Adopt the offered idiomatic replacement. s0040 高宗釋奠禮成，因下詔增建辟雍 supports completion of the rites, the edict, and the Piyong Hall, without adding at the academy. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0034",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Fearing endless accumulated shortfalls, he clashed with colleague Da Qing and memorialized on his own; the emperor rebuked his obstinacy, demoted him one rank, but kept him in office.",
+          "after": "Fearing shortfalls accumulating year after year, he disagreed with colleague Da Qing and memorialized on his own; the emperor rebuked his obstinacy and temper, demoted him in rank, but kept him in office.",
+          "reason": "Adopt the offered idiomatic replacement. s0048 年年積欠，意不合，偏執使氣，鐫級 gives year-after-year deficits, disagreement, temper, and a rank reduction without a stated number. Flag Da Qing occurrence 0 as unchanged linked attribution. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0035",
+          "unit": {
+            "id": "s0048",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Bingtai feared annual accumulation of deficits; he did not agree with his colleague Da Qing; he submitted his own memorial; an edict rebuked him for obstinate temperament, stripped one rank, and kept him at his post.",
+          "after": "Bingtai feared annual accumulation of deficits; he did not agree with his colleague Da Qing; he submitted his own memorial; an edict rebuked him for obstinate temperament, reduced his rank, and kept him at his post.",
+          "reason": "Adopt the offered literal replacement. s0048 鐫級 does not state one rank, so reduced his rank is supported. Flag Bingtai and Da Qing spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0036",
+          "unit": {
+            "id": "s0049",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "He also argued that supervisors sleeping inside the granaries invited graft and should live in the outside quarters—the emperor agreed.",
+          "after": "He also memorialized that supervisors on rotating duty lodged overnight in the granaries, that the comings and goings of granary servants fostered abuses, and that the supervisors should instead live in official quarters outside the granaries—the emperor agreed.",
+          "reason": "Adopt the offered idiomatic replacement. s0049 監督輪值宿倉，倉役出入滋弊 names rotating overnight duty and granary servants’ entry and exit as the abuse. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0037",
+          "unit": {
+            "id": "s0057",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Bingtai had long served at Civil Appointments and was famously meticulous about personnel decisions.",
+          "after": "Bingtai had long served at Civil Appointments and was especially meticulous about personnel selection.",
+          "reason": "Adopt the offered idiomatic replacement. s0057 尤慎銓政 means especially careful in personnel selection; famously is not in the Chinese. Flag Bingtai occurrence 0 as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0038",
+          "unit": {
+            "id": "s0061",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "He memorialized the emperor himself; the emperor approved, and Hutuli was dismissed.",
+          "after": "He submitted his own memorial explaining the matter; the emperor approved his words, and Hutuli was dismissed in the end.",
+          "reason": "Adopt the offered idiomatic replacement. s0061 自具疏白其故，上韙其言，卒罷瑚圖禮 includes the explained reason, approval of his words, and final dismissal. Flag Hutuli occurrence 0 as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0039",
+          "unit": {
+            "id": "s0062",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Later he mishandled two demoted officials seeking reinstatement by purchase; Vice Minister Chu Pengling disagreed, and the emperor rebuked Bingtai's inconsistency, demoted him one rank, and kept him on.",
+          "after": "Later he handled improperly the requests of two demoted or dismissed officials to be reinstated by purchase; Vice Minister Chu Pengling's opinion differed from his, and when the matter was reported the emperor rebuked Bingtai for lacking settled judgment, demoted him in rank, and kept him in office.",
+          "reason": "Adopt the offered idiomatic replacement. s0062 降革官，疏聞，鐫級 covers demoted or dismissed officials, the report to the throne, and an unnumbered rank reduction. Flag Chu Pengling and Bingtai spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0040",
+          "unit": {
+            "id": "s0062",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Afterward there were two dismissed officials who purchased restoration; approval and rejection were improper; Vice Minister Chu Pengling's opinion differed; when the memorial reached the throne, the Emperor rebuked Bingtai for lack of fixed judgment, stripped one rank, and kept him at his post.",
+          "after": "Afterward there were two demoted or dismissed officials who purchased restoration; approval and rejection were improper; Vice Minister Chu Pengling's opinion differed; when the memorial reached the throne, the Emperor rebuked Bingtai for lack of fixed judgment, reduced his rank, and kept him at his post.",
+          "reason": "Adopt the offered literal replacement. s0062 降革 includes demotion and dismissal, and 鐫級 states no rank count. Flag Chu Pengling and Bingtai spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0041",
+          "unit": {
+            "id": "s0064",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "When the heterodox sect rebel Lin Qing's uprising erupted, many rebels lived in Gu'an and Huangcun; retrospectively it was held that Bingtai in office had failed to detect them; he was demoted and reassigned as Academician Expositor and Mentor.",
+          "after": "When the heterodox sect rebel Lin Qing's uprising erupted, many rebels lived in Gu'an and Huangcun; retrospectively it was held that Bingtai in office had failed to detect them; he was demoted and reassigned as Companion and Admonisher.",
+          "reason": "Adopt Companion and Admonisher. s0064 以中允、贊善降補 names those posts, matching the approved idiomatic field. Flag Lin Qing and Bingtai spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0042",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "At the next capital review he was again nominated, and the chancellor repeated the same objection; Liankui was passed over again, and Ji Huang respected him all the more.",
+          "after": "At the capital review, when his name was again listed among those recommended for first class, the chancellor repeated the same objection; Liankui was passed over again, and Ji Huang respected him all the more.",
+          "reason": "Adopt the offered idiomatic replacement. s0075 及京察舉一等，又列聯奎名 restores the first-class capital-review recommendation. Flag Liankui and Ji Huang spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0043",
+          "unit": {
+            "id": "s0081",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "In Jiaqing 25 he lost an official seal while traveling, was demoted to third rank, appointed Director of the Court of Imperial Sacrifices, and sent as Zhejiang educational commissioner.",
+          "after": "In Jiaqing 25 he lost an official seal while traveling, was demoted to a third-rank capital post, appointed Director of the Court of Imperial Sacrifices, and sent as Zhejiang educational commissioner.",
+          "reason": "Adopt the offered idiomatic replacement. s0081 坐降三品京堂 specifies a third-rank capital post, which the current idiomatic field omits. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0044",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In the first year of Jiaqing, when the Thousand Elders Banquet was held, Yixiu was among them and received gifts of an imperial poem carved on stone, a jade dove staff, and patterned silk.",
+          "after": "In the first year of Jiaqing, when the Thousand Elders Banquet was held, Yixiu was among them and received gifts of an engraved imperial poem, a jade dove staff, and patterned silk.",
+          "reason": "Adopt engraved imperial poem. s0089 御製詩刻 does not say the poem was carved on stone. Flag Yixiu occurrence 0 as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0045",
+          "unit": {
+            "id": "s0105",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "While Yixiu was a vice minister, Zong Cheng was already an academician; he later joined his father on an eastern tour and, at a Hanlin banquet, father and son sat at the same table.",
+          "after": "While Yixiu was a vice minister, Zong Cheng was already an academician; soon afterward he accompanied his father in the imperial escort on the eastern tour and attended a banquet at the Hanlin Academy, where father and son sat at the same table.",
+          "reason": "Adopt the offered idiomatic replacement. s0105 尋隨父扈蹕東巡，侍宴翰林院 restores soon afterward, the imperial escort, and attendance at the Hanlin banquet. Flag Yixiu and Zong Cheng spans as unchanged. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0046",
+          "unit": {
+            "id": "s0109",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "He died in Daoguang 17.",
+          "after": "Zong Cheng died in Daoguang 17.",
+          "reason": "Adopt Zong Cheng died in Daoguang 17. s0109 道光十七年，卒 follows Zong Cheng’s career; s0099 already records Yixiu’s death in Jiaqing 21, and s0108’s them leaves a bare he ambiguous. Flag the added name span Zong Cheng occurrence 0 for native validation of attribution to p006. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0047",
+          "unit": {
+            "id": "s0116",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In Jiaqing 9 he became a mentor, entered the Southern Library, and before a regular post was confirmed was sent to preside over the Shandong provincial exams.",
+          "after": "In Jiaqing 9 he became Admonisher, entered the Southern Library, and before a regular post was confirmed was sent to preside over the Shandong provincial exams.",
+          "reason": "Adopt Admonisher. s0116 改贊善 is the same 贊善 office approved as Admonisher for s0064, not Mentor. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0048",
+          "unit": {
+            "id": "s0116",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "In the ninth year, transferred to Mentor, entered duty in the Southern Library; before his post was filled, he was ordered to take examination assignments and presided over the Shandong provincial examination.",
+          "after": "In the ninth year, transferred to Admonisher, entered duty in the Southern Library; before his post was filled, he was ordered to take examination assignments and presided over the Shandong provincial examination.",
+          "reason": "Adopt Admonisher in the literal field. s0116 改贊善 is Admonisher, not Mentor. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 後起故官，督順天學政，調江蘇. 起故官 is the recall to his former post, which the current field restores. The Shuntian educational commissionership and the transfer to Jiangsu are kept in order. s0013 (his leave to care for his mother) and s0015 (the later return to the capital) frame the sequence. No person-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0014",
+            "excerpt": "後起故官，督順天學政，調江蘇。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "諡文恪 is read Wenke, since 恪 is kè. The change Wenge to Wenke is a change to the same posthumous-name span, occurrence 0, for the same person p001. That person is Shen Chu, whose biography runs through s0019 (Jiaqing 4 relief from Grand Council duty) and s0020 (his death). The unit has one occurrence of the name, and s0021 begins Jin Shisong's biography, so it cannot belong to another person. The death, the Temple of Worthies and the wording 'soon afterward' are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0020",
+            "excerpt": "未幾卒，諡文恪，祀賢良祠。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement uses 'posthumous title Wenke' for 諡文恪, read with kè. The changed span is occurrence 0 of the only posthumous name in the unit, for the same person p001, Shen Chu, whose biography ends here. s0019 gives the preceding context, and s0021 starts a different biography (Jin Shisong). The death and the enshrinement clause are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0020",
+            "excerpt": "未幾卒，諡文恪，祀賢良祠。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 五年，扈蹕謁裕陵，途次嬰疾，遣御醫診視. 扈蹕 is accompanying the imperial procession, 謁裕陵 is paying respects at the Yuling Mausoleum, 途次嬰疾 is falling ill on the way, and 遣御醫診視 is the physician sent to examine him. s0034 (Jiaqing 2) and s0036 (his return and death) fit the sequence. No person-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0035",
+            "excerpt": "五年，扈蹕謁裕陵，途次嬰疾，遣御醫診視。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 四十八年，高宗釋奠禮成，因下詔增建辟雍. It has Qianlong 48, completion of the rites (禮成), the edict (下詔), and the Piyong Hall to be added (增建辟雍), with no added location. 'Piyong Hall' is now consistent with 未立辟雍 in s0039. The two scanner candidates for Piyong (s0039 and s0040, occurrence 0) name the hall, not a person, so 'reviewed, no person' is the right disposition for both.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0040",
+            "excerpt": "四十八年，高宗釋奠禮成，因下詔增建辟雍。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 炳泰慮年年積欠，與同官達慶意不合，自具疏奏，詔斥其偏執使氣，鐫級留任. It has year-after-year arrears (年年積欠), disagreement with Da Qing (意不合), his own memorial, the rebuke for obstinacy and temper (偏執使氣), and a reduction in rank with retention in post. 鐫級 has no rank count, so none is stated. Da Qing occurrence 0 is unchanged and stays with p016, and the subject 'he' is Bingtai.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0048",
+            "excerpt": "炳泰慮年年積欠，與同官達慶意不合，自具疏奏，詔斥其偏執使氣，鐫級留任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'reduced his rank' is supported by 鐫級留任, which gives no number of ranks. Bingtai's fear of annual deficits, the disagreement with colleague Da Qing, the separate memorial, and the rebuke for obstinate temperament match 炳泰慮年年積欠，與同官達慶意不合，自具疏奏，詔斥其偏執使氣. Bingtai and Da Qing (occurrence 0, p016) are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0048",
+            "excerpt": "炳泰慮年年積欠，與同官達慶意不合，自具疏奏，詔斥其偏執使氣，鐫級留任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 又奏監督輪值宿倉，倉役出入滋弊，宜令於倉外官房居住，從之. It has the rotating overnight duty (輪值宿倉), the granary servants' comings and goings as the cause of the abuses (倉役出入滋弊), the outside official quarters, and approval (從之). It no longer blames the supervisors' overnight stay. No person-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0049",
+            "excerpt": "又奏監督輪值宿倉，倉役出入滋弊，宜令於倉外官房居住，從之。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 炳泰在吏部久，尤慎銓政. 尤慎 is especially careful and 銓政 is personnel selection, and 'famously' has been dropped because the Chinese states no reputation. Bingtai occurrence 0 is unchanged, and s0056 and s0058 give the surrounding context (Civil Appointments service).",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0057",
+            "excerpt": "炳泰在吏部久，尤慎銓政。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 自具疏白其故，上韙其言，卒罷瑚圖禮. It has his own memorial explaining the reason (白其故), the emperor's approval of his words (韙其言), and the final dismissal of Hutuli (卒罷). The subject is Bingtai from s0059 and s0060, and Hutuli is the colleague of s0058 (p018, occurrence 0), who is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0061",
+            "excerpt": "自具疏白其故，上韙其言，卒罷瑚圖禮。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 既而有降革官捐复者二人，準駁不當，侍郎初彭齡論與不合，疏聞，上斥炳泰無定見，鐫級留任. It has 降革官 (demoted or dismissed officials), the improper approvals and rejections, Vice Minister Chu Pengling's differing opinion, the report to the throne (疏聞), the rebuke for lacking settled judgment, and an unnumbered rank reduction. Chu Pengling is the surname 初 with a personal name, a different person from the 初 of Shen Chu. His span (p019, occurrence 0) and Bingtai (p003, occurrence 0) are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0062",
+            "excerpt": "既而有降革官捐复者二人，準駁不當，侍郎初彭齡論與不合，疏聞，上斥炳泰無定見，鐫級留任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'two demoted or dismissed officials' and 'reduced his rank' is supported by 降革官捐复者二人 and 鐫級留任. 降革 covers both demotion and dismissal, and 鐫級 has no rank count. The rest still tracks 準駁不當, 侍郎初彭齡論與不合, 疏聞, and 上斥炳泰無定見. Chu Pengling (p019) and Bingtai (p003), each occurrence 0, are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0062",
+            "excerpt": "既而有降革官捐复者二人，準駁不當，侍郎初彭齡論與不合，疏聞，上斥炳泰無定見，鐫級留任。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'Companion and Admonisher' matches 以中允、贊善降補: 中允 is Companion and 贊善 is Admonisher. This also agrees with the approved idiomatic field. Lin Qing's rising, the rebels in Gu'an and Huangcun, the retrospective charge of failing to detect them, and the demotion are unchanged, as are the Lin Qing and Bingtai spans.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0064",
+            "excerpt": "及教匪林清變起，逆黨多居固安及黃村，追論炳泰在官不能覺察，以中允、贊善降補。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 及京察舉一等，又列聯奎名，復言如前，終不得與，璜乃益重之. It has the first-class recommendation at the capital review (舉一等), Liankui's name listed again, the chancellor repeating the same words, Liankui again not getting the post, and Ji Huang valuing him more. s0074 (Ji Huang's earlier instruction to Liankui) and s0076 (Heshen) give the context. The Liankui and Ji Huang spans are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0075",
+            "excerpt": "及京察舉一等，又列聯奎名，復言如前，終不得與，璜乃益重之。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 二十五年，失行印，坐降三品京堂，補太常寺卿，督浙江學政. 降三品京堂 is a demotion to a third-rank capital post, which the current field states, and the lost travelling seal, the Court of Imperial Sacrifices appointment, and the Zhejiang commissionership are kept in order. s0080 and s0082 show that Jiaqing 25 falls between Liankui's earlier career and the Daoguang first year. No person-name span changes.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0081",
+            "excerpt": "二十五年，失行印，坐降三品京堂，補太常寺卿，督浙江學政。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'an engraved imperial poem' matches 被御製詩刻、玉鳩杖、文綺之賜, which does not say the poem was carved on stone. The Jiaqing year 1 banquet, Yixiu's presence (懿修與焉), the jade dove staff, and the patterned silk are kept. Yixiu (occurrence 0) is unchanged, and s0088 and s0090 bracket the chronology.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0089",
+            "excerpt": "嘉慶元年，舉行千叟宴，懿修與焉，被御製詩刻、玉鳩杖、文綺之賜。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 當懿修為侍郎時，宗誠已官學士，尋隨父扈蹕東巡，侍宴翰林院，父子同席. It has soon afterward (尋), the imperial escort (扈蹕), the eastern tour, attendance at the Hanlin banquet (侍宴), and father and son sharing a seat. 'His father' (occurrence 0, p005) is unchanged, with Yixiu and Zong Cheng named in the first clause. The scanner candidate for Hanlin Academy (occurrence 0) is an institution (翰林院), not a person, so its 'reviewed, no person' disposition is correct.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0105",
+            "excerpt": "當懿修為侍郎時，宗誠已官學士，尋隨父扈蹕東巡，侍宴翰林院，父子同席。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "Two checks confirm Zong Cheng. First, the preceding subject: s0107 is Zong Cheng continuing in the Upper Library, and s0108 speaks of the two generations (兩世) jointly, so the bare death in s0109 (道光十七年，卒) follows Zong Cheng's career and cannot be read as either generation alone. Second, the earlier death: s0099 (二十一年，卒) is Yixiu's death in Jiaqing 21, which is before Daoguang 17, so Yixiu cannot be the subject of a Daoguang 17 death.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0109",
+            "excerpt": "道光十七年，卒。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 九年，改贊善，入直南書房，未補官，命與考試差，典山東鄉試. 贊善 is the same Admonisher office used for s0064, not Mentor. The Southern Library duty, the unfilled post (未補官), and the order to preside over the Shandong provincial examination are unchanged. The two scanner candidates for Admonisher (occurrence 0) name an office title, not a person, so 'reviewed, no person' is correct.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0116",
+            "excerpt": "九年，改贊善，入直南書房，未補官，命與考試差，典山東鄉試。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'transferred to Admonisher' matches 改贊善, the same office as in s0064 (中允、贊善), not Mentor. The Southern Library duty, the unfilled post, the examination assignments, and the Shandong provincial examination are unchanged. The Admonisher scanner candidates name an office, not a person, so their 'reviewed, no person' disposition is correct.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0116",
+            "excerpt": "九年，改贊善，入直南書房，未補官，命與考試差，典山東鄉試。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:c532a98a9c0e52c8fce81d22e3079145f3b1afbd4952fe442bdc3d8cfb61731d",
+        "proposalsFingerprint": "sha256:63c0763b4817650746921e915321a9498fe206ba2dab06b13420543003fb8e78"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent chapter reviewer",
+        "agentId": "bc-a7fe9acb-02af-4c30-b271-4f82ad9ad947",
+        "runId": "run-de518181-4105-4e92-b329-5dd330905791",
+        "model": "claude-sonnet-5-5",
+        "completedAt": "2027-01-02T05:46:35.845Z"
+      },
+      "proposals": [
+        {
+          "id": "qingshigao:351:r0049",
+          "unit": {
+            "id": "s0118",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "In Jiaqing 15, when his term ended, he returned to the Southern Library and was promoted to Reader and Academician.",
+          "after": "In Jiaqing 15, when his term ended, he continued to serve in the Southern Library and was promoted to Academician Reader-in-Waiting.",
+          "reason": "Adopt the offered idiomatic replacement. s0118 仍直南書房，遷侍講學士 means he continued in the Southern Library and received the single title Academician Reader-in-Waiting. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        },
+        {
+          "id": "qingshigao:351:r0050",
+          "unit": {
+            "id": "s0118",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "In the fifteenth year, when his assignment ended, he still served in the Southern Library and was transferred to Reader and Academician.",
+          "after": "In the fifteenth year, when his assignment ended, he still served in the Southern Library and was transferred to Academician Reader-in-Waiting.",
+          "reason": "Adopt Academician Reader-in-Waiting. s0118 侍講學士 is one title, not Reader and Academician. No person-name span changes. Preserve other repairs.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "qingshigao:351:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "The replacement matches 十五年，差滿，仍直南書房，遷侍講學士. It has year 15 and the end of the assignment (差滿). 仍直南書房 means he continued to serve in the Southern Library, not that he returned to it, and the replacement keeps that meaning. 侍講學士 is one title, Academician Reader-in-Waiting, and the same 侍講 is rendered Reader-in-Waiting in the approved s0008.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0118",
+            "excerpt": "十五年，差滿，仍直南書房，遷侍講學士。"
+          }
+        },
+        {
+          "repairId": "qingshigao:351:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal replacement 'transferred to Academician Reader-in-Waiting' matches 遷侍講學士, a single title. The rest, year 15, the end of the assignment, and still serving in the Southern Library (仍直南書房), is unchanged and supported. s0117 and s0119 give the surrounding dates and posts. The scanner candidate for Academician Reader-in-Waiting, occurrence 0, is an office title and not a person, so its 'reviewed, no person' disposition is correct.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "qingshigao/351 s0118",
+            "excerpt": "十五年，差滿，仍直南書房，遷侍講學士。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
