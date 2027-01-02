@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {inferredKinshipWitness} from './lib/people-inferred-relative-witness.mjs';
 import { assertDossierPrimaryWitness, DossierWitnessError } from './lib/people-identity-dossiers.mjs';
 import { reviewedInferredSourceReferences } from './lib/people-inferred-source-references.mjs';
 import { localNameKeys } from './lib/people-resolution.mjs';
@@ -95,4 +96,63 @@ test('reviewed exact graph witnesses yield inferred references without inline me
     assert.deepEqual(reference.mentionRefs, []);
     assert.deepEqual(person.mentions, []);
   }
+});
+
+const prefix = 'qingshigao:386:';
+const citation = prefix + 's0255';
+const preceding = prefix + 's0254';
+const source = '五年，以題穆宗神主，加太子太傅，復以實錄告成，推恩其子景灃晉秩郎中，侄景星賜舉人。';
+
+function sourceFixture() {
+  const person = local => ({localId: prefix + local, mentions: [], claims: []});
+  const parent = person('p086');
+  const uncle = person('p019');
+  const nephew = person('p087');
+  parent.mentionException = 'Unnamed parent inferred from an explicit nephew relationship.';
+  parent.claims.push({
+    subject: parent.localId, predicate: 'name', certainty: 'strongly-inferred',
+    value: {kind: 'descriptive-kinship'}, evidence: [citation],
+  });
+  const edge = (from, to, certainty, value) => {
+    const claim = {
+      subject: from.localId, predicate: 'family-relationship', certainty,
+      value: {...value, personId: to.localId}, evidence: [citation],
+    };
+    from.claims.push(claim);
+    return claim;
+  };
+  const kin = edge(nephew, uncle, 'explicit', {
+    relation: 'kin-of', line: 'paternal', subjectRole: 'nephew', objectRole: 'uncle',
+    generationDistance: 1, kinshipTerm: {zh: '侄'}, intermediaryPersonIds: [parent.localId],
+  });
+  edge(parent, uncle, 'strongly-inferred', {relation: 'sibling-of'});
+  edge(uncle, parent, 'strongly-inferred', {relation: 'sibling-of'});
+  edge(parent, nephew, 'strongly-inferred', {relation: 'parent-of', parentage: 'biological'});
+  edge(nephew, parent, 'strongly-inferred', {relation: 'child-of', parentage: 'biological'});
+  const units = new Map([[citation, source], [preceding, '恭親王、寶鋆等議定。']]);
+  const people = new Map([parent, uncle, nephew].map(record => [record.localId, record]));
+  const names = new Map([[uncle, new Map([[preceding, ['寶鋆']]])], [nephew, new Map([[citation, ['景星']]])]]);
+  const namesAt = (record, unit) => names.get(record)?.get(unit) ?? [];
+  const verify = () => inferredKinshipWitness(parent, citation, units.get(citation), units, people, namesAt, value => value);
+  return {verify, kin, units, parent};
+}
+
+test('unnamed parent witness requires the exact Qing biography relationship and reciprocal edges', () => {
+  assert.equal(sourceFixture().verify(), true);
+
+  const unboundParent = sourceFixture();
+  unboundParent.kin.value.intermediaryPersonIds = [];
+  assert.equal(unboundParent.verify(), false);
+
+  const missingReciprocal = sourceFixture();
+  missingReciprocal.parent.claims.pop();
+  assert.equal(missingReciprocal.verify(), false);
+
+  const changedSource = sourceFixture();
+  changedSource.units.set(citation, source.replace('侄景星', '子景星'));
+  assert.equal(changedSource.verify(), false);
+
+  const missingPreceding = sourceFixture();
+  missingPreceding.units.delete(preceding);
+  assert.equal(missingPreceding.verify(), false);
 });
