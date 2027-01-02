@@ -60,7 +60,7 @@ function loadQualificationContext() {
 // Each scope reconstructs facts only from its own current, strictly validated members.
 function qualifyPeopleScope(scopes, context, { skipUnqualified = false, ebookBook = null } = {}) {
   const { catalog, siteIndex, inputs, identity, config, matcher, identityView, sourceCache } = context;
-  const corpus = { chapters: [], localPeople: new Map() };
+  const corpus = { chapters: [], localPeople: new Map(), identityEvidenceChapters: sourceCache };
   const gateEvidence = [];
   const holds = [];
   const workload = { scopeChapters: scopes.length, candidateChapters: 0, validatedChapters: 0 };

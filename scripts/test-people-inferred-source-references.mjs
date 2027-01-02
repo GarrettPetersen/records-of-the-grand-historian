@@ -633,3 +633,57 @@ test('reviewed fathers of the named officeholders each link to the passage witho
     assert.deepEqual(references([{ scope, retained: [partial] }]), []);
   }
 });
+
+test('an implicit Qiantong ruler gains only a local allusion with the complete current annals', () => {
+  const localId = 'liaoshi:097:p013';
+  const sourceId = 'liaoshi:097:s0018';
+  const local = { id: 's0018', zh: '乾統初，乞致仕，不許，止罷招討。' };
+  const annals = [
+    { id: 's0239', zh: '天祚皇帝，諱延禧，字延甯，小字阿果。' },
+    { id: 's0001', zh: '壽隆七年[1]正月甲戌，道宗崩，奉遺詔即皇帝位於柩前。' },
+    { id: 's0002', zh: '群臣上尊號曰天祚皇帝。' },
+    { id: 's0003', zh: '二月壬辰朔，改元乾統，大赦。' },
+  ];
+  const person = {
+    localId, book: 'liaoshi', chapter: '097', preferredNameSuggestion: { en: 'Emperor Tianzuo' },
+    mentionException: 'The local refusal leaves the ruler implicit.', mentions: [],
+    claims: [
+      { id: 'name', subject: localId, predicate: 'name', certainty: 'strongly-inferred', evidence: [sourceId],
+        value: { kind: 'title', en: 'Emperor Tianzuo' } },
+      { id: 'refusal', subject: localId, predicate: 'attestation',
+        certainty: 'explicit-event-contextual-date', evidence: [sourceId],
+        value: { sourceDate: { text: '乾統初', reignId: 'liao-qiantong' },
+          event: 'The emperor refused Wotela’s request to retire in early Qiantong.',
+          qualitative: 'Early in the Qiantong era; the source does not specify a year.' } },
+    ],
+  };
+  const evidence = (unit, chapter) => ({ localId, book: 'liaoshi', chapter, unitId: unit.id, quote: unit.zh });
+  const proof = { caseId: 'reviewed-case', canonicalPersonId: 'canonical', localPeople: [localId], unresolvedIdentity: true,
+    sourceWitnesses: [evidence(local, '097'), ...annals.map(unit => evidence(unit, '027'))] };
+  const corpus = {
+    localPeople: new Map([[localId, person]]),
+    chapters: [{ extraction: { book: 'liaoshi', chapter: '097', claims: person.claims }, packet: { units: [local] } }],
+    identityEvidenceChapters: new Map([['liaoshi:027', { packet: { units: annals } }]]),
+  };
+  const run = (retained = [proof]) => reviewedInferredSourceReferences([person], corpus, 'canonical',
+    [{ scope: { book: 'liaoshi', chapter: '097' }, retained }]);
+  const references = run();
+  assert.equal(references.length, 1);
+  const [reference] = references;
+  assert.equal(reference.chapter, '097');
+  assert.equal(reference.unitId, 's0018');
+  assert.equal(reference.sourceQuote, local.zh);
+  assert.deepEqual(reference.kinds, ['reviewed-allusion']);
+  assert.deepEqual(reference.mentionRefs, []);
+  assert.deepEqual(reference.claimRefs, ['name', 'refusal']);
+  assert.deepEqual(run([]), []);
+  assert.deepEqual(run([{ ...proof, unresolvedIdentity: false }]), []);
+  assert.deepEqual(run([{ ...proof, sourceWitnesses: proof.sourceWitnesses.slice(0, -1) }]), []);
+  assert.deepEqual(run([{ ...proof, sourceWitnesses: [...proof.sourceWitnesses, proof.sourceWitnesses[0]] }]), []);
+  for (const unit of [local, ...annals]) {
+    const original = unit.zh;
+    unit.zh += '異文';
+    assert.deepEqual(run(), []);
+    unit.zh = original;
+  }
+});
