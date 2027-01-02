@@ -1,70 +1,49 @@
-name: Remote people registry
-
+name: Recover exact published Qing 466 identity evidence
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
+
+  historical:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     env:
-      NODE_OPTIONS: --max-old-space-size=3072
+      NODE_OPTIONS: --max-old-space-size=3584
+      HISTORICAL_REVISION: a420e47ce0671c45a9cad463401c071c96bff460
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: a420e47ce0671c45a9cad463401c071c96bff460
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/public/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reproduce both exact original reviewer source packets
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_REVISION"
+          node scripts/people-identity-registry-worker.mjs --out "$RUNNER_TEMP/historical-registry" --revision "$HISTORICAL_REVISION"
+          evidence="$RUNNER_TEMP/external-historical"
+          mkdir "$evidence"
+          for number in 466; do
+            out="$evidence/$number"
+            node scripts/prepare-people-chapter-identity.mjs --book qingshigao --chapter "$number" --registry "$RUNNER_TEMP/historical-registry" --out "$out"
+            case "$number" in
+            466) expected_packet=3990831a716dfc4801a2c93bb86f09fa42433844d462c5fc05df5c6bbcc26e5f; expected_transport=a9b1dd18e64a54b1ffdecf6a69ab12f0a3ea013ac13246d28a1c56fc8c480b8f ;;
+            esac
+            printf '%s  %s\n' "$expected_packet" "$out/source-review-packet.json" "$expected_transport" "$out/transport-packet.json" | sha256sum -c -
+          done
+          test "$(du -sb "$evidence" | cut -f1)" -lt 12582912
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: people-dec20-jan02-qing466-historical-packet-recovery
+          path: ${{ runner.temp }}/external-historical/
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          retention-days: 14
