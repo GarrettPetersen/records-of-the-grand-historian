@@ -532,7 +532,7 @@ test('cropped different-mother wording cannot supply a full sibling witness', ()
 });
 
 test('an implicit speaker requires both exact local and documented parallel witnesses', async () => {
-  const { parallelIdentityWitnessPair, reviewedParallelIdentityWitnesses } =
+  const { parallelIdentityWitnesses, reviewedParallelIdentityWitnesses } =
     await import('./lib/people-parallel-identity-witness.mjs');
   const localId = 'beiqishu:003:p042';
   const local = { localId, book: 'beiqishu', chapter: '003', unitId: 's0104', quote: '太上囚楚，乞羹自若。' };
@@ -550,11 +550,50 @@ test('an implicit speaker requires both exact local and documented parallel witn
     })],
     mentions: [{person:localId, unit:{id:'s0104'}, kind:'title-reference', spans:{zh:[], en:[{exact:'King of Han'}]}}],
   };
-  assert.deepEqual(parallelIdentityWitnessPair(target, source), [local, parallel]);
+  assert.deepEqual(parallelIdentityWitnesses(target, source), [local, parallel]);
   assert.deepEqual(reviewedParallelIdentityWitnesses(target, source, [local, parallel]), [local, parallel]);
   for (const selections of [[local], [parallel], [local, { ...parallel, quote:'漢王曰' }], [local, parallel, parallel]]) {
     assert.deepEqual(reviewedParallelIdentityWitnesses(target, source, selections), []);
   }
   const changedSource = new Map(source).set('shiji:007:s0458', '太上曰。');
   assert.deepEqual(reviewedParallelIdentityWitnesses(target, changedSource, [local, parallel]), []);
+});
+
+test('the implicit Qiantong ruler requires the local refusal and full accession sequence', async () => {
+  const { isDocumentedParallelWitness, parallelIdentityWitnesses, reviewedParallelIdentityWitnesses } =
+    await import('./lib/people-parallel-identity-witness.mjs');
+  const localId = 'liaoshi:097:p013';
+  const evidence = [
+    ['097', 's0018', '乾統初，乞致仕，不許，止罷招討。'],
+    ['027', 's0239', '天祚皇帝，諱延禧，字延甯，小字阿果。'],
+    ['027', 's0001', '壽隆七年[1]正月甲戌，道宗崩，奉遺詔即皇帝位於柩前。'],
+    ['027', 's0002', '群臣上尊號曰天祚皇帝。'],
+    ['027', 's0003', '二月壬辰朔，改元乾統，大赦。'],
+  ];
+  const witnesses = evidence.map(([chapter, unitId, quote]) => ({ localId, book: 'liaoshi', chapter, unitId, quote }));
+  const units = new Map(evidence.map(([chapter, unitId, quote]) => [`liaoshi:${chapter}:${unitId}`, quote]));
+  const refusal = {
+    subject: localId, predicate: 'attestation', certainty: 'explicit-event-contextual-date', evidence: ['liaoshi:097:s0018'],
+    value: {
+      sourceDate: { text: '乾統初', reignId: 'liao-qiantong' },
+      event: 'The emperor refused Wotela’s request to retire in early Qiantong.',
+      qualitative: 'Early in the Qiantong era; the source does not specify a year.',
+    },
+  };
+  const person = {
+    localId, preferredNameSuggestion: { en: 'Emperor Tianzuo' }, mentions: [],
+    claims: [{
+      subject: localId, predicate: 'name', certainty: 'strongly-inferred', evidence: ['liaoshi:097:s0018'],
+      value: { kind: 'title', en: 'Emperor Tianzuo' },
+    }, refusal],
+  };
+  assert.deepEqual(parallelIdentityWitnesses(person, units), witnesses);
+  assert.deepEqual(reviewedParallelIdentityWitnesses(person, units, witnesses), witnesses);
+  assert.deepEqual(witnesses.map(isDocumentedParallelWitness), [false, true, true, true, true]);
+  for (const [i, [chapter, unitId]] of evidence.entries()) {
+    assert.deepEqual(reviewedParallelIdentityWitnesses(person, units, witnesses.filter((_, j) => i !== j)), []);
+    assert.deepEqual(parallelIdentityWitnesses(person, new Map(units).set(`liaoshi:${chapter}:${unitId}`, '改元。')), []);
+  }
+  refusal.value.westernYear = { era: 'AD', year: 1101, precision: 'year' };
+  assert.deepEqual(parallelIdentityWitnesses(person, units), []);
 });

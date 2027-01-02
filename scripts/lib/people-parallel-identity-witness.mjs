@@ -5,22 +5,49 @@ const parallel = { book: 'shiji', chapter: '007', unitId: 's0458',
   quote: '漢王曰：「吾與項羽俱北面受命懷王，曰『約為兄弟』，吾翁即若翁，必欲烹而翁，則幸分我一桮羹。」' };
 
 const targetId = 'beiqishu:003:p042';
+const tianzuoId = 'liaoshi:097:p013';
+const tianzuoLocal = { book: 'liaoshi', chapter: '097', unitId: 's0018', quote: '乾統初，乞致仕，不許，止罷招討。' };
+const tianzuoAnnals = [
+  { book: 'liaoshi', chapter: '027', unitId: 's0239', quote: '天祚皇帝，諱延禧，字延甯，小字阿果。' },
+  { book: 'liaoshi', chapter: '027', unitId: 's0001', quote: '壽隆七年[1]正月甲戌，道宗崩，奉遺詔即皇帝位於柩前。' },
+  { book: 'liaoshi', chapter: '027', unitId: 's0002', quote: '群臣上尊號曰天祚皇帝。' },
+  { book: 'liaoshi', chapter: '027', unitId: 's0003', quote: '二月壬辰朔，改元乾統，大赦。' },
+];
+const externalSources = new Map([[targetId, [parallel]], [tianzuoId, tianzuoAnnals]]);
 
-export function parallelIdentitySource(localId) {
-  if (localId !== targetId) return null;
-  const { book, chapter, unitId } = parallel;
-  return { book, chapter, unitId };
+export function parallelIdentitySources(localId) {
+  return (externalSources.get(localId) ?? []).map(({ book, chapter, unitId }) => ({ book, chapter, unitId }));
 }
 
 const sourceId = ({ book, chapter, unitId }) => [book, chapter, unitId].join(':');
 
 export function isDocumentedParallelWitness(witness) {
-  return witness.localId === targetId && sourceId(witness) === sourceId(parallel);
+  return parallelIdentitySources(witness.localId).some(unit => sourceId(unit) === sourceId(witness));
 }
 
-export function parallelIdentityWitnessPair(person, sourceUnits) {
+function tianzuoWitnesses(person, sourceUnits) {
   const localId = person.localId;
-  if (!parallelIdentitySource(localId) || person.preferredNameSuggestion.en !== 'King of Han' ||
+  const evidence = [tianzuoLocal, ...tianzuoAnnals];
+  if (person.preferredNameSuggestion.en !== 'Emperor Tianzuo' || person.preferredNameSuggestion.zh ||
+    person.mentions.length || evidence.some(unit => sourceUnits.get(sourceId(unit)) !== unit.quote)) return [];
+  const localSource = sourceId(tianzuoLocal);
+  const localClaims = person.claims.filter(claim =>
+    claim.subject === localId && claim.evidence.length === 1 && claim.evidence[0] === localSource);
+  const title = localClaims.some(claim => claim.predicate === 'name' && claim.certainty === 'strongly-inferred' &&
+    claim.value.kind === 'title' && claim.value.en === 'Emperor Tianzuo' && !claim.value.zh);
+  const refusal = localClaims.some(claim => claim.predicate === 'attestation' &&
+    claim.certainty === 'explicit-event-contextual-date' && claim.value.sourceDate?.text === '乾統初' &&
+    claim.value.sourceDate.reignId === 'liao-qiantong' &&
+    claim.value.event === 'The emperor refused Wotela’s request to retire in early Qiantong.' &&
+    claim.value.qualitative === 'Early in the Qiantong era; the source does not specify a year.' &&
+    !['westernYear','westernInterval','westernBounds'].some(key => Object.hasOwn(claim.value,key)));
+  return title && refusal ? evidence.map(unit => ({ localId, ...unit })) : [];
+}
+
+export function parallelIdentityWitnesses(person, sourceUnits) {
+  const localId = person.localId;
+  if (localId === tianzuoId) return tianzuoWitnesses(person, sourceUnits);
+  if (localId !== targetId || person.preferredNameSuggestion.en !== 'King of Han' ||
     person.preferredNameSuggestion.zh || sourceUnits.get(sourceId(local)) !== local.quote ||
     sourceUnits.get(sourceId(parallel)) !== parallel.quote) return [];
 
@@ -40,7 +67,7 @@ export function parallelIdentityWitnessPair(person, sourceUnits) {
 }
 
 export function reviewedParallelIdentityWitnesses(person, sourceUnits, witnesses) {
-  const expected = parallelIdentityWitnessPair(person, sourceUnits);
+  const expected = parallelIdentityWitnesses(person, sourceUnits);
   if (!expected.length) return [];
   const exact = expected.map(row => witnesses.filter(witness => witness.localId === row.localId &&
     sourceId(witness) === sourceId(row) && witness.quote === row.quote));

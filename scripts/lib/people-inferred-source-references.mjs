@@ -1,6 +1,7 @@
 import {maternalEdictWitness} from './people-maternal-edict-witness.mjs';
 import {assertDossierPrimaryWitness,collectiveFatherPrimaryWitness,inferredWifeFromElderBrotherWitness} from './people-identity-dossiers.mjs';
 import {collectiveEmpressWitness} from './people-inferred-spouse-witness.mjs';
+import {parallelIdentitySources, reviewedParallelIdentityWitnesses} from './people-parallel-identity-witness.mjs';
 import {localNameKeys} from './people-resolution.mjs';
 
 function nestedReviewedName(name, unit) {
@@ -169,6 +170,20 @@ function reviewedCaptivePair(person, chapter, localPeople, proof, witness, unit,
     other.mentions.some(mention => mention.unit.id === unit.id && mention.spans.zh.some(span => span.exact === witness.quote));
 }
 
+function reviewedLocalParallelWitnesses(person, proof, sourceText, evidenceChapters) {
+  const external = parallelIdentitySources(person.localId);
+  if (!proof.unresolvedIdentity || !evidenceChapters || !external.length) return [];
+  const sources = new Map(sourceText);
+  for (const {book, chapter, unitId} of external) {
+    const key = `${book}:${chapter}`;
+    const unit = evidenceChapters.get(key)?.packet.units.find(row => row.id === unitId);
+    if (!unit) return [];
+    sources.set(`${key}:${unitId}`, unit.zh);
+  }
+  return reviewedParallelIdentityWitnesses(person, sources, proof.sourceWitnesses)
+    .filter(witness => witness.book === person.book && witness.chapter === person.chapter);
+}
+
 // Called only after the product's independent identity/source/date/editorial
 // gates. These citations never create textual mentions or change membership.
 export function reviewedInferredSourceReferences(members, corpus, canonicalId, certificates) {
@@ -187,6 +202,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
     const prefix = `${person.book}:${person.chapter}:`;
     const units = new Map(chapter.packet.units.map(unit => [prefix + unit.id, unit]));
     const sourceText = new Map([...units].map(([id, unit]) => [id, unit.zh]));
+    const reviewedParallel = reviewedLocalParallelWitnesses(person, proof, sourceText, corpus.identityEvidenceChapters);
     const witnesses = proof.sourceWitnesses.filter(witness => witness.localId === person.localId &&
       witness.book === person.book && witness.chapter === person.chapter);
     for (const witness of witnesses) {
@@ -225,16 +241,19 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       const unnamedFather = collectiveFatherPrimaryWitness(
         person, sourceId, witness.quote, sourceText, corpus.localPeople, localNameKeys, new Map());
       const captives = reviewedCaptivePair(person, chapter, corpus.localPeople, proof, witness, unit, sourceId);
+      const parallelAllusion = reviewedParallel.includes(witness);
       const firstPerson = /^[余予]$/u.test(witness.quote) &&
         citedNames.some(claim => claim.value.kind === 'descriptive-kinship' &&
           claim.value.zh === witness.quote && claim.value.en === 'I');
       const autobiography = firstPerson ? reviewedAutobiographyAuthor(person, chapter, witness, unit, sourceId) : null;
       if (firstPerson && !autobiography) continue;
-      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !reviewedRelative && !collectiveSurname && !edict && !regnalEdict && !regnalRegulation && !maternalEdict && !captives && !empress && !unnamedWife && !unnamedFather) continue;
+      if (!inferredKinship && !citedNames.length && !embeddedKinship && !namedRelative && !reviewedRelative && !collectiveSurname && !edict && !regnalEdict && !regnalRegulation && !maternalEdict && !captives && !empress && !unnamedWife && !unnamedFather && !parallelAllusion) continue;
       // Reuse the same narrow source-bound kinship graph checks as canonical
       // certification. Arbitrary claimed evidence or mentionException is insufficient.
-      assertDossierPrimaryWitness(witness, person, sourceText, localNameKeys, new Map(), corpus.localPeople);
-      const citedPredicates = (edict || autobiography) ? ['name', 'attribution'] : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
+      if (!parallelAllusion) assertDossierPrimaryWitness(witness, person, sourceText, localNameKeys, new Map(), corpus.localPeople);
+      const citedPredicates = parallelAllusion ? ['name', 'attestation']
+        : (edict || autobiography) ? ['name', 'attribution']
+        : captives ? ['name', 'event-participation'] : ['name', 'family-relationship'];
       const claimRefs = regnalEdict?.claimRefs ?? regnalRegulation?.claimRefs ?? maternalEdict?.claimRefs ?? reviewedRelative?.claimRefs ?? person.claims.filter(claim => citedPredicates.includes(claim.predicate) &&
         claim.evidence.includes(sourceId)).map(claim => claim.id).sort();
       const key = sourceId;
@@ -259,6 +278,7 @@ export function reviewedInferredSourceReferences(members, corpus, canonicalId, c
       else if (autobiography) inference = 'The preceding passage introduces an autobiography. The author refers to himself in the first person here.';
       else if (empress) inference = 'This passage refers to two empresses together. The reviewed citation identifies this empress through her named spouse.';
       else if (captives) inference = 'The passage describes two captive emperors together. The citation preserves the independently reviewed uncertainty about the individual identity.';
+      else if (parallelAllusion) inference = 'The ruler is implicit in this passage. His identification draws on the independently reviewed parallel account.';
       references.set(key, {book:person.book,chapter:person.chapter,unitId:unit.id,
         blockIndex:unit.blockIndex,collection:unit.collection,itemIndex:unit.itemIndex,unitKind:unit.kind,
         kinds:[kinship ? 'inferred-kinship' : 'reviewed-allusion'],languages:['zh','en'].filter(language => unit[language]?.trim()),

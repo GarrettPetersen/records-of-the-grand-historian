@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { parallelIdentityWitnessPair } from './lib/people-parallel-identity-witness.mjs';
+import { parallelIdentityWitnesses } from './lib/people-parallel-identity-witness.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,7 +32,7 @@ function exactWitness(inventory, caseId, row) {
   const owners = new Set([...item.localPeople, item.canonicalMembership.anchorLocalId]);
   assert(owners.has(localId) && inventory.people.has(localId), `Witness person is outside the target or anchor for ${caseId}`);
   if (book !== personBook || chapter !== personChapter) {
-    const exact = parallelIdentityWitnessPair(inventory.people.get(localId), inventory.units);
+    const exact = parallelIdentityWitnesses(inventory.people.get(localId), inventory.units);
     assert(exact.some(w => w.book === book && w.chapter === chapter && w.unitId === unitId && w.quote === quote),
       'An external witness must be the exact documented parallel');
   }
@@ -57,7 +57,7 @@ export function prepareIdentityWitnessChoices(packetBytes, offers) {
     for (const localId of new Set([...item.localPeople, item.canonicalMembership.anchorLocalId])) {
       const person = inventory.people.get(localId);
       if (!person) continue;
-      for (const witness of parallelIdentityWitnessPair(person, inventory.units)) {
+      for (const witness of parallelIdentityWitnesses(person, inventory.units)) {
         const coordinates = { caseId, witness }, id = peopleDigest(coordinates);
         if (ids.has(id)) continue;
         ids.add(id);
