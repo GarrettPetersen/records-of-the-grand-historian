@@ -22,7 +22,7 @@ import { pinnedIdentityChapterContext, provePinnedDossierReuse, assertPinnedIden
 import { reconcileIdentityProofComposition, identityCompositionSourcePlans } from './lib/people-identity-proof-composition.mjs';
 import { loadPrivateIdentityCandidate, projectPrivateIdentityIndex } from './lib/people-private-identity-inputs.mjs';
 import { acceptedIdentityUncertaintyInstruction } from './lib/people-identity-uncertainty.mjs';
-import { parallelIdentitySource } from './lib/people-parallel-identity-witness.mjs';
+import { parallelIdentitySources } from './lib/people-parallel-identity-witness.mjs';
 const HOST_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const need = (ok, message) => { if (!ok) throw new Error(message); };
 export function collectChapterIdentityPrimaryUnits(own, sources, relevant) {
@@ -83,10 +83,8 @@ export async function buildChapterIdentityReviewPacket({ book, chapter, registry
     if (pinned) assertPinnedIdentityRuntime(pinned.snapshot);
     need(peopleDigest(readInputs(book, chapter)) === peopleDigest(inputs) && (candidate || pinned || identityDossierInputs(REPO_ROOT) === identityInputs), 'Source or identity inputs changed while preparing identity review');
     const units = collectChapterIdentityPrimaryUnits(own, sources, relevant);
-    for (const id of relevant.keys()) {
-      const extra = parallelIdentitySource(id);
-      if (!extra) continue;
-      const {book: b, chapter: c, unitId} = extra, sourceScope = b + ':' + c;
+    for (const id of relevant.keys()) for (const {book: b, chapter: c, unitId} of parallelIdentitySources(id)) {
+      const sourceScope = b + ':' + c;
       if (!sources.has(sourceScope)) {
         sources.set(sourceScope, loadChapter(b, c, {properNounMatcher: matcher, strictAliasDispositions: false}));
       }

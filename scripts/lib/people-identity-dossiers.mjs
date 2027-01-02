@@ -240,7 +240,7 @@ export function validateDossierIdentityEvidence(index, plan, report, sourceUnits
           index.localPersonMap.get(witness.localId) === index.canonicalByKnownId.get(dossier.id))), 'Witness person is outside this case');
         const paired = reviewedParallelIdentityWitnesses(person, sourceUnits, row.sourceWitnesses);
         if (paired.includes(witness)) {
-          requireWitness(row.unresolvedIdentity, 'A parallel speaker witness does not establish cross-chapter identity');
+          requireWitness(row.unresolvedIdentity, 'A parallel source witness does not establish cross-chapter identity');
         } else {
           assertDossierPrimaryWitness(witness, person, sourceUnits, nameKeysForPerson, nameEvidence, index.localPeople, index.localPersonMap);
         }
