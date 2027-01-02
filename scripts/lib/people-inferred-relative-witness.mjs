@@ -2,8 +2,10 @@
 export function inferredKinshipWitness(person, sourceId, quote, units, people, namesAt, normalize) {
   const isTangguParentage = sourceId === 'liaoshi:091:s0026' && quote === '耶律唐古，字敵隱，於越屋質之庶子。';
   const isYaoshinuNephew = sourceId === 'liaoshi:091:s0063' && quote === '侄藥師奴。';
+  const isJingxingNephew = sourceId === 'qingshigao:386:s0255' &&
+    quote === '五年，以題穆宗神主，加太子太傅，復以實錄告成，推恩其子景灃晉秩郎中，侄景星賜舉人。';
   if (typeof quote !== 'string' || !(quote.includes('母即其姑') || quote.includes('，異母弟也。') ||
-      quote.includes('以兄女妻之') || isTangguParentage || isYaoshinuNephew)) return false;
+      quote.includes('以兄女妻之') || isTangguParentage || isYaoshinuNephew || isJingxingNephew)) return false;
   const parsed = /^(.*:)s(\d+)$/u.exec(sourceId);
   if (!parsed || !(people instanceof Map) || !person.localId.startsWith(parsed[1]) ||
       quote !== units.get(sourceId) || !person.mentionException?.trim() || person.mentions.length) return false;
@@ -25,6 +27,28 @@ export function inferredKinshipWitness(person, sourceId, quote, units, people, n
     edges(relative, certainty, {...fields, personId: other.localId}).length === 1;
   const graph = [...people.values()].filter(relative => relative.localId.startsWith(prefix));
   const clauses = normalize(quote).split(/[，。；]/u);
+
+  // The preceding biography unit names the uncle. The next sentence
+  // distinguishes his son from his nephew, whose parent is not named.
+  if (isJingxingNephew) {
+    const preceding = neighbor(-1);
+    const uncles = graph.filter(row => named(row, preceding, name =>
+      name === normalize('寶鋆') && normalize(units.get(preceding) ?? '').includes(normalize('恭親王、寶鋆等'))));
+    const nephews = graph.filter(row => named(row, sourceId, name => name === normalize('景星')));
+    if (uncles.length !== 1 || nephews.length !== 1) return false;
+    const [uncle] = uncles;
+    const [nephew] = nephews;
+    if (new Set([person, uncle, nephew]).size !== 3) return false;
+    const kin = edges(nephew, 'explicit', {relation:'kin-of', personId:uncle.localId,
+      line:'paternal', subjectRole:'nephew', objectRole:'uncle', generationDistance:1});
+    return kin.length === 1 && kin[0].value.kinshipTerm?.zh === '侄' &&
+      kin[0].value.intermediaryPersonIds?.length === 1 &&
+      kin[0].value.intermediaryPersonIds[0] === person.localId &&
+      pointsTo(uncle, 'strongly-inferred', {relation:'sibling-of'}, person) &&
+      pointsTo(person, 'strongly-inferred', {relation:'sibling-of'}, uncle) &&
+      pointsTo(person, 'strongly-inferred', {relation:'parent-of', parentage:'biological'}, nephew) &&
+      pointsTo(nephew, 'strongly-inferred', {relation:'child-of', parentage:'biological'}, person);
+  }
 
   // The concubine-born son and his named father bind the otherwise unnamed
   // mother. The same exact biography opening must support both parent edges.
