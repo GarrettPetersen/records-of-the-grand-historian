@@ -1,70 +1,75 @@
-name: Remote people registry
-
-on:
-  workflow_dispatch:
-
+name: Recover exact Liao companion evidence
+on: workflow_dispatch
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: people-registry-${{ github.sha }}
-  cancel-in-progress: false
-
 jobs:
-  registry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - revision: a420e47ce0671c45a9cad463401c071c96bff460
+            scopes: 077 113
+            batch: wave-four
+          - revision: 110c2f92a0e7994af8d9218f76c80ccd72b98d5c
+            scopes: '005'
+            batch: split-five
     env:
       NODE_OPTIONS: --max-old-space-size=3072
+      REVISION: ${{ matrix.revision }}
+      SCOPES: ${{ matrix.scopes }}
     steps:
-      - name: Reuse the existing exact-commit artifact
-        id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=people-registry-$GITHUB_SHA&per_page=100" \
-            --jq '.artifacts | map(select(.expired == false)) | if length > 1 then error("Duplicate immutable registry artifacts; inspect storage") elif length == 1 then .[0].id else "" end')
-          if [ -n "$id" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Reusing exact-commit registry artifact $id; no rebuild or second stored copy." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
           node-version-file: .node-version
       - run: npm install --no-audit --no-fund
-        if: steps.existing.outputs.exists != 'true'
-      - name: Check bounded people preflight regressions
-        if: steps.existing.outputs.exists != 'true'
-        run: npm run people:preflight:self-test
-      - name: Build one source-pinned shared registry remotely
-        if: steps.existing.outputs.exists != 'true'
+      - name: Reproduce only the three historical sealed inputs
+        shell: bash
         run: |
-          mkdir -p data/people/generated/identity-dossiers
-          node scripts/people-identity-registry-worker.mjs \
-            --out "$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$GITHUB_SHA" \
-            --revision "$GITHUB_SHA"
-      - name: Preserve a compressed immutable generation and byte hashes
-        if: steps.existing.outputs.exists != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/people-registry-export"
-          cp "data/people/generated/identity-dossiers/$GITHUB_SHA/manifest.json" "$RUNNER_TEMP/people-registry-export/manifest.json"
-          tar -czf "$RUNNER_TEMP/people-registry-export/registry.tar.gz" -C data/people/generated/identity-dossiers "$GITHUB_SHA"
-          cd "$RUNNER_TEMP/people-registry-export"
-          sha256sum registry.tar.gz manifest.json > SHA256SUMS
-          test "$(stat -c %s registry.tar.gz)" -le 167772160 || { echo 'Compressed registry exceeds 160 MiB storage budget'; exit 1; }
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          test ! -e public
+          export REGISTRY="$GITHUB_WORKSPACE/data/people/generated/identity-dossiers/$REVISION"
+          export RECOVERY="$RUNNER_TEMP/liao-exact-recovery"
+          mkdir -p "$(dirname "$REGISTRY")" "$RECOVERY"
+          node scripts/people-identity-registry-worker.mjs --out "$REGISTRY" --revision "$REVISION"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {prepareChapterIdentityReview} from './scripts/prepare-people-chapter-identity.mjs';
+          const {REVISION, REGISTRY, RECOVERY, SCOPES}=process.env;
+          const expected={
+            '005':'a622996d9c21f8b39f8b1fb6e1b6042ae3b51be6a92b5726310abfd5704f6f4c',
+            '077':'9f38009fc06672eb3d1cc489075b9799105caeff7dfae0a655fe4e335e223ef1',
+            '113':'9b6acb4840a72a869694d1623fe9f6d24213067c709d11013824a0995d9adb40',
+          };
+          for(const chapter of SCOPES.split(' ')){
+            const out=path.join(RECOVERY,'liaoshi-'+chapter);
+            await prepareChapterIdentityReview({book:'liaoshi',chapter,sourceRevision:REVISION,registry:REGISTRY,out,transportMaxBytes:384*1024});
+            const bytes=fs.readFileSync(path.join(out,'source-review-packet.json'));
+            const digest=createHash('sha256').update(bytes).digest('hex');
+            assert.equal(digest,expected[chapter],'Historical source packet did not reproduce exactly '+chapter);
+          }
+          JS
+          cd "$RECOVERY"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/liao-exact-SHA256SUMS"
+          mv "$RUNNER_TEMP/liao-exact-SHA256SUMS" SHA256SUMS
       - uses: actions/upload-artifact@v4
-        if: steps.existing.outputs.exists != 'true'
         with:
-          name: people-registry-${{ github.sha }}
-          path: ${{ runner.temp }}/people-registry-export/
+          name: liao-historical-${{ matrix.batch }}
+          path: ${{ runner.temp }}/liao-exact-recovery
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
