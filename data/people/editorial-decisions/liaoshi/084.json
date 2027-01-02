@@ -1,127 +1,1245 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "084",
-  "input": {
-    "chapterFingerprint": "sha256:88814f39fd77ffe0b0d23001a78432e768619faa6ab57b01dcde5bde3523d982",
-    "proposalsFingerprint": "sha256:fd00ccec36bc0ba3f411ae32ab3066fe4488868cdad3d55738ce71fe398decc2"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-245efad6-98d8-4bcd-b37a-52708caa35ca",
-    "runId": "run-5057ed90-ee29-4cc7-8b13-2d71e3b6dd19",
-    "completedAt": "2026-08-12T04:13:43.431Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:084:r0001",
-      "unit": {
-        "id": "s0011",
-        "kind": "paragraph-sentence",
-        "blockIndex": 2,
-        "collection": "sentences",
-        "itemIndex": 8
+      "input": {
+        "chapterFingerprint": "sha256:88814f39fd77ffe0b0d23001a78432e768619faa6ab57b01dcde5bde3523d982",
+        "proposalsFingerprint": "sha256:fd00ccec36bc0ba3f411ae32ab3066fe4488868cdad3d55738ce71fe398decc2"
       },
-      "field": "idiomatic",
-      "before": "Dilie, his son Wage, Sha's son Deli, the lingwen Dumin, the xiangwen Tanghua, and three other commanders—five generals in all—were killed.",
-      "after": "Dilie, his son Wage, Sha's son Deli, the lingwen Dumin, and the xiangwen Tanghua—five generals in all—were killed.",
-      "reason": "Chinese lists exactly these five commanders as the 五將; the idiomatic invents 'and three other commanders'.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-245efad6-98d8-4bcd-b37a-52708caa35ca",
+        "runId": "run-5057ed90-ee29-4cc7-8b13-2d71e3b6dd19",
+        "completedAt": "2026-08-12T04:13:43.431Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0001",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Dilie, his son Wage, Sha's son Deli, the lingwen Dumin, the xiangwen Tanghua, and three other commanders—five generals in all—were killed.",
+          "after": "Dilie, his son Wage, Sha's son Deli, the lingwen Dumin, and the xiangwen Tanghua—five generals in all—were killed.",
+          "reason": "Chinese lists exactly these five commanders as the 五將; the idiomatic invents 'and three other commanders'.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0002",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelu Shanbu, whose courtesy name was Yaosheng, was a descendant of the younger line of the King of Chu.",
+          "after": "Yelu Shanbu, whose courtesy name was Yaosheng, was a descendant of the Mengfu line of the King of Chu.",
+          "reason": "孟父 is the senior Mengfu paternal line of the Yelu clan, not a 'younger line' (that would be 仲父).",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0003",
+          "unit": {
+            "id": "s0053",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Yelu Shanbu, courtesy name Yaosheng, descendant of the younger father, King of Chu.",
+          "after": "Yelu Shanbu, courtesy name Yaosheng, descendant of the Mengfu King of Chu.",
+          "reason": "孟父 should not be rendered 'younger father'; it names the Mengfu branch.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0004",
+          "unit": {
+            "id": "s0072",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi—though they had first been disgraced—won distinction alongside men like Xiuge and Xiezhen; this is truly a case of losing at dawn yet making good the loss at dusk.",
+          "after": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi, having through the likes of Xiuge and Xiezhen come to display their merit, exemplify what is called losing at the eastern corner yet gaining at the mulberry and elm.",
+          "reason": "The clause 既因休哥、斜軫類見其功 does not say they had first been disgraced; that is an invented addition.",
+          "confidence": "medium"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將 names exactly these five as the 五將; idiomatic's 'and three other commanders' invents three more people and contradicts the total.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0011",
+            "excerpt": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將俱沒"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "孟父楚國王之後 identifies the Mengfu (eldest-uncle) branch of the Yelu; 'younger line' would be 仲父 or 季父, so the proposed Mengfu line is correct.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "孟父楚國王之後"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "孟父 is the Mengfu branch name, not 'younger father'; the proposed 'Mengfu King of Chu' restores the correct lineage label.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0053",
+            "excerpt": "孟父楚國王之後"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0004",
+          "decision": "revise",
+          "after": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi, having through the likes of Xiuge and Xiezhen come to have their merit recognized, exemplify what is called losing at dawn yet making good the loss at dusk.",
+          "reason": "既因休哥、斜軫類見其功 means their merit was recognized through the likes of Xiuge and Xiezhen; it does not say they had first been disgraced. The proposed calque of 失之東隅，收之桑榆 is unnecessary for the idiomatic field, so the existing dawn/dusk proverb is kept.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0072",
+            "excerpt": "既因休哥、斜軫類見其功，所謂失之東隅，收之桑榆"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:084:r0002",
-      "unit": {
-        "id": "s0053",
-        "kind": "paragraph-sentence",
-        "blockIndex": 9,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:798a7654919cea58925c7889942e0af4017770c69647dc71ec1258742da04b2d"
       },
-      "field": "idiomatic",
-      "before": "Yelu Shanbu, whose courtesy name was Yaosheng, was a descendant of the younger line of the King of Chu.",
-      "after": "Yelu Shanbu, whose courtesy name was Yaosheng, was a descendant of the Mengfu line of the King of Chu.",
-      "reason": "孟父 is the senior Mengfu paternal line of the Yelu clan, not a 'younger line' (that would be 仲父).",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-7d78b95e-4627-4386-a825-4ec00dfb1eb0",
+        "completedAt": "2026-12-21T16:31:05.140Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0005",
+          "unit": {
+            "id": "s0011",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Dilie, his son Wage, Sha's son Deli, Lingwen Dumin, Xiangwen Tanghua, and five generals in all perished.",
+          "after": "Dilie, his son Wage, Sha's son Deli, Lingwen Dumin, Xiangwen Tanghua, five generals in all, perished.",
+          "reason": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將俱沒 names exactly these five as the 五將. The literal 'and five generals in all' adds a further group after the five named men.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0006",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "At that moment the Northern Chancellor Yelu Xiezhen arrived with his troops; when ten thousand arrows flew as one, the enemy at last drew back.",
+          "after": "At that moment the Great King of the Northern Court Yelu Xiezhen arrived with his troops; when ten thousand arrows flew as one, the enemy at last drew back.",
+          "reason": "北院大王耶律斜軫 titles Xiezhen as Great King of the Northern Court. Northern Chancellor mistranslates 大王 as a chancellor office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0007",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "Just then the Northern Chancellor Yelu Xiezhen's troops arrived; ten thousand arrows flew together, and the enemy army only then withdrew.",
+          "after": "Just then the Great King of the Northern Court Yelu Xiezhen's troops arrived; ten thousand arrows flew together, and the enemy army only then withdrew.",
+          "reason": "北院大王耶律斜軫 titles Xiezhen as Great King of the Northern Court. Northern Chancellor mistranslates 大王 as a chancellor office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0008",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 14
+          },
+          "field": "literal",
+          "before": "When the imperial carriage arrived on inspection, Mozhi together with Yelu Xiuge met the enemy in battle east of Zhuo, took it, and was transferred to Military Commissioner of Kaiyuan Army.",
+          "after": "When the imperial carriage arrived on inspection, Mozhi together with Yelu Xiuge met the enemy in battle east of Zhuo, overcame them, and was transferred to Military Commissioner of Kaiyuan Army.",
+          "reason": "克之 after 逆戰於涿之東 means they overcame the enemy in that battle. Literal 'took it' can be read as capturing Zhuo, which the unit does not state.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0009",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Early in Qianheng, when the Song invaded Yan, Taogu and the Northern Chancellor Xidi tried to hold them off but failed and their army broke in rout.",
+          "after": "Early in Qianheng, when the Song invaded Yan, Taogu and the Great King of the Northern Court Xidi tried to hold them off but failed and their army broke in rout.",
+          "reason": "北院大王 is Great King of the Northern Court; the source does not say 北府宰相.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0010",
+          "unit": {
+            "id": "s0045",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "At the beginning of Qianheng, Song invaded Yan; Taogu together with the Northern Chancellor Xidi resisted them, could not overcome them, and the army collapsed.",
+          "after": "At the beginning of Qianheng, Song invaded Yan; Taogu together with the Great King of the Northern Court Xidi resisted them, could not overcome them, and the army collapsed.",
+          "reason": "北院大王 is Great King of the Northern Court; the source does not say 北府宰相.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0011",
+          "unit": {
+            "id": "s0028",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "After the rebels were suppressed, the emperor commended his loyalty and appointed him Chief Forest Master of the Herds.",
+          "after": "After the rebels were suppressed, the emperor commended his loyalty and appointed him chief linya of the herds.",
+          "reason": "群牧都林牙 is the Liao office chief linya of the herds. Forest Master treats 林牙 as a forest title rather than the displayed office name.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0012",
+          "unit": {
+            "id": "s0028",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "When the rebels were pacified, the emperor praised his loyalty and appointed him Chief Forest Master of the Herds.",
+          "after": "When the rebels were pacified, the emperor praised his loyalty and appointed him chief linya of the herds.",
+          "reason": "群牧都林牙 is the Liao office chief linya of the herds. Forest Master treats 林牙 as a forest title rather than the displayed office name.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0013",
+          "unit": {
+            "id": "s0061",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "When the Song invaded again, Shanbu went out as supreme commander to meet them but would not give battle; many districts west of the passes therefore fell, and he was dismissed from the office of tiyin.",
+          "after": "When the Song invaded, Shanbu went out as supreme commander to meet them but would not give battle; many districts west of the passes therefore fell, and he was dismissed from the office of tiyin.",
+          "reason": "會宋來侵 says Song came to invade. The idiomatic 'invaded again' adds a repeated invasion that this displayed unit does not state.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0014",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Chagai’s faction sent envoys to summon Haili, but he refused.",
+          "after": "Someone was sent to summon Haili, but he refused.",
+          "reason": "遣人召海裏，海裏拒之 names no sender. The idiomatic attribution to Chagai's faction adds an actor this displayed unit does not state.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0015",
+          "unit": {
+            "id": "s0101",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "When Cao Bin, Mi Xin, and others invaded, Haili distinguished himself in repelling the enemy and was granted the title Meritous Minister Loyal in Purpose, Righteous in Conduct, and Stabilizing the State.",
+          "after": "When Cao Bin, Mi Xin, and others invaded, Haili distinguished himself in repelling the enemy and was granted the title Meritorious Minister Loyal in Purpose, Righteous in Conduct, and Stabilizing the State.",
+          "reason": "The honor title is spelled Meritous in the current idiomatic field; the English word is Meritorious.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0016",
+          "unit": {
+            "id": "s0101",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "When Cao Bin, Mi Xin, and others came to invade, Haili had merit in repelling the enemy and was granted the title Meritous Minister Loyal in Purpose, Righteous in Conduct, and Stabilizing the State.",
+          "after": "When Cao Bin, Mi Xin, and others came to invade, Haili had merit in repelling the enemy and was granted the title Meritorious Minister Loyal in Purpose, Righteous in Conduct, and Stabilizing the State.",
+          "reason": "The honor title is spelled Meritous in the current literal field; the English word is Meritorious.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0017",
+          "unit": {
+            "id": "s0103",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "He was enfeoffed as Prince of Qishui, made regent of the Supreme Capital, and died in office.",
+          "after": "He was enfeoffed as Prince of Qishui, made regent of the Supreme Capital, and died.",
+          "reason": "封漆水郡王，遷上京留守，薨 records death after the transfer. The idiomatic 'died in office' adds a circumstance this displayed unit does not state.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese is 敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將俱沒. 等五將 sums up the men just listed, so 'five generals in all' is an appositive and not a further group. The proposed commas fix the extra 'and'. The replacement is supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0011",
+            "excerpt": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將俱沒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "會北院大王耶律斜軫兵至 gives the title 北院大王. That is Great King of the Northern Court, not a chancellor office. The proposed replacement is supported. The rest of the sentence still matches 萬矢俱發，敵軍始退.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0012",
+            "excerpt": "會北院大王耶律斜軫兵至，萬矢俱發，敵軍始退。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese gives 北院大王耶律斜軫. 'Northern Chancellor' wrongly renders 大王. The proposed 'Great King of the Northern Court' is supported, and the rest of the literal line is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0012",
+            "excerpt": "會北院大王耶律斜軫兵至，萬矢俱發，敵軍始退。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "逆戰於涿之東，克之 says they fought and won in a battle east of Zhuo. The object of 克之 is the enemy in that battle. 'Took it' could be read as capturing Zhuo, which the unit does not say. 'Overcame them' is supported. The transfer to 開遠軍節度使 and the Xiuge pairing are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0089",
+            "excerpt": "及車駕臨幸，抹只與耶律休哥逆戰於涿之東，克之，遷開遠軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "乾亨初，宋侵燕，討古與北院大王奚底拒之，不克，軍潰 names 北院大王, which is Great King of the Northern Court. It does not say 北府宰相. The proposed replacement is supported and the rest of the sentence is faithful.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0045",
+            "excerpt": "乾亨初，宋侵燕，討古與北院大王奚底拒之，不克，軍潰。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese is 與北院大王奚底拒之. The title is 北院大王, so 'Great King of the Northern Court' is supported and 'Northern Chancellor' is not. The rest of the literal line is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0045",
+            "excerpt": "乾亨初，宋侵燕，討古與北院大王奚底拒之，不克，軍潰。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "賊平，上嘉其忠，拜群牧都林牙 names the office 群牧都林牙. 林牙 is the Liao office name linya, not a forest title. 'Chief linya of the herds' renders it faithfully and matches how other transliterated offices such as tiyin are shown. The rest of the sentence is faithful.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0028",
+            "excerpt": "賊平，上嘉其忠，拜群牧都林牙。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "拜群牧都林牙 is the office of chief linya of the herds. 'Forest Master' misreads 林牙 as a forest title. The proposed literal wording is supported and the rest of the line is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0028",
+            "excerpt": "賊平，上嘉其忠，拜群牧都林牙。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "會宋來侵 says only that the Song came to invade. Nothing in 善補為都元帥逆之，不敢戰，故嶺西州郡多陷，罷惕隱 shows an earlier invasion, so 'again' is an unsupported addition. The proposed replacement is supported. Whether an earlier invasion appears elsewhere is for the open chronology gate.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0061",
+            "excerpt": "會宋來侵，善補為都元帥逆之，不敢戰，故嶺西州郡多陷，罷惕隱。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "遣人召海裏，海裏拒之 names no sender. The current text invents 'Chagai's faction' and 'envoys'. The proposed passive 'Someone was sent to summon Haili, but he refused.' names no actor and matches 遣人召 and 海裏拒之. I do not infer a sender, so the replacement is supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0094",
+            "excerpt": "遣人召海裏，海裏拒之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese 賜資忠保義匡國功臣 is an honor title ending in 功臣, meritorious minister. 'Meritous' is a misspelling, and 'Meritorious' is the correct English word. The rest of the sentence is unchanged: 曹彬、米信等來侵 and 有卻敵功 are still rendered faithfully. This review covers only the spelling fix.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0101",
+            "excerpt": "及曹彬、米信等來侵，海裏有卻敵功，賜資忠保義匡國功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "賜資忠保義匡國功臣 ends in 功臣, meritorious minister. 'Meritous' is not an English word, and 'Meritorious' is correct. The rest of the literal line is unchanged, so the replacement is supported. This review covers only the spelling fix.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0101",
+            "excerpt": "及曹彬、米信等來侵，海裏有卻敵功，賜資忠保義匡國功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "封漆水郡王，遷上京留守，薨 records the enfeoffment, the transfer to 上京留守, and 薨 (death). It does not say he died while holding that post. 'Died in office' adds a circumstance, so the proposed 'and died' is supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0103",
+            "excerpt": "封漆水郡王，遷上京留守，薨。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "liaoshi:084:r0003",
-      "unit": {
-        "id": "s0053",
-        "kind": "paragraph-sentence",
-        "blockIndex": 9,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:67ee9ea49c03b0fc312f1d7ade8b63ae552f726ff8cb5451f3e7c688baaf7bfa"
       },
-      "field": "literal",
-      "before": "Yelu Shanbu, courtesy name Yaosheng, descendant of the younger father, King of Chu.",
-      "after": "Yelu Shanbu, courtesy name Yaosheng, descendant of the Mengfu King of Chu.",
-      "reason": "孟父 should not be rendered 'younger father'; it names the Mengfu branch.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-23cc9688-ba18-4b12-8628-d2e216291510",
+        "completedAt": "2026-12-21T16:41:03.762Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0018",
+          "unit": {
+            "id": "s0001",
+            "kind": "paragraph-sentence",
+            "blockIndex": 0,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelu Sha, Yelu Mozhi, Xiao Gan, appended biography Taogu, Yelu Shanbu, and Yelu Haili",
+          "after": "Yelu Sha, Yelu Mozhi, Xiao Gan with Taogu appended, Yelu Shanbu, and Yelu Haili",
+          "reason": "蕭幹附:討古 means Taogu is appended to Xiao Gan. The current wording reads as a separate entry.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0019",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "When Emperor Jingzong took the throne, he took overall charge of southern frontier affairs.",
+          "after": "When Emperor Jingzong took the throne, Sha took overall charge of southern frontier affairs.",
+          "reason": "景宗即位，總領南面邊事 omits the subject of 總領, which is Sha (s0005). 'He' reads as Jingzong.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0020",
+          "unit": {
+            "id": "s0019",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "When the Sagacious Empress Dowager assumed the regency, she summoned him and granted him a folding stool and staff as marks of esteem for his advanced years.",
+          "after": "When the Sagacious Empress Dowager assumed the regency, she summoned him and granted him an armrest and staff as marks of esteem for his advanced years.",
+          "reason": "召賜几杖: 几 is an armrest. 'Folding stool' adds 'folding' and misidentifies 几.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0021",
+          "unit": {
+            "id": "s0019",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "literal",
+          "before": "When the Sagacious Empress Dowager held the regency, she summoned him and bestowed a folding stool and staff to honor his age.",
+          "after": "When the Sagacious Empress Dowager held the regency, she summoned him and bestowed an armrest and staff to honor his age.",
+          "reason": "召賜几杖: 几 is an armrest. 'Folding stool' adds 'folding' and misidentifies 几.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0022",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelu Mozhi, whose courtesy name was Liuyin, was of the younger line of the King of Sui.",
+          "after": "Yelu Mozhi, whose courtesy name was Liuyin, was a descendant of the King of Sui, a second paternal uncle (zhongfu).",
+          "reason": "仲父隋國王之後: 仲父 is the kin title second paternal uncle, not 'younger line'. 之後 means descendant.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0023",
+          "unit": {
+            "id": "s0075",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Yelu Mozhi, courtesy name Liuyin, was of the younger line of the King of Sui.",
+          "after": "Yelu Mozhi, courtesy name Liuyin, was a descendant of the Second Paternal Uncle, King of Sui.",
+          "reason": "仲父隋國王之後: 仲父 is the kin title second paternal uncle, not 'younger line'. 之後 means descendant.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "蕭幹附:討古 means Taogu is appended to Xiao Gan. The current wording reads as a separate entry.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0001",
+            "excerpt": "耶律沙 耶律抹只 蕭幹附:討古 耶律善補 耶律海裏"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "景宗即位，總領南面邊事 omits the subject of 總領, which is Sha (s0005). 'He' reads as Jingzong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0006",
+            "excerpt": "景宗即位，總領南面邊事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "召賜几杖: 几 is an armrest. 'Folding stool' adds 'folding' and misidentifies 几.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0019",
+            "excerpt": "睿智皇后稱制，召賜几杖，以優其老。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "召賜几杖: 几 is an armrest. 'Folding stool' adds 'folding' and misidentifies 几.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0019",
+            "excerpt": "睿智皇后稱制，召賜几杖，以優其老。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "仲父隋國王之後: 仲父 is the kin title second paternal uncle, not 'younger line'. 之後 means descendant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0075",
+            "excerpt": "耶律抹只，字留隱，仲父隋國王之後。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "仲父隋國王之後: 仲父 is the kin title second paternal uncle, not 'younger line'. 之後 means descendant.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0075",
+            "excerpt": "耶律抹只，字留隱，仲父隋國王之後。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "id": "liaoshi:084:r0004",
-      "unit": {
-        "id": "s0072",
-        "kind": "paragraph-sentence",
-        "blockIndex": 12,
-        "collection": "sentences",
-        "itemIndex": 0
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:b3ba41f1a79b7810f71edff043e456c636b19af25b7a1595bec8acf39f132c13"
       },
-      "field": "idiomatic",
-      "before": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi—though they had first been disgraced—won distinction alongside men like Xiuge and Xiezhen; this is truly a case of losing at dawn yet making good the loss at dusk.",
-      "after": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi, having through the likes of Xiuge and Xiezhen come to display their merit, exemplify what is called losing at the eastern corner yet gaining at the mulberry and elm.",
-      "reason": "The clause 既因休哥、斜軫類見其功 does not say they had first been disgraced; that is an invented addition.",
-      "confidence": "medium"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-9aec4a1f-d41b-4e91-8e15-00841ead68ae",
+        "completedAt": "2026-12-21T16:42:58.455Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0024",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "An imperial commendation arrived in seal script, and he was made Military Commissioner of the Nanhai Army.",
+          "after": "A letter under the imperial seal arrived commending and instructing him, and he was made Military Commissioner of the Nanhai Army.",
+          "reason": "璽書 is a letter or edict under the imperial seal, not a document in seal script. 褒諭 is commended and instructed.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0025",
+          "unit": {
+            "id": "s0085",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "An imperial edict in seal script commended and instructed him, and he was transferred to Military Commissioner of the Nanhai Army.",
+          "after": "An edict under the imperial seal commended and instructed him, and he was transferred to Military Commissioner of the Nanhai Army.",
+          "reason": "璽書 is a letter or edict under the imperial seal, not a document in seal script.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0026",
+          "unit": {
+            "id": "s0090",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "idiomatic",
+          "before": "By precedent the people of the commandery paid yearly taxes with each dou of grain valued at five cash; Mozhi memorialized to raise the rate to six cash, and the people welcomed the change.",
+          "after": "By precedent the people of the prefecture paid yearly taxes with each dou of grain valued at five cash; Mozhi memorialized to raise the rate to six cash, and the people welcomed the change.",
+          "reason": "州民 are the people of a 州, a prefecture. A commandery is 郡.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0027",
+          "unit": {
+            "id": "s0090",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 15
+          },
+          "field": "literal",
+          "before": "By precedent the commandery people paid yearly taxes with each dou of grain converted at five cash; Mozhi memorialized requesting conversion at six cash, and the people of the division found it convenient.",
+          "after": "By precedent the prefecture people paid yearly taxes with each dou of grain converted at five cash; Mozhi memorialized requesting conversion at six cash, and the people of the division found it convenient.",
+          "reason": "州民 are the people of a 州, a prefecture. A commandery is 郡.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0028",
+          "unit": {
+            "id": "s0025",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Early in Chagai's rebellion, one of his partisans, Huguzhi, who was on friendly terms with Gan, sent envoys to summon him.",
+          "after": "Earlier, during Chagai's rebellion, one of his partisans, Huguzhi, who was on friendly terms with Gan, sent a man to summon him.",
+          "reason": "初 introduces a flashback, so it means 'earlier'. It does not place the event early in the rebellion. 使人召之 sends one person, as 縛其人 in s0027 confirms, so 'envoys' is wrong.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "璽書 is a letter or edict under the imperial seal, not a document in seal script. 褒諭 is commended and instructed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0085",
+            "excerpt": "璽書褒諭，改南海軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "璽書 is a letter or edict under the imperial seal, not a document in seal script.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0085",
+            "excerpt": "璽書褒諭，改南海軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "州民 are the people of a 州, a prefecture. A commandery is 郡.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0090",
+            "excerpt": "故事，州民歲輸稅，鬥粟折錢五，抹只表請折錢六，部民便之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "州民 are the people of a 州, a prefecture. A commandery is 郡.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0090",
+            "excerpt": "故事，州民歲輸稅，鬥粟折錢五，抹只表請折錢六，部民便之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "初 introduces a flashback, so it means 'earlier'. It does not place the event early in the rebellion. 使人召之 sends one person, as 縛其人 in s0027 confirms, so 'envoys' is wrong.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0025",
+            "excerpt": "初，察割之亂，其黨胡古只與幹善，使人召之。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:44662490c890df5555a075ed5afe2118b285395942d88bded81f142ebe90922a"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-40bca3ee-017e-4a59-8ee9-6ed165d714c8",
+        "completedAt": "2026-12-21T16:44:09.398Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0029",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "In the second year, when Song forces besieged Wagiao and raided the Liao camp by night, Gan and Yelu Jungu drove them back.",
+          "after": "In the second year, when Song forces besieged Waqiao and raided the Liao camp by night, Gan and Yelu Jungu drove them back.",
+          "reason": "瓦橋 is Waqiao in pinyin. 'Wagiao' is a misspelling.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0030",
+          "unit": {
+            "id": "s0034",
+            "kind": "paragraph-sentence",
+            "blockIndex": 5,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "In the second year, Song troops besieged Wagiao; at night they raided our camp, and Gan together with Yelu Jungu fought them off.",
+          "after": "In the second year, Song troops besieged Waqiao; at night they raided our camp, and Gan together with Yelu Jungu fought them off.",
+          "reason": "瓦橋 is Waqiao in pinyin. 'Wagiao' is a misspelling.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "瓦橋 is Waqiao in pinyin. 'Wagiao' is a misspelling.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0034",
+            "excerpt": "二年，宋兵圍瓦橋，夜襲我營，幹及耶律勻骨戰卻之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "瓦橋 is Waqiao in pinyin. 'Wagiao' is a misspelling.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0034",
+            "excerpt": "二年，宋兵圍瓦橋，夜襲我營，幹及耶律勻骨戰卻之。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:e93e49aba1d47d53fc523c23d32a78edbc7d0e70a3021883c228985bbcb13a76"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-39c7f7c6-29d7-49cd-b0a1-e07f1738db18",
+        "completedAt": "2026-12-21T16:45:57.299Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0031",
+          "unit": {
+            "id": "s0062",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "idiomatic",
+          "before": "Because his uncle Anduan had helped secure Emperor Shizong's succession, the court showed him favor: Shanbu was recalled to serve as Southern Chancellor and promoted to Great King of the Southern Office.",
+          "after": "Because his uncle Anduan had the merit of assisting Emperor Shizong, the emperor took pity on him: Shanbu was recalled to serve as Southern Chancellor and promoted to Great King of the Southern Court.",
+          "reason": "上湣之 is that the emperor pitied him, not 'showed favor'. 匡輔世宗功 is merit in assisting Shizong, and the unit does not mention a succession. 南院大王 is Great King of the Southern Court, consistent with the reviewed 北院大王 rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0032",
+          "unit": {
+            "id": "s0062",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 9
+          },
+          "field": "literal",
+          "before": "Because his uncle Anduan had the merit of supporting and assisting Emperor Shizong, the emperor pitied him and summoned Shanbu to be Southern Chancellor, transferring him to Great King of the Southern Office.",
+          "after": "Because his uncle Anduan had the merit of supporting and assisting Emperor Shizong, the emperor pitied him and summoned Shanbu to be Southern Chancellor, transferring him to Great King of the Southern Court.",
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0033",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "They sent someone to summon Haili, and Haili refused.",
+          "after": "Someone was sent to summon Haili, and Haili refused.",
+          "reason": "遣人召海裏 names no sender. 'They' supplies an unnamed plural agent, and the reviewed idiomatic field already avoids it.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0034",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "Haili lived frugally and plainly, cared nothing for luxury or gain, and amused himself with archery and hunting.",
+          "after": "Haili lived frugally and plainly, cared nothing for fame or gain, and amused himself with archery and hunting.",
+          "reason": "不喜聲利: 聲利 is fame and profit. 'Luxury' is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0035",
+          "unit": {
+            "id": "s0096",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "Haili was frugal and plain, disliked sound and profit, and amused himself with archery and hunting.",
+          "after": "Haili was frugal and plain, disliked fame and profit, and amused himself with archery and hunting.",
+          "reason": "不喜聲利: 聲利 is fame and profit. 'Sound' misreads 聲.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0036",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "Though he lived in retirement, people treated him with the respect due a high official.",
+          "after": "Though he lived without office, people treated him with the respect due a high official.",
+          "reason": "雖居閑: 居閑 is living at leisure and out of office. Haili's first appointment is s0098, so 'retirement' implies a prior career the biography does not give.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0037",
+          "unit": {
+            "id": "s0097",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "Although he lived in retirement, people respected him as if he were a noble official.",
+          "after": "Although he lived at leisure without office, people respected him as if he were a noble official.",
+          "reason": "雖居閑: 居閑 is living at leisure and out of office. Haili's first appointment is s0098, so 'retirement' implies a prior career the biography does not give.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "上湣之 is that the emperor pitied him, not 'showed favor'. 匡輔世宗功 is merit in assisting Shizong, and the unit does not mention a succession. 南院大王 is Great King of the Southern Court, consistent with the reviewed 北院大王 rendering.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0062",
+            "excerpt": "以其叔安端有匡輔世宗功，上湣之，征善補為南府宰相，遷南院大王。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0062",
+            "excerpt": "以其叔安端有匡輔世宗功，上湣之，征善補為南府宰相，遷南院大王。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "遣人召海裏 names no sender. 'They' supplies an unnamed plural agent, and the reviewed idiomatic field already avoids it.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0094",
+            "excerpt": "遣人召海裏，海裏拒之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "不喜聲利: 聲利 is fame and profit. 'Luxury' is not in the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0096",
+            "excerpt": "海裏儉素，不喜聲利，以射獵自娛。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "不喜聲利: 聲利 is fame and profit. 'Sound' misreads 聲.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0096",
+            "excerpt": "海裏儉素，不喜聲利，以射獵自娛。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "雖居閑: 居閑 is living at leisure and out of office. Haili's first appointment is s0098, so 'retirement' implies a prior career the biography does not give.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0097",
+            "excerpt": "雖居閑，人敬之若貴官然。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "雖居閑: 居閑 is living at leisure and out of office. Haili's first appointment is s0098, so 'retirement' implies a prior career the biography does not give.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0097",
+            "excerpt": "雖居閑，人敬之若貴官然。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
+    },
+    {
+      "input": {
+        "chapterFingerprint": "sha256:816cfc5207fc44a81dd033ee9dfed5a522dfe7de4110dc09561eaecaed24cbcb",
+        "proposalsFingerprint": "sha256:3ba8c7727275862716493fd88b12f082b9158b05d08760a99bcb3b44bd4b7d3e"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 084 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-0878efa4-a5e0-4fd7-8338-39706040f5a3",
+        "runId": "run-2f407b4c-4dce-4705-93c7-69938ce7000e",
+        "completedAt": "2026-12-21T16:47:44.289Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:084:r0038",
+          "unit": {
+            "id": "s0100",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "After some years he was again made Great King of the Southern Office.",
+          "after": "After some years he was again made Great King of the Southern Court.",
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0039",
+          "unit": {
+            "id": "s0100",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "After a long time he again became Great King of the Southern Office.",
+          "after": "After a long time he again became Great King of the Southern Court.",
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0040",
+          "unit": {
+            "id": "s0102",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "While the emperor repeatedly took the field in person, Haili spent more than ten years in the Southern Office, governing with lenience and calm; households and provisions increased, and contemporaries held him in high regard.",
+          "after": "While the emperor repeatedly took the field in person, Haili spent more than ten years in the Southern Court, governing with lenience and calm; households and provisions increased, and contemporaries held him in high regard.",
+          "reason": "海裏在南院十餘年: 南院 is the Southern Court, in line with 北院大王 as Great King of the Northern Court.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0041",
+          "unit": {
+            "id": "s0102",
+            "kind": "paragraph-sentence",
+            "blockIndex": 11,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "The emperor repeatedly campaigned in person; Haili was in the Southern Office for more than ten years, governing with lenience and quiet, increasing registered households and provisions, and contemporary opinion esteemed him.",
+          "after": "The emperor repeatedly campaigned in person; Haili was in the Southern Court for more than ten years, governing with lenience and quiet, increasing registered households and provisions, and contemporary opinion esteemed him.",
+          "reason": "海裏在南院十餘年: 南院 is the Southern Court, in line with 北院大王 as Great King of the Northern Court.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:084:r0042",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 12,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "Set beside Shanbu's timid caution, were they not plainly the better men!",
+          "after": "Set beside Shanbu's fearful timidity, were they not plainly the better men!",
+          "reason": "畏懦 is fear and timidity, not prudent caution. 'Caution' softens the censure that 豈不優哉 depends on.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:084:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0100",
+            "excerpt": "久之，復為南院大王。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "南院大王: 院 is Court, consistent with the reviewed 北院大王 rendering.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0100",
+            "excerpt": "久之，復為南院大王。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "海裏在南院十餘年: 南院 is the Southern Court, in line with 北院大王 as Great King of the Northern Court.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0102",
+            "excerpt": "帝屢親征，海裏在南院十餘年，鎮以寬靜，戶口增給，時議重之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "海裏在南院十餘年: 南院 is the Southern Court, in line with 北院大王 as Great King of the Northern Court.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0102",
+            "excerpt": "帝屢親征，海裏在南院十餘年，鎮以寬靜，戶口增給，時議重之。"
+          }
+        },
+        {
+          "repairId": "liaoshi:084:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "畏懦 is fear and timidity, not prudent caution. 'Caution' softens the censure that 豈不優哉 depends on.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/084 s0074",
+            "excerpt": "其視善補畏懦，豈不優哉！"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:084:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將 names exactly these five as the 五將; idiomatic's 'and three other commanders' invents three more people and contradicts the total.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0011",
-        "excerpt": "敵烈及其子蛙哥、沙之子德裏、令穩都敏、詳穩唐筈等五將俱沒"
-      }
-    },
-    {
-      "repairId": "liaoshi:084:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "孟父楚國王之後 identifies the Mengfu (eldest-uncle) branch of the Yelu; 'younger line' would be 仲父 or 季父, so the proposed Mengfu line is correct.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0053",
-        "excerpt": "孟父楚國王之後"
-      }
-    },
-    {
-      "repairId": "liaoshi:084:r0003",
-      "decision": "accept",
-      "after": null,
-      "reason": "孟父 is the Mengfu branch name, not 'younger father'; the proposed 'Mengfu King of Chu' restores the correct lineage label.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0053",
-        "excerpt": "孟父楚國王之後"
-      }
-    },
-    {
-      "repairId": "liaoshi:084:r0004",
-      "decision": "revise",
-      "after": "The historian remarks: At the victories at Gaoliang and Shuozhou, subordinate commanders such as Sha and Mozhi, having through the likes of Xiuge and Xiezhen come to have their merit recognized, exemplify what is called losing at dawn yet making good the loss at dusk.",
-      "reason": "既因休哥、斜軫類見其功 means their merit was recognized through the likes of Xiuge and Xiezhen; it does not say they had first been disgraced. The proposed calque of 失之東隅，收之桑榆 is unnecessary for the idiomatic field, so the existing dawn/dusk proverb is kept.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0072",
-        "excerpt": "既因休哥、斜軫類見其功，所謂失之東隅，收之桑榆"
-      }
-    }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
