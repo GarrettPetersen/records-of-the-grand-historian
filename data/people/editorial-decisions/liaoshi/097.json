@@ -1,75 +1,1499 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "book": "liaoshi",
   "chapter": "097",
-  "input": {
-    "chapterFingerprint": "sha256:1ccb3482adf744985c3a4a25d226816b443c6284324732521fc1fcfdefeec978",
-    "proposalsFingerprint": "sha256:9e4fac512a55ead43fcbac0e0603e5ebabf9e53f33280cc32ad507af34a80c4c"
-  },
-  "reviewer": {
-    "kind": "cursor-agent",
-    "name": "grok-4.5",
-    "model": "grok-4.5",
-    "agentId": "bc-e51aa8aa-9481-4736-9b30-43b7fb84d087",
-    "runId": "run-a88cf4fa-bbdd-46b2-a230-37e4131bce3b",
-    "completedAt": "2026-08-12T04:27:37.871Z"
-  },
-  "proposals": [
+  "reviews": [
     {
-      "id": "liaoshi:097:r0001",
-      "unit": {
-        "id": "s0055",
-        "kind": "paragraph-sentence",
-        "blockIndex": 4,
-        "collection": "sentences",
-        "itemIndex": 11
+      "input": {
+        "chapterFingerprint": "sha256:1ccb3482adf744985c3a4a25d226816b443c6284324732521fc1fcfdefeec978",
+        "proposalsFingerprint": "sha256:9e4fac512a55ead43fcbac0e0603e5ebabf9e53f33280cc32ad507af34a80c4c"
       },
-      "field": "idiomatic",
-      "before": "Yixin therefore hated him all the more, removed him as Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died in office.",
-      "after": "Yixin therefore hated him all the more, appointed him Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
-      "reason": "除 means to appoint to office, not to remove; the Chinese sequence 除懷德軍節度使，徙… is appointment then transfer.",
-      "confidence": "high"
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "grok-4.5",
+        "model": "grok-4.5",
+        "agentId": "bc-e51aa8aa-9481-4736-9b30-43b7fb84d087",
+        "runId": "run-a88cf4fa-bbdd-46b2-a230-37e4131bce3b",
+        "completedAt": "2026-08-12T04:27:37.871Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:097:r0001",
+          "unit": {
+            "id": "s0055",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "idiomatic",
+          "before": "Yixin therefore hated him all the more, removed him as Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died in office.",
+          "after": "Yixin therefore hated him all the more, appointed him Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
+          "reason": "除 means to appoint to office, not to remove; the Chinese sequence 除懷德軍節度使，徙… is appointment then transfer.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0002",
+          "unit": {
+            "id": "s0055",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 11
+          },
+          "field": "literal",
+          "before": "Yixin therefore hated him all the more, removed him as Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
+          "after": "Yixin therefore hated him all the more, appointed him Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
+          "reason": "除 means appoint; “removed him as” reverses the office action in 除懷德軍節度使.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:097:r0001",
+          "decision": "accept",
+          "after": null,
+          "reason": "s0055 除懷德軍節度使，徙… uses 除 as appointment to office, then transfer; “removed him as” reverses the action. Dropping “in office” also matches bare 卒.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0055",
+            "excerpt": "除懷德軍節度使，徙漠北猾水馬群太保，卒"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0002",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal likewise misreads 除懷德軍節度使 as removal; appoint then 徙 is the correct sequence.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "s0055",
+            "excerpt": "除懷德軍節度使"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": []
     },
     {
-      "id": "liaoshi:097:r0002",
-      "unit": {
-        "id": "s0055",
-        "kind": "paragraph-sentence",
-        "blockIndex": 4,
-        "collection": "sentences",
-        "itemIndex": 11
+      "input": {
+        "chapterFingerprint": "sha256:3b94c056990e9d3d59ae1ab332adfe76335069720e64f7b216e7aa19ea1dbb30",
+        "proposalsFingerprint": "sha256:5d6bf518afac4bad4e7d6d9162ff470e6310884e20d3621217f3517da54a3531"
       },
-      "field": "literal",
-      "before": "Yixin therefore hated him all the more, removed him as Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
-      "after": "Yixin therefore hated him all the more, appointed him Military Commissioner of Huaide Army, transferred him to Grand Guardian of the Huashui Horse Herds in the far north, and he died.",
-      "reason": "除 means appoint; “removed him as” reverses the office action in 除懷德軍節度使.",
-      "confidence": "high"
-    }
-  ],
-  "decisions": [
-    {
-      "repairId": "liaoshi:097:r0001",
-      "decision": "accept",
-      "after": null,
-      "reason": "s0055 除懷德軍節度使，徙… uses 除 as appointment to office, then transfer; “removed him as” reverses the action. Dropping “in office” also matches bare 卒.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0055",
-        "excerpt": "除懷德軍節度使，徙漠北猾水馬群太保，卒"
-      }
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 097 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-a0b8ab28-c1a2-4ab3-99a7-75e99fbef034",
+        "runId": "run-f270a071-88a9-479a-8612-e02eb2bbe02e",
+        "completedAt": "2026-12-21T16:38:57.352Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:097:r0003",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelu Wotela, whose style name was Yixin Yin, was a sixth-generation descendant of Prince Xu of State, Yindi.",
+          "after": "Yelu Wotela, whose style name was Yixin Yin, was a sixth-generation descendant of Prince of Xu State, Yindishi.",
+          "reason": "寅底石 supports Yindishi, so the owner's name fix is right. But the replacement keeps the garbled title 'Prince Xu of State'. 許國王 is Prince of Xu State, and the sentence cannot go out with the office word order scrambled. The other facts check out: 字乙辛隱 is 'style name Yixin Yin' and 六世孫 is 'sixth-generation descendant'.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0004",
+          "unit": {
+            "id": "s0002",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Yelu Wotela, style name Yixin Yin, was a sixth-generation descendant of Prince Xu of State, Yindi.",
+          "after": "Yelu Wotela, style name Yixin Yin, was a sixth-generation descendant of Prince of Xu State, Yindishi.",
+          "reason": "寅底石 supports Yindishi, so the owner's name fix is right. The replacement still has the scrambled title 'Prince Xu of State'. 許國王 is Prince of Xu State. 字乙辛隱 and 六世孫 are rendered correctly.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0005",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "During the Dakang era he served on night duty at court and successively held the posts of Left and Right Guard Commissioner.",
+          "after": "During the Dakang era he served on night duty at court and successively held the posts of Grand Guardian of the Left Guard and Grand Guardian of the Right Guard.",
+          "reason": "左、右護衛太保 names Grand Guardian of the Left and Right Guards; Commissioner does not render 太保.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0006",
+          "unit": {
+            "id": "s0005",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "In the Dakang era he served as a night-duty officer and successively held the posts of Left and Right Guard Commissioners.",
+          "after": "In the Dakang era he served as a night-duty officer and successively held the posts of Left and Right Guard Grand Guardians.",
+          "reason": "左、右護衛太保 names Grand Guardians of the Left and Right Guards; Commissioners does not render 太保.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0007",
+          "unit": {
+            "id": "s0007",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "In the fourth year he was changed to Vice Commissioner of the Northern Administration of the Imperial Secretariat.",
+          "after": "In the fourth year he was changed to Vice Commissioner of the Northern Administration.",
+          "reason": "北院樞密副使 is Vice Commissioner of the Northern Administration; Imperial Secretariat is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0008",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "idiomatic",
+          "before": "The man holding the document showed it to him and said, \"We originally meant to take Dafugu, but mistakenly seized you.\"",
+          "after": "The man holding the document showed it to him and said, \"We originally meant to take Dafuguyu, but mistakenly seized you.\"",
+          "reason": "大腹骨欲 is the full name; Dafugu drops 欲.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0009",
+          "unit": {
+            "id": "s0039",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 17
+          },
+          "field": "literal",
+          "before": "The man holding the document showed it to him and said: \"We originally meant to take Dafugu, but mistakenly seized you.\"",
+          "after": "The man holding the document showed it to him and said: \"We originally meant to take Dafuguyu, but mistakenly seized you.\"",
+          "reason": "大腹骨欲 is the full name; Dafugu drops 欲.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0010",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Dou Jingyong was a native of the Central Capital and the son of Director of the Department of State Affairs Dou Zhen.",
+          "after": "Dou Jingyong was a native of the Central Capital and the son of Director of the Secretariat Dou Zhen.",
+          "reason": "中書令 is Director of the Secretariat; Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0011",
+          "unit": {
+            "id": "s0087",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Dou Jingyong was a man of the Central Capital and son of Director of the Department of State Affairs Zhen.",
+          "after": "Dou Jingyong was a man of the Central Capital and son of Director of the Secretariat Zhen.",
+          "reason": "中書令 is Director of the Secretariat; Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0012",
+          "unit": {
+            "id": "s0091",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "At the beginning of Da'an he was transferred to Vice Commissioner of the Southern Administration, supervised compilation of the National History, administered the Military Affairs Commission, was granted the merit title Meritous Minister of Shared Virtue, and was enfeoffed as Duke of Chen State.",
+          "after": "At the beginning of Da'an he was transferred to Vice Commissioner of the Southern Administration, supervised compilation of the National History, administered the Military Affairs Commission, was granted the merit title Meritorious Minister of Shared Virtue, and was enfeoffed as Duke of Chen State.",
+          "reason": "The merit title is misspelled Meritous; the intended English is Meritorious.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0013",
+          "unit": {
+            "id": "s0091",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "At the beginning of Da'an he was transferred to Vice Commissioner of the Southern Administration, supervised compilation of the National History, administered the Military Affairs Commission, was granted the merit title Meritous Minister of Shared Virtue, and was enfeoffed as Duke of Chen State.",
+          "after": "At the beginning of Da'an he was transferred to Vice Commissioner of the Southern Administration, supervised compilation of the National History, administered the Military Affairs Commission, was granted the merit title Meritorious Minister of Shared Virtue, and was enfeoffed as Duke of Chen State.",
+          "reason": "The merit title is misspelled Meritous; the intended English is Meritorious.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0014",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "idiomatic",
+          "before": "When he fell ill he memorialized asking to retire, but permission was refused; he was promoted to Defender Heir Apparent Grand Guardian and appointed Military Commissioner of Wuding Army.",
+          "after": "When he fell ill he memorialized asking to retire, but permission was refused; he was promoted to Heir Apparent Grand Guardian and appointed Military Commissioner of Wuding Army.",
+          "reason": "加太子太保 has no 守; Defender adds a title element absent from this unit.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0015",
+          "unit": {
+            "id": "s0092",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 5
+          },
+          "field": "literal",
+          "before": "When he fell ill he memorialized requesting retirement, but was not permitted; he was promoted to Defender Heir Apparent Grand Guardian and appointed Military Commissioner of Wuding Army.",
+          "after": "When he fell ill he memorialized requesting retirement, but was not permitted; he was promoted to Heir Apparent Grand Guardian and appointed Military Commissioner of Wuding Army.",
+          "reason": "加太子太保 has no 守; Defender adds a title element absent from this unit.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0016",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the seventh year he was appointed Military Governor of the Central Capital.",
+          "after": "In the seventh year he was appointed Resident of the Central Capital.",
+          "reason": "中京留守 is the Central Capital resident post; Military Governor renders 節度使.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0017",
+          "unit": {
+            "id": "s0094",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the seventh year he was appointed Military Governor of the Central Capital.",
+          "after": "In the seventh year he was appointed Resident of the Central Capital.",
+          "reason": "中京留守 is the Central Capital resident post; Military Governor renders 節度使.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0018",
+          "unit": {
+            "id": "s0047",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "idiomatic",
+          "before": "Through hereditary privilege he entered office and was repeatedly promoted to Vice Military Governor of the Eastern Capital and Palace Attendant of the Northern Military Affairs Commission.",
+          "after": "Through hereditary privilege he entered office and was repeatedly promoted to Vice Resident of the Eastern Capital and Palace Attendant of the Northern Military Affairs Commission.",
+          "reason": "東京副留守 is Vice Resident of the Eastern Capital; Vice Military Governor renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0019",
+          "unit": {
+            "id": "s0047",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 3
+          },
+          "field": "literal",
+          "before": "Through hereditary privilege he entered office and was repeatedly promoted to Vice Military Governor of the Eastern Capital and Palace Attendant of the Northern Military Affairs Commission.",
+          "after": "Through hereditary privilege he entered office and was repeatedly promoted to Vice Resident of the Eastern Capital and Palace Attendant of the Northern Military Affairs Commission.",
+          "reason": "東京副留守 is Vice Resident of the Eastern Capital; Vice Military Governor renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0020",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Commissioner of Military Affairs Yixin was about to bring down the crown prince and hated having Yinji at his side; he memorialized to have him sent out and appointed him Commissioner of Herds.",
+          "after": "Commissioner of Military Affairs Yixin was about to bring down the crown prince and hated having Yinji at his side; he memorialized to have him sent out and appointed him Linya of the Herds.",
+          "reason": "群牧林牙 names the herds linya office; Commissioner of Herds omits 林牙.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0021",
+          "unit": {
+            "id": "s0052",
+            "kind": "paragraph-sentence",
+            "blockIndex": 4,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "The Commissioner of Military Affairs Yixin was about to bring down the crown prince and hated Yinji at his side; he memorialized to have him sent out and appointed him Commissioner of Herds.",
+          "after": "The Commissioner of Military Affairs Yixin was about to bring down the crown prince and hated Yinji at his side; he memorialized to have him sent out and appointed him Linya of the Herds.",
+          "reason": "群牧林牙 names the herds linya office; Commissioner of Herds omits 林牙.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0022",
+          "unit": {
+            "id": "s0064",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "idiomatic",
+          "before": "Later he served as Vice Director of the Military Affairs Commission, concurrently Chancellor of the Southern Administration, Vice Minister of the Chancellery, and Director of the Department of State Affairs.",
+          "after": "Later he served as Vice Director of the Military Affairs Commission, concurrently Chancellor of the Southern Administration, Vice Minister of the Chancellery, and Grand Councilor.",
+          "reason": "平章事 is Grand Councilor; Director of the Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0023",
+          "unit": {
+            "id": "s0064",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 8
+          },
+          "field": "literal",
+          "before": "Later he served as Vice Director of the Military Affairs Commission, concurrently Chancellor of the Southern Administration, Vice Minister of the Chancellery, and Director of the Department of State Affairs.",
+          "after": "Later he served as Vice Director of the Military Affairs Commission, concurrently Chancellor of the Southern Administration, Vice Minister of the Chancellery, and Grand Councilor.",
+          "reason": "平章事 is Grand Councilor; Director of the Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0024",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "Posthumously he was granted the title of Director of the Department of State Affairs and given the posthumous title Wenxian.",
+          "after": "Posthumously he was granted the title of Director of the Secretariat and given the posthumous title Wenxian.",
+          "reason": "中書令 is Director of the Secretariat; Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0025",
+          "unit": {
+            "id": "s0066",
+            "kind": "paragraph-sentence",
+            "blockIndex": 6,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "Posthumously he was granted the title of Director of the Department of State Affairs and posthumously titled Wenxian.",
+          "after": "Posthumously he was granted the title of Director of the Secretariat and posthumously titled Wenxian.",
+          "reason": "中書令 is Director of the Secretariat; Department of State Affairs renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0026",
+          "unit": {
+            "id": "s0071",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "on his return he was appointed Supervising Censor.",
+          "after": "on his return he was appointed Supervising Secretary.",
+          "reason": "給事中 is Supervising Secretary; Supervising Censor renders a different office.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0027",
+          "unit": {
+            "id": "s0071",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "on his return he was appointed Supervising Censor.",
+          "after": "on his return he was appointed Supervising Secretary.",
+          "reason": "給事中 is Supervising Secretary; Supervising Censor renders a different office.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:097:r0003",
+          "decision": "accept",
+          "after": null,
+          "reason": "寅底石 supports Yindishi, so the owner's name fix is right. But the replacement keeps the garbled title 'Prince Xu of State'. 許國王 is Prince of Xu State, and the sentence cannot go out with the office word order scrambled. The other facts check out: 字乙辛隱 is 'style name Yixin Yin' and 六世孫 is 'sixth-generation descendant'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0002",
+            "excerpt": "耶律斡特剌，字乙辛隱，許國王寅底石六世孫。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0004",
+          "decision": "accept",
+          "after": null,
+          "reason": "寅底石 supports Yindishi, so the owner's name fix is right. The replacement still has the scrambled title 'Prince Xu of State'. 許國王 is Prince of Xu State. 字乙辛隱 and 六世孫 are rendered correctly.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0002",
+            "excerpt": "耶律斡特剌，字乙辛隱，許國王寅底石六世孫。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0005",
+          "decision": "accept",
+          "after": null,
+          "reason": "歷左、右護衛太保 names 太保 (Grand Guardian) for the Left and Right Guards, and 'Commissioner' does not render it. The replacement keeps both the left and the right post and the successive order (歷). 大康中 is 'Dakang era' and 宿直官 is 'night duty'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0005",
+            "excerpt": "大康中，為宿直官，歷左、右護衛太保。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0006",
+          "decision": "accept",
+          "after": null,
+          "reason": "太保 is Grand Guardian, and the Left and Right Guard (左、右護衛) scope is kept. 'Left and Right Guard Grand Guardians' keeps the plural for the two posts held in succession (歷). 宿直官 as 'night-duty officer' is also supported.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0005",
+            "excerpt": "大康中，為宿直官，歷左、右護衛太保。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0007",
+          "decision": "accept",
+          "after": null,
+          "reason": "北院樞密副使 is Vice Commissioner of the Northern Administration. 'Imperial Secretariat' has no basis in the Chinese, so removing it is correct. 四年 is 'fourth year' and 改 is 'changed to'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0007",
+            "excerpt": "四年，改北院樞密副使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0008",
+          "decision": "accept",
+          "after": null,
+          "reason": "大腹骨欲 is a four-character name, and 欲 is the last syllable, so Dafuguyu is right and Dafugu drops it. The rest of the quotation matches: 本取 is 'originally meant to take' and 誤執汝 is 'mistakenly seized you'. 持牘者 is 'the man holding the document'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0039",
+            "excerpt": "持牘者示之曰：「本取大腹骨欲，誤執汝。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0009",
+          "decision": "accept",
+          "after": null,
+          "reason": "大腹骨欲 requires the final 欲, so Dafuguyu is right. The rest of the quotation (本取…誤執汝) and the attribution to the document-holder are faithful.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0039",
+            "excerpt": "持牘者示之曰：「本取大腹骨欲，誤執汝。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0010",
+          "decision": "accept",
+          "after": null,
+          "reason": "中書令 is Director of the Secretariat, and 'Department of State Affairs' is a different office. The father is 中書令振, so 'Dou Zhen' carries the surname over correctly. 中京人 is 'native of the Central Capital' and 之子 is 'son of'. The scanner's Secretariat candidates agree with this change and are informational only.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0087",
+            "excerpt": "竇景庸，中京人，中書令振之子。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0011",
+          "decision": "accept",
+          "after": null,
+          "reason": "中書令 is Director of the Secretariat. The bare given name 'Zhen' matches the source form 振, and 'man of the Central Capital' matches 中京人.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0087",
+            "excerpt": "竇景庸，中京人，中書令振之子。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0012",
+          "decision": "accept",
+          "after": null,
+          "reason": "The typo is fixed: 賜同德功臣 gives 'Meritorious Minister of Shared Virtue' (功臣 is the meritorious-minister element). The other offices match the Chinese: 南院樞密副使 is Vice Commissioner of the Southern Administration, 監修國史 is supervised compilation of the National History, and 知樞密院事 is administered the Military Affairs Commission. 封陳國公 is 'Duke of Chen State'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0091",
+            "excerpt": "大安初，遷南院樞密副使，監修國史，知樞密院事，賜同德功臣，封陳國公。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0013",
+          "decision": "accept",
+          "after": null,
+          "reason": "The spelling fix to 'Meritorious Minister of Shared Virtue' is supported by 同德功臣. The rest of the sentence is unchanged and agrees with the Chinese.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0091",
+            "excerpt": "大安初，遷南院樞密副使，監修國史，知樞密院事，賜同德功臣，封陳國公。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0014",
+          "decision": "accept",
+          "after": null,
+          "reason": "加太子太保 has no 守, so 'Defender' has no source and removing it is correct. The replacement renders 太子太保 as 'Heir Apparent Grand Guardian'. 不從 is 'permission was refused' and 授武定軍節度使 is 'Military Commissioner of Wuding Army'. This unit is not changed on 節度使; note that the s0094 owner reason calls Military Governor the rendering for 節度使, which sits oddly with 'Military Commissioner' here and is left for the later gates.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0092",
+            "excerpt": "有疾，表請致仕，不從，加太子太保，授武定軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0015",
+          "decision": "accept",
+          "after": null,
+          "reason": "Same support as the en field: 加太子太保 has no 守, so 'Defender' is unsupported and the replacement drops it. 表請致仕 is 'memorialized requesting retirement' and 不從 is 'not permitted'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0092",
+            "excerpt": "有疾，表請致仕，不從，加太子太保，授武定軍節度使。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0016",
+          "decision": "accept",
+          "after": null,
+          "reason": "中京留守 is the Central Capital 留守 (Resident) post, and 節度使 does not appear in the unit. 'Military Governor' is therefore unsupported and 'Resident' fits. 七年 is 'seventh year' and 拜 is 'appointed'. The scanner's Vice Resident candidate in s0047 uses the same convention.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0094",
+            "excerpt": "七年，拜中京留守。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0017",
+          "decision": "accept",
+          "after": null,
+          "reason": "中京留守 is Resident of the Central Capital, and the Chinese has no 節度使, so the wrong 'Military Governor' is replaced correctly. The year, the verb and the place are all faithful.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0094",
+            "excerpt": "七年，拜中京留守。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0018",
+          "decision": "accept",
+          "after": null,
+          "reason": "東京副留守 is Vice Resident of the Eastern Capital, which matches the 留守 convention in s0094. 以蔭補官 is 'through hereditary privilege entered office' and 累遷 is 'repeatedly promoted'. 'Palace Attendant' for 侍御 is not part of this change. It adds 'Palace', which the Chinese does not state; I flag it for the later bilingual gate and do not hold on it.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0047",
+            "excerpt": "以蔭補官，累遷東京副留守、北樞密院侍御。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0019",
+          "decision": "accept",
+          "after": null,
+          "reason": "東京副留守 is Vice Resident of the Eastern Capital, and 'Vice Military Governor' is not in the source. Hereditary entry (以蔭補官) and repeated promotion (累遷) are preserved. The 'Palace Attendant' rendering of 侍御 is outside this change and flagged for later gates.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0047",
+            "excerpt": "以蔭補官，累遷東京副留守、北樞密院侍御。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0020",
+          "decision": "accept",
+          "after": null,
+          "reason": "為群牧林牙 names a 林牙 (Linya) office for the herds, and 'Commissioner of Herds' drops 林牙. 'Linya of the Herds' preserves it. 樞密使 is 'Commissioner of Military Affairs' and 惡引吉在側 is 'hated having Yinji at his side'. 將傾太子 is 'about to bring down the crown prince' and 奏出之 is 'memorialized to have him sent out'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0052",
+            "excerpt": "樞密使乙辛將傾太子，惡引吉在側，奏出之，為群牧林牙。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0021",
+          "decision": "accept",
+          "after": null,
+          "reason": "群牧林牙 includes 林牙, so 'Linya of the Herds' is right and 'Commissioner of Herds' omits it. The attribution of the plot to Yixin as 樞密使 is unchanged. The sent-out sequence (奏出之…為) is faithful.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0052",
+            "excerpt": "樞密使乙辛將傾太子，惡引吉在側，奏出之，為群牧林牙。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0022",
+          "decision": "accept",
+          "after": null,
+          "reason": "兼…平章事 is a separate concurrent post, which is 'Grand Councilor'. 'Director of the Department of State Affairs' has no basis in the Chinese. The other concurrent posts are supported: 同知樞密院事 is Vice Director of the Military Affairs Commission, 南府宰相 is Chancellor of the Southern Administration, and 門下侍郎 is Vice Minister of the Chancellery.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0064",
+            "excerpt": "後同知樞密院事，兼南府宰相、門下侍郎、平章事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0023",
+          "decision": "accept",
+          "after": null,
+          "reason": "平章事 is the last concurrent post and 'Grand Councilor' renders it. 'Director of the Department of State Affairs' is unsupported. The list of concurrent posts (兼…) is complete and in order.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0064",
+            "excerpt": "後同知樞密院事，兼南府宰相、門下侍郎、平章事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0024",
+          "decision": "accept",
+          "after": null,
+          "reason": "追贈中書令 is posthumously granted the title of Director of the Secretariat, and the source has no Department of State Affairs. 謚文憲 is the posthumous title Wenxian. The scanner's Secretariat candidate is informational.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0066",
+            "excerpt": "追贈中書令，謚文憲。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0025",
+          "decision": "accept",
+          "after": null,
+          "reason": "中書令 is Director of the Secretariat, and the posthumous grant (追贈) is preserved. 'Posthumously titled Wenxian' matches 謚文憲.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0066",
+            "excerpt": "追贈中書令，謚文憲。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0026",
+          "decision": "accept",
+          "after": null,
+          "reason": "除給事中 is appointed Supervising Secretary. 給事中 is not Supervising Censor, so the replacement is correct. 還 is 'on his return'. The displayed unit is the complete source sentence 還，除給事中, so there is no hidden context to the clause. The scanner candidate agrees but is informational.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0071",
+            "excerpt": "還，除給事中。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0027",
+          "decision": "accept",
+          "after": null,
+          "reason": "給事中 is Supervising Secretary, and 除 is 'appointed'. The only source is 還，除給事中, which the replacement covers completely.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0071",
+            "excerpt": "還，除給事中。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     },
     {
-      "repairId": "liaoshi:097:r0002",
-      "decision": "accept",
-      "after": null,
-      "reason": "The literal likewise misreads 除懷德軍節度使 as removal; appoint then 徙 is the correct sequence.",
-      "sourceWitness": {
-        "source": "chapter-text",
-        "citation": "s0055",
-        "excerpt": "除懷德軍節度使"
-      }
+      "input": {
+        "chapterFingerprint": "sha256:3b94c056990e9d3d59ae1ab332adfe76335069720e64f7b216e7aa19ea1dbb30",
+        "proposalsFingerprint": "sha256:9e3cc5471c2ed8c1ce31e9881ca50290740075a9887f936f625ba8c29c06bba5"
+      },
+      "reviewer": {
+        "kind": "cursor-agent",
+        "name": "Retained independent Liao 097 reviewer",
+        "model": "claude-sonnet-5-5",
+        "agentId": "bc-a0b8ab28-c1a2-4ab3-99a7-75e99fbef034",
+        "runId": "run-f8d49f58-6cd0-45d1-8316-f1a34c568865",
+        "completedAt": "2026-12-21T17:03:00.313Z"
+      },
+      "proposals": [
+        {
+          "id": "liaoshi:097:r0028",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "The emperor composed a poem in his praise, promoted him to Acting Commissioner of the Northern Administration, and granted him the merit title Worthy Assistant in Supporting the Sage.",
+          "after": "The emperor composed a poem in his praise, promoted him to Acting Commissioner of the Northern Administration, and granted him the merit title Supporting the Sage and Assisting Righteousness.",
+          "reason": "翼聖佐義功臣: the title 翼聖佐義 includes 佐義 (assisting righteousness). The English drops 義 and adds 'Worthy', which has no source.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0029",
+          "unit": {
+            "id": "s0008",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "The emperor bestowed a poem in praise of him, promoted him to Acting Commissioner of the Northern Administration, and granted him the merit title \"Worthy Assistant in Supporting the Sage.\"",
+          "after": "The emperor bestowed a poem in praise of him, promoted him to Acting Commissioner of the Northern Administration, and granted him the merit title \"Supporting the Sage and Assisting Righteousness.\"",
+          "reason": "翼聖佐義功臣: the title 翼聖佐義 includes 佐義 (assisting righteousness). The English drops 義 and adds 'Worthy', which has no source.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0030",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "idiomatic",
+          "before": "He again campaigned against the Zanguhuliba tribe, defeated them, and was summoned to serve as Chief Deployer of the Khitan Imperial Camp.",
+          "after": "He again campaigned against the Zhaguhuliba tribe, defeated them, and was summoned to serve as Chief Deployer of the Khitan Imperial Camp.",
+          "reason": "閘古胡裏扒部: 閘 is read zha, so the name begins Zhagu-, not Zangu-.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0031",
+          "unit": {
+            "id": "s0012",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 10
+          },
+          "field": "literal",
+          "before": "He again attacked the Zanguhuliba tribe, defeated them, and was summoned to serve as Chief Deployer of the Khitan Imperial Camp.",
+          "after": "He again attacked the Zhaguhuliba tribe, defeated them, and was summoned to serve as Chief Deployer of the Khitan Imperial Camp.",
+          "reason": "閘古胡裏扒部: 閘 is read zha, so the name begins Zhagu-, not Zangu-.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0032",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "idiomatic",
+          "before": "in recent years, however, unless one held an order from the Military Affairs Commission, one could not conduct interrogations, and for this reason litigants were long detained.",
+          "after": "in recent years, however, unless one held an order from the Military Affairs Commission, one could not conduct interrogations, and for this reason litigants were left in prolonged delay.",
+          "reason": "以故訟者稽留: 稽留 means delayed or held up, not detained. 'Detained' implies custody.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0033",
+          "unit": {
+            "id": "s0014",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 12
+          },
+          "field": "literal",
+          "before": "in recent years, unless carrying an order from the Military Affairs Commission, one could not conduct interrogations, and for this reason litigants were detained.",
+          "after": "in recent years, unless carrying an order from the Military Affairs Commission, one could not conduct interrogations, and for this reason litigants were delayed.",
+          "reason": "以故訟者稽留: 稽留 means delayed or held up, not detained. 'Detained' implies custody.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0034",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "idiomatic",
+          "before": "He was transferred to Commissioner of the Northern Administration, promoted to Defender Grand Preceptor, and granted the merit title Sincere in Counsel and Praiseworthy in Governance.",
+          "after": "He was transferred to Commissioner of the Northern Administration, promoted to Defender Grand Preceptor, and granted the merit title Extending Sincerity and Assisting Governance.",
+          "reason": "推誠贊治功臣: 推誠 is extending sincerity and 贊治 is assisting governance. 'Counsel' has no source character, and 'Praiseworthy' mistranslates 贊.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0035",
+          "unit": {
+            "id": "s0020",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 18
+          },
+          "field": "literal",
+          "before": "He was transferred to Commissioner of the Northern Administration, promoted to Defender Grand Preceptor, and granted the merit title \"Sincere in Counsel and Praiseworthy in Governance.\"",
+          "after": "He was transferred to Commissioner of the Northern Administration, promoted to Defender Grand Preceptor, and granted the merit title \"Extending Sincerity and Assisting Governance.\"",
+          "reason": "推誠贊治功臣: 推誠 is extending sincerity and 贊治 is assisting governance. 'Counsel' has no source character, and 'Praiseworthy' mistranslates 贊.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0036",
+          "unit": {
+            "id": "s0028",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "In the second year he was promoted to Associate Director of the Department of State Affairs with the Chancellery.",
+          "after": "In the second year he was promoted to Grand Councilor with the Secretariat-Chancellery.",
+          "reason": "同中書門下平章事 is Grand Councilor (平章事) with the Secretariat (中書) and Chancellery (門下). 'Department of State Affairs' is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0037",
+          "unit": {
+            "id": "s0028",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "In the second year he was promoted to Associate Director of the Department of State Affairs with the Chancellery.",
+          "after": "In the second year he was promoted to Grand Councilor with the Secretariat-Chancellery.",
+          "reason": "同中書門下平章事 is Grand Councilor (平章事) with the Secretariat (中書) and Chancellery (門下). 'Department of State Affairs' is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0038",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the third year he was transferred to Vice Director of the Southern Administration Commissioner of the Imperial Household.",
+          "after": "In the third year he was transferred to Vice Administrator of the Commissioner of the Imperial Household of the Southern Administration.",
+          "reason": "同知南院宣徽使事 is joint administration of the affairs of the Southern Xuanhui Commissioner (Imperial Household). The English merges two offices into an ungrammatical title and loses the 同知…事 structure.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0039",
+          "unit": {
+            "id": "s0029",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the third year he was changed to Vice Director of the Southern Administration Commissioner of the Imperial Household.",
+          "after": "In the third year he was changed to Vice Administrator of the Commissioner of the Imperial Household of the Southern Administration.",
+          "reason": "同知南院宣徽使事 is joint administration of the affairs of the Southern Xuanhui Commissioner (Imperial Household). The English merges two offices into an ungrammatical title and loses the 同知…事 structure.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0040",
+          "unit": {
+            "id": "s0038",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "idiomatic",
+          "before": "He said that at first two men led him to a city of vast palaces and halls, where a man in a crimson robe sat upon the dais with attendants ranked to left and right, and they guided Hai Li up the steps.",
+          "after": "He said that at first two men led him to a city of vast palaces and halls, where a man in a crimson robe sat in the hall with attendants ranked to left and right, and they guided Hai Li up the steps.",
+          "reason": "坐殿上: 殿上 is 'in the hall'. 'Dais' is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0041",
+          "unit": {
+            "id": "s0038",
+            "kind": "paragraph-sentence",
+            "blockIndex": 2,
+            "collection": "sentences",
+            "itemIndex": 16
+          },
+          "field": "literal",
+          "before": "He said that at first he saw two men lead him to a city whose palaces and halls were vast and grand; a man in a crimson robe sat upon the dais, attendants stood in rows to left and right, and they guided Hai Li up the steps.",
+          "after": "He said that at first he saw two men lead him to a city whose palaces and halls were vast and grand; a man in a crimson robe sat in the hall, attendants stood in rows to left and right, and they guided Hai Li up the steps.",
+          "reason": "坐殿上: 殿上 is 'in the hall'. 'Dais' is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0042",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "During the Qingning era he passed the civil examinations, was appointed proofreader of the Secretariat, and was repeatedly promoted until he became Vice Director of the Court of the Imperial Treasury.",
+          "after": "During the Qingning era he passed the civil examinations, was appointed proofreader of the Palace Library, and was repeatedly promoted until he became Vice Director of the Court of the Imperial Treasury.",
+          "reason": "授秘書省校書郎: 秘書省 is the Palace Library. 'Secretariat' in this chapter renders 中書 (中書令 is Director of the Secretariat), so the English makes two distinct offices ambiguous.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0043",
+          "unit": {
+            "id": "s0089",
+            "kind": "paragraph-sentence",
+            "blockIndex": 3,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "During Qingning he passed the civil examinations, was appointed proofreader of the Secretariat, and was repeatedly promoted to Vice Director of the Court of the Imperial Treasury.",
+          "after": "During Qingning he passed the civil examinations, was appointed proofreader of the Palace Library, and was repeatedly promoted to Vice Director of the Court of the Imperial Treasury.",
+          "reason": "授秘書省校書郎: 秘書省 is the Palace Library. 'Secretariat' in this chapter renders 中書 (中書令 is Director of the Secretariat), so the English makes two distinct offices ambiguous.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0044",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "idiomatic",
+          "before": "In the seventh year he was changed to Vice Commissioner of the Southern Administration, granted the imperial surname, appointed Vice Grand Councilor, and concurrently Acting Commissioner of the Southern Administration.",
+          "after": "In the seventh year he was changed to Vice Commissioner of the Southern Administration, granted the imperial surname, appointed Vice Grand Councilor, and concurrently administered the affairs of the Southern Administration.",
+          "reason": "兼知南院樞密事: 知…事 is administering the affairs of the Southern Privy Council. The Chinese has no 使, so 'Acting Commissioner' adds an office title that is not in the source.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0045",
+          "unit": {
+            "id": "s0074",
+            "kind": "paragraph-sentence",
+            "blockIndex": 7,
+            "collection": "sentences",
+            "itemIndex": 7
+          },
+          "field": "literal",
+          "before": "In the seventh year he was changed to Vice Commissioner of the Southern Administration, granted the imperial surname, appointed Vice Grand Councilor, and concurrently Acting Commissioner of the Southern Administration.",
+          "after": "In the seventh year he was changed to Vice Commissioner of the Southern Administration, granted the imperial surname, appointed Vice Grand Councilor, and concurrently administered the affairs of the Southern Administration.",
+          "reason": "兼知南院樞密事: 知…事 is administering the affairs of the Southern Privy Council. The Chinese has no 使, so 'Acting Commissioner' adds an office title that is not in the source.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0046",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "idiomatic",
+          "before": "Yelu Xisun, whose style name was Yinyin, was a man of the Yongxing Palace Division.",
+          "after": "Yelu Xisun, whose style name was Yingyin, was a man of the Yongxing Palace Division.",
+          "reason": "字盈隱: 盈 is read ying, so the name is Yingyin, not Yinyin.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0047",
+          "unit": {
+            "id": "s0076",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 0
+          },
+          "field": "literal",
+          "before": "Yelu Xisun, style name Yinyin, was a man of the Yongxing Palace Division.",
+          "after": "Yelu Xisun, style name Yingyin, was a man of the Yongxing Palace Division.",
+          "reason": "字盈隱: 盈 is read ying, so the name is Yingyin, not Yinyin.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0048",
+          "unit": {
+            "id": "s0078",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "idiomatic",
+          "before": "When Emperor Shengzong was critically ill, Xisun together with Feng Jianu reported that Empress Rende, Chancellor Xiao Pobu, and others were plotting treason.",
+          "after": "When Emperor Shengzong was critically ill, Xisun together with Feng Jianu reported that Empress Rende, Chancellor Xiao Zhuobu, and others were plotting treason.",
+          "reason": "蕭浞卜: 浞 is read zhuo, so the name is Zhuobu, not Pobu.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0049",
+          "unit": {
+            "id": "s0078",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 2
+          },
+          "field": "literal",
+          "before": "When Emperor Shengzong was critically ill, Xisun together with Feng Jianu reported that Empress Rende and the chancellor Xiao Pobu and others were plotting treason.",
+          "after": "When Emperor Shengzong was critically ill, Xisun together with Feng Jianu reported that Empress Rende and the chancellor Xiao Zhuobu and others were plotting treason.",
+          "reason": "蕭浞卜: 浞 is read zhuo, so the name is Zhuobu, not Pobu.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0050",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "idiomatic",
+          "before": "The Classic says, \"Only when the year turns cold do we know that the pine and cypress are the last to wither.\"",
+          "after": "The tradition says, \"Only when the year turns cold do we know that the pine and cypress are the last to wither.\"",
+          "reason": "傳曰: 傳 is the tradition or commentary, not 經 (Classic). 'The Classic' adds a source designation that is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0051",
+          "unit": {
+            "id": "s0084",
+            "kind": "paragraph-sentence",
+            "blockIndex": 9,
+            "collection": "sentences",
+            "itemIndex": 1
+          },
+          "field": "literal",
+          "before": "The Classic says: \"Only when the year turns cold do we know that the pine and cypress are the last to wither.\"",
+          "after": "The tradition says: \"Only when the year turns cold do we know that the pine and cypress are the last to wither.\"",
+          "reason": "傳曰: 傳 is the tradition or commentary, not 經 (Classic). 'The Classic' adds a source designation that is not in the Chinese.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0052",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "idiomatic",
+          "before": "In the first year of Da'an he was promoted to Tutor to the Prince of Yan and transferred to the post of Left Tribal Affairs Commissioner.",
+          "after": "In the first year of Da'an he was promoted to Tutor to the Prince of Yan and transferred to the post of Left Yilibi.",
+          "reason": "Liao Shi 116 describes the Yilibi judicial office. Use its established title Yilibi and retain the Left designation.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0053",
+          "unit": {
+            "id": "s0006",
+            "kind": "paragraph-sentence",
+            "blockIndex": 1,
+            "collection": "sentences",
+            "itemIndex": 4
+          },
+          "field": "literal",
+          "before": "In the first year of Da'an he was promoted to Tutor to the Prince of Yan and transferred to Left Tribal Affairs Commissioner.",
+          "after": "In the first year of Da'an he was promoted to Tutor to the Prince of Yan and transferred to Left Yilibi.",
+          "reason": "Liao Shi 116 describes the Yilibi judicial office. Use its established title Yilibi and retain the Left designation.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0054",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "idiomatic",
+          "before": "Soon afterward he was sent out as Detailed Inspector of the Northeast Route and died.",
+          "after": "Soon afterward he was sent out as Xiangwen of the Northeast Route and died.",
+          "reason": "Liao Shi 116 defines Xiangwen as a government supervisory chief. Use the source title instead of interpreting the literal graphs as Detailed Inspector.",
+          "confidence": "high"
+        },
+        {
+          "id": "liaoshi:097:r0055",
+          "unit": {
+            "id": "s0082",
+            "kind": "paragraph-sentence",
+            "blockIndex": 8,
+            "collection": "sentences",
+            "itemIndex": 6
+          },
+          "field": "literal",
+          "before": "Soon afterward he was sent out as Detailed Inspector of the Northeast Route and died.",
+          "after": "Soon afterward he was sent out as Xiangwen of the Northeast Route and died.",
+          "reason": "Liao Shi 116 defines Xiangwen as a government supervisory chief. Use the source title instead of interpreting the literal graphs as Detailed Inspector.",
+          "confidence": "high"
+        }
+      ],
+      "decisions": [
+        {
+          "repairId": "liaoshi:097:r0028",
+          "decision": "accept",
+          "after": null,
+          "reason": "The Chinese 賜翼聖佐義功臣 has a four-character title, 翼聖佐義. The replacement 'Supporting the Sage and Assisting Righteousness' renders all four (翼聖 and 佐義) and drops the invented 'Worthy'. The remainder of the sentence is unchanged and matches 帝賜詩褒之, 遷知北院樞密使事.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0008",
+            "excerpt": "帝賜詩褒之，遷知北院樞密使事，賜翼聖佐義功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0029",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field has the same fix as the en field: 'Supporting the Sage and Assisting Righteousness' renders 翼聖佐義 in full and removes the unsupported 'Worthy'. The quotation marks and the 'bestowed a poem' wording are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0008",
+            "excerpt": "帝賜詩褒之，遷知北院樞密使事，賜翼聖佐義功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0030",
+          "decision": "accept",
+          "after": null,
+          "reason": "閘古胡裏扒部 begins with 閘 (zha), so 'Zhaguhuliba' is supported. 復討, 破之 and 召為契丹行宮都部署 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0012",
+            "excerpt": "復討閘古胡裏扒部，破之，召為契丹行宮都部署。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0031",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same name repair applies: 'Zhaguhuliba' for 閘古胡裏扒部. The literal wording 'attacked' and the rest of the sentence are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0012",
+            "excerpt": "復討閘古胡裏扒部，破之，召為契丹行宮都部署。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0032",
+          "decision": "accept",
+          "after": null,
+          "reason": "以故訟者稽留 says litigants were held up in delay. 'Left in prolonged delay' fits 稽留 and removes the suggestion of custody. The conditional 非奉樞密檄, 不得鞫問 is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0014",
+            "excerpt": "比歲，非奉樞密檄，不得鞫問，以故訟者稽留。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0033",
+          "decision": "accept",
+          "after": null,
+          "reason": "'Delayed' for 稽留 is supported, and the unchanged part of the clause still matches 非奉樞密檄, 不得鞫問.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0014",
+            "excerpt": "比歲，非奉樞密檄，不得鞫問，以故訟者稽留。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0034",
+          "decision": "accept",
+          "after": null,
+          "reason": "推誠贊治功臣: 推誠 is extending sincerity and 贊治 is assisting governance. 'Extending Sincerity and Assisting Governance' fits both and removes the unsupported 'Counsel' and 'Praiseworthy'. 遷北院樞密使 and 加守太師 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0020",
+            "excerpt": "遷北院樞密使，加守太師，賜推誠贊治功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0035",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same merit-title repair applies in the literal field, with the quotation marks kept. 'Defender Grand Preceptor' still matches 加守太師.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0020",
+            "excerpt": "遷北院樞密使，加守太師，賜推誠贊治功臣。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0036",
+          "decision": "accept",
+          "after": null,
+          "reason": "同中書門下平章事 is Grand Councilor (平章事) with the Secretariat (中書) and Chancellery (門下). 'Department of State Affairs' is not in the Chinese. The replacement agrees with the 平章事 and 中書令 renderings used elsewhere in the chapter. 二年 and 加 are preserved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0028",
+            "excerpt": "二年，加同中書門下平章事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0037",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field gets the same supported replacement, 'Grand Councilor with the Secretariat-Chancellery', and the second-year date and the promotion verb are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0028",
+            "excerpt": "二年，加同中書門下平章事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0038",
+          "decision": "accept",
+          "after": null,
+          "reason": "同知南院宣徽使事 is joint administration of the affairs of the Southern Xuanhui Commissioner. 'Vice Administrator of the Commissioner of the Imperial Household of the Southern Administration' restores the 同知…事 structure and the 南院 scope, and 三年 and 改 are preserved. The scanner reading of 'Vice Administrator' as an office, not a name, is consistent.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0029",
+            "excerpt": "三年，改同知南院宣徽使事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0039",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same repaired title applies in the literal field, with 'changed to' still rendering 改.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0029",
+            "excerpt": "三年，改同知南院宣徽使事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0040",
+          "decision": "accept",
+          "after": null,
+          "reason": "坐殿上 is seated in the hall (殿上), so 'sat in the hall' is supported and 'dais' is removed. 絳袍, 左右列侍 and 導孩裏升階 are preserved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0038",
+            "excerpt": "言始見二人引至一城，宮室宏敞，有衣絳袍人坐殿上，左右列侍，導孩裏升階。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0041",
+          "decision": "accept",
+          "after": null,
+          "reason": "'Sat in the hall' replaces 'dais' for 坐殿上 in the literal field, and the rest of the sentence is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0038",
+            "excerpt": "言始見二人引至一城，宮室宏敞，有衣絳袍人坐殿上，左右列侍，導孩裏升階。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0042",
+          "decision": "accept",
+          "after": null,
+          "reason": "授秘書省校書郎: 秘書省 is the Palace Library, a separate office from the 中書 Secretariat rendered in 中書令. The repair removes the ambiguity. 清寧中, 第進士 and 累遷少府少監 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0089",
+            "excerpt": "清寧中，第進士，授秘書省校書郎，累遷少府少監。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0043",
+          "decision": "accept",
+          "after": null,
+          "reason": "'Proofreader of the Palace Library' is supported for 秘書省校書郎 in the literal field, and the remainder is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0089",
+            "excerpt": "清寧中，第進士，授秘書省校書郎，累遷少府少監。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0044",
+          "decision": "accept",
+          "after": null,
+          "reason": "兼知南院樞密事 has 知…事 and no 使, so 'concurrently administered the affairs of the Southern Administration' is supported. The rest is unchanged: 改南院樞密副使, 賜國姓 and 參知政事. 'Acting Commissioner' is removed.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0074",
+            "excerpt": "七年，改南院樞密副使，賜國姓，參知政事，兼知南院樞密事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0045",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field carries the same repair: 兼知南院樞密事 is administering the affairs of the Southern Administration, with no added 'Commissioner'.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0074",
+            "excerpt": "七年，改南院樞密副使，賜國姓，參知政事，兼知南院樞密事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0046",
+          "decision": "accept",
+          "after": null,
+          "reason": "字盈隱 reads Yingyin, with 盈 as ying. This is Yelu Xisun's courtesy name (person p008) and the only change in the sentence. 耶律喜孫 and 永興宮分人 are unchanged, so the person is preserved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0076",
+            "excerpt": "耶律喜孫，字盈隱，永興宮分人。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0047",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field carries the same courtesy-name correction, Yingyin for 盈隱 (person p008). The person, 耶律喜孫, and the palace division are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0076",
+            "excerpt": "耶律喜孫，字盈隱，永興宮分人。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0048",
+          "decision": "accept",
+          "after": null,
+          "reason": "蕭浞卜 reads Xiao Zhuobu, with 浞 as zhuo. This is the chancellor Xiao (person p033). 聖宗大漸, 馮家奴, 仁德皇后 and 謀逆事 are unchanged, so the person is preserved.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0078",
+            "excerpt": "聖宗大漸，喜孫與馮家奴告仁德皇后同宰相蕭浞卜等謀逆事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0049",
+          "decision": "accept",
+          "after": null,
+          "reason": "The literal field carries the same personal-name correction, 'the chancellor Xiao Zhuobu' for 宰相蕭浞卜 (person p033). The reported treason and the co-accused are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0078",
+            "excerpt": "聖宗大漸，喜孫與馮家奴告仁德皇后同宰相蕭浞卜等謀逆事。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0050",
+          "decision": "accept",
+          "after": null,
+          "reason": "傳曰 is 'The tradition says'. It is not 經 (Classic), so removing 'Classic' is supported. The quotation 歲寒知松柏之後雕 is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0084",
+            "excerpt": "傳曰：「歲寒知松柏之後雕。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0051",
+          "decision": "accept",
+          "after": null,
+          "reason": "The same repair applies in the literal field: 'The tradition says' for 傳曰, with the quotation unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0084",
+            "excerpt": "傳曰：「歲寒知松柏之後雕。」"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0052",
+          "decision": "accept",
+          "after": null,
+          "reason": "The prior hold on 左夷離畢 is resolved. The Liao Shi 116 witness says 夷離畢 is the same title as 三知政事, and that an 夷離畢院 was later set up to manage punishment and administration. That supports the title 'Yilibi', not 'Tribal Affairs Commissioner'. The Left designation (左) is retained. 大安元年, 升燕王傅 and 徙 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0006",
+            "excerpt": "大安元年，升燕王傅，徙左夷離畢。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0053",
+          "decision": "accept",
+          "after": null,
+          "reason": "The prior hold is resolved in the literal field in the same way. The Liao Shi 116 definition of 夷離畢 supports 'Left Yilibi', with 左 kept and the rest of the sentence unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0006",
+            "excerpt": "大安元年，升燕王傅，徙左夷離畢。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0054",
+          "decision": "accept",
+          "after": null,
+          "reason": "The prior hold on 詳穩 is resolved. The Liao Shi 116 witness defines 詳穩 as the supervising chief of various government offices (諸官府監治長官). That supports the transliterated title 'Xiangwen' and rules out the character-by-character 'Detailed Inspector'. 尋, 東北路 and 卒 are unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0082",
+            "excerpt": "尋出為東北路詳穩，卒。"
+          }
+        },
+        {
+          "repairId": "liaoshi:097:r0055",
+          "decision": "accept",
+          "after": null,
+          "reason": "The prior hold is resolved in the literal field in the same way. The Liao Shi 116 definition of 詳穩 supports 'Xiangwen of the Northeast Route', and the rest of the sentence is unchanged.",
+          "sourceWitness": {
+            "source": "chapter-text",
+            "citation": "liaoshi/097 s0082",
+            "excerpt": "尋出為東北路詳穩，卒。"
+          }
+        }
+      ],
+      "claimRetractions": [],
+      "claimRevisions": [],
+      "claimAdditions": []
     }
-  ],
-  "claimRetractions": [],
-  "claimRevisions": []
+  ]
 }
